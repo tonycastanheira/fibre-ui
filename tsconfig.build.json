@@ -1,0 +1,15 @@
+{
+  // The published package: JavaScript and type declarations for `src`, in `dist`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "types": [],
+    "paths": {}
+  },
+  "include": ["src"]
+}

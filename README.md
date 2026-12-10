@@ -1,0 +1,78 @@
+# Fibre UI
+
+The centre of your [Effect UI](https://effect.website) design system.
+
+Fibre UI is where a design system for Effect UI starts: a theme as a Schema,
+written out as CSS variables, that your own tokens and components grow from.
+Next it will hold components for agent interfaces, built on `effect/ai`.
+
+It is a community project, not part of Effect. It is early: nothing is
+published yet.
+
+## A theme of your own
+
+Start from a theme that is close, change what differs, and add the tokens only
+your product needs:
+
+```ts
+import { Theme } from "fibre-ui"
+
+export const acme = Theme.make({
+  name: "acme",
+  from: Theme.fibre,
+  light: { brand: "#7c3aed", ring: "#7c3aed" },
+  dark: { brand: "#a78bfa", ring: "#a78bfa" },
+  shape: { radius: "6px" },
+  custom: { "chart-1": { light: "#7c3aed", dark: "#a78bfa" } }
+})
+
+const css = Theme.toCss({ theme: acme, isDefault: true })
+```
+
+`make` checks the whole theme. A missing role, an empty colour, a misspelt
+role or a token name that can't be a CSS variable fails when the theme is
+made.
+
+The page picks a theme with `data-theme="acme"` on the root element and dark
+mode with the `dark` class.
+
+## Agent states
+
+Four roles show where an agent's run, a tool call or a step stands:
+`agentWorking`, `agentWaiting` (paused for you, such as an approval),
+`agentDone` and `agentFailed`. Each has a `…Wash` to put behind it. In
+Tailwind they are `text-agent-waiting`, `bg-agent-waiting-wash` and so on.
+
+The starter themes keep each one readable as text, on the background and on
+its wash. Pair a state's colour with an icon or a word: colour alone doesn't
+tell everyone.
+
+## With Tailwind CSS
+
+`fibre-ui/tailwind.css` names every role as a Tailwind colour, with the radii,
+the shadows and a `dark:` variant for the `dark` class:
+
+```css
+@import "tailwindcss";
+@import "fibre-ui/tailwind.css";
+@import "./themes.css";
+```
+
+`themes.css` is what `Theme.toCss` writes. Then `bg-brand`,
+`text-muted-foreground`, `rounded-lg` and `shadow-float` follow whichever theme
+the page picks.
+
+Custom tokens need naming too. `Theme.toTailwindCss({ themes })` writes the
+`@theme` block for them, so `chart-1` gives `bg-chart-1`. Add its output to the
+same stylesheet.
+
+## Works with effectcn
+
+The roles use the same names as [effectcn](https://www.effectcn.com)'s CSS
+variables (`--background`, `--primary`, `--brand`, `--radius`, …), so effectcn's
+components take a Fibre UI theme as it is. `Theme.effect` has the same colours
+as effectcn's default theme.
+
+## Licence
+
+MIT
