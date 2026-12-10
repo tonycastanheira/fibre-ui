@@ -23,7 +23,7 @@ export const acme = Theme.make({
   light: { brand: "#7c3aed", ring: "#7c3aed" },
   dark: { brand: "#a78bfa", ring: "#a78bfa" },
   shape: { radius: "6px" },
-  custom: { "chart-1": { light: "#7c3aed", dark: "#a78bfa" } }
+  custom: { "highlight": { light: "#7c3aed", dark: "#a78bfa" } }
 })
 
 const css = Theme.toCss({ theme: acme, isDefault: true })
@@ -64,6 +64,13 @@ The starter themes keep each one readable as text, on the background and on
 its wash. Pair a state's colour with an icon or a word: colour alone doesn't
 tell everyone.
 
+## Chart colours
+
+`chart1` to `chart5` colour a chart's series in order, as `--chart-1` to
+`--chart-5` (shadcn's names) and `bg-chart-1` and so on in Tailwind. The starter
+themes keep each at 3:1 or more against the background, the minimum for a mark
+in a chart.
+
 ## With Tailwind CSS
 
 `fibre-ui/tailwind.css` names every role as a Tailwind colour, with the radii,
@@ -80,7 +87,7 @@ the shadows and a `dark:` variant for the `dark` class:
 the page picks.
 
 Custom tokens need naming too. `Theme.toTailwindCss({ themes })` writes the
-`@theme` block for them, so `chart-1` gives `bg-chart-1`. Add its output to the
+`@theme` block for them, so `highlight` gives `bg-highlight`. Add its output to the
 same stylesheet.
 
 ## An agent's run
@@ -136,6 +143,12 @@ bunx shadcn@latest add @fibre/code-block
 | `inline-edit` | Text that turns into a field when pressed |
 | `stat-card` | A number, its name and how it changed |
 | `shortcut-list` | Keyboard shortcuts in groups, ⌘ on a Mac and Ctrl elsewhere |
+| `command-palette` | A searchable list of commands in a dialog, for ⌘K |
+| `sidebar` | An app's navigation down the side, collapsing to icons |
+| `tree-view` | Nested nodes such as files, with the tree keyboard |
+| `resizable-panels` | Two panels with a bar to drag or move with the arrow keys |
+| `carousel` | Slides one at a time; never moves by itself |
+| `chart` | A bar or line chart with a legend and its numbers as a table |
 
 ## Works with effectcn
 

@@ -70,5 +70,34 @@ export const items = {
   "shortcut-list": {
     title: "Shortcut List",
     description: "Keyboard shortcuts in titled groups: Mod shows as ⌘ on a Mac and Ctrl elsewhere, and screen readers hear key names."
+  },
+  "command-palette": {
+    title: "Command Palette",
+    description:
+      "A searchable list of commands in a dialog: type to filter, arrows to move, Enter to run, on the kit's Dialog and an inline Autocomplete."
+  },
+  "sidebar": {
+    title: "Sidebar",
+    description:
+      "An app's main navigation down the side: titled groups of links, the current page marked, collapsing to icons with names kept for screen readers."
+  },
+  "tree-view": {
+    title: "Tree View",
+    description:
+      "Nested nodes such as files and folders, with the WAI-ARIA tree keyboard: one tab stop, arrows to move, open, close and go up, Enter to select."
+  },
+  "resizable-panels": {
+    title: "Resizable Panels",
+    description: "Two panels with a bar between them to drag, or to move with the arrow keys, which says its value to a screen reader."
+  },
+  "carousel": {
+    title: "Carousel",
+    description:
+      "Slides one at a time with previous, next and a dot for each; it never moves by itself and says the new position to a screen reader."
+  },
+  "chart": {
+    title: "Chart",
+    description:
+      "A bar or line chart in SVG from the theme's chart colours, with a legend, shaped markers and the same numbers as a table."
   }
 }

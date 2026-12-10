@@ -80,7 +80,13 @@ export const Roles = Schema.Struct({
   agentDone: Color,
   agentDoneWash: Color,
   agentFailed: Color,
-  agentFailedWash: Color
+  agentFailedWash: Color,
+  // Series colours for charts, in order. Each keeps 3:1 against the background.
+  chart1: Color,
+  chart2: Color,
+  chart3: Color,
+  chart4: Color,
+  chart5: Color
 })
 
 /**
@@ -161,7 +167,7 @@ const decode = Schema.decodeUnknownSync(Theme, { onExcessProperty: "error" })
  *   from: Theme.fibre,
  *   light: { brand: "#7c3aed", ring: "#7c3aed" },
  *   dark: { brand: "#a78bfa", ring: "#a78bfa" },
- *   custom: { "chart-1": { light: "#7c3aed", dark: "#a78bfa" } }
+ *   custom: { "highlight": { light: "#7c3aed", dark: "#a78bfa" } }
  * })
  * ```
  *
@@ -183,7 +189,9 @@ export const make = (options: {
     custom: { ...options.from.custom, ...options.custom }
   })
 
-const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+// `agentDoneWash` becomes `agent-done-wash`, and `chart1` becomes `chart-1`, as shadcn names it.
+const kebab = (name: string) =>
+  name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replace(/(?<=[a-z])(\d)/g, "-$1")
 
 const block = (selectors: ReadonlyArray<string>, lines: ReadonlyArray<string>) =>
   `${selectors.join(",\n")} {\n${lines.map((line) => `  ${line}`).join("\n")}\n}`
@@ -229,8 +237,8 @@ export const toCss = ({ theme, isDefault = false }: { theme: Theme; isDefault?: 
 }
 
 /**
- * Names your custom tokens as Tailwind colours, so `chart-1` gives
- * `bg-chart-1`, `text-chart-1` and the rest. The roles are named once, in
+ * Names your custom tokens as Tailwind colours, so `highlight` gives
+ * `bg-highlight`, `text-highlight` and the rest. The roles are named once, in
  * `fibre-ui/tailwind.css`; this covers only what your themes add. Give every
  * theme the page can pick: a token that one of them lacks is still named, and
  * shows as no colour under that theme.
@@ -310,7 +318,12 @@ export const effect: Theme = decode({
     agentDone: "#15803d",
     agentDoneWash: "#ebf6ee",
     agentFailed: "#c62828",
-    agentFailedWash: "#fcecec"
+    agentFailedWash: "#fcecec",
+    chart1: "#2563eb",
+    chart2: "#0d9488",
+    chart3: "#c2410c",
+    chart4: "#7c3aed",
+    chart5: "#db2777"
   },
   dark: {
     background: "#0c0c0d",
@@ -345,7 +358,12 @@ export const effect: Theme = decode({
     agentDone: "#4ade80",
     agentDoneWash: "#12261a",
     agentFailed: "#f06b68",
-    agentFailedWash: "#2e1617"
+    agentFailedWash: "#2e1617",
+    chart1: "#60a5fa",
+    chart2: "#2dd4bf",
+    chart3: "#fb923c",
+    chart4: "#a78bfa",
+    chart5: "#f472b6"
   }
 })
 
@@ -398,7 +416,12 @@ export const fibre: Theme = decode({
     agentDone: "#15803d",
     agentDoneWash: "#eaf6ee",
     agentFailed: "#b42318",
-    agentFailedWash: "#fcecea"
+    agentFailedWash: "#fcecea",
+    chart1: "#0f766e",
+    chart2: "#4f46e5",
+    chart3: "#c2410c",
+    chart4: "#a21caf",
+    chart5: "#0369a1"
   },
   dark: {
     background: "#0b1010",
@@ -433,6 +456,11 @@ export const fibre: Theme = decode({
     agentDone: "#6fd58f",
     agentDoneWash: "#13251a",
     agentFailed: "#f47b6f",
-    agentFailedWash: "#2c1715"
+    agentFailedWash: "#2c1715",
+    chart1: "#5ccfc0",
+    chart2: "#a5b4fc",
+    chart3: "#fb923c",
+    chart4: "#e879f9",
+    chart5: "#7dd3fc"
   }
 })

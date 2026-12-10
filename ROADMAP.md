@@ -24,7 +24,10 @@ effectcn lacks, as a shadcn registry (`@fibre/<name>`).
 - [x] The registry: `public/r/`, built from `ui/` by `bun run registry:build`, with each item's effectcn and Fibre UI dependencies worked out from its imports
 - [x] `agent-status`, `copy-button`, `code-block`
 - [x] `sortable-list` (the kit's `SortableList`, with a landing line), `tag-input`, `inline-edit`, `stat-card`, `shortcut-list`
-- [ ] Still to build: command palette, sidebar, tree view, resizable panels, carousel, chart
+- [x] `command-palette` (the kit's `Dialog` and an inline `Autocomplete`), `sidebar`, `tree-view`, `resizable-panels` (a headless `ResizableSplit` with parts), `carousel`, `chart`
+- [x] Chart colours: `chart1`–`chart5` roles, 3:1 against the background in every starter theme
+- [ ] `tree-view`: type-ahead to a node by its first letters, and `*` to open every sibling
+- [ ] `chart`: tooltips on hover and focus, negative values, stacked bars
 - effectcn already has, so not built here: input group (`input`), avatar group (`avatar`), hover card (`preview-card`), segmented control (`toggle-group`), banner (`alert`), sheet (`drawer`, any side), typeahead (`autocomplete`, `combobox`)
 
 ## 2. Theme builder

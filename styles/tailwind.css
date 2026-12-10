@@ -50,6 +50,11 @@
   --color-agent-done-wash: var(--agent-done-wash);
   --color-agent-failed: var(--agent-failed);
   --color-agent-failed-wash: var(--agent-failed-wash);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius);

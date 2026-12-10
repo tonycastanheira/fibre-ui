@@ -44,7 +44,7 @@ describe("Theme", () => {
 
     it.each(["light", "dark"] as const)("keeps 3:1 for the focus ring and status colours in %s", (mode) => {
       const roles = theme[mode]
-      const failing = (["ring", "brand", "success", "warning", "destructive"] as const)
+      const failing = (["ring", "brand", "success", "warning", "destructive", "chart1", "chart2", "chart3", "chart4", "chart5"] as const)
         .map((role) => ({ role, ratio: contrast(roles[role], roles.background) }))
         .filter(({ ratio }) => ratio < 3)
       expect(failing).toEqual([])
@@ -66,9 +66,9 @@ describe("Theme", () => {
   })
 
   it("keeps the custom tokens of the theme it starts from", () => {
-    const base = Theme.make({ name: "base", from: Theme.fibre, custom: { "chart-1": { light: "#111", dark: "#eee" } } })
-    const child = Theme.make({ name: "child", from: base, custom: { "chart-2": { light: "#222", dark: "#ddd" } } })
-    expect(Object.keys(child.custom)).toEqual(["chart-1", "chart-2"])
+    const base = Theme.make({ name: "base", from: Theme.fibre, custom: { "chart-6": { light: "#111", dark: "#eee" } } })
+    const child = Theme.make({ name: "child", from: base, custom: { "chart-7": { light: "#222", dark: "#ddd" } } })
+    expect(Object.keys(child.custom)).toEqual(["chart-6", "chart-7"])
   })
 
   it("refuses a theme name that can't be a data-theme value", () => {
@@ -105,17 +105,17 @@ describe("Theme", () => {
     const acme = Theme.make({
       name: "acme",
       from: Theme.fibre,
-      custom: { "chart-1": { light: "#111111", dark: "#eeeeee" } }
+      custom: { "chart-6": { light: "#111111", dark: "#eeeeee" } }
     })
     const css = Theme.toCss({ theme: acme })
     const [light = "", dark = ""] = css.split("\n\n")
 
     it("writes every role, in kebab case, in both blocks", () => {
-      for (const role of ["--background:", "--muted-foreground:", "--brand-soft-foreground:", "--shadow-color:", "--agent-waiting-wash:"]) {
+      for (const role of ["--background:", "--muted-foreground:", "--brand-soft-foreground:", "--shadow-color:", "--agent-waiting-wash:", "--chart-1:", "--chart-5:"]) {
         expect(light).toContain(role)
         expect(dark).toContain(role)
       }
-      expect(Object.keys(Theme.fibre.light).length).toBe(33)
+      expect(Object.keys(Theme.fibre.light).length).toBe(38)
     })
 
     it("selects the theme with data-theme, and dark mode with the dark class", () => {
@@ -136,8 +136,8 @@ describe("Theme", () => {
     })
 
     it("writes custom tokens with their light and dark values", () => {
-      expect(light).toContain("--chart-1: #111111;")
-      expect(dark).toContain("--chart-1: #eeeeee;")
+      expect(light).toContain("--chart-6: #111111;")
+      expect(dark).toContain("--chart-6: #eeeeee;")
     })
 
     it("applies to the root as well when it is the default theme", () => {

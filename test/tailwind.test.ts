@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest"
 
 const require = createRequire(import.meta.url)
 const ours = new URL("../styles/tailwind.css", import.meta.url).pathname
-const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+const kebab = (name: string) =>
+  name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replace(/(?<=[a-z])(\d)/g, "-$1")
 
 // Runs Tailwind's own compiler over a stylesheet, as a project's build would,
 // and returns the CSS it writes for the given classes.
@@ -64,14 +65,14 @@ describe("fibre-ui/tailwind.css", () => {
   })
 
   it("names custom tokens as colours with toTailwindCss", async () => {
-    const acme = Theme.make({ name: "acme", from: Theme.fibre, custom: { "chart-1": { light: "#111", dark: "#eee" } } })
-    const other = Theme.make({ name: "other", from: Theme.fibre, custom: { "chart-2": { light: "#222", dark: "#ddd" } } })
+    const acme = Theme.make({ name: "acme", from: Theme.fibre, custom: { "chart-6": { light: "#111", dark: "#eee" } } })
+    const other = Theme.make({ name: "other", from: Theme.fibre, custom: { "chart-7": { light: "#222", dark: "#ddd" } } })
     const css = await build({
       css: stylesheet + Theme.toTailwindCss({ themes: [acme, other] }),
-      classes: ["bg-chart-1", "text-chart-2"]
+      classes: ["bg-chart-6", "text-chart-7"]
     })
-    expect(css).toMatch(/\.bg-chart-1 \{\s*background-color: var\(--chart-1\)/)
-    expect(css).toMatch(/\.text-chart-2 \{\s*color: var\(--chart-2\)/)
+    expect(css).toMatch(/\.bg-chart-6 \{\s*background-color: var\(--chart-6\)/)
+    expect(css).toMatch(/\.text-chart-7 \{\s*color: var\(--chart-7\)/)
   })
 
   it("writes nothing for themes with no custom tokens", () => {
