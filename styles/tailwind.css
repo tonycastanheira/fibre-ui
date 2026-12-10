@@ -7,7 +7,8 @@
  *
  * It names every role as a Tailwind colour (`bg-brand`, `text-muted-foreground`,
  * `border-border`), the radii and shadows, and the `dark:` variant for the
- * `dark` class. The values come from the theme, so the same classes follow
+ * `dark` class. `--spacing` sets the density every size is worked out from,
+ * and a transition that names no duration takes the theme's. The values come from the theme, so the same classes follow
  * whichever theme the page picks. The names match effectcn's, so its
  * components work unchanged.
  */
@@ -55,6 +56,10 @@
   --radius-lg: var(--radius-lg);
   --shadow-sm: var(--shadow-sm);
   --shadow-float: var(--shadow-float);
+  --spacing: var(--spacing);
+  --ease-standard: var(--easing);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--easing);
   --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
 
   @keyframes indeterminate {

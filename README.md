@@ -36,6 +36,23 @@ made.
 The page picks a theme with `data-theme="acme"` on the root element and dark
 mode with the `dark` class.
 
+## Density and motion
+
+`shape.spacing` is the unit Tailwind works every padding, gap and height out
+from, so one value makes the whole interface tighter or roomier, effectcn's
+components included. `Theme.density` has `compact`, `comfortable` (Tailwind's
+own) and `spacious`:
+
+```ts
+const dense = Theme.make({ name: "dense", from: Theme.fibre, shape: { spacing: Theme.density.compact } })
+```
+
+`durationFast`, `durationSlow` and `easing` set the motion. A Tailwind
+transition with no duration class (`transition-colors`) takes `durationFast`
+and the theme's curve; `ease-standard` and `duration-(--duration-slow)` use
+them by name. A class with a fixed time, such as `duration-150`, keeps it.
+People who ask for reduced motion get none.
+
 ## Agent states
 
 Four roles show where an agent's run, a tool call or a step stands:

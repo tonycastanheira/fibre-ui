@@ -14,7 +14,7 @@ on top.
 - [x] `fibre-ui/tailwind.css`: every role as a Tailwind colour, the radii, shadows and `dark:`; checked with Tailwind's own compiler
 - [x] `Theme.toTailwindCss`: custom tokens as Tailwind colours
 - [x] Roles for an agent's state: `agentWorking`, `agentWaiting`, `agentDone` and `agentFailed`, each with a `…Wash`; readable as text on the background and on the wash
-- [ ] Motion and density tokens
+- [x] Density (`spacing`, the unit Tailwind sizes everything from, with `Theme.density`) and motion (`durationFast`, `durationSlow`, `easing`)
 
 ## 2. Theme builder
 

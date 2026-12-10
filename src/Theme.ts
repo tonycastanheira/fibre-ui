@@ -89,15 +89,35 @@ export const Roles = Schema.Struct({
 export type Roles = typeof Roles.Type
 
 /**
- * What doesn't change between light and dark: the fonts, and the radius the
- * other radii are worked out from.
+ * A CSS time, such as `150ms` or `0.2s`.
+ *
+ * @since 0.1.0
+ */
+export const Duration = Schema.String.check(Schema.isPattern(/^\d+(\.\d+)?m?s$/))
+
+/**
+ * What doesn't change between light and dark:
+ *
+ * - `fontSans`, `fontMono`: the font stacks
+ * - `radius`: the radius the other radii are worked out from
+ * - `spacing`: density. Tailwind works every padding, gap and height out from
+ *   it (`h-8` is 8 times it), so one value makes the whole interface tighter
+ *   or roomier. `density` has three to start from
+ * - `durationFast`: hovers, presses and colour changes; also what a Tailwind
+ *   transition uses when it names no duration
+ * - `durationSlow`: things that open, close and move
+ * - `easing`: the curve both use
  *
  * @since 0.1.0
  */
 export const Shape = Schema.Struct({
   fontSans: Schema.String.check(Schema.isNonEmpty()),
   fontMono: Schema.String.check(Schema.isNonEmpty()),
-  radius: Schema.String.check(Schema.isNonEmpty())
+  radius: Schema.String.check(Schema.isNonEmpty()),
+  spacing: Schema.String.check(Schema.isNonEmpty()),
+  durationFast: Duration,
+  durationSlow: Duration,
+  easing: Schema.String.check(Schema.isNonEmpty())
 })
 
 /**
@@ -188,6 +208,10 @@ export const toCss = ({ theme, isDefault = false }: { theme: Theme; isDefault?: 
     `--font-sans: ${theme.shape.fontSans};`,
     `--font-mono: ${theme.shape.fontMono};`,
     `--radius: ${theme.shape.radius};`,
+    `--spacing: ${theme.shape.spacing};`,
+    `--duration-fast: ${theme.shape.durationFast};`,
+    `--duration-slow: ${theme.shape.durationSlow};`,
+    `--easing: ${theme.shape.easing};`,
     "--radius-xs: calc(var(--radius) - 4px);",
     "--radius-sm: calc(var(--radius) - 2px);",
     "--radius-lg: calc(var(--radius) + 4px);",
@@ -218,6 +242,19 @@ export const toTailwindCss = ({ themes }: { themes: ReadonlyArray<Theme> }): str
   return names.length === 0 ? "" : block(["@theme inline"], names.map((name) => `--color-${name}: var(--${name});`)) + "\n"
 }
 
+/**
+ * Three densities for `spacing`. Tailwind's own is `comfortable`. At
+ * `compact`, keep controls at `h-7` or taller: anything smaller drops under
+ * the 24 pixel target size WCAG 2.5.8 asks for.
+ *
+ * @since 0.1.0
+ */
+export const density = {
+  compact: "0.225rem",
+  comfortable: "0.25rem",
+  spacious: "0.275rem"
+} as const
+
 const fonts = {
   fontSans: `"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif`,
   fontMono: `"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace`
@@ -231,7 +268,14 @@ const fonts = {
  */
 export const effect: Theme = decode({
   name: "effect",
-  shape: { ...fonts, radius: "8px" },
+  shape: {
+    ...fonts,
+    radius: "8px",
+    spacing: density.comfortable,
+    durationFast: "150ms",
+    durationSlow: "300ms",
+    easing: "cubic-bezier(0.4, 0, 0.2, 1)"
+  },
   custom: {},
   light: {
     background: "#ffffff",
@@ -312,7 +356,14 @@ export const effect: Theme = decode({
  */
 export const fibre: Theme = decode({
   name: "fibre",
-  shape: { ...fonts, radius: "10px" },
+  shape: {
+    ...fonts,
+    radius: "10px",
+    spacing: density.comfortable,
+    durationFast: "140ms",
+    durationSlow: "260ms",
+    easing: "cubic-bezier(0.2, 0, 0, 1)"
+  },
   custom: {},
   light: {
     background: "#fbfcfc",

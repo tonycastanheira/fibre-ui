@@ -79,6 +79,16 @@ describe("Theme", () => {
     expect(() => Theme.make({ name: "acme", from: Theme.fibre, light: { brand: "" } })).toThrow()
   })
 
+  it("refuses a duration that isn't a CSS time", () => {
+    expect(() => Theme.make({ name: "acme", from: Theme.fibre, shape: { durationFast: "fast" } })).toThrow()
+    expect(Theme.make({ name: "acme", from: Theme.fibre, shape: { durationFast: "0.1s" } }).shape.durationFast).toBe("0.1s")
+  })
+
+  it("changes density with one value", () => {
+    const compact = Theme.make({ name: "compact", from: Theme.fibre, shape: { spacing: Theme.density.compact } })
+    expect(Theme.toCss({ theme: compact })).toContain("--spacing: 0.225rem;")
+  })
+
   it("refuses a misspelt role, not dropping it", () => {
     // From JavaScript, or a theme read from JSON, nothing stops the typo.
     const light = { brnad: "#7c3aed" } as Partial<Theme.Roles>
@@ -117,7 +127,12 @@ describe("Theme", () => {
     it("writes the shape in the light block only", () => {
       expect(light).toContain(`--radius: ${acme.shape.radius};`)
       expect(light).toContain("--radius-sm: calc(var(--radius) - 2px);")
+      expect(light).toContain(`--spacing: ${acme.shape.spacing};`)
+      expect(light).toContain(`--duration-fast: ${acme.shape.durationFast};`)
+      expect(light).toContain(`--duration-slow: ${acme.shape.durationSlow};`)
+      expect(light).toContain(`--easing: ${acme.shape.easing};`)
       expect(dark).not.toContain("--radius")
+      expect(dark).not.toContain("--spacing")
     })
 
     it("writes custom tokens with their light and dark values", () => {

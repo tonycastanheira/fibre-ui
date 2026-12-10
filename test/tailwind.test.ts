@@ -45,6 +45,19 @@ describe("fibre-ui/tailwind.css", () => {
     expect(css).toContain("var(--shadow-float)")
   })
 
+  it("works every size out from the theme's spacing", async () => {
+    const css = await build({ css: stylesheet, classes: ["h-8", "px-3", "gap-2"] })
+    expect(css).toMatch(/\.h-8 \{\s*height: calc\(var\(--spacing\) \* 8\)/)
+    expect(css).toMatch(/\.px-3 \{\s*padding-inline: calc\(var\(--spacing\) \* 3\)/)
+  })
+
+  it("gives a transition with no duration the theme's speed and curve", async () => {
+    const css = await build({ css: stylesheet, classes: ["transition-colors", "ease-standard"] })
+    expect(css).toContain("transition-duration: var(--tw-duration, var(--duration-fast))")
+    expect(css).toContain("transition-timing-function: var(--tw-ease, var(--easing))")
+    expect(css).toMatch(/\.ease-standard \{\s*--tw-ease: var\(--easing\)/)
+  })
+
   it("turns on dark: with the dark class", async () => {
     const css = await build({ css: stylesheet, classes: ["dark:bg-card"] })
     expect(css).toContain(":is(.dark *)")
