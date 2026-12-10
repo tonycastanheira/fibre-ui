@@ -34,6 +34,7 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
 
 ## Layout
 
+- `src/Run.ts` — an agent's run as a Schema value, and `apply`, which folds AG-UI events into it
 - `src/Theme.ts` — the `Theme` Schema, `make`, `toCss`, `toTailwindCss`, and the starter themes
 - `styles/tailwind.css` — published as `fibre-ui/tailwind.css`: the roles as Tailwind
   colours. Adding a role means adding its line here; `test/tailwind.test.ts` fails until then

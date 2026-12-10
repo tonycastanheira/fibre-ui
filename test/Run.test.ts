@@ -1,0 +1,161 @@
+import { Effect, Stream } from "effect"
+import { AgUi, IdGenerator, Response } from "effect/ai"
+import type { AgUiSchema } from "effect/ai"
+import { Run } from "fibre-ui"
+import { describe, expect, it } from "vitest"
+
+// A model's response as `effect/ai` streams it, turned into AG-UI events by
+// `effect/ai`'s own converter, so the run is fed what a real server sends.
+const eventsOf = (parts: ReadonlyArray<Response.AnyPart>): Promise<ReadonlyArray<AgUiSchema.Event>> =>
+  Effect.runPromise(
+    Stream.fromIterable(parts).pipe(
+      AgUi.fromStreamParts,
+      AgUi.withRunLifecycle({ threadId: "thread-1", runId: "run-1" }),
+      Stream.provideService(IdGenerator.IdGenerator, IdGenerator.defaultIdGenerator),
+      Stream.runCollect
+    )
+  )
+
+const answer = [
+  Response.makePart("reasoning-start", { id: "r1" }),
+  Response.makePart("reasoning-delta", { id: "r1", delta: "They want the weather. " }),
+  Response.makePart("reasoning-delta", { id: "r1", delta: "I'll look it up." }),
+  Response.makePart("reasoning-end", { id: "r1" }),
+  Response.makePart("tool-params-start", { id: "call-1", name: "weather", providerExecuted: false }),
+  Response.makePart("tool-params-delta", { id: "call-1", delta: `{"city":` }),
+  Response.makePart("tool-params-delta", { id: "call-1", delta: `"Lisbon"}` }),
+  Response.makePart("tool-params-end", { id: "call-1" }),
+  Response.makePart("text-start", { id: "m1" }),
+  Response.makePart("text-delta", { id: "m1", delta: "It's 21°C " }),
+  Response.makePart("text-delta", { id: "m1", delta: "and sunny in Lisbon." }),
+  Response.makePart("text-end", { id: "m1" })
+]
+
+describe("Run", () => {
+  it("starts idle", () => {
+    expect(Run.initial).toEqual({ status: "idle", items: [], steps: [], interrupts: [] })
+  })
+
+  it("draws a whole response, from effect/ai's own events", async () => {
+    const run = Run.applyAll(await eventsOf(answer))
+    expect(run.status).toBe("done")
+    expect(run.steps).toEqual([])
+    expect(run.items).toEqual([
+      { _tag: "Reasoning", id: "r1", text: "They want the weather. I'll look it up.", streaming: false },
+      { _tag: "ToolCall", id: "call-1", name: "weather", args: `{"city":"Lisbon"}`, state: "running" },
+      { _tag: "Message", id: "m1", role: "assistant", text: "It's 21°C and sunny in Lisbon.", streaming: false }
+    ])
+  })
+
+  it("shows text as it streams, and the step under way", async () => {
+    const events = await eventsOf(answer)
+    // Up to and including the first piece of the answer's text.
+    const upTo = events.findIndex((event) => event.type === "TEXT_MESSAGE_CONTENT") + 1
+    const run = Run.applyAll(events.slice(0, upTo))
+    expect(run.status).toBe("working")
+    expect(run.steps).toEqual(["step-1"])
+    expect(run.items.at(-1)).toEqual({ _tag: "Message", id: "m1", role: "assistant", text: "It's 21°C ", streaming: true })
+    expect(run.items[1]).toMatchObject({ _tag: "ToolCall", state: "running" })
+  })
+
+  it("keeps the tool's arguments incomplete while the model writes them", async () => {
+    const events = await eventsOf(answer)
+    const upTo = events.findIndex((event) => event.type === "TOOL_CALL_ARGS") + 1
+    expect(Run.applyAll(events.slice(0, upTo)).items.at(-1)).toMatchObject({ state: "calling", args: `{"city":` })
+  })
+
+  it("marks a tool done with its result, or failed when effect/ai says it failed", async () => {
+    const events = await eventsOf([
+      Response.makePart("tool-call", { id: "a", name: "weather", params: { city: "Porto" }, providerExecuted: false }),
+      Response.makePart("tool-result", {
+        id: "a",
+        name: "weather",
+        result: "18°C",
+        encodedResult: "18°C",
+        isFailure: false,
+        providerExecuted: false,
+        preliminary: false
+      }),
+      Response.makePart("tool-call", { id: "b", name: "weather", params: { city: "Atlantis" }, providerExecuted: false }),
+      Response.makePart("tool-result", {
+        id: "b",
+        name: "weather",
+        result: "No such city",
+        encodedResult: "No such city",
+        isFailure: true,
+        providerExecuted: false,
+        preliminary: false
+      })
+    ])
+    const [a, b] = Run.applyAll(events).items
+    expect(a).toMatchObject({ args: `{"city":"Porto"}`, state: "done", result: "18°C" })
+    expect(b).toMatchObject({ state: "failed", result: "No such city" })
+  })
+
+  it("waits on an interrupt, marks the tool call it is about, and works again when the run resumes", () => {
+    const paused = Run.applyAll([
+      { type: "RUN_STARTED", threadId: "t", runId: "1" },
+      { type: "TOOL_CALL_START", toolCallId: "pay", toolCallName: "sendInvoice" },
+      { type: "TOOL_CALL_ARGS", toolCallId: "pay", delta: `{"amount":120}` },
+      { type: "TOOL_CALL_END", toolCallId: "pay" },
+      {
+        type: "RUN_FINISHED",
+        threadId: "t",
+        runId: "1",
+        outcome: {
+          type: "interrupt",
+          interrupts: [{ id: "i1", reason: "approval", message: "Send the invoice?", toolCallId: "pay" }]
+        }
+      }
+    ])
+    expect(paused.status).toBe("waiting")
+    expect(paused.interrupts).toEqual([{ id: "i1", reason: "approval", message: "Send the invoice?", toolCallId: "pay" }])
+    expect(paused.items[0]).toMatchObject({ state: "waiting" })
+
+    const resumed = Run.applyAll(
+      [
+        { type: "RUN_STARTED", threadId: "t", runId: "2" },
+        { type: "TOOL_CALL_RESULT", messageId: "x", toolCallId: "pay", content: "Sent" },
+        { type: "RUN_FINISHED", threadId: "t", runId: "2" }
+      ],
+      paused
+    )
+    expect(resumed.status).toBe("done")
+    expect(resumed.interrupts).toEqual([])
+    expect(resumed.items[0]).toMatchObject({ state: "done", result: "Sent" })
+  })
+
+  it("fails with the error, stops what was streaming, and fails a tool that never answered", () => {
+    const run = Run.applyAll([
+      { type: "RUN_STARTED", threadId: "t", runId: "1" },
+      { type: "TEXT_MESSAGE_START", messageId: "m", role: "assistant" },
+      { type: "TEXT_MESSAGE_CONTENT", messageId: "m", delta: "Let me" },
+      { type: "TOOL_CALL_START", toolCallId: "c", toolCallName: "search" },
+      { type: "RUN_ERROR", message: "The model reported an error.", code: "rate_limit" }
+    ])
+    expect(run.status).toBe("failed")
+    expect(run.error).toEqual({ message: "The model reported an error.", code: "rate_limit" })
+    expect(run.items).toMatchObject([{ streaming: false }, { state: "failed" }])
+  })
+
+  it("ends as cancelled when the run says so", () => {
+    const run = Run.applyAll([
+      { type: "RUN_STARTED", threadId: "t", runId: "1" },
+      { type: "RUN_FINISHED", threadId: "t", runId: "1", outcome: { type: "cancelled" } }
+    ])
+    expect(run.status).toBe("cancelled")
+  })
+
+  it("takes the chunk shorthand, adding to the last message when a chunk names none", () => {
+    const run = Run.applyAll([
+      { type: "TEXT_MESSAGE_CHUNK", messageId: "m", role: "assistant", delta: "Hel" },
+      { type: "TEXT_MESSAGE_CHUNK", delta: "lo" },
+      { type: "TOOL_CALL_CHUNK", toolCallId: "c", toolCallName: "search", delta: "{}" }
+    ])
+    expect(run.items).toMatchObject([{ _tag: "Message", text: "Hello" }, { _tag: "ToolCall", name: "search", args: "{}" }])
+  })
+
+  it("leaves events it doesn't draw from alone", () => {
+    expect(Run.apply(Run.initial, { type: "STATE_SNAPSHOT", snapshot: { anything: true } })).toBe(Run.initial)
+  })
+})

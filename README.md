@@ -83,6 +83,20 @@ Custom tokens need naming too. `Theme.toTailwindCss({ themes })` writes the
 `@theme` block for them, so `chart-1` gives `bg-chart-1`. Add its output to the
 same stylesheet.
 
+## An agent's run
+
+`Run` holds a run as one value: messages and reasoning as they stream, tool
+calls and their results, the step under way, and whether the run is working,
+waiting for you, done or failed. `Run.apply` folds each AG-UI event from
+`effect/ai` into it, so a component keeps a `Run` in its model:
+
+```ts
+import { Run } from "fibre-ui"
+
+// In `update`, for each event from the server:
+const next = Run.apply(model.run, event)
+```
+
 ## Components
 
 Fibre UI's components are added as source with the shadcn CLI, and build on

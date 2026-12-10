@@ -33,9 +33,13 @@ effectcn lacks, as a shadcn registry (`@fibre/<name>`).
 
 ## 3. Agent core
 
-- [ ] A headless `Run` model fed by `effect/ai`'s AG-UI events: messages, streamed text, tool calls, reasoning, the run's start and end
+- [x] A headless `Run` model fed by `effect/ai`'s AG-UI events: messages, streamed text, tool calls, reasoning, steps, interrupts, errors; a Schema, so it sits in a component's model
 - [ ] Approval of a tool call: `effect/ai`'s `Tool` has `needsApproval`, and AG-UI pauses a run with an interrupt
-- [ ] Tested with Effect UI's test host and a fake event stream
+- [x] Tested with events from `effect/ai`'s own `AgUi.fromStreamParts`, not hand-written ones
+- [ ] A message list that stays scrolled to the bottom while text streams, unless the reader scrolls up
+- [ ] Announcing new messages to a screen reader without reading every streamed word
+- [ ] Sub-agents: `SUBAGENT_*` events and `subagentRunId` are not drawn yet
+- [ ] `MESSAGES_SNAPSHOT`, to restore a conversation after a reconnect
 
 ## 4. Agent blocks
 
