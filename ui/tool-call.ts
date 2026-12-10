@@ -1,0 +1,90 @@
+import type { Html } from "effect/ui/html"
+import type { Run } from "fibre-ui"
+import { cn } from "#lib/cn"
+import { type AgentState, AgentStatus } from "#ui/agent-status"
+
+/** The words each tool call state shows. Pass your own to translate them. */
+export const toolCallLabels: Record<Run.ToolCallState, string> = {
+  calling: "Preparing",
+  running: "Running",
+  waiting: "Needs your approval",
+  done: "Done",
+  failed: "Failed",
+  denied: "Denied"
+}
+
+const states: Record<Run.ToolCallState, AgentState> = {
+  calling: "working",
+  running: "working",
+  waiting: "waiting",
+  done: "done",
+  failed: "failed",
+  denied: "failed"
+}
+
+/** Indents JSON for reading, and leaves anything else, such as half-streamed args, as it came. */
+export const formatJson = (text: string): string => {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2)
+  } catch {
+    return text
+  }
+}
+
+const show = (value: unknown): string =>
+  typeof value === "string" ? formatJson(value) : JSON.stringify(value, null, 2) ?? String(value)
+
+/**
+ * One tool call: its name and state, which open to show the arguments and the
+ * result. A native `<details>`, so it opens with the keyboard and a screen
+ * reader says whether it is open, with no state to keep.
+ *
+ * A run that ends without answering a tool the client runs leaves the call
+ * `running`; pass `label` to say what it is waiting for.
+ */
+export const ToolCall = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    readonly call: Run.ToolCall
+    /** The tool's name as people should read it. Defaults to the name the agent used. */
+    readonly title?: string | undefined
+    readonly label?: string | undefined
+    readonly labels?: Partial<Record<Run.ToolCallState, string>> | undefined
+    readonly argumentsLabel?: string | undefined
+    readonly resultLabel?: string | undefined
+    readonly open?: boolean | undefined
+    readonly class?: string | undefined
+  }
+) => {
+  const { call } = options
+  const label = options.label ?? { ...toolCallLabels, ...options.labels }[call.state]
+  const section = (heading: string, body: string) =>
+    h.div.class("grid gap-1").children(
+      h.div.class("text-xs font-medium text-muted-foreground").children(heading),
+      h.pre
+        .class("m-0 max-h-60 overflow-auto rounded-md bg-muted px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words")
+        .attr("tabindex", "0")
+        .attr("aria-label", heading)
+        .children(body)
+    )
+  return h.details
+    .class(cn("group/tool rounded-lg border bg-card text-[13px]", options.class))
+    .attrs({ "data-tool-call": call.id, "data-state": call.state, ...(options.open === true ? { open: "" } : {}) })
+    .children(
+      h.summary
+        .class(
+          "flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 select-none hover:bg-accent " +
+            "[&::-webkit-details-marker]:hidden " +
+            "after:ml-auto after:size-1.5 after:shrink-0 after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] " +
+            "after:border-muted-foreground after:transition-transform group-open/tool:after:rotate-45"
+        )
+        .children(
+          h.span.class("font-mono text-xs font-medium").children(options.title ?? call.name),
+          AgentStatus(h, { state: states[call.state], label, variant: "plain", class: "text-xs" })
+        ),
+      h.div.class("grid gap-3 border-t px-3 py-3").children(
+        section(options.argumentsLabel ?? "Arguments", call.args === "" ? "{}" : formatJson(call.args)),
+        call.result === undefined ? "" : section(options.resultLabel ?? "Result", show(call.result))
+      )
+    )
+}

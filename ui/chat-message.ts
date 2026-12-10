@@ -1,0 +1,60 @@
+import type { View } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Run } from "fibre-ui"
+import { cn } from "#lib/cn"
+import { CopyButton } from "#ui/copy-button"
+
+/**
+ * One message of the conversation. The person's sit on the right in a wash of
+ * the brand colour; the agent's run the width of the column. While a reply
+ * streams, a caret ends it and `aria-busy` is set; once it has finished, a
+ * copy button appears.
+ *
+ * It shows the text as it is, keeping line breaks. To render Markdown, pass the
+ * rendered view as `content`.
+ *
+ * `key` must be unique on the page: the copy button is mounted with it.
+ */
+export const ChatMessage = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    readonly key: string
+    readonly message: Run.Message
+    readonly content?: View.Content<Msg> | undefined
+    readonly copyLabel?: string | undefined
+    /** Who said it, for screen readers, such as "You said" and "Assistant said". */
+    readonly speakerLabel?: string | undefined
+    readonly class?: string | undefined
+  }
+) => {
+  const { message } = options
+  const mine = message.role === "user"
+  const speaker = options.speakerLabel ?? (mine ? "You said" : "Assistant said")
+  return h.div
+    .class(cn(
+      "group/message grid gap-1 text-[14px]",
+      mine ? "ml-auto w-fit max-w-[80%] justify-items-end" : "max-w-full",
+      options.class
+    ))
+    .attrs({ "data-message": message.id, "data-role": message.role, ...(message.streaming ? { "aria-busy": "true" } : {}) })
+    .children(
+      h.span.class("sr-only").children(`${speaker}:`),
+      h.div
+        .class(cn(
+          "leading-relaxed break-words whitespace-pre-wrap",
+          mine && "rounded-lg bg-brand-wash px-3 py-2",
+          message.streaming &&
+            "after:ml-0.5 after:inline-block after:h-[1.1em] after:w-[2px] after:translate-y-[0.15em] after:bg-current " +
+              "after:content-[''] motion-safe:after:animate-pulse"
+        ))
+        .children(options.content ?? message.text),
+      mine || message.streaming || message.text === ""
+        ? ""
+        : h.div.class("flex opacity-70 transition-opacity group-hover/message:opacity-100 focus-within:opacity-100").children(
+          CopyButton(h, {
+            key: `${options.key}-copy`,
+            props: { text: message.text, label: options.copyLabel ?? "Copy reply", variant: "ghost", size: "icon-sm" }
+          })
+        )
+    )
+}

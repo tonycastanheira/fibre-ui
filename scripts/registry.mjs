@@ -3,7 +3,7 @@
 // A component is a `ui/*.ts` file that `ui/.gitignore` doesn't list (those are
 // effectcn's). What it needs comes from its imports: `#ui/<name>` is another
 // Fibre UI component (`@fibre/<name>`) or one of effectcn's (`@effectcn/<name>`),
-// and `#lib/cn` is effectcn's `base`.
+// and `#lib/cn` is effectcn's `base`. Importing `fibre-ui` adds the npm package.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { items } from "./registry-items.mjs"
 
@@ -24,6 +24,8 @@ const itemOf = (name) => {
     type: "registry:ui",
     title: items[name].title,
     description: items[name].description,
+    // The agent blocks read `Run` from the package.
+    ...(content.includes('from "fibre-ui"') ? { dependencies: ["fibre-ui"] } : {}),
     registryDependencies: [...new Set(imports)].sort(),
     files: [{ path: `ui/${name}.ts`, type: "registry:ui", content }]
   }

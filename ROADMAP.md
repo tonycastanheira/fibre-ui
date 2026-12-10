@@ -34,7 +34,8 @@ effectcn lacks, as a shadcn registry (`@fibre/<name>`).
 ## 3. Agent core
 
 - [x] A headless `Run` model fed by `effect/ai`'s AG-UI events: messages, streamed text, tool calls, reasoning, steps, interrupts, errors; a Schema, so it sits in a component's model
-- [ ] Approval of a tool call: `effect/ai`'s `Tool` has `needsApproval`, and AG-UI pauses a run with an interrupt
+- [x] Approval of a tool call: `Run.answer` clears the interrupt, marks the call `running` or `denied`, and gives the AG-UI `resume` entry, whose payload matches `effect/ai`'s `tool-approval-response`
+- [ ] A server-side bridge: `AgUi.fromStreamParts` drops `effect/ai`'s approval requests, so a server still has to turn them into an interrupt
 - [x] Tested with events from `effect/ai`'s own `AgUi.fromStreamParts`, not hand-written ones
 - [x] `message-list`: on the kit's `VirtualList` (`followEnd`, `contentAlignment`, `scrollTo` End), with a jump back that keeps focus; checked in a browser
 - [x] `Run.announcement` and `chat-announcer`: a finished reply is said once, never word by word, and so is a run that waits, fails or stops
@@ -43,12 +44,16 @@ effectcn lacks, as a shadcn registry (`@fibre/<name>`).
 
 ## 4. Agent blocks
 
-- [ ] A streaming answer
-- [ ] A tool-call card
-- [ ] An approval request
-- [ ] Reasoning
-- [ ] A chat composer
-- [ ] An activity log
+All six checked in a browser on the dev page, with the keyboard, against a mock agent that thinks, searches and asks.
+
+- [x] `chat-message`: a caret and `aria-busy` while streaming, a copy button once done, the speaker named for screen readers; Markdown passed in as `content`
+- [x] `tool-call`: a native `<details>`, arguments and result pretty-printed
+- [x] `approval-request`: a labelled region with the question, the arguments, approve, deny and an optional reason
+- [x] `reasoning`: folded away, "Thinking" while it streams
+- [x] `chat-composer`: Enter sends, Shift+Enter breaks the line, IME-safe; send turns into stop while working
+- [x] `activity-log`: effectcn's `timeline`, built from a run by `activityOf`
+- [ ] Markdown rendering for replies, safely (no raw HTML from the model)
+- [ ] Tool results with their own views: a registry of renderers by tool name
 
 ## 5. Docs site
 

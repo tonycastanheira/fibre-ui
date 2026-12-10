@@ -186,6 +186,11 @@ describe("Run.announcement", () => {
     expect(Run.announcement({ before: ended, after: finished })).toBeUndefined()
   })
 
+  it("says a stopped run stopped, not the half-written reply", () => {
+    const stopped = Run.apply(started, { type: "RUN_FINISHED", threadId: "t", runId: "1", outcome: { type: "cancelled" } })
+    expect(Run.announcement({ before: started, after: stopped })).toBe("Stopped.")
+  })
+
   it("cuts a long reply", () => {
     const ended = Run.apply(started, { type: "TEXT_MESSAGE_END", messageId: "m" })
     expect(Run.announcement({ before: started, after: ended, maxLength: 5 })).toBe("It's…")
@@ -201,6 +206,46 @@ describe("Run.announcement", () => {
     expect(Run.announcement({ before: started, after: waiting })).toBe("It's sunny Approve the payment?")
     const failed = Run.apply(started, { type: "RUN_ERROR", message: "Rate limited" })
     expect(Run.announcement({ before: started, after: failed, labels: { failed: (why) => `Error: ${why}` } }))
-      .toBe("It's sunny Error: Rate limited")
+      .toBe("Error: Rate limited")
+  })
+})
+
+describe("Run.answer", () => {
+  const paused = Run.applyAll([
+    { type: "RUN_STARTED", threadId: "t", runId: "1" },
+    { type: "TOOL_CALL_START", toolCallId: "pay", toolCallName: "sendInvoice" },
+    { type: "TOOL_CALL_END", toolCallId: "pay" },
+    {
+      type: "RUN_FINISHED",
+      threadId: "t",
+      runId: "1",
+      outcome: { type: "interrupt", interrupts: [{ id: "i1", reason: "approval", toolCallId: "pay" }] }
+    }
+  ])
+
+  it("approves: the tool runs, and the resume entry carries effect/ai's answer", () => {
+    const { resume, run } = Run.answer(paused, { interruptId: "i1", approved: true })
+    expect(run.interrupts).toEqual([])
+    expect(run.items[0]).toMatchObject({ state: "running" })
+    expect(resume).toEqual({ interruptId: "i1", status: "resolved", payload: { approved: true } })
+  })
+
+  it("denies, with a reason, and keeps the call denied whatever the server answers", () => {
+    const { resume, run } = Run.answer(paused, { interruptId: "i1", approved: false, reason: "Wrong amount" })
+    expect(resume).toEqual({ interruptId: "i1", status: "resolved", payload: { approved: false, reason: "Wrong amount" } })
+    const after = Run.applyAll([
+      { type: "RUN_STARTED", threadId: "t", runId: "2" },
+      { type: "TOOL_CALL_RESULT", messageId: "x", toolCallId: "pay", content: "Not sent" },
+      { type: "RUN_ERROR", message: "later failure" }
+    ], run)
+    expect(after.items[0]).toMatchObject({ state: "denied", result: "Not sent" })
+  })
+
+  it("dismisses without an answer, and ignores an interrupt it doesn't have", () => {
+    expect(Run.answer(paused, { interruptId: "i1", approved: undefined }).resume).toEqual({
+      interruptId: "i1",
+      status: "cancelled"
+    })
+    expect(Run.answer(paused, { interruptId: "nope", approved: true })).toEqual({ run: paused, resume: undefined })
   })
 })

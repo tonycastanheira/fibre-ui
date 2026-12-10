@@ -5,6 +5,28 @@
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "activity-log",
+      "type": "registry:ui",
+      "title": "Activity Log",
+      "description": "What a run has done as a timeline of tool calls and steps, each with a state icon; activityOf builds it from a Run.",
+      "dependencies": [
+        "fibre-ui"
+      ],
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/timeline",
+        "@fibre/agent-status",
+        "@fibre/tool-call"
+      ],
+      "files": [
+        {
+          "path": "ui/activity-log.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "agent-status",
       "type": "registry:ui",
       "title": "Agent Status",
@@ -21,6 +43,28 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "approval-request",
+      "type": "registry:ui",
+      "title": "Approval Request",
+      "description": "A run paused for the person: the agent's question, the tool's arguments, and buttons to approve or deny, answered with Run.answer.",
+      "dependencies": [
+        "fibre-ui"
+      ],
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button",
+        "@fibre/agent-status",
+        "@fibre/tool-call"
+      ],
+      "files": [
+        {
+          "path": "ui/approval-request.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "chat-announcer",
       "type": "registry:ui",
       "title": "Chat Announcer",
@@ -29,6 +73,44 @@
       "files": [
         {
           "path": "ui/chat-announcer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "chat-composer",
+      "type": "registry:ui",
+      "title": "Chat Composer",
+      "description": "A growing field where Enter sends and Shift+Enter starts a line, with a send button that becomes stop while the agent works.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button",
+        "@effectcn/textarea"
+      ],
+      "files": [
+        {
+          "path": "ui/chat-composer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "chat-message",
+      "type": "registry:ui",
+      "title": "Chat Message",
+      "description": "One message: the person's in a brand wash, the agent's the width of the column, with a caret while it streams and a copy button once done.",
+      "dependencies": [
+        "fibre-ui"
+      ],
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/copy-button"
+      ],
+      "files": [
+        {
+          "path": "ui/chat-message.ts",
           "type": "registry:ui"
         }
       ]
@@ -80,6 +162,46 @@
       "files": [
         {
           "path": "ui/message-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "reasoning",
+      "type": "registry:ui",
+      "title": "Reasoning",
+      "description": "The agent's reasoning folded away: a line that says it is thinking or has thought, opening to the text.",
+      "dependencies": [
+        "fibre-ui"
+      ],
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/agent-status"
+      ],
+      "files": [
+        {
+          "path": "ui/reasoning.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "Tool Call",
+      "description": "One tool call as a native disclosure: its name and state, opening to the arguments and the result.",
+      "dependencies": [
+        "fibre-ui"
+      ],
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/agent-status"
+      ],
+      "files": [
+        {
+          "path": "ui/tool-call.ts",
           "type": "registry:ui"
         }
       ]

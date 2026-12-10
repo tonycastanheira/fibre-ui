@@ -125,6 +125,12 @@ bunx shadcn@latest add @fibre/code-block
 | `code-block` | Code with a title and a copy button |
 | `message-list` | A conversation that follows a streaming reply, stops when the reader scrolls up, and offers a jump back |
 | `chat-announcer` | Says a finished reply, and when a run waits, fails or stops, to a screen reader |
+| `chat-message` | One message, with a caret while it streams and a copy button once done |
+| `chat-composer` | Enter sends, Shift+Enter breaks the line; send becomes stop while the agent works |
+| `tool-call` | A tool call's name and state, opening to its arguments and result |
+| `approval-request` | A run paused for you: the question, the arguments, approve or deny |
+| `reasoning` | The agent's reasoning, folded away |
+| `activity-log` | What a run did, as a timeline |
 
 ## Works with effectcn
 

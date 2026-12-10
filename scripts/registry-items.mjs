@@ -22,5 +22,32 @@ export const items = {
   "copy-button": {
     title: "Copy Button",
     description: "A button that copies text to the clipboard, shows a tick and says so to a screen reader."
+  },
+  "approval-request": {
+    title: "Approval Request",
+    description:
+      "A run paused for the person: the agent's question, the tool's arguments, and buttons to approve or deny, answered with Run.answer."
+  },
+  "tool-call": {
+    title: "Tool Call",
+    description: "One tool call as a native disclosure: its name and state, opening to the arguments and the result."
+  },
+  "reasoning": {
+    title: "Reasoning",
+    description: "The agent's reasoning folded away: a line that says it is thinking or has thought, opening to the text."
+  },
+  "chat-message": {
+    title: "Chat Message",
+    description:
+      "One message: the person's in a brand wash, the agent's the width of the column, with a caret while it streams and a copy button once done."
+  },
+  "chat-composer": {
+    title: "Chat Composer",
+    description:
+      "A growing field where Enter sends and Shift+Enter starts a line, with a send button that becomes stop while the agent works."
+  },
+  "activity-log": {
+    title: "Activity Log",
+    description: "What a run has done as a timeline of tool calls and steps, each with a state icon; activityOf builds it from a Run."
   }
 }

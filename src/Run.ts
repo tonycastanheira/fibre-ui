@@ -70,11 +70,12 @@ export type Reasoning = typeof Reasoning.Type
  * - `running`: the arguments are complete; the tool hasn't answered
  * - `waiting`: paused for the person, such as for an approval
  * - `done`: the tool answered, in `result`
- * - `failed`: the run failed before the tool answered
+ * - `failed`: the tool failed, or the run failed before it answered
+ * - `denied`: the person said no to it
  *
  * @since 0.1.0
  */
-export const ToolCallState = Schema.Literals(["calling", "running", "waiting", "done", "failed"])
+export const ToolCallState = Schema.Literals(["calling", "running", "waiting", "done", "failed", "denied"])
 
 /**
  * @since 0.1.0
@@ -201,7 +202,7 @@ const settle = (run: Run, failedTools: boolean): Run => ({
   steps: [],
   items: run.items.map((item) =>
     item._tag === "ToolCall"
-      ? failedTools && item.state !== "done" ? { ...item, state: "failed" as const } : item
+      ? failedTools && item.state !== "done" && item.state !== "denied" ? { ...item, state: "failed" as const } : item
       : item.streaming ? { ...item, streaming: false } : item
   )
 })
@@ -313,7 +314,12 @@ export const apply = (run: Run, event: AgUiSchema.Event): Run => {
       return update<ToolCall>(run, {
         id: event.toolCallId,
         tag: "ToolCall",
-        change: (call) => ({ ...call, state: failedResult(event) ? "failed" : "done", result: textOf(event.content) })
+        // A tool the person denied stays denied, whatever the server answers for it.
+        change: (call) => ({
+          ...call,
+          state: call.state === "denied" ? "denied" : failedResult(event) ? "failed" : "done",
+          result: textOf(event.content)
+        })
       })
     default:
       return run
@@ -332,8 +338,9 @@ export const applyAll = (events: Iterable<AgUiSchema.Event>, from: Run = initial
  * The words that announce what changed between two runs, for a screen
  * reader, or `undefined` when nothing worth saying did. It says a reply once
  * it has finished streaming, never word by word, and says when the run starts
- * working, waits for the person, fails or is stopped. Show it in a polite
- * live region, such as `ChatAnnouncer`.
+ * working, waits for the person, fails or is stopped. A reply a failure or a
+ * stop cut off is not said: only that the run failed or stopped. Show it in a
+ * polite live region, such as `ChatAnnouncer`.
  *
  * Pass `labels` to translate the words; a reply longer than `maxLength`
  * characters (300 by default) is cut, since the list holds all of it.
@@ -353,7 +360,9 @@ export const announcement = (options: {
     before.items.flatMap((item) => (item._tag === "Message" && item.streaming ? [item.id] : []))
   )
   const known = new Set(before.items.flatMap((item) => (item._tag === "Message" ? [item.id] : [])))
-  const finished = after.items.flatMap((item) =>
+  // A run that stops or fails cuts its reply off: say that, not the half-written text.
+  const cutOff = after.status !== before.status && (after.status === "cancelled" || after.status === "failed")
+  const finished = cutOff ? [] : after.items.flatMap((item) =>
     item._tag === "Message" && item.role === "assistant" && !item.streaming &&
       (wasStreaming.has(item.id) || !known.has(item.id)) && item.text.trim() !== ""
       ? [item.text.trim()]
@@ -392,4 +401,59 @@ const defaultAnnouncementLabels: AnnouncementLabels = {
   waiting: "Waiting for you.",
   cancelled: "Stopped.",
   failed: (message) => (message === undefined ? "Failed." : `Failed: ${message}`)
+}
+
+/**
+ * The answer to an approval, as `effect/ai`'s own `tool-approval-response`
+ * holds it, so a server can pass it on: `approved`, and the person's `reason`
+ * if they gave one.
+ *
+ * @since 0.1.0
+ */
+export const ApprovalAnswer = Schema.Struct({
+  approved: Schema.Boolean,
+  reason: Schema.optionalKey(Schema.String)
+})
+
+/**
+ * @since 0.1.0
+ */
+export type ApprovalAnswer = typeof ApprovalAnswer.Type
+
+/**
+ * Answers one of the run's interrupts. It gives back the run, with the
+ * interrupt gone and its tool call `running` if approved or `denied` if not,
+ * and the `resume` entry to send in the next run's `RunAgentInput`, which
+ * continues from it.
+ *
+ * `approved: undefined` dismisses the interrupt without an answer: AG-UI's
+ * `cancelled`. An `interruptId` the run doesn't have changes nothing.
+ *
+ * @since 0.1.0
+ */
+export const answer = (
+  run: Run,
+  options: { readonly interruptId: string; readonly approved: boolean | undefined; readonly reason?: string | undefined }
+): { readonly run: Run; readonly resume: AgUiSchema.ResumeEntry | undefined } => {
+  const interrupt = run.interrupts.find((each) => each.id === options.interruptId)
+  if (interrupt === undefined) return { run, resume: undefined }
+  const state = options.approved === undefined ? undefined : options.approved ? "running" as const : "denied" as const
+  const next: Run = {
+    ...run,
+    interrupts: run.interrupts.filter((each) => each !== interrupt),
+    items: state === undefined || interrupt.toolCallId === undefined
+      ? run.items
+      : run.items.map((item) =>
+        item._tag === "ToolCall" && item.id === interrupt.toolCallId ? { ...item, state } : item
+      )
+  }
+  const payload: ApprovalAnswer | undefined = options.approved === undefined
+    ? undefined
+    : { approved: options.approved, ...(options.reason === undefined ? {} : { reason: options.reason }) }
+  return {
+    run: next,
+    resume: payload === undefined
+      ? { interruptId: interrupt.id, status: "cancelled" }
+      : { interruptId: interrupt.id, status: "resolved", payload }
+  }
 }
