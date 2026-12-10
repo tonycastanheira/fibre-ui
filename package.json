@@ -4,6 +4,12 @@
   "description": "The centre of your Effect UI design system: themes as Schemas, tokens as CSS variables, and components for agent interfaces",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tonycastanheira/fibre-ui.git"
+  },
+  "homepage": "https://github.com/tonycastanheira/fibre-ui#readme",
+  "bugs": "https://github.com/tonycastanheira/fibre-ui/issues",
   "keywords": [
     "effect",
     "effect-ui",
