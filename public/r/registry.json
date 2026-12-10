@@ -151,6 +151,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "inline-edit",
+      "type": "registry:ui",
+      "title": "Inline Edit",
+      "description": "Text that turns into a field when pressed: Enter or leaving saves, Escape cancels, with refs to keep focus in place.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/inline-edit.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "message-list",
       "type": "registry:ui",
       "title": "Message List",
@@ -182,6 +198,71 @@
       "files": [
         {
           "path": "ui/reasoning.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "shortcut-list",
+      "type": "registry:ui",
+      "title": "Shortcut List",
+      "description": "Keyboard shortcuts in titled groups: Mod shows as ⌘ on a Mac and Ctrl elsewhere, and screen readers hear key names.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/kbd"
+      ],
+      "files": [
+        {
+          "path": "ui/shortcut-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable List",
+      "description": "Rows to put in order on the kit's SortableList: drag, or press a handle and use the arrow keys, with a landing line and every move said to a screen reader.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/sortable-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "stat-card",
+      "type": "registry:ui",
+      "title": "Stat Card",
+      "description": "A number with its name and how it changed, with an arrow and words so the trend never rests on colour alone.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/stat-card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "A field that collects tags: Enter or a comma adds one, Backspace removes the last, and each tag has its own remove button.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/tag-input.ts",
           "type": "registry:ui"
         }
       ]

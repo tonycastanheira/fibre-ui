@@ -131,6 +131,11 @@ bunx shadcn@latest add @fibre/code-block
 | `approval-request` | A run paused for you: the question, the arguments, approve or deny |
 | `reasoning` | The agent's reasoning, folded away |
 | `activity-log` | What a run did, as a timeline |
+| `sortable-list` | Rows to put in order by dragging or with the keyboard, with a landing line |
+| `tag-input` | A field that collects tags |
+| `inline-edit` | Text that turns into a field when pressed |
+| `stat-card` | A number, its name and how it changed |
+| `shortcut-list` | Keyboard shortcuts in groups, ⌘ on a Mac and Ctrl elsewhere |
 
 ## Works with effectcn
 

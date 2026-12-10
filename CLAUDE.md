@@ -41,8 +41,9 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
 - `ui/` — Fibre UI's components (committed) beside effectcn's (ignored)
 - `public/r/` — the registry the shadcn CLI reads, written by `bun run registry:build`
 - `scripts/` — `effectcn.mjs` installs effectcn; `registry.mjs` and `registry-items.mjs` build the registry
-- `dev/` — the dev page, `bun run dev` on port 5200: a chat against a mock agent, to see components in a
-  real browser. `dev/app.css` names `ui/*.ts` with `@source`, since Tailwind skips git-ignored files
+- `dev/` — the dev pages, `bun run dev` on port 5200, to see components in a real browser: `/` is a chat
+  against a mock agent, `/components.html` the rest. A new file under `dev/` needs a dev server restart
+  before Tailwind sees its classes. `dev/app.css` names `ui/*.ts` with `@source`, since Tailwind skips git-ignored files
   (effectcn's). The shadcn CLI writes into it; `bun run effectcn` puts it back
 - `test/` — mirrors `src/`; `components.test.ts` mounts the components with Effect UI's test host
 

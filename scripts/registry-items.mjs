@@ -49,5 +49,26 @@ export const items = {
   "activity-log": {
     title: "Activity Log",
     description: "What a run has done as a timeline of tool calls and steps, each with a state icon; activityOf builds it from a Run."
+  },
+  "sortable-list": {
+    title: "Sortable List",
+    description:
+      "Rows to put in order on the kit's SortableList: drag, or press a handle and use the arrow keys, with a landing line and every move said to a screen reader."
+  },
+  "tag-input": {
+    title: "Tag Input",
+    description: "A field that collects tags: Enter or a comma adds one, Backspace removes the last, and each tag has its own remove button."
+  },
+  "inline-edit": {
+    title: "Inline Edit",
+    description: "Text that turns into a field when pressed: Enter or leaving saves, Escape cancels, with refs to keep focus in place."
+  },
+  "stat-card": {
+    title: "Stat Card",
+    description: "A number with its name and how it changed, with an arrow and words so the trend never rests on colour alone."
+  },
+  "shortcut-list": {
+    title: "Shortcut List",
+    description: "Keyboard shortcuts in titled groups: Mod shows as ⌘ on a Mac and Ctrl elsewhere, and screen readers hear key names."
   }
 }

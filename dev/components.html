@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fibre UI: components</title>
+    <script>
+      document.documentElement.classList.toggle("dark", new URLSearchParams(location.search).has("dark"))
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./components.ts"></script>
+  </body>
+</html>

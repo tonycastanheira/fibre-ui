@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "shortcut-list",
+  "type": "registry:ui",
+  "title": "Shortcut List",
+  "description": "Keyboard shortcuts in titled groups: Mod shows as ⌘ on a Mac and Ctrl elsewhere, and screen readers hear key names.",
+  "registryDependencies": [
+    "@effectcn/base",
+    "@effectcn/kbd"
+  ],
+  "files": [
+    {
+      "path": "ui/shortcut-list.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\nimport { KbdGroup } from \"#ui/kbd\"\n\n/** One shortcut: what it does and its keys, such as `[\"Mod\", \"K\"]`. */\nexport type Shortcut = { readonly action: string; readonly keys: ReadonlyArray<string> }\n\nconst isMac = (): boolean =>\n  typeof navigator !== \"undefined\" && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent)\n\nconst symbols = { Mod: { mac: \"⌘\", other: \"Ctrl\" }, Alt: { mac: \"⌥\", other: \"Alt\" }, Shift: { mac: \"⇧\", other: \"Shift\" } } as const\n\nconst spoken = { Mod: { mac: \"Command\", other: \"Control\" }, Alt: { mac: \"Option\", other: \"Alt\" }, Shift: { mac: \"Shift\", other: \"Shift\" } } as const\n\n/**\n * The keyboard shortcuts of a page or an app, in titled groups, as a\n * description list: each action and its keys. `Mod` shows as ⌘ on a Mac and\n * Ctrl elsewhere, and a screen reader hears the key names, not the symbols.\n */\nexport const ShortcutList = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly groups: ReadonlyArray<{ readonly title: string; readonly shortcuts: ReadonlyArray<Shortcut> }>\n    /** Defaults to the browser's platform. */\n    readonly mac?: boolean | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const platform = (options.mac ?? isMac()) ? \"mac\" : \"other\"\n  const show = (key: string) => key in symbols ? symbols[key as keyof typeof symbols][platform] : key\n  const say = (key: string) => key in spoken ? spoken[key as keyof typeof spoken][platform] : key\n  return h.div.class(cn(\"grid gap-5 text-[13px]\", options.class)).children(\n    ...options.groups.map((group) =>\n      h.section.class(\"grid gap-2\").children(\n        h.h3.class(\"m-0 text-xs font-medium tracking-wide text-muted-foreground uppercase\").children(group.title),\n        h.dl.class(\"m-0 grid gap-1.5\").children(\n          ...group.shortcuts.map((shortcut) =>\n            h.div.class(\"flex items-center justify-between gap-4\").children(\n              h.dt.children(shortcut.action),\n              h.dd.class(\"m-0\").children(\n                h.span.class(\"sr-only\").children(shortcut.keys.map(say).join(\" + \")),\n                KbdGroup(h, shortcut.keys.map(show)).attr(\"aria-hidden\", \"true\")\n              )\n            )\n          )\n        )\n      )\n    )\n  )\n}\n"
+    }
+  ]
+}
