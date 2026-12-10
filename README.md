@@ -83,6 +83,33 @@ Custom tokens need naming too. `Theme.toTailwindCss({ themes })` writes the
 `@theme` block for them, so `chart-1` gives `bg-chart-1`. Add its output to the
 same stylesheet.
 
+## Components
+
+Fibre UI's components are added as source with the shadcn CLI, and build on
+[effectcn](https://www.effectcn.com)'s. Name both registries in your
+`components.json`:
+
+```json
+{
+  "registries": {
+    "@effectcn": "https://www.effectcn.com/r/{name}.json",
+    "@fibre": "https://raw.githubusercontent.com/tonycastanheira/fibre-ui/main/public/r/{name}.json"
+  }
+}
+```
+
+Then add a component; what it needs from effectcn comes with it:
+
+```bash
+bunx shadcn@latest add @fibre/code-block
+```
+
+| Component | What it is |
+| --- | --- |
+| `agent-status` | Where an agent's run, a tool call or a step stands, as an icon and a word |
+| `copy-button` | Copies text, shows a tick, and says so to a screen reader |
+| `code-block` | Code with a title and a copy button |
+
 ## Works with effectcn
 
 The roles use the same names as [effectcn](https://www.effectcn.com)'s CSS

@@ -16,6 +16,15 @@ on top.
 - [x] Roles for an agent's state: `agentWorking`, `agentWaiting`, `agentDone` and `agentFailed`, each with a `…Wash`; readable as text on the background and on the wash
 - [x] Density (`spacing`, the unit Tailwind sizes everything from, with `Theme.density`) and motion (`durationFast`, `durationSlow`, `easing`)
 
+## 1b. Components
+
+Fibre UI leans on effectcn's 66 components for the basics and builds what
+effectcn lacks, as a shadcn registry (`@fibre/<name>`).
+
+- [x] The registry: `public/r/`, built from `ui/` by `bun run registry:build`, with each item's effectcn and Fibre UI dependencies worked out from its imports
+- [x] `agent-status`, `copy-button`, `code-block`
+- [ ] More of what effectcn lacks: command palette, sidebar, sortable list, typeahead, input group, stat card, chart, carousel, resizable panels, hover card, sheet, segmented control, tag input, tree view, inline editable text, keyboard shortcut list, avatar group, banner
+
 ## 2. Theme builder
 
 - [ ] A page to pick colours, radius, fonts and density, with every component updating as you go

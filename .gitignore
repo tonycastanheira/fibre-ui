@@ -4,3 +4,6 @@ dist
 .DS_Store
 dist-site
 coverage
+
+# effectcn's helper, installed by `bun run effectcn`
+lib/

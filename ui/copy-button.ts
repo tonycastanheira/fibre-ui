@@ -1,0 +1,94 @@
+import { Effect, Schema } from "effect"
+import { Command, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { buttonVariants, type ButtonSize, type ButtonVariant } from "#ui/button"
+import { cn } from "#lib/cn"
+
+const Message = UiSchema.TaggedEnum({
+  Clicked: {},
+  Copied: {},
+  FailedToCopy: {},
+  Reset: { at: Schema.Number }
+})
+
+// `writeText` runs as the Command starts, still inside the click, so the
+// browser sees the press that asked for it.
+const WriteText = Command.make("fibre/WriteText", { args: { text: Schema.String } }, ({ text }) =>
+  Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
+    Effect.match({ onSuccess: () => Message.Copied(), onFailure: () => Message.FailedToCopy() })
+  ))
+
+// Goes back to the copy icon after a while. `at` drops a reset that a later
+// press has made stale.
+const ResetLater = Command.make("fibre/ResetLater", { args: { at: Schema.Number } }, ({ at }) =>
+  Effect.sleep("2 seconds").pipe(Effect.as(Message.Reset({ at }))))
+
+const icon = <Msg>(h: Html.H<Msg>, d: string) =>
+  h.svg
+    .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
+    .children(
+      h.path.attrs({
+        d,
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "1.6",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      })
+    )
+
+const copyIcon = "M5.5 5.5V3.5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M3.5 5.5h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"
+const doneIcon = "M3.5 8.5l3 3 6-7"
+
+/**
+ * A button that copies `text` to the clipboard, then shows a tick and says
+ * "Copied" for two seconds. `label` names what it copies, such as "Copy the
+ * command". It says "Couldn't copy" if the browser refuses.
+ *
+ * Mount it with a `key`: `CopyButton(h, { key: "install", props: { text, label: "Copy" } })`.
+ */
+export const CopyButton = Html.component({
+  name: "CopyButton",
+  props: Schema.Struct({
+    text: Schema.String,
+    label: Schema.String,
+    copiedLabel: Schema.optionalKey(Schema.String),
+    failedLabel: Schema.optionalKey(Schema.String),
+    showLabel: Schema.optionalKey(Schema.Boolean),
+    variant: Schema.optionalKey(Schema.Literals(["default", "secondary", "outline", "ghost"])),
+    size: Schema.optionalKey(Schema.Literals(["default", "sm", "icon", "icon-sm"])),
+    class: Schema.optionalKey(Schema.String)
+  }),
+  model: Schema.Struct({ result: Schema.Literals(["idle", "copied", "failed"]), presses: Schema.Number }),
+  message: Message
+}).make({
+  init: () => ({ result: "idle" as const, presses: 0 }),
+  update: {
+    Clicked: ($) => $.set({ ...$.model, presses: $.model.presses + 1 }).run(WriteText.make({ text: $.props.text })),
+    Copied: ($) => $.set({ ...$.model, result: "copied" }).run(ResetLater.make({ at: $.model.presses })),
+    FailedToCopy: ($) => $.set({ ...$.model, result: "failed" }).run(ResetLater.make({ at: $.model.presses })),
+    Reset: ($, { at }) => (at === $.model.presses ? { ...$.model, result: "idle" as const } : $.model)
+  },
+  view: (h, model) => {
+    const said = model.result === "copied"
+      ? h.props.copiedLabel ?? "Copied"
+      : model.result === "failed"
+      ? h.props.failedLabel ?? "Couldn't copy"
+      : ""
+    const showLabel = h.props.showLabel === true
+    return h.button
+      .class(buttonVariants({
+        variant: (h.props.variant ?? "ghost") satisfies ButtonVariant,
+        size: (h.props.size ?? (showLabel ? "sm" : "icon-sm")) satisfies ButtonSize,
+        class: cn(model.result === "copied" && "text-agent-done", h.props.class)
+      }))
+      .attrs({ type: "button", "aria-label": h.props.label, "data-result": model.result })
+      .on("click", Message.Clicked())
+      .children(
+        icon(h, model.result === "copied" ? doneIcon : copyIcon),
+        showLabel ? h.span.children(said === "" ? h.props.label : said) : "",
+        // Said out loud once, without moving focus.
+        h.span.class("sr-only").attr("role", "status").children(said)
+      )
+  }
+})

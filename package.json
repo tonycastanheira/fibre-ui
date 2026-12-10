@@ -40,7 +40,9 @@
     "test:coverage": "vitest run --coverage",
     "validate": "bun run typecheck && bun run test",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
-    "prepublishOnly": "bun run validate && bun run build"
+    "prepublishOnly": "bun run validate && bun run build",
+    "effectcn": "bun scripts/effectcn.mjs",
+    "registry:build": "bun scripts/registry.mjs"
   },
   "peerDependencies": {
     "effect": "~4.2.1",
@@ -55,8 +57,13 @@
     "@types/node": "24",
     "@vitest/coverage-v8": "5.1.2",
     "effect": "4.2.1",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
+  },
+  "imports": {
+    "#ui/*": "./ui/*.ts",
+    "#lib/*": "./lib/*.ts"
   }
 }

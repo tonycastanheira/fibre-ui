@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "fibre",
+  "homepage": "https://github.com/tonycastanheira/fibre-ui",
+  "items": [
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "agent-status",
+      "type": "registry:ui",
+      "title": "Agent Status",
+      "description": "Where an agent's run, a tool call or a step stands: working, waiting for you, done or failed, as an icon and a word in the theme's agent colours.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/agent-status.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "A block of code with a title and a copy button, scrolling sideways or wrapping.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/copy-button"
+      ],
+      "files": [
+        {
+          "path": "ui/code-block.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "A button that copies text to the clipboard, shows a tick and says so to a screen reader.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button"
+      ],
+      "files": [
+        {
+          "path": "ui/copy-button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

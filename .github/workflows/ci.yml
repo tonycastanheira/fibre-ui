@@ -17,6 +17,11 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
+      # effectcn's components, which Fibre UI's build on. They come from
+      # effectcn's registry and are never committed here.
+      - run: bun run effectcn
+      # The registry files must match the components' source.
+      - run: bun run registry:build && git diff --exit-code public
       # The type checker, then the tests.
       - run: bun run validate
       # What npm would publish.

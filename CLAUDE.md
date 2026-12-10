@@ -19,16 +19,35 @@ is done and planned.
 4. **Small steps.** One piece at a time, each with tests, each explained.
 5. **Work is not done until `bun run validate` passes.**
 
+## Components
+
+Fibre UI leans on effectcn for the basics and builds what effectcn lacks.
+effectcn has **no licence file**, so its code is never copied or committed
+here: `bun run effectcn` installs it into `ui/` and `lib/` with the shadcn CLI,
+and `ui/.gitignore` (written by that script) keeps it out of the repo. Our own
+components sit beside it in `ui/`, import effectcn's as `#ui/<name>`, and must
+not share a name with one of effectcn's (the script refuses).
+
+Adding a component: write `ui/<name>.ts`, add its title and description to
+`scripts/registry-items.mjs`, run `bun run registry:build`, and test it in
+`test/`. `test/registry.test.ts` fails until the registry matches the source.
+
 ## Layout
 
 - `src/Theme.ts` — the `Theme` Schema, `make`, `toCss`, `toTailwindCss`, and the starter themes
 - `styles/tailwind.css` — published as `fibre-ui/tailwind.css`: the roles as Tailwind
   colours. Adding a role means adding its line here; `test/tailwind.test.ts` fails until then
-- `test/` — mirrors `src/`
+- `ui/` — Fibre UI's components (committed) beside effectcn's (ignored)
+- `public/r/` — the registry the shadcn CLI reads, written by `bun run registry:build`
+- `scripts/` — `effectcn.mjs` installs effectcn; `registry.mjs` and `registry-items.mjs` build the registry
+- `dev/app.css` — the stylesheet the shadcn CLI writes into; the script puts it back each time
+- `test/` — mirrors `src/`; `components.test.ts` mounts the components with Effect UI's test host
 
 ## Commands
 
 ```bash
+bun run effectcn   # install effectcn's components (needed once, and in CI)
+bun run registry:build
 bun run validate   # typecheck, then tests
 bun run test:watch
 bun run build      # what npm publishes, into dist/
