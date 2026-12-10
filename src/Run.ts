@@ -327,3 +327,69 @@ export const apply = (run: Run, event: AgUiSchema.Event): Run => {
  */
 export const applyAll = (events: Iterable<AgUiSchema.Event>, from: Run = initial): Run =>
   [...events].reduce(apply, from)
+
+/**
+ * The words that announce what changed between two runs, for a screen
+ * reader, or `undefined` when nothing worth saying did. It says a reply once
+ * it has finished streaming, never word by word, and says when the run starts
+ * working, waits for the person, fails or is stopped. Show it in a polite
+ * live region, such as `ChatAnnouncer`.
+ *
+ * Pass `labels` to translate the words; a reply longer than `maxLength`
+ * characters (300 by default) is cut, since the list holds all of it.
+ *
+ * @since 0.1.0
+ */
+export const announcement = (options: {
+  readonly before: Run
+  readonly after: Run
+  readonly maxLength?: number | undefined
+  readonly labels?: Partial<AnnouncementLabels> | undefined
+}): string | undefined => {
+  const labels = { ...defaultAnnouncementLabels, ...options.labels }
+  const maxLength = options.maxLength ?? 300
+  const { after, before } = options
+  const wasStreaming = new Set(
+    before.items.flatMap((item) => (item._tag === "Message" && item.streaming ? [item.id] : []))
+  )
+  const known = new Set(before.items.flatMap((item) => (item._tag === "Message" ? [item.id] : [])))
+  const finished = after.items.flatMap((item) =>
+    item._tag === "Message" && item.role === "assistant" && !item.streaming &&
+      (wasStreaming.has(item.id) || !known.has(item.id)) && item.text.trim() !== ""
+      ? [item.text.trim()]
+      : []
+  )
+  const replies = finished.map((text) => text.length > maxLength ? text.slice(0, maxLength).trimEnd() + "…" : text)
+  const status = before.status === after.status
+    ? undefined
+    : after.status === "working"
+    ? labels.working
+    : after.status === "waiting"
+    ? after.interrupts[0]?.message ?? labels.waiting
+    : after.status === "failed"
+    ? labels.failed(after.error?.message)
+    : after.status === "cancelled"
+    ? labels.cancelled
+    : undefined
+  const parts = [...replies, ...(status === undefined ? [] : [status])]
+  return parts.length === 0 ? undefined : parts.join(" ")
+}
+
+/**
+ * The words `announcement` uses.
+ *
+ * @since 0.1.0
+ */
+export type AnnouncementLabels = {
+  readonly working: string
+  readonly waiting: string
+  readonly cancelled: string
+  readonly failed: (message: string | undefined) => string
+}
+
+const defaultAnnouncementLabels: AnnouncementLabels = {
+  working: "Working.",
+  waiting: "Waiting for you.",
+  cancelled: "Stopped.",
+  failed: (message) => (message === undefined ? "Failed." : `Failed: ${message}`)
+}

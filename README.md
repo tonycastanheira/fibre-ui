@@ -123,6 +123,8 @@ bunx shadcn@latest add @fibre/code-block
 | `agent-status` | Where an agent's run, a tool call or a step stands, as an icon and a word |
 | `copy-button` | Copies text, shows a tick, and says so to a screen reader |
 | `code-block` | Code with a title and a copy button |
+| `message-list` | A conversation that follows a streaming reply, stops when the reader scrolls up, and offers a jump back |
+| `chat-announcer` | Says a finished reply, and when a run waits, fails or stops, to a screen reader |
 
 ## Works with effectcn
 

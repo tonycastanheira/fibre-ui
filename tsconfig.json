@@ -12,9 +12,10 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "skipLibCheck": true,
+    "types": ["vite/client"],
     "paths": {
       "fibre-ui": ["./src/index.ts"]
     }
   },
-  "include": ["src", "ui", "lib", "test", "vitest.config.ts"]
+  "include": ["src", "ui", "lib", "test", "dev", "vitest.config.ts"]
 }

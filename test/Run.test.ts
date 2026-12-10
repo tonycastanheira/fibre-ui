@@ -159,3 +159,48 @@ describe("Run", () => {
     expect(Run.apply(Run.initial, { type: "STATE_SNAPSHOT", snapshot: { anything: true } })).toBe(Run.initial)
   })
 })
+
+describe("Run.announcement", () => {
+  const started = Run.applyAll([
+    { type: "RUN_STARTED", threadId: "t", runId: "1" },
+    { type: "TEXT_MESSAGE_START", messageId: "m", role: "assistant" },
+    { type: "TEXT_MESSAGE_CONTENT", messageId: "m", delta: "It's sunny" }
+  ])
+
+  it("says the run is working when it starts", () => {
+    expect(Run.announcement({ before: Run.initial, after: started })).toBe("Working.")
+  })
+
+  it("says nothing while a reply streams", () => {
+    const more = Run.apply(started, { type: "TEXT_MESSAGE_CONTENT", messageId: "m", delta: " in Lisbon." })
+    expect(Run.announcement({ before: started, after: more })).toBeUndefined()
+  })
+
+  it("says a reply once, when it has finished", () => {
+    const ended = Run.applyAll([
+      { type: "TEXT_MESSAGE_CONTENT", messageId: "m", delta: " in Lisbon." },
+      { type: "TEXT_MESSAGE_END", messageId: "m" }
+    ], started)
+    expect(Run.announcement({ before: started, after: ended })).toBe("It's sunny in Lisbon.")
+    const finished = Run.apply(ended, { type: "RUN_FINISHED", threadId: "t", runId: "1" })
+    expect(Run.announcement({ before: ended, after: finished })).toBeUndefined()
+  })
+
+  it("cuts a long reply", () => {
+    const ended = Run.apply(started, { type: "TEXT_MESSAGE_END", messageId: "m" })
+    expect(Run.announcement({ before: started, after: ended, maxLength: 5 })).toBe("It's…")
+  })
+
+  it("says what the run waits for, or that it failed and why", () => {
+    const waiting = Run.apply(started, {
+      type: "RUN_FINISHED",
+      threadId: "t",
+      runId: "1",
+      outcome: { type: "interrupt", interrupts: [{ id: "i", reason: "approval", message: "Approve the payment?" }] }
+    })
+    expect(Run.announcement({ before: started, after: waiting })).toBe("It's sunny Approve the payment?")
+    const failed = Run.apply(started, { type: "RUN_ERROR", message: "Rate limited" })
+    expect(Run.announcement({ before: started, after: failed, labels: { failed: (why) => `Error: ${why}` } }))
+      .toBe("It's sunny Error: Rate limited")
+  })
+})

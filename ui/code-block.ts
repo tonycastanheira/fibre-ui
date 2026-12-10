@@ -25,7 +25,7 @@ export const CodeBlock = <Msg>(
     readonly language?: string | undefined
     readonly copyLabel?: string | undefined
     readonly wrap?: boolean | undefined
-    readonly highlighted?: View.Node<Msg> | undefined
+    readonly highlighted?: View.Content<Msg> | undefined
     readonly class?: string | undefined
   }
 ) => {

@@ -21,6 +21,20 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "chat-announcer",
+      "type": "registry:ui",
+      "title": "Chat Announcer",
+      "description": "A polite live region for a chat: it says a reply once it has finished streaming, and when a run waits, fails or stops.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/chat-announcer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
@@ -49,6 +63,23 @@
       "files": [
         {
           "path": "ui/copy-button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "message-list",
+      "type": "registry:ui",
+      "title": "Message List",
+      "description": "A conversation's messages on the kit's VirtualList: it follows a streaming reply while the reader is at the bottom, stops when they scroll up, and offers a jump back.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button"
+      ],
+      "files": [
+        {
+          "path": "ui/message-list.ts",
           "type": "registry:ui"
         }
       ]
