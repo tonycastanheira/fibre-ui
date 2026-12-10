@@ -5,3 +5,8 @@
 /* effectcn's files are git-ignored, which Tailwind skips unless named. */
 @source "../ui/*.ts";
 @source "./";
+
+/* Anchor jumps land below the sticky header. */
+[id] {
+  scroll-margin-top: 4.5rem;
+}

@@ -1,12 +1,11 @@
-// The dev page: a chat against a mock agent, to see the components in a real
-// browser. The agent replays AG-UI events, a word at a time, through `Run`:
-// it thinks, searches, then asks before it sends an email.
-import "./app.css"
-import { Effect, Layer, Schema } from "effect"
+// The live chat on the home page, against a mock agent that needs no API
+// key. The agent replays AG-UI events, a word at a time, through `Run`: it
+// thinks, searches, then asks before it sends an email.
+import { Effect, Schema } from "effect"
 import type { AgUiSchema } from "effect/ai"
 import { Command, UiSchema } from "effect/ui"
-import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
-import { Run, Theme } from "fibre-ui"
+import { Html, HtmlCommand } from "effect/ui/html"
+import { Run } from "fibre-ui"
 import { ActivityLog, activityOf } from "#ui/activity-log"
 import { AgentStatus } from "#ui/agent-status"
 import { ApprovalRequest } from "#ui/approval-request"
@@ -16,10 +15,6 @@ import { ChatMessage } from "#ui/chat-message"
 import { MessageList, messageListRef } from "#ui/message-list"
 import { Reasoning } from "#ui/reasoning"
 import { ToolCall } from "#ui/tool-call"
-
-const style = document.createElement("style")
-style.textContent = Theme.toCss({ theme: Theme.fibre, isDefault: true })
-document.head.append(style)
 
 type Event = AgUiSchema.Event
 
@@ -101,10 +96,10 @@ const Msg = UiSchema.TaggedEnum({
 })
 
 // Waits a little, then hands the next event to `update`.
-const Next = Command.make("dev/Next", { args: { epoch: Schema.Number, index: Schema.Number } }, ({ epoch, index }) =>
+const Next = Command.make("site/Next", { args: { epoch: Schema.Number, index: Schema.Number } }, ({ epoch, index }) =>
   Effect.sleep("25 millis").pipe(Effect.as(Msg.Streamed({ epoch, index }))))
 
-const Chat = Html.component({
+export const Chat = Html.component({
   name: "Chat",
   model: Schema.Struct({
     run: Run.Run,
@@ -120,7 +115,7 @@ const Chat = Html.component({
   }),
   message: Msg
 }).make({
-  init: () => ({ run: Run.initial, draft: "", reason: "", turn: 0, epoch: 0, script: [], atEnd: true, jump: 0 }),
+  init: () => ({ run: Run.initial, draft: "Summarise the scrolling docs and email the team", reason: "", turn: 0, epoch: 0, script: [], atEnd: true, jump: 0 }),
   update: {
     Typed: ($, { value }) => ({ ...$.model, draft: value }),
     Reasoned: ($, { value }) => ({ ...$.model, reason: value }),
@@ -178,10 +173,10 @@ const Chat = Html.component({
     const header = run.status === "idle" || run.status === "cancelled"
       ? ""
       : AgentStatus(h, { state: run.status === "working" ? "working" : run.status === "waiting" ? "waiting" : run.status === "done" ? "done" : "failed" })
-    return h.div.class("mx-auto grid h-dvh max-w-5xl grid-cols-[1fr_16rem] gap-4 p-4 font-sans").children(
+    return h.div.class("grid h-[36rem] gap-4 md:grid-cols-[1fr_13rem]").children(
       h.main.class("flex min-h-0 flex-col gap-3").children(
         h.header.class("flex items-center justify-between").children(
-          h.h1.class("text-lg font-semibold").children("Fibre UI dev page"),
+          h.h2.class("m-0 text-sm font-semibold").children("Assistant (a mock agent, no API key)"),
           header
         ),
         MessageList(h, {
@@ -218,7 +213,7 @@ const Chat = Html.component({
           onStop: Msg.Stopped()
         })
       ),
-      h.aside.class("grid content-start gap-3 pt-10").children(
+      h.aside.class("hidden content-start gap-3 pt-9 md:grid").children(
         h.h2.class("text-sm font-semibold").children("Activity"),
         ActivityLog(h, { label: "Activity", activities: activityOf(run) })
       ),
@@ -227,4 +222,3 @@ const Chat = Html.component({
   }
 })
 
-Effect.runFork(Layer.launch(BrowserHost.mount(Chat, {}, document.getElementById("app")!)))

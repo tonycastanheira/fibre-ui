@@ -1,7 +1,7 @@
 {
   "style": "base-nova",
   "tailwind": {
-    "css": "dev/app.css",
+    "css": "site/app.css",
     "baseColor": "neutral"
   },
   "aliases": {

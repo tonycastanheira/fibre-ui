@@ -43,7 +43,8 @@
     "prepublishOnly": "bun run validate && bun run build",
     "effectcn": "bun scripts/effectcn.mjs",
     "registry:build": "bun scripts/registry.mjs",
-    "dev": "vite dev dev --port 5200 --strictPort"
+    "dev": "vite dev site --port 5200 --strictPort",
+    "site:build": "vite build site"
   },
   "peerDependencies": {
     "effect": "~4.2.1",

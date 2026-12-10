@@ -4,7 +4,11 @@ The centre of your [Effect UI](https://effect.website) design system.
 
 Fibre UI is where a design system for Effect UI starts: a theme as a Schema,
 written out as CSS variables, that your own tokens and components grow from.
-Next it will hold components for agent interfaces, built on `effect/ai`.
+It also holds components for agent interfaces, built on `effect/ai`, and
+others effectcn doesn't have.
+
+See them all live on the [showcase site](https://tonycastanheira.github.io/fibre-ui/),
+or run it yourself with `bun run dev` (port 5200).
 
 It is a community project, not part of Effect. It is early: nothing is
 published yet.

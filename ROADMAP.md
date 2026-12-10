@@ -62,7 +62,9 @@ All six checked in a browser on the dev page, with the keyboard, against a mock 
 
 ## 5. Docs site
 
-- [ ] Docs, with live examples against a mock agent that needs no API key
+- [x] Showcase site (`site/`, GitHub Pages): a home page with a live agent against a mock that needs no API key, a theme and dark-mode switch, and a gallery of every component with its install command
+- [ ] A page per component: its props, keyboard and accessibility notes, and the source to copy
+- [ ] A theme builder: pick the colours, check contrast live, copy the CSS
 - [ ] One example against a real model through `effect/ai`'s `AgUiServer`
 
 ## 6. First release

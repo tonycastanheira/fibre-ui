@@ -17,5 +17,5 @@
       "fibre-ui": ["./src/index.ts"]
     }
   },
-  "include": ["src", "ui", "lib", "test", "dev", "vitest.config.ts"]
+  "include": ["src", "ui", "lib", "test", "site", "vitest.config.ts"]
 }
