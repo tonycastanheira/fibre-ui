@@ -10,8 +10,9 @@ import { CopyButton } from "#ui/copy-button"
  * streams, a caret ends it and `aria-busy` is set; once it has finished, a
  * copy button appears.
  *
- * It shows the text as it is, keeping line breaks. To render Markdown, pass the
- * rendered view as `content`.
+ * It shows the text as it is, keeping line breaks. To render Markdown, pass
+ * `Markdown(h, { key, source: message.text })` as `content`. Pass `actions`
+ * to replace the copy button, such as with `MessageActions`.
  *
  * `key` must be unique on the page: the copy button is mounted with it.
  */
@@ -22,6 +23,8 @@ export const ChatMessage = <Msg>(
     readonly message: Run.Message
     readonly content?: View.Content<Msg> | undefined
     readonly copyLabel?: string | undefined
+    /** Shown under a finished reply in place of the copy button. */
+    readonly actions?: View.Content<Msg> | undefined
     /** Who said it, for screen readers, such as "You said" and "Assistant said". */
     readonly speakerLabel?: string | undefined
     readonly class?: string | undefined
@@ -41,7 +44,8 @@ export const ChatMessage = <Msg>(
       h.span.class("sr-only").children(`${speaker}:`),
       h.div
         .class(cn(
-          "leading-relaxed break-words whitespace-pre-wrap",
+          "leading-relaxed break-words",
+          options.content === undefined && "whitespace-pre-wrap",
           mine && "rounded-lg bg-brand-wash px-3 py-2",
           message.streaming &&
             "after:ml-0.5 after:inline-block after:h-[1.1em] after:w-[2px] after:translate-y-[0.15em] after:bg-current " +
@@ -50,6 +54,8 @@ export const ChatMessage = <Msg>(
         .children(options.content ?? message.text),
       mine || message.streaming || message.text === ""
         ? ""
+        : options.actions !== undefined
+        ? options.actions
         : h.div.class("flex opacity-70 transition-opacity group-hover/message:opacity-100 focus-within:opacity-100").children(
           CopyButton(h, {
             key: `${options.key}-copy`,

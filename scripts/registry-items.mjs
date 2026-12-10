@@ -1,5 +1,41 @@
 // The title and description of each Fibre UI component in the registry.
 export const items = {
+  "markdown": {
+    title: "Markdown",
+    description:
+      "A model's Markdown reply, rendered with Effect UI's parser: no raw HTML, safe links only, code blocks with a copy button, images as links, and [n] citations of its sources."
+  },
+  "sources": {
+    title: "Sources",
+    description:
+      "The sources an answer used, folded under a count as numbered cards, and Citation, the numbered marker in the text that links to one."
+  },
+  "suggestions": {
+    title: "Suggestions",
+    description: "Prompts to start from or follow a reply with, as a row of buttons that hand their prompt to the app."
+  },
+  "message-actions": {
+    title: "Message Actions",
+    description: "Copy, ask again, and thumbs up or down for a finished reply: icon buttons with names, the thumbs as toggles."
+  },
+  "shimmer": {
+    title: "Shimmer",
+    description: "Text with a light passing over it, such as Thinking… before a reply's first word. Plain muted text with reduced motion."
+  },
+  "plan": {
+    title: "Plan",
+    description:
+      "An agent's plan as a checklist that fills in as it works: each task's state as an icon and in words, and a count of what's done."
+  },
+  "run-notice": {
+    title: "Run Notice",
+    description: "A row in the conversation for a run that failed or stopped, with a retry button for an error, and noticeOf(run) to pick it."
+  },
+  "attachments": {
+    title: "Attachments",
+    description:
+      "Files attached to a message, as chips with a kind icon, size, upload bar and remove button; the composer gains an attach button and file paste."
+  },
   "agent-status": {
     title: "Agent Status",
     description:

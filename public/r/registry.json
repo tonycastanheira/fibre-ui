@@ -65,6 +65,23 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "attachments",
+      "type": "registry:ui",
+      "title": "Attachments",
+      "description": "Files attached to a message, as chips with a kind icon, size, upload bar and remove button; the composer gains an attach button and file paste.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button"
+      ],
+      "files": [
+        {
+          "path": "ui/attachments.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
@@ -217,6 +234,42 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "markdown",
+      "type": "registry:ui",
+      "title": "Markdown",
+      "description": "A model's Markdown reply, rendered with Effect UI's parser: no raw HTML, safe links only, code blocks with a copy button, images as links, and [n] citations of its sources.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/code-block",
+        "@fibre/sources"
+      ],
+      "files": [
+        {
+          "path": "ui/markdown.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "Message Actions",
+      "description": "Copy, ask again, and thumbs up or down for a finished reply: icon buttons with names, the thumbs as toggles.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button",
+        "@fibre/copy-button"
+      ],
+      "files": [
+        {
+          "path": "ui/message-actions.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "message-list",
       "type": "registry:ui",
       "title": "Message List",
@@ -228,6 +281,23 @@
       "files": [
         {
           "path": "ui/message-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "plan",
+      "type": "registry:ui",
+      "title": "Plan",
+      "description": "An agent's plan as a checklist that fills in as it works: each task's state as an icon and in words, and a count of what's done.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/agent-status"
+      ],
+      "files": [
+        {
+          "path": "ui/plan.ts",
           "type": "registry:ui"
         }
       ]
@@ -264,6 +334,42 @@
       "files": [
         {
           "path": "ui/resizable-panels.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "run-notice",
+      "type": "registry:ui",
+      "title": "Run Notice",
+      "description": "A row in the conversation for a run that failed or stopped, with a retry button for an error, and noticeOf(run) to pick it.",
+      "dependencies": [
+        "fibre-ui"
+      ],
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button"
+      ],
+      "files": [
+        {
+          "path": "ui/run-notice.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "shimmer",
+      "type": "registry:ui",
+      "title": "Shimmer",
+      "description": "Text with a light passing over it, such as Thinking… before a reply's first word. Plain muted text with reduced motion.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/shimmer.ts",
           "type": "registry:ui"
         }
       ]
@@ -319,6 +425,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "sources",
+      "type": "registry:ui",
+      "title": "Sources",
+      "description": "The sources an answer used, folded under a count as numbered cards, and Citation, the numbered marker in the text that links to one.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/sources.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "stat-card",
       "type": "registry:ui",
       "title": "Stat Card",
@@ -329,6 +451,22 @@
       "files": [
         {
           "path": "ui/stat-card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "suggestions",
+      "type": "registry:ui",
+      "title": "Suggestions",
+      "description": "Prompts to start from or follow a reply with, as a row of buttons that hand their prompt to the app.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/suggestions.ts",
           "type": "registry:ui"
         }
       ]

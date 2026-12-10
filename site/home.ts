@@ -62,7 +62,7 @@ const Home = Html.component({
           ),
           h.p.class("m-0 max-w-2xl text-base leading-relaxed text-muted-foreground").children(
             "Themes you own, checked by Schema and tested for contrast. Agent blocks that read the AG-UI events " +
-              "effect/ai streams. And 22 components that install as source with the shadcn CLI, on top of effectcn's 66."
+              "effect/ai streams. And 30 components that install as source with the shadcn CLI, on top of effectcn's 66."
           ),
           h.div.class("flex flex-wrap gap-2").children(
             h.a.class(buttonVariants({ size: "lg" })).attr("href", "./components.html").children("Browse components"),
@@ -99,7 +99,7 @@ const Home = Html.component({
             "Each one installs into your project with the shadcn CLI, as code you own. Fibre UI builds what effectcn " +
               "doesn't have, from the Effect UI kit, and leans on effectcn for the rest.",
             "./components.html",
-            "All 22 components"
+            "All 30 components"
           )
         ),
         h.section.class("grid gap-4 pt-16").attr("aria-labelledby", "themes").children(

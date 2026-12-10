@@ -1,4 +1,5 @@
 import { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { cn } from "#lib/cn"
 import { buttonVariants } from "#ui/button"
 import { textareaVariants } from "#ui/textarea"
@@ -40,6 +41,17 @@ export const ChatComposer = <Msg>(
     readonly sendLabel?: string | undefined
     readonly stopLabel?: string | undefined
     readonly disabled?: boolean | undefined
+    /** Shown above the field, such as the message's `Attachments`. */
+    readonly attachments?: View.Content<Msg> | undefined
+    /**
+     * Files chosen with the attach button or pasted into the field. Without
+     * it there's no attach button. Send the files to a Command that uploads
+     * them; keep only their facts, `attachmentOf(file, id)`, in the model.
+     */
+    readonly onFiles?: ((files: ReadonlyArray<File>) => Msg) | undefined
+    /** Which files the attach button offers, as `<input accept>` takes. */
+    readonly accept?: string | undefined
+    readonly attachLabel?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -48,11 +60,13 @@ export const ChatComposer = <Msg>(
   const canSend = !working && !disabled && options.value.trim() !== ""
   const send = () => (canSend ? options.onSend : undefined)
   const stop = working ? options.onStop : undefined
+  const onFiles = disabled ? undefined : options.onFiles
   return h.form
     .class(cn("grid gap-2 rounded-lg border bg-card p-2 focus-within:ring-2 focus-within:ring-ring/40", options.class))
     .attr("data-chat-composer", working ? "working" : "ready")
     .on("submit", () => send())
     .children(
+      options.attachments ?? "",
       h.textarea
         .class(textareaVariants({
           size: "sm",
@@ -68,12 +82,43 @@ export const ChatComposer = <Msg>(
         .ref(chatComposerRef(options.key))
         .value(options.value)
         .on("input", ({ value }) => options.onInput(value))
+        .on("paste", ({ files }) => (files.length > 0 && onFiles !== undefined ? onFiles(files) : undefined), { preventDefault: true })
         .on(
           "keydown",
           ({ composing, key, shift }) => (key === "Enter" && !shift && !composing ? send() : undefined),
           { preventDefault: true }
         ),
       h.div.class("flex items-center justify-end gap-2").children(
+        onFiles === undefined
+          ? ""
+          : h.label
+            .class(buttonVariants({
+              variant: "ghost",
+              size: "icon-sm",
+              class: "mr-auto cursor-pointer text-muted-foreground focus-within:ring-2 focus-within:ring-ring"
+            }))
+            .attrs({ title: options.attachLabel ?? "Attach files", "data-attach": "" })
+            .children(
+              h.input
+                .class("sr-only")
+                .attrs({
+                  type: "file",
+                  multiple: "",
+                  "aria-label": options.attachLabel ?? "Attach files",
+                  ...(options.accept === undefined ? {} : { accept: options.accept })
+                })
+                .value("")
+                .on("change", ({ files }) => (files.length > 0 ? onFiles(files) : undefined)),
+              h.svg.class("size-4").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
+                h.path.attrs({
+                  d: "M13 7.5l-5 5a3.2 3.2 0 0 1-4.5-4.5l5.5-5.5a2.1 2.1 0 0 1 3 3L6.5 11a1 1 0 0 1-1.5-1.5L10 4.5",
+                  fill: "none",
+                  stroke: "currentColor",
+                  "stroke-width": "1.3",
+                  "stroke-linecap": "round"
+                })
+              )
+            ),
         stop === undefined
           ? h.button
             .class(buttonVariants({ size: "sm" }))

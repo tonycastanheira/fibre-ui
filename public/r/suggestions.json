@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "suggestions",
+  "type": "registry:ui",
+  "title": "Suggestions",
+  "description": "Prompts to start from or follow a reply with, as a row of buttons that hand their prompt to the app.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/suggestions.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/**\n * Prompts to start from, or to follow a reply with, as a row of chips. Each\n * is a button: pressing it hands its `value` to `onPick`, to send it or to\n * put it in the composer. `label` names the group for screen readers, such\n * as \"Suggested prompts\".\n */\nexport const Suggestions = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly label: string\n    readonly items: ReadonlyArray<{ readonly value: string; readonly label?: string | undefined }>\n    readonly onPick: (value: string) => Msg\n    readonly disabled?: boolean | undefined\n    readonly class?: string | undefined\n  }\n) =>\n  h.ul\n    .class(cn(\"m-0 flex list-none flex-wrap gap-2 p-0\", options.class))\n    .attrs({ \"aria-label\": options.label, \"data-suggestions\": \"\" })\n    .children(\n      ...options.items.map((item) =>\n        h.li.children(\n          h.button\n            .class(\n              \"rounded-full border bg-card px-3 py-1.5 text-left text-[13px] text-foreground transition-colors \" +\n                \"hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none \" +\n                \"aria-disabled:pointer-events-none aria-disabled:opacity-50\"\n            )\n            .attrs({ type: \"button\", ...(options.disabled === true ? { \"aria-disabled\": \"true\" } : {}) })\n            .on(\"click\", () => (options.disabled === true ? undefined : options.onPick(item.value)))\n            .children(item.label ?? item.value)\n        )\n      )\n    )\n"
+    }
+  ]
+}

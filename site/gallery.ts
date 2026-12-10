@@ -4,6 +4,14 @@ import { Effect, Layer, Schema } from "effect"
 import { Command, UiSchema, type View } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
 import { AgentStatus } from "#ui/agent-status"
+import { Attachments } from "#ui/attachments"
+import { Markdown } from "#ui/markdown"
+import { MessageActions } from "#ui/message-actions"
+import { Plan } from "#ui/plan"
+import { RunNotice } from "#ui/run-notice"
+import { Shimmer } from "#ui/shimmer"
+import { Sources } from "#ui/sources"
+import { Suggestions } from "#ui/suggestions"
 import { ApprovalRequest } from "#ui/approval-request"
 import { buttonVariants } from "#ui/button"
 import { Carousel } from "#ui/carousel"
@@ -48,8 +56,14 @@ const Msg = UiSchema.TaggedEnum({
   TreeToggled: { id: Schema.String, expanded: Schema.Boolean },
   TreeSelected: { id: Schema.String },
   Resized: { size: Schema.Number },
-  Slid: { index: Schema.Number }
+  Slid: { index: Schema.Number },
+  Rated: { feedback: Schema.optionalKey(Schema.Literals(["good", "bad"])) }
 })
+
+const gallerySources = [
+  { id: "md", title: "Markdown and MarkdownParser", url: "https://effect.website", site: "Effect UI", snippet: "CommonMark without raw HTML, plus GFM tables, strikethrough and task lists." },
+  { id: "gfm", title: "GitHub Flavored Markdown", url: "https://github.github.com/gfm/", site: "GitHub", snippet: "Tables, task list items and strikethrough." }
+]
 
 const files = [
   { id: "src", label: "src" },
@@ -80,7 +94,8 @@ const Page = Html.component({
     expanded: Schema.Array(Schema.String),
     selected: Schema.optionalKey(Schema.String),
     size: Schema.Number,
-    slide: Schema.Number
+    slide: Schema.Number,
+    feedback: Schema.optionalKey(Schema.Literals(["good", "bad"]))
   }),
   message: Msg
 }).make({
@@ -111,6 +126,10 @@ const Page = Html.component({
     TreeSelected: ($, { id }) => ({ ...$.model, selected: id }),
     Resized: ($, { size }) => ({ ...$.model, size }),
     Slid: ($, { index }) => ({ ...$.model, slide: index }),
+    Rated: ($, { feedback }) => {
+      const { feedback: _, ...rest } = $.model
+      return feedback === undefined ? rest : { ...rest, feedback }
+    },
     Reordered: ($, { from, to }) => {
       const rows = [...$.model.rows]
       rows.splice(to, 0, ...rows.splice(from, 1))
@@ -186,7 +205,7 @@ const Page = Html.component({
         h.div.class("grid gap-3 pt-14 pb-8").children(
           h.h1.class("m-0 text-3xl font-semibold tracking-tight").children("Components"),
           h.p.class("m-0 max-w-2xl text-[15px] leading-relaxed text-muted-foreground").children(
-            "The 22 components Fibre UI adds to effectcn's. Each installs as source with the shadcn CLI, and works " +
+            "The 30 components Fibre UI adds to effectcn's. Each installs as source with the shadcn CLI, and works " +
               "with the keyboard and a screen reader. The chat ones run together in the home page's agent; the rest are here."
           ),
           h.nav.attr("aria-label", "Sections").children(
@@ -210,6 +229,97 @@ const Page = Html.component({
                 h.div.class("flex flex-wrap gap-2").children(
                   ...(["working", "waiting", "done", "failed"] as const).map((state) => AgentStatus(h, { state }))
                 )
+              ]
+            }),
+            demo({
+              name: "markdown",
+              title: "Markdown",
+              about: "A model's reply, with no raw HTML and safe links only. [1] in the text cites the first source.",
+              wide: true,
+              children: [
+                Markdown(h, {
+                  key: "gallery-md",
+                  sources: gallerySources,
+                  source: "Fibre UI renders a reply's **Markdown** as it streams [1]:\n\n- lists, *emphasis* and `code`\n- tables and task lists [2]\n\n```ts\nMarkdown(h, { key, source: message.text, sources })\n```"
+                }),
+                Sources(h, { sources: gallerySources })
+              ]
+            }),
+            demo({
+              name: "plan",
+              title: "Plan",
+              about: "The agent's plan as a checklist that fills in as it works.",
+              children: [
+                Plan(h, {
+                  title: "Plan",
+                  tasks: [
+                    { id: "read", label: "Read the request", state: "done" },
+                    { id: "search", label: "Search the docs", state: "done", detail: "3 pages found" },
+                    { id: "write", label: "Write the summary", state: "working" },
+                    { id: "email", label: "Email the team", state: "pending" }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "suggestions",
+              title: "Suggestions",
+              about: "Prompts to start from, or to follow a reply with.",
+              children: [
+                Suggestions(h, {
+                  label: "Suggested prompts",
+                  items: [{ value: "Summarise the docs" }, { value: "Draft an email" }, { value: "What changed this week?" }],
+                  onPick: (value) => Msg.Ran({ value })
+                }),
+                h.p.class("m-0 text-[13px] text-muted-foreground").children(model.ran === "" ? "" : `Picked: ${model.ran}`)
+              ]
+            }),
+            demo({
+              name: "message-actions",
+              title: "Message actions",
+              about: "Copy a reply, ask again, or say whether it helped.",
+              children: [
+                h.p.class("m-0 text-[14px]").children("The docs cover VirtualList and its measuring."),
+                MessageActions(h, {
+                  key: "gallery-actions",
+                  text: "The docs cover VirtualList and its measuring.",
+                  onRegenerate: Msg.Ran({ value: "regenerate" }),
+                  ...(model.feedback === undefined ? {} : { feedback: model.feedback }),
+                  onFeedback: (feedback) => Msg.Rated(feedback === undefined ? {} : { feedback })
+                })
+              ]
+            }),
+            demo({
+              name: "shimmer",
+              title: "Shimmer",
+              about: "Before the first word arrives. Plain text with reduced motion.",
+              children: [Shimmer(h, { text: "Thinking…" })]
+            }),
+            demo({
+              name: "run-notice",
+              title: "Run notice",
+              about: "A run that failed or stopped, in the conversation, with a retry.",
+              children: [
+                RunNotice(h, {
+                  notice: { kind: "error", title: "Something went wrong", description: "The model is busy right now." },
+                  onRetry: Msg.Ran({ value: "retry" })
+                }),
+                RunNotice(h, { notice: { kind: "stopped", title: "Stopped" } })
+              ]
+            }),
+            demo({
+              name: "attachments",
+              title: "Attachments",
+              about: "Files on a message: kind, size, upload progress, and a button to remove each.",
+              children: [
+                Attachments(h, {
+                  items: [
+                    { id: "a", name: "quarterly-notes.pdf", size: 250000, state: "uploading", progress: 0.6 },
+                    { id: "b", name: "chart.png", size: 48000, type: "image/png", state: "ready" },
+                    { id: "c", name: "budget.xlsx", size: 12000, state: "failed" }
+                  ],
+                  onRemove: (id) => Msg.Ran({ value: `remove ${id}` })
+                })
               ]
             }),
             demo({
@@ -413,7 +523,7 @@ const Page = Html.component({
               wide: true,
               children: [
                 h.div.class("grid gap-3 sm:grid-cols-3").children(
-                  StatCard(h, { label: "Components", value: "22", change: "+6", trend: "up", period: "this week" }),
+                  StatCard(h, { label: "Components", value: "30", change: "+8", trend: "up", period: "this week" }),
                   StatCard(h, { label: "Open issues", value: "4", change: "-2", trend: "down", good: "down", period: "this week" }),
                   StatCard(h, { label: "Bundle", value: "38 kB", change: "0", trend: "flat" })
                 )
@@ -441,7 +551,7 @@ const Page = Html.component({
               h.div.class("rounded-lg border bg-card p-5").children(
                 Chart(h, {
                   title: "Components",
-                  summary: "Fibre UI went from 3 components to 22 in a week.",
+                  summary: "Fibre UI went from 3 components to 30 in a week.",
                   kind: "line",
                   series: [{ key: "fibre", label: "Fibre UI" }, { key: "agent", label: "Agent blocks" }, { key: "tests", label: "Tests ÷ 10" }],
                   data: [

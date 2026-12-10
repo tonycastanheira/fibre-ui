@@ -26,6 +26,7 @@ effectcn lacks, as a shadcn registry (`@fibre/<name>`).
 - [x] `sortable-list` (the kit's `SortableList`, with a landing line), `tag-input`, `inline-edit`, `stat-card`, `shortcut-list`
 - [x] `command-palette` (the kit's `Dialog` and an inline `Autocomplete`), `sidebar`, `tree-view`, `resizable-panels` (a headless `ResizableSplit` with parts), `carousel`, `chart`
 - [x] Chart colours: `chart1`–`chart5` roles, 3:1 against the background in every starter theme
+- [ ] Next, from a survey of shadcn, Mantine, Ark, React Aria, Chakra, Kibo, Park and Base UI: colour picker (6 of them), standalone listbox, tag group, password input, checkbox and radio cards, action bar, data list, status dot, date range picker, table of contents
 - [ ] `tree-view`: type-ahead to a node by its first letters, and `*` to open every sibling
 - [ ] `chart`: tooltips on hover and focus, negative values, stacked bars
 - effectcn already has, so not built here: input group (`input`), avatar group (`avatar`), hover card (`preview-card`), segmented control (`toggle-group`), banner (`alert`), sheet (`drawer`, any side), typeahead (`autocomplete`, `combobox`)
@@ -49,7 +50,7 @@ effectcn lacks, as a shadcn registry (`@fibre/<name>`).
 
 ## 4. Agent blocks
 
-All six checked in a browser on the dev page, with the keyboard, against a mock agent that thinks, searches and asks.
+The first six checked in a browser on the dev page, with the keyboard, against a mock agent that thinks, searches and asks.
 
 - [x] `chat-message`: a caret and `aria-busy` while streaming, a copy button once done, the speaker named for screen readers; Markdown passed in as `content`
 - [x] `tool-call`: a native `<details>`, arguments and result pretty-printed
@@ -57,7 +58,11 @@ All six checked in a browser on the dev page, with the keyboard, against a mock 
 - [x] `reasoning`: folded away, "Thinking" while it streams
 - [x] `chat-composer`: Enter sends, Shift+Enter breaks the line, IME-safe; send turns into stop while working
 - [x] `activity-log`: effectcn's `timeline`, built from a run by `activityOf`
-- [ ] Markdown rendering for replies, safely (no raw HTML from the model)
+- [x] `markdown`: Effect UI's own parser and renderer, lenient while a reply streams; no raw HTML, links limited to `http(s):`, `mailto:`, `tel:` and relative; images shown as links so a model's URL is never fetched; `[n]` becomes a citation
+- [x] From a survey of AI Elements, assistant-ui, prompt-kit, CopilotKit and shadcn's chat set: `sources` (and `Citation`), `suggestions`, `message-actions`, `shimmer`, `plan`, `run-notice` (`noticeOf(run)`), `attachments` (and an attach button and file paste in `chat-composer`)
+- [ ] `question`: a mid-run question beyond approve or deny (options, a short form), as an interrupt
+- [ ] Thread list (history) and a chat launcher (popup or side panel)
+- [ ] Context meter, branch picker, checkpoints
 - [ ] Tool results with their own views: a registry of renderers by tool name
 
 ## 5. Docs site

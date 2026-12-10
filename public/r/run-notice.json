@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "run-notice",
+  "type": "registry:ui",
+  "title": "Run Notice",
+  "description": "A row in the conversation for a run that failed or stopped, with a retry button for an error, and noticeOf(run) to pick it.",
+  "dependencies": [
+    "fibre-ui"
+  ],
+  "registryDependencies": [
+    "@effectcn/base",
+    "@effectcn/button"
+  ],
+  "files": [
+    {
+      "path": "ui/run-notice.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport type { Run } from \"fibre-ui\"\nimport { cn } from \"#lib/cn\"\nimport { buttonVariants } from \"#ui/button\"\n\nexport type NoticeKind = \"error\" | \"stopped\" | \"info\"\n\nexport type Notice = { readonly kind: NoticeKind; readonly title: string; readonly description?: string | undefined }\n\n/**\n * The notice a run ends with, if any: an error with its message when it\n * failed, \"Stopped\" when it was cancelled, and `undefined` otherwise.\n */\nexport const noticeOf = (\n  run: Run.Run,\n  labels: { readonly failed?: string; readonly stopped?: string } = {}\n): Notice | undefined =>\n  run.status === \"failed\"\n    ? { kind: \"error\", title: labels.failed ?? \"Something went wrong\", description: run.error?.message }\n    : run.status === \"cancelled\"\n    ? { kind: \"stopped\", title: labels.stopped ?? \"Stopped\" }\n    : undefined\n\nconst icons: Record<NoticeKind, string> = {\n  error: \"M8 2.5l6 10.5H2zM8 6.5v3M8 11.5v.01\",\n  stopped: \"M5 5h6v6H5z\",\n  info: \"M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 7.5v4M8 5v.01\"\n}\n\n/**\n * A row in the conversation that isn't a message: the run failed, was\n * stopped, or the app has something to say. An error can offer `onRetry`.\n *\n * It isn't a live region: `ChatAnnouncer` already says when a run fails or\n * stops, and saying it twice would be noise.\n */\nexport const RunNotice = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly notice: Notice\n    readonly onRetry?: Msg | undefined\n    readonly retryLabel?: string | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const { kind } = options.notice\n  return h.div\n    .class(cn(\n      \"flex items-start gap-3 rounded-lg border px-3 py-2.5 text-[13px]\",\n      kind === \"error\" ? \"border-agent-failed/40 bg-agent-failed-wash\" : \"bg-muted/60\",\n      options.class\n    ))\n    .attr(\"data-notice\", kind)\n    .children(\n      h.svg\n        .class(cn(\"mt-0.5 size-4 shrink-0\", kind === \"error\" ? \"text-agent-failed\" : \"text-muted-foreground\"))\n        .attrs({ viewBox: \"0 0 16 16\", \"aria-hidden\": \"true\" })\n        .children(\n          h.path.attrs({ d: icons[kind], fill: \"none\", stroke: \"currentColor\", \"stroke-width\": \"1.5\", \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\" })\n        ),\n      h.div.class(\"grid min-w-0 flex-1 gap-0.5\").children(\n        h.span.class(\"font-medium\").children(options.notice.title),\n        options.notice.description === undefined\n          ? \"\"\n          : h.span.class(\"text-muted-foreground\").children(options.notice.description)\n      ),\n      kind === \"error\" && options.onRetry !== undefined\n        ? h.button\n          .class(buttonVariants({ variant: \"outline\", size: \"sm\" }))\n          .attrs({ type: \"button\", \"data-retry\": \"\" })\n          .on(\"click\", options.onRetry)\n          .children(options.retryLabel ?? \"Try again\")\n        : \"\"\n    )\n}\n"
+    }
+  ]
+}

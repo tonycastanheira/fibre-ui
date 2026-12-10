@@ -142,6 +142,14 @@ bunx shadcn@latest add @fibre/code-block
 | `approval-request` | A run paused for you: the question, the arguments, approve or deny |
 | `reasoning` | The agent's reasoning, folded away |
 | `activity-log` | What a run did, as a timeline |
+| `markdown` | A reply's Markdown with Effect UI's parser: no raw HTML, safe links, images as links, `[n]` citations |
+| `sources` | The sources an answer used, as numbered cards, and `Citation` for the marker in the text |
+| `suggestions` | Prompts to start from or follow a reply with |
+| `message-actions` | Copy, ask again, and thumbs up or down for a reply |
+| `shimmer` | "Thinking…" before the first word, still text with reduced motion |
+| `plan` | The agent's plan as a checklist that fills in as it works |
+| `run-notice` | A failed or stopped run in the conversation, with a retry |
+| `attachments` | Files on a message with upload progress; the composer gets an attach button and file paste |
 | `sortable-list` | Rows to put in order by dragging or with the keyboard, with a landing line |
 | `tag-input` | A field that collects tags |
 | `inline-edit` | Text that turns into a field when pressed |
