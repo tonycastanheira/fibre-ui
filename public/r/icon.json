@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon",
+  "type": "registry:ui",
+  "title": "Icon",
+  "description": "A Lucide icon drawn in the theme: it takes the text colour and the theme's stroke width. Hidden from screen readers unless it stands alone, when it is an image with a label.",
+  "dependencies": [
+    "lucide"
+  ],
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/icon.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport type { IconNode } from \"lucide\"\nimport { cn } from \"#lib/cn\"\n\n/**\n * One shape of an icon, drawn with the element Lucide names. Lucide draws\n * with these six; anything else is left out rather than guessed at.\n */\nconst shape = <Msg>(h: Html.H<Msg>, [tag, attrs]: IconNode[number]) => {\n  const values = Object.fromEntries(\n    Object.entries(attrs).flatMap(([name, value]) => (value === undefined ? [] : [[name, String(value)]]))\n  )\n  switch (tag) {\n    case \"path\":\n      return h.path.attrs(values)\n    case \"circle\":\n      return h.circle.attrs(values)\n    case \"rect\":\n      return h.rect.attrs(values)\n    case \"line\":\n      return h.line.attrs(values)\n    case \"ellipse\":\n      return h.ellipse.attrs(values)\n    case \"polyline\":\n      return h.polyline.attrs(values)\n    default:\n      return undefined\n  }\n}\n\n/**\n * A Lucide icon, drawn in the theme: `Icon(h, { icon: ChevronDown })`, with\n * `import { ChevronDown } from \"lucide\"`. It takes the text colour, and its\n * stroke is the theme's `--icon-stroke` (1.75 in Fibre's base styles, 2 if\n * unset), so every icon on the page changes together.\n *\n * An icon is decoration by default, hidden from screen readers, because the\n * button or link around it carries the name. Give `label` only when the icon\n * stands alone and means something, such as a status: it is then an image\n * with that name.\n */\nexport const Icon = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    /** The icon, imported by name from `lucide`, such as `ChevronDown`. Browse them at lucide.dev or on the icons page. */\n    readonly icon: IconNode\n    /** Names an icon that stands alone, such as \"Warning\". Leave it out when text beside the icon already says it. */\n    readonly label?: string | undefined\n    /** A stroke width for this icon only, on Lucide's 24 unit grid. The theme's `--icon-stroke` by default. */\n    readonly strokeWidth?: number | undefined\n    /** Keeps the stroke the same width in pixels at any size, instead of thinning as the icon shrinks. */\n    readonly absoluteStroke?: boolean | undefined\n    readonly class?: string | undefined\n  }\n) =>\n  h.svg\n    .class(cn(\n      \"size-4 shrink-0 [stroke-width:var(--icon-stroke,2)]\",\n      options.absoluteStroke === true && \"[&_*]:[vector-effect:non-scaling-stroke]\",\n      options.class\n    ))\n    .attrs({\n      xmlns: \"http://www.w3.org/2000/svg\",\n      viewBox: \"0 0 24 24\",\n      fill: \"none\",\n      stroke: \"currentColor\",\n      \"stroke-linecap\": \"round\",\n      \"stroke-linejoin\": \"round\",\n      ...(options.label === undefined ? { \"aria-hidden\": \"true\" } : { role: \"img\", \"aria-label\": options.label }),\n      ...(options.strokeWidth === undefined ? {} : { style: `stroke-width: ${options.strokeWidth}` })\n    })\n    .children(...options.icon.map((each) => shape(h, each)))\n"
+    }
+  ]
+}

@@ -11,6 +11,9 @@ const ours = readdirSync("ui").filter((file) => file.endsWith(".ts")).map((file)
 const missing = ours.filter((name) => items[name] === undefined)
 if (missing.length > 0) throw new Error(`Add a title and description to scripts/registry-items.mjs for: ${missing.join(", ")}`)
 
+const packages = ["fibre-ui", "lucide"]
+const dependencies = (content) => packages.filter((name) => content.includes(`from "${name}"`))
+
 const itemOf = (name) => {
   const content = readFileSync(`ui/${name}.ts`, "utf8")
   const imports = [...content.matchAll(/from "#(ui|lib)\/([a-z-]+)"/g)].map(([, folder, file]) =>
@@ -22,8 +25,8 @@ const itemOf = (name) => {
     type: "registry:ui",
     title: items[name].title,
     description: items[name].description,
-    // The agent blocks read `Run` from the package.
-    ...(content.includes('from "fibre-ui"') ? { dependencies: ["fibre-ui"] } : {}),
+    // The agent blocks read `Run` from the package; icons come from Lucide.
+    ...(dependencies(content).length === 0 ? {} : { dependencies: dependencies(content) }),
     registryDependencies: [...new Set(imports)].sort(),
     files: [{ path: `ui/${name}.ts`, type: "registry:ui", content }]
   }

@@ -161,6 +161,7 @@ bunx shadcn@latest add @fibre/code-block
 | `agent-status` | Where an agent's run, a tool call or a step stands, as an icon and a word |
 | `copy-button` | Copies text, shows a tick, and says so to a screen reader |
 | `code-block` | Code with a title and a copy button |
+| `icon` | Any Lucide icon in the theme's colour and stroke, hidden from screen readers unless labelled |
 | `message-list` | A conversation that follows a streaming reply, stops when the reader scrolls up, and offers a jump back |
 | `chat-announcer` | Says a finished reply, and when a run waits, fails or stops, to a screen reader |
 | `chat-message` | One message, with a caret while it streams and a copy button once done |
@@ -234,6 +235,25 @@ bunx shadcn@latest add @fibre/code-block
 | `settings-section` | One part of a settings page with its own footer |
 | `notification-settings` | Topics by channels, a named checkbox in each cell |
 
+## Icons
+
+`@fibre/icon` draws any of [Lucide](https://lucide.dev)'s icons in the theme:
+it takes the text colour and the theme's `--icon-stroke` (1.75 in
+`fibre-ui/tailwind.css`), so every icon on a page changes together. Import
+icons by name from the `lucide` package, which the CLI installs with it:
+
+```ts
+import { Download } from "lucide"
+import { Icon } from "#ui/icon"
+
+h.button.attr("type", "button").children(Icon(h, { icon: Download }), "Download")
+```
+
+An icon is hidden from screen readers unless it has a `label`, because the
+button or link around it carries the name. The
+[icons page](https://tonycastanheira.github.io/fibre-ui/icons.html) lists all of
+them, with search by name or meaning.
+
 ## Coming from shadcn
 
 The roles use shadcn's CSS variable names (`--background`, `--primary`,
@@ -262,4 +282,5 @@ an issue.
 ## Licence
 
 MIT. The components build on the Effect UI kit, part of
-[Effect](https://github.com/Effect-TS/effect), also MIT.
+[Effect](https://github.com/Effect-TS/effect), also MIT. Icons are
+[Lucide](https://lucide.dev)'s, ISC licensed, installed from its own package.

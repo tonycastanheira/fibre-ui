@@ -999,6 +999,25 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "icon",
+      "type": "registry:ui",
+      "title": "Icon",
+      "description": "A Lucide icon drawn in the theme: it takes the text colour and the theme's stroke width. Hidden from screen readers unless it stands alone, when it is an image with a label.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/icon.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "inline-edit",
       "type": "registry:ui",
       "title": "Inline Edit",

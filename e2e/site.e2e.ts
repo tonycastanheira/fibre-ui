@@ -8,7 +8,8 @@ const componentPages = readdirSync("site/components").filter((file) => file.ends
 const pages = [
   { name: "home", path: "index.html" },
   { name: "components", path: "components.html" },
-  { name: "design", path: "design.html" }
+  { name: "design", path: "design.html" },
+  { name: "icons", path: "icons.html" }
 ] as const
 
 // Each page and theme as a visitor would have them saved, before the page runs.
@@ -120,6 +121,32 @@ test("the design page measures every theme's contrast", async ({ page }) => {
   const table = page.getByRole("table", { name: /Contrast of each pair/ })
   await expect(table.getByRole("row")).toHaveCount(36)
   await expect(table.getByText("Fails")).toHaveCount(0)
+})
+
+test("the icons page searches, moves by arrow key and shows the icon in focus", async ({ page }) => {
+  await open(page, { path: "icons.html", theme: "fibre", dark: false })
+  const board = page.getByRole("listbox", { name: "Icons" })
+  const options = board.getByRole("option")
+  await expect(options).toHaveCount(2181)
+  // One Tab stop on the whole board.
+  await expect(board.locator('[tabindex="0"]')).toHaveCount(1)
+
+  await page.getByRole("searchbox", { name: "Search the icons" }).fill("settings")
+  await expect(page.getByRole("status").filter({ hasText: "settings" })).toContainText("icons match")
+  await expect(options.first()).toHaveAttribute("title", "settings")
+
+  await options.first().click()
+  await expect(options.first()).toHaveAttribute("aria-selected", "true")
+  await page.keyboard.press("ArrowRight")
+  await expect(options.nth(1)).toBeFocused()
+  await expect(options.nth(1)).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("complementary", { name: "Icon detail" })).toContainText("settings-2")
+  await expect(page.getByRole("complementary", { name: "Icon detail" })).toContainText('import { Settings2 } from "lucide"')
+  await page.keyboard.press("Home")
+  await expect(options.first()).toBeFocused()
+
+  await page.getByRole("searchbox", { name: "Search the icons" }).fill("zzqx")
+  await expect(page.getByText("No icons match “zzqx”.")).toBeVisible()
 })
 
 test("the theme and colour scheme are remembered across pages", async ({ page }) => {

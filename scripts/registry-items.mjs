@@ -26,6 +26,7 @@ export const items = {
   "fieldset": { title: "Fieldset", description: "Several fields under one legend that screen readers announce, and that can all be disabled at once." },
   "file-drop": { title: "File drop", description: "A zone to drop files on, with a button that opens the file picker, so it works without a mouse too." },
   "form": { title: "Form", description: "A form that moves focus to the first field with an error after a submit, so keyboard and screen reader users land on it." },
+  "icon": { title: "Icon", description: "A Lucide icon drawn in the theme: it takes the text colour and the theme's stroke width. Hidden from screen readers unless it stands alone, when it is an image with a label." },
   "input": { title: "Input", description: "A one-line text box named by its label, with room for an icon or a fixed part such as a protocol beside it." },
   "kbd": { title: "Kbd", description: "A key on the keyboard, drawn as a key, for shortcuts in help text and menus." },
   "menu": { title: "Menu", description: "A list of actions behind a button: the arrow keys move, typing jumps to an item, Enter picks, Escape closes." },

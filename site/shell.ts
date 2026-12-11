@@ -68,11 +68,12 @@ export const Logo = <Msg>(h: Html.H<Msg>) =>
     )
   )
 
-type PageName = "home" | "components" | "design"
+type PageName = "home" | "components" | "icons" | "design"
 
 const links: ReadonlyArray<{ readonly page: PageName; readonly label: string; readonly href: string }> = [
   { page: "home", label: "Home", href: `${root}index.html` },
   { page: "components", label: "Components", href: `${root}components.html` },
+  { page: "icons", label: "Icons", href: `${root}icons.html` },
   { page: "design", label: "Design", href: `${root}design.html` }
 ]
 
@@ -81,7 +82,7 @@ const iconButton = "inline-flex size-9 items-center justify-center rounded-md te
 
 const Header = Html.component({
   name: "SiteHeader",
-  props: Schema.Struct({ page: Schema.Literals(["home", "components", "design"]) }),
+  props: Schema.Struct({ page: Schema.Literals(["home", "components", "icons", "design"]) }),
   model: Schema.Struct({ theme: ThemeName, dark: Schema.Boolean }),
   message: Message
 }).make({
@@ -157,6 +158,7 @@ const footerColumns: ReadonlyArray<{
     links: [
       { label: "Try an agent", href: `${root}index.html#try` },
       { label: "Design", href: `${root}design.html` },
+      { label: "Icons", href: `${root}icons.html` },
       { label: "Themes", href: `${root}index.html#themes` },
       { label: "Install", href: `${root}index.html#install` }
     ]
@@ -174,6 +176,7 @@ const footerColumns: ReadonlyArray<{
     links: [
       { label: "Effect", href: "https://effect.website", external: true },
       { label: "Tailwind CSS", href: "https://tailwindcss.com", external: true },
+      { label: "Lucide icons", href: "https://lucide.dev", external: true },
       { label: "AG-UI", href: "https://docs.ag-ui.com", external: true }
     ]
   }

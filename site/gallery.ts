@@ -3,6 +3,7 @@
 import { Effect, Layer, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
+import { CircleCheck, Download, Sparkles } from "lucide"
 import { AgentStatus } from "#ui/agent-status"
 import { ActivityLog } from "#ui/activity-log"
 import { CopyButton } from "#ui/copy-button"
@@ -13,6 +14,7 @@ import { CtaBand } from "#ui/cta-band"
 import { ErrorPage } from "#ui/error-page"
 import { Faq } from "#ui/faq"
 import { Hero } from "#ui/hero"
+import { Icon } from "#ui/icon"
 import { LogoCloud } from "#ui/logo-cloud"
 import { MembersList } from "#ui/members-list"
 import { NewsletterForm } from "#ui/newsletter-form"
@@ -894,6 +896,31 @@ const Page = Html.component({
           group(
             "layout",
             "The frame of an app and its pages, the messages across them, and arranging what is on them.",
+            demo({
+              name: "icon",
+              title: "Icon",
+              about: "Any Lucide icon, in the text colour and the theme's stroke. Decoration unless it's given a label.",
+              children: [
+                h.div.class("flex flex-wrap items-end gap-6 text-foreground").children(
+                  ...([["size-4", "16"], ["size-5", "20"], ["size-6", "24"], ["size-8", "32"]] as const).map(([size, label]) =>
+                    h.div.key(label).class("grid justify-items-center gap-2").children(
+                      Icon(h, { icon: Sparkles, class: size }),
+                      h.span.class("font-mono text-[11px] text-muted-foreground").children(label)
+                    )
+                  )
+                ),
+                h.div.class("flex flex-wrap items-center gap-4 text-[13px]").children(
+                  h.button.attr("type", "button").class("inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-medium hover:bg-accent").children(
+                    Icon(h, { icon: Download }),
+                    "Download"
+                  ),
+                  h.span.class("inline-flex items-center gap-1.5 text-success").children(
+                    Icon(h, { icon: CircleCheck, label: "Done" }),
+                    h.span.class("text-foreground").children("Deployed to production")
+                  )
+                )
+              ]
+            }),
             demo({
               name: "app-shell",
               title: "App shell",
