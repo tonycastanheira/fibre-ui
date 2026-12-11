@@ -1,0 +1,144 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Outlines 5 0 R /PageMode /UseOutlines /PageLabels << /Nums [0 << /S /r >> 1 << /S /D >>] >> /Lang (en-GB) >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [10 0 R 11 0 R 12 0 R 13 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Title (Ward handbook) /Producer (Fibre UI sample) >>
+endobj
+5 0 obj
+<< /Type /Outlines /First 40 0 R /Last 44 0 R /Count 5 >>
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 20 0 R /Resources << /Font << /F1 3 0 R >> >> /Annots [30 0 R 31 0 R] >>
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 21 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 22 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 23 0 R /Resources << /Font << /F1 3 0 R >> >> /Annots [32 0 R] >>
+endobj
+20 0 obj
+<< /Length 273 >>
+stream
+BT /F1 24 Tf 72 720 Td (Ward handbook) Tj ET
+BT /F1 13 Tf 72 680 Td (A guide for staff on the ward.) Tj ET
+BT /F1 13 Tf 72 658 Td (Read the shift pattern on page 2,) Tj ET
+BT /F1 13 Tf 72 636 Td (and find contacts on page 3.) Tj ET
+BT /F1 10 Tf 72 40 Td (Page 1 of 4) Tj ET
+endstream
+endobj
+21 0 obj
+<< /Length 284 >>
+stream
+BT /F1 24 Tf 72 720 Td (Shift pattern) Tj ET
+BT /F1 13 Tf 72 680 Td (Day shifts run from 07:30 to 20:00.) Tj ET
+BT /F1 13 Tf 72 658 Td (Night shifts run from 19:30 to 08:00.) Tj ET
+BT /F1 13 Tf 72 636 Td (Handover takes thirty minutes.) Tj ET
+BT /F1 10 Tf 72 40 Td (Page 2 of 4) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Length 254 >>
+stream
+BT /F1 24 Tf 72 720 Td (Contacts) Tj ET
+BT /F1 13 Tf 72 680 Td (Ward manager: extension 4021.) Tj ET
+BT /F1 13 Tf 72 658 Td (Duty matron: bleep 312.) Tj ET
+BT /F1 13 Tf 72 636 Td (Pharmacy: extension 4410.) Tj ET
+BT /F1 10 Tf 72 40 Td (Page 3 of 4) Tj ET
+endstream
+endobj
+23 0 obj
+<< /Length 225 >>
+stream
+BT /F1 24 Tf 72 720 Td (Further reading) Tj ET
+BT /F1 13 Tf 72 680 Td (The PDF viewer draws pages with pdf.js.) Tj ET
+BT /F1 13 Tf 72 658 Td (Visit the pdf.js website for more.) Tj ET
+BT /F1 10 Tf 72 40 Td (Page 4 of 4) Tj ET
+endstream
+endobj
+30 0 obj
+<< /Type /Annot /Subtype /Link /Rect [72 652 330 670] /Border [0 0 0] /Dest [11 0 R /XYZ 0 792 0] >>
+endobj
+31 0 obj
+<< /Type /Annot /Subtype /Link /Rect [72 630 300 648] /Border [0 0 0] /Dest [12 0 R /XYZ 0 792 0] >>
+endobj
+32 0 obj
+<< /Type /Annot /Subtype /Link /Rect [72 652 340 670] /Border [0 0 0] /A << /S /URI /URI (https://mozilla.github.io/pdf.js/) >> >>
+endobj
+40 0 obj
+<< /Title (Introduction) /Parent 5 0 R /Dest [10 0 R /XYZ 0 792 0] /Next 41 0 R >>
+endobj
+41 0 obj
+<< /Title (Shift pattern) /Parent 5 0 R /Dest [11 0 R /XYZ 0 792 0] /Prev 40 0 R /Next 43 0 R /First 42 0 R /Last 42 0 R /Count 1 >>
+endobj
+42 0 obj
+<< /Title (Night shifts) /Parent 41 0 R /Dest [11 0 R /XYZ 0 792 0] >>
+endobj
+43 0 obj
+<< /Title (Contacts) /Parent 5 0 R /Dest [12 0 R /XYZ 0 792 0] /Prev 41 0 R /Next 44 0 R >>
+endobj
+44 0 obj
+<< /Title (Further reading) /Parent 5 0 R /Dest [13 0 R /XYZ 0 792 0] /Prev 43 0 R >>
+endobj
+xref
+0 45
+0000000000 65535 f 
+0000000015 00000 n 
+0000000171 00000 n 
+0000000250 00000 n 
+0000000347 00000 n 
+0000000419 00000 n 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000492 00000 n 
+0000000644 00000 n 
+0000000772 00000 n 
+0000000900 00000 n 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000001045 00000 n 
+0000001370 00000 n 
+0000001706 00000 n 
+0000002012 00000 n 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000002289 00000 n 
+0000002406 00000 n 
+0000002523 00000 n 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000000000 65535 f 
+0000002670 00000 n 
+0000002769 00000 n 
+0000002918 00000 n 
+0000003005 00000 n 
+0000003113 00000 n 
+trailer
+<< /Size 45 /Root 1 0 R /Info 4 0 R >>
+startxref
+3215
+%%EOF

@@ -1504,6 +1504,29 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "pdf-viewer",
+      "type": "registry:ui",
+      "title": "PDF viewer",
+      "description": "A PDF's pages, drawn by pdf.js as you scroll to them, with page, zoom, rotate, find and download tools and the document's contents. The text can be selected and read by a screen reader, and links work.",
+      "dependencies": [
+        "lucide",
+        "pdfjs-dist@6.5.438"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/icon",
+        "@fibre/input",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/pdf-viewer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "plan",
       "type": "registry:ui",
       "title": "Plan",

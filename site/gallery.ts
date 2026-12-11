@@ -7,6 +7,9 @@ import { CircleCheck, Code, Download, Folder, House, Keyboard, Palette, Sparkles
 import { AgentStatus } from "#ui/agent-status"
 import { ActivityLog } from "#ui/activity-log"
 import { CopyButton } from "#ui/copy-button"
+import { PdfViewer } from "#ui/pdf-viewer"
+import handbook from "./assets/ward-handbook.pdf?url&no-inline"
+import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 import { Chat } from "./chat.ts"
 import { Changelog } from "#ui/changelog"
 import { ComparisonTable } from "#ui/comparison-table"
@@ -451,6 +454,17 @@ const Page = Html.component({
           group(
             "data",
             "Numbers people can read at a glance, and check in a table.",
+            demo({
+              name: "pdf-viewer",
+              title: "PDF viewer",
+              about: "A PDF's pages, drawn as you scroll to them. Find text, zoom, rotate, follow its links and open its contents.",
+              children: [
+                PdfViewer(h, {
+                  key: "pdf-demo",
+                  props: { src: handbook, workerSrc: pdfWorker, downloadName: "ward-handbook.pdf", class: "h-[32rem] w-full" }
+                })
+              ]
+            }),
             demo({
               name: "description-list",
               title: "Description list",

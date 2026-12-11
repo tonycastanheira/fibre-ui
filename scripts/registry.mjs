@@ -11,8 +11,17 @@ const ours = readdirSync("ui").filter((file) => file.endsWith(".ts")).map((file)
 const missing = ours.filter((name) => items[name] === undefined)
 if (missing.length > 0) throw new Error(`Add a title and description to scripts/registry-items.mjs for: ${missing.join(", ")}`)
 
-const packages = ["fibre-ui", "lucide"]
-const dependencies = (content) => packages.filter((name) => content.includes(`from "${name}"`))
+// pdf.js is pinned: its API and its worker must be the same version.
+const packages = {
+  "fibre-ui": "fibre-ui",
+  lucide: "lucide",
+  "pdfjs-dist": "pdfjs-dist@6.5.438"
+}
+// A package counts whether it's imported at the top or loaded later with `import()`.
+const dependencies = (content) =>
+  Object.entries(packages).flatMap(([name, spec]) =>
+    content.includes(`from "${name}"`) || content.includes(`import("${name}")`) ? [spec].flat() : []
+  )
 
 const itemOf = (name) => {
   const content = readFileSync(`ui/${name}.ts`, "utf8")
