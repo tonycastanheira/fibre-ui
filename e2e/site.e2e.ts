@@ -54,6 +54,8 @@ for (const { name, path } of pages) {
   for (const theme of ["fibre", "effect"]) {
     for (const dark of [false, true]) {
       test(`${name} passes axe, ${theme} theme, ${dark ? "dark" : "light"}`, async ({ page }) => {
+        // The icons page has 2,181 icons for axe to check, which takes it 15 seconds alone.
+        test.slow(name === "icons")
         await open(page, { path, theme, dark })
         expect(await scan(page)).toEqual([])
       })
