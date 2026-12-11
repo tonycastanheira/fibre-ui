@@ -1,9 +1,12 @@
 // The components gallery: every Fibre UI component, live, with the command
 // that installs it.
 import { Effect, Layer, Schema } from "effect"
-import { Command, UiSchema, type View } from "effect/ui"
+import { Command, UiSchema } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
 import { AgentStatus } from "#ui/agent-status"
+import { ActivityLog } from "#ui/activity-log"
+import { CopyButton } from "#ui/copy-button"
+import { Chat } from "./chat.ts"
 import { Changelog } from "#ui/changelog"
 import { ComparisonTable } from "#ui/comparison-table"
 import { CtaBand } from "#ui/cta-band"
@@ -63,7 +66,6 @@ import { Carousel } from "#ui/carousel"
 import { Chart } from "#ui/chart"
 import { CodeBlock } from "#ui/code-block"
 import { CommandPalette } from "#ui/command-palette"
-import { CopyButton } from "#ui/copy-button"
 import { InlineEdit, inlineEditRefs } from "#ui/inline-edit"
 import { Reasoning } from "#ui/reasoning"
 import { ResizablePanels } from "#ui/resizable-panels"
@@ -74,21 +76,9 @@ import { StatCard } from "#ui/stat-card"
 import { TagInput } from "#ui/tag-input"
 import { ToolCall } from "#ui/tool-call"
 import { TreeView } from "#ui/tree-view"
-import { cn } from "#lib/cn"
 import { componentCount } from "./count.ts"
-import { Eyebrow, page, sectionTitle } from "./shell.ts"
+import { type Entry as CatalogueEntry, type GroupId, render } from "./catalogue.ts"
 
-// The gallery's sections, in the order of the contents list.
-const groups = [
-  { id: "editing", title: "Forms and editing" },
-  { id: "data", title: "Data display" },
-  { id: "charts", title: "Charts" },
-  { id: "navigation", title: "Navigation" },
-  { id: "layout", title: "Layout and feedback" },
-  { id: "blocks", title: "Page blocks" },
-  { id: "app", title: "App blocks" },
-  { id: "agent", title: "Agent apps" }
-] as const
 
 const Msg = UiSchema.TaggedEnum({
   Reordered: { from: Schema.Number, to: Schema.Number },
@@ -276,41 +266,13 @@ const Page = Html.component({
         .run(HtmlCommand.Focus.make({ ref: inlineEditRefs("title").trigger }).pipe(Command.asNoop))
   },
   view: (h, model) => {
-    type Content = View.Content<typeof Msg.Type>
-    const demo = (options: {
-      readonly name: string
-      readonly title: string
-      readonly about: string
-      readonly wide?: boolean
-      readonly children: ReadonlyArray<Content>
-    }) =>
-      h.section
-        .class(cn("grid content-start border bg-background", options.wide === true ? "xl:col-span-2" : ""))
-        .attrs({ id: options.name, "aria-labelledby": `${options.name}-title` })
-        .children(
-          h.div.class("flex flex-wrap items-start justify-between gap-3 border-b bg-card px-4 py-3").children(
-            h.div.class("grid min-w-0 flex-1 gap-1").children(
-              h.h3.class("m-0 font-mono text-[13px] font-semibold tracking-[0.08em] uppercase").attr("id", `${options.name}-title`)
-                .children(options.title),
-              h.p.class("m-0 text-[13px] text-pretty text-muted-foreground").children(options.about)
-            ),
-            h.div.class("flex items-center gap-1 rounded-md border bg-background py-0.5 pr-0.5 pl-2.5").children(
-              h.code.class("font-mono text-[11px]").children(`@fibre/${options.name}`),
-              CopyButton(h, {
-                key: `copy-${options.name}`,
-                props: { text: `bunx shadcn@latest add @fibre/${options.name}`, label: `Copy the command that adds ${options.title}`, size: "icon-sm", variant: "ghost" }
-              })
-            )
-          ),
-          h.div.class("grid content-start gap-3 p-5").children(...options.children)
-        )
-    const group = (id: (typeof groups)[number]["id"], about: string, ...children: ReadonlyArray<Content>) =>
-      h.section.class("border-b px-5 py-14 last:border-b-0 sm:px-10").attr("aria-labelledby", id).children(
-        Eyebrow(h).children(`// ${String(groups.findIndex((g) => g.id === id) + 1).padStart(2, "0")}`),
-        h.h2.class(sectionTitle).attr("id", id).children(groups.find((g) => g.id === id)!.title),
-        h.p.class("m-0 mt-4 max-w-2xl text-[15px] text-pretty text-muted-foreground").children(about),
-        h.div.class("mt-10 grid gap-4 xl:grid-cols-2").children(...children)
-      )
+    type Entry = CatalogueEntry<typeof Msg.Type>
+    const demo = (entry: Omit<Entry, "group" | "source">): Omit<Entry, "group" | "source"> => entry
+    const group = (id: GroupId, about: string, ...entries: ReadonlyArray<Omit<Entry, "group" | "source">>) => ({
+      id,
+      about,
+      entries: entries.map((entry): Entry => ({ ...entry, group: id, source: "fibre" }))
+    })
     const icon = (d: string) =>
       h.svg.attrs({ viewBox: "0 0 16 16" }).children(h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5" }))
     const call = (state: "running" | "done" | "denied", result?: unknown) => ({
@@ -321,41 +283,21 @@ const Page = Html.component({
       state,
       ...(result === undefined ? {} : { result })
     })
-    return page(h, {
-      page: "components",
-      content: [
-        h.section.class("relative border-b px-5 pt-16 pb-12 sm:px-10 lg:pt-20").children(
-          h.div.class("grid-lines pointer-events-none absolute inset-0").attr("aria-hidden", "true"),
-          h.div.class("relative").children(
-            Eyebrow(h).children("// Components"),
-            h.h1.class("m-0 mt-4 max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-[48px] sm:leading-[1.1]").children(
-              `${componentCount} components, live`
-            ),
-            h.p.class("m-0 mt-5 max-w-2xl text-lg text-pretty text-muted-foreground").children(
-              "What Fibre UI adds to effectcn's components. Each installs as source with the shadcn CLI, and works " +
-                "with the keyboard and a screen reader. The chat ones also run together in the home page's agent."
-            )
-          )
-        ),
-        h.div.class("lg:grid lg:grid-cols-[13rem_1fr]").children(
-          h.aside.class("border-b px-5 py-6 lg:border-r lg:border-b-0 lg:px-4").children(
-            h.nav.attr("aria-label", "Sections").class("lg:sticky lg:top-24").children(
-              Eyebrow(h, { class: "px-3" }).children("// On this page"),
-              h.ul.class("m-0 mt-3 flex list-none flex-wrap gap-0.5 p-0 lg:grid").children(
-                ...groups.map(({ id, title }) =>
-                  h.li.key(id).children(
-                    h.a.attr("href", `#${id}`).class(
-                      "block rounded-md px-3 py-1.5 text-sm text-muted-foreground no-underline hover:bg-accent hover:text-foreground"
-                    ).children(title)
-                  )
-                )
-              )
-            )
-          ),
-        h.div.class("min-w-0").children(
+    const fibre = [
           group(
             "editing",
             "Fields, choices and pickers, and changing things in place.",
+            demo({
+              name: "copy-button",
+              title: "Copy button",
+              about: "Copies text and says so: the label changes to Copied, and a screen reader hears it.",
+              children: [
+                h.div.class("flex flex-wrap items-center gap-3").children(
+                  CopyButton(h, { key: "copy-demo-label", props: { text: "bunx shadcn@latest add @fibre/copy-button", label: "Copy the command", showLabel: true, variant: "outline" } }),
+                  CopyButton(h, { key: "copy-demo-icon", props: { text: "#7c3aed", label: "Copy the colour", size: "icon", variant: "ghost" } })
+                )
+              ]
+            }),
             demo({
               name: "segmented-control",
               title: "Segmented control",
@@ -604,8 +546,8 @@ const Page = Html.component({
                   status: StatusDot(h, { tone: "online", label: "Online" }),
                   facts: [{ label: "Team", value: "Product" }, { label: "Local time", value: "14:20 in Lisbon" }],
                   actions: [
-                    h.a.class(buttonVariants({ size: "sm" })).attr("href", "#user-card").children("Message"),
-                    h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#user-card").children("Profile")
+                    h.a.class(buttonVariants({ size: "sm" })).attr("href", "#demo").children("Message"),
+                    h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#demo").children("Profile")
                   ]
                 })
               ]
@@ -672,8 +614,8 @@ const Page = Html.component({
             "Every chart is a figure with a title and a summary in words, draws series with shapes as well as colours, and opens its numbers as a table.",
             demo({
               name: "chart",
-              title: "Bar chart",
-              about: "Series in the theme's chart colours, with a legend and the numbers behind it.",
+              title: "Chart",
+              about: "Bars or lines in the theme's chart colours, with a legend and the numbers behind it.",
               children: [
                 Chart(h, {
                   title: "Weekly downloads",
@@ -681,18 +623,10 @@ const Page = Html.component({
                   kind: "bar",
                   series: [{ key: "npm", label: "npm" }, { key: "jsr", label: "JSR" }],
                   data: ["W1", "W2", "W3", "W4", "W5"].map((label, index) => ({ label, values: { npm: 120 + index * 45, jsr: 30 + index * 12 } }))
-                })
-              ]
-            }),
-            h.section.class("grid content-start gap-3").attr("aria-label", "Line chart").children(
-              h.div.class("grid gap-1").children(
-                h.h3.class("m-0 text-sm font-semibold").children("Line chart"),
-                h.p.class("m-0 text-[13px] text-muted-foreground").children("The same component: each line marks its points with its own shape.")
-              ),
-              h.div.class("rounded-lg border bg-card p-5").children(
+                }),
                 Chart(h, {
                   title: "Components",
-                  summary: "Fibre UI went from 3 components to 30 in a week.",
+                  summary: "A line chart: each line marks its points with its own shape.",
                   kind: "line",
                   series: [{ key: "fibre", label: "Fibre UI" }, { key: "agent", label: "Agent blocks" }, { key: "tests", label: "Tests ÷ 10" }],
                   data: [
@@ -703,8 +637,8 @@ const Page = Html.component({
                     { label: "Fri", values: { fibre: 22, agent: 6, tests: 12.2 } }
                   ]
                 })
-              )
-            ),
+              ]
+            }),
             demo({
               name: "area-chart",
               title: "Area chart",
@@ -916,8 +850,8 @@ const Page = Html.component({
                     groups: [{
                       title: "Project",
                       items: [
-                        { id: "home", label: "Home", href: "#sidebar", icon: icon("M2.5 7.5L8 3l5.5 4.5V13h-11z") },
-                        { id: "files", label: "Files", href: "#sidebar", badge: "8", icon: icon("M2.5 4h4l1.5 1.5h5.5V12.5h-11z") }
+                        { id: "home", label: "Home", href: "#demo", icon: icon("M2.5 7.5L8 3l5.5 4.5V13h-11z") },
+                        { id: "files", label: "Files", href: "#demo", badge: "8", icon: icon("M2.5 4h4l1.5 1.5h5.5V12.5h-11z") }
                       ]
                     }]
                   }),
@@ -960,7 +894,7 @@ const Page = Html.component({
                     sidebar: h.div.class("grid w-44 content-start gap-1 p-3 text-[13px]").children(
                       h.p.class("m-0 mb-2 px-2 font-semibold").children("Acme"),
                       ...["Overview", "Projects", "Team", "Settings"].map((label) =>
-                        h.a.attr("href", "#app-shell").class("rounded-md px-2 py-1.5 text-muted-foreground no-underline hover:bg-accent hover:text-foreground").children(label)
+                        h.a.attr("href", "#demo").class("rounded-md px-2 py-1.5 text-muted-foreground no-underline hover:bg-accent hover:text-foreground").children(label)
                       )
                     ),
                     header: [h.span.class("text-[13px] font-medium").children("Projects"), h.span.class("ml-auto").children(StatusDot(h, { tone: "online", label: "All systems normal" }))],
@@ -1002,7 +936,7 @@ const Page = Html.component({
                     tone: "warning",
                     title: "Your trial ends in 3 days",
                     children: "Pick a plan to keep your projects and your team's access.",
-                    action: h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#blocks").children("See the plans"),
+                    action: h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#demo").children("See the plans"),
                     onDismiss: () => Msg.BannerDismissed()
                   })
                   : h.button.class(buttonVariants({ variant: "outline", size: "sm" })).attr("type", "button").on("click", Msg.BannerRestored()).children("Show the banner again"),
@@ -1058,9 +992,9 @@ const Page = Html.component({
                 PricingTable(h, {
                   label: "Plans",
                   plans: [
-                    { id: "hobby", name: "Hobby", price: "€0", period: "for ever", description: "For a side project.", features: ["One project", "Community support"], action: h.a.class(buttonVariants({ variant: "outline" })).attr("href", "#blocks").children("Start free") },
-                    { id: "team", name: "Team", price: "€12", period: "a person a month", description: "For a team shipping every week.", features: ["Unlimited projects", "Roles and permissions", "Priority support"], action: h.a.class(buttonVariants({})).attr("href", "#blocks").children("Start a trial"), featured: true, badge: "Most popular" },
-                    { id: "company", name: "Company", price: "Talk to us", description: "For many teams.", features: ["Single sign-on", "Audit log", "A named contact"], action: h.a.class(buttonVariants({ variant: "outline" })).attr("href", "#blocks").children("Contact sales") }
+                    { id: "hobby", name: "Hobby", price: "€0", period: "for ever", description: "For a side project.", features: ["One project", "Community support"], action: h.a.class(buttonVariants({ variant: "outline" })).attr("href", "#demo").children("Start free") },
+                    { id: "team", name: "Team", price: "€12", period: "a person a month", description: "For a team shipping every week.", features: ["Unlimited projects", "Roles and permissions", "Priority support"], action: h.a.class(buttonVariants({})).attr("href", "#demo").children("Start a trial"), featured: true, badge: "Most popular" },
+                    { id: "company", name: "Company", price: "Talk to us", description: "For many teams.", features: ["Single sign-on", "Audit log", "A named contact"], action: h.a.class(buttonVariants({ variant: "outline" })).attr("href", "#demo").children("Contact sales") }
                   ]
                 })
               ]
@@ -1072,7 +1006,7 @@ const Page = Html.component({
               wide: true,
               children: [
                 FeatureGrid(h, {
-                  headingLevel: 4,
+                  headingLevel: 3,
                   items: [
                     { title: "Themes as a Schema", description: "Every colour role, the shape and the motion, checked when the theme is made.", icon: icon("M8 1.5a6.5 6.5 0 1 0 0 13c.8 0 1-.5 1-1s-.5-.8-.5-1.3.5-.7 1-.7h1a3 3 0 0 0 3-3c0-3.9-3-7-5.5-7z") },
                     { title: "Source you own", description: "Each component lands in your project with the shadcn CLI.", icon: icon("M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4") },
@@ -1094,8 +1028,8 @@ const Page = Html.component({
                   title: "Ship the whole product, not just the chat box",
                   description: "Components you own, themed by a Schema, checked in every theme.",
                   actions: [
-                    h.a.class(buttonVariants({ size: "lg" })).attr("href", "#hero").children("Get started"),
-                    h.a.class(buttonVariants({ variant: "outline", size: "lg" })).attr("href", "#hero").children("See the components")
+                    h.a.class(buttonVariants({ size: "lg" })).attr("href", "#demo").children("Get started"),
+                    h.a.class(buttonVariants({ variant: "outline", size: "lg" })).attr("href", "#demo").children("See the components")
                   ]
                 })
               ]
@@ -1142,7 +1076,7 @@ const Page = Html.component({
                 Faq(h, {
                   exclusive: true,
                   open: "faq-own",
-                  headingLevel: 4,
+                  headingLevel: 3,
                   items: [
                     { id: "faq-own", question: "Do I own the code?", answer: "Yes. Each component is copied into your project by the shadcn CLI." },
                     { id: "faq-effect", question: "Which Effect version?", answer: "Effect 4.2 and up, with Effect UI." },
@@ -1192,10 +1126,10 @@ const Page = Html.component({
               children: [
                 TeamGrid(h, {
                   label: "The team",
-                  headingLevel: 4,
+                  headingLevel: 3,
                   people: [
-                    { name: "Ines Duarte", role: "Design", links: [{ label: "GitHub", href: "#team-grid" }] },
-                    { name: "Rui Costa", role: "Engineering", links: [{ label: "GitHub", href: "#team-grid" }] },
+                    { name: "Ines Duarte", role: "Design", links: [{ label: "GitHub", href: "#demo" }] },
+                    { name: "Rui Costa", role: "Engineering", links: [{ label: "GitHub", href: "#demo" }] },
                     { name: "Ana Lima", role: "Product" },
                     { name: "Tomás Reis", role: "Support" }
                   ]
@@ -1229,8 +1163,8 @@ const Page = Html.component({
                   title: "Start with the parts you need",
                   description: "Add one component, or all of them. They're yours either way.",
                   actions: [
-                    h.a.class(buttonVariants({ variant: "secondary", size: "lg" })).attr("href", "#cta-band").children("Install Fibre UI"),
-                    h.a.class(buttonVariants({ variant: "ghost", size: "lg", class: "text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" })).attr("href", "#cta-band").children("Read the docs")
+                    h.a.class(buttonVariants({ variant: "secondary", size: "lg" })).attr("href", "#demo").children("Install Fibre UI"),
+                    h.a.class(buttonVariants({ variant: "ghost", size: "lg", class: "text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" })).attr("href", "#demo").children("Read the docs")
                   ]
                 })
               ]
@@ -1248,8 +1182,8 @@ const Page = Html.component({
                   title: "We can't find that page",
                   description: "It may have moved, or the link may be wrong.",
                   actions: [
-                    h.a.class(buttonVariants({})).attr("href", "#error-page").children("Go home"),
-                    h.a.class(buttonVariants({ variant: "outline" })).attr("href", "#error-page").children("Search the docs")
+                    h.a.class(buttonVariants({})).attr("href", "#demo").children("Go home"),
+                    h.a.class(buttonVariants({ variant: "outline" })).attr("href", "#demo").children("Search the docs")
                   ],
                   details: "Reference: req_8f2a91"
                 })
@@ -1269,9 +1203,9 @@ const Page = Html.component({
                   level: 2,
                   model: model.signIn,
                   description: "Welcome back.",
-                  forgotHref: "#sign-in-form",
-                  providers: h.a.class(buttonVariants({ variant: "outline", class: "w-full" })).attr("href", "#sign-in-form").children("Continue with GitHub"),
-                  footer: ["No account? ", h.a.class("text-brand underline underline-offset-4").attr("href", "#sign-in-form").children("Sign up")],
+                  forgotHref: "#demo",
+                  providers: h.a.class(buttonVariants({ variant: "outline", class: "w-full" })).attr("href", "#demo").children("Continue with GitHub"),
+                  footer: ["No account? ", h.a.class("text-brand underline underline-offset-4").attr("href", "#demo").children("Sign up")],
                   onEmail: (value) => Msg.Emailed({ value }),
                   onPassword: (value) => Msg.SignInPassword({ value }),
                   onTogglePassword: () => Msg.SignInPasswordToggled(),
@@ -1291,6 +1225,25 @@ const Page = Html.component({
                   roles: [{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }],
                   onRole: (change) => Msg.RoleChanged(change),
                   onRemove: (id) => Msg.MemberRemoved({ id })
+                })
+              ]
+            }),
+            demo({
+              name: "notification-settings",
+              title: "Notification settings",
+              about: "Topics by channels; each checkbox is named by both.",
+              wide: true,
+              children: [
+                NotificationSettings(h, {
+                  caption: "Notifications by channel",
+                  topics: [
+                    { id: "comments", label: "Comments", description: "On things you made or follow" },
+                    { id: "mentions", label: "Mentions", description: "When someone names you" },
+                    { id: "billing", label: "Billing", description: "Invoices and failed payments" }
+                  ],
+                  channels: [{ id: "email", label: "Email", by: "by email" }, { id: "push", label: "Push", by: "by push" }, { id: "app", label: "In app", by: "in the app" }],
+                  value: model.notifications,
+                  onToggle: (change) => Msg.NotificationToggled(change)
                 })
               ]
             }),
@@ -1318,7 +1271,7 @@ const Page = Html.component({
                   }),
                   footer: [
                     h.span.class("mr-auto text-muted-foreground").children("Saved as you change them."),
-                    h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#settings-section").children("Reset to defaults")
+                    h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#demo").children("Reset to defaults")
                   ]
                 }),
                 SettingsSection(h, {
@@ -1337,6 +1290,56 @@ const Page = Html.component({
             "agent",
             "Blocks that draw Run, the model Fibre UI folds effect/ai's AG-UI events into. The message list, chat " +
               "message, composer, announcer and activity log run together in the home page's chat.",
+            demo({
+              name: "message-list",
+              title: "Message list",
+              about: "A conversation that follows new messages, and stops following once you scroll up to read. Try it in the whole chat below.",
+              wide: true,
+              children: [Chat(h, { key: "chat-message-list" })]
+            }),
+            demo({
+              name: "chat-message",
+              title: "Chat message",
+              about: "One message: yours on the right, the agent's across the column, a copy button once it's finished. Try it in the whole chat below.",
+              wide: true,
+              children: [Chat(h, { key: "chat-chat-message" })]
+            }),
+            demo({
+              name: "chat-composer",
+              title: "Chat composer",
+              about: "Where the person writes: Enter sends, Shift+Enter starts a line, and a stop button while the agent works. Try it in the whole chat below.",
+              wide: true,
+              children: [Chat(h, { key: "chat-chat-composer" })]
+            }),
+            demo({
+              name: "chat-announcer",
+              title: "Chat announcer",
+              about: "A polite live region that says a reply once it has finished, not word by word. Try it in the whole chat below.",
+              wide: true,
+              children: [Chat(h, { key: "chat-chat-announcer" })]
+            }),
+            demo({
+              name: "activity-log",
+              title: "Activity log",
+              about: "What a run has done, as a timeline with an icon for each state.",
+              children: [
+                ActivityLog(h, {
+                  label: "What the agent did",
+                  activities: [
+                    { id: "1", title: "search_docs", state: "done", detail: "Done" },
+                    { id: "2", title: "read_page", state: "done", detail: "Done" },
+                    { id: "3", title: "send_email", state: "waiting", detail: "Waiting for you" },
+                    { id: "4", title: "Writing the summary", state: "working" }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "sources",
+              title: "Sources",
+              about: "The sources an answer used, folded under a count, numbered to match its citations.",
+              children: [Sources(h, { sources: gallerySources })]
+            }),
             demo({
               name: "agent-status",
               title: "Agent status",
@@ -1491,10 +1494,8 @@ const Page = Html.component({
               ]
             })
           )
-        )
-        )
-      ]
-    })
+    ]
+    return render(h, fibre)
   }
 })
 

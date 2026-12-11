@@ -406,8 +406,9 @@ export const fibre: Theme = decode({
     brandWash: "#e8f5f3",
     destructive: "#b42318",
     destructiveForeground: "#ffffff",
-    success: "#15803d",
-    warning: "#a15c07",
+    // Dark enough to read as text on their own 12% tints, such as a badge.
+    success: "#166534",
+    warning: "#92400e",
     shadowColor: "#141a1a",
     agentWorking: "#4338ca",
     agentWorkingWash: "#eef0fd",

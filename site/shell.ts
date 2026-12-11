@@ -14,6 +14,14 @@ style.textContent = [Theme.toCss({ theme: Theme.fibre, isDefault: true }), Theme
 document.head.append(style)
 
 export const repository = "https://github.com/tonycastanheira/fibre-ui"
+
+/**
+ * The way back to the site's top folder: "./" on the home and overview
+ * pages, "../" on a component's own page, which its HTML says with
+ * `<body data-root="../">`. Every link between pages starts with it, so the
+ * built site works from any folder.
+ */
+export const root = document.body.dataset["root"] ?? "./"
 const roadmap = `${repository}/blob/main/ROADMAP.md`
 
 /** The width the page's frame and the header's content share. */
@@ -63,8 +71,8 @@ export const Logo = <Msg>(h: Html.H<Msg>) =>
 type PageName = "home" | "components"
 
 const links: ReadonlyArray<{ readonly page: PageName; readonly label: string; readonly href: string }> = [
-  { page: "home", label: "Home", href: "./index.html" },
-  { page: "components", label: "Components", href: "./components.html" }
+  { page: "home", label: "Home", href: `${root}index.html` },
+  { page: "components", label: "Components", href: `${root}components.html` }
 ]
 
 const iconButton = "inline-flex size-9 items-center justify-center rounded-md text-muted-foreground " +
@@ -88,7 +96,7 @@ const Header = Html.component({
   view: (h, model) =>
     h.header.class("sticky top-0 z-40 border-b bg-background/85 backdrop-blur").children(
       h.div.class("flex h-16 items-center gap-2 px-4 sm:px-6").children(
-        h.a.attr("href", "./index.html").class(
+        h.a.attr("href", `${root}index.html`).class(
           "mr-4 flex items-center gap-2 text-[17px] font-semibold tracking-tight whitespace-nowrap text-foreground no-underline"
         ).children(Logo(h), "Fibre UI"),
         h.nav.attr("aria-label", "Site").children(
@@ -135,19 +143,19 @@ const footerColumns: ReadonlyArray<{
   {
     title: "Components",
     links: [
-      { label: "Agent", href: "./components.html#agent" },
-      { label: "Navigation", href: "./components.html#navigation" },
-      { label: "Forms and editing", href: "./components.html#editing" },
-      { label: "Data display", href: "./components.html#data" },
-      { label: "Layout", href: "./components.html#layout" }
+      { label: "All components", href: `${root}components.html` },
+      { label: "Forms and editing", href: `${root}components.html#editing` },
+      { label: "Data display", href: `${root}components.html#data` },
+      { label: "Charts", href: `${root}components.html#charts` },
+      { label: "Agent apps", href: `${root}components.html#agent` }
     ]
   },
   {
     title: "Start",
     links: [
-      { label: "Try an agent", href: "./index.html#try" },
-      { label: "Themes", href: "./index.html#themes" },
-      { label: "Install", href: "./index.html#install" }
+      { label: "Try an agent", href: `${root}index.html#try` },
+      { label: "Themes", href: `${root}index.html#themes` },
+      { label: "Install", href: `${root}index.html#install` }
     ]
   },
   {
@@ -191,7 +199,7 @@ const Footer = <Msg>(h: Html.H<Msg>) =>
         )
       ),
       h.div.class("mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-8").children(
-        h.a.attr("href", "./index.html").class("flex items-center gap-2 text-[17px] font-semibold tracking-tight text-foreground no-underline")
+        h.a.attr("href", `${root}index.html`).class("flex items-center gap-2 text-[17px] font-semibold tracking-tight text-foreground no-underline")
           .children(Logo(h), "Fibre UI"),
         h.p.class("m-0 text-[13px] text-muted-foreground").children("MIT licensed")
       ),

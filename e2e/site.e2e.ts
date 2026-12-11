@@ -1,5 +1,9 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
+import { readdirSync } from "node:fs"
+
+// Every component's page, as the build wrote them.
+const componentPages = readdirSync("site/components").filter((file) => file.endsWith(".html")).sort()
 
 const pages = [
   { name: "home", path: "index.html" },
@@ -19,6 +23,19 @@ const open = async (page: Page, options: { readonly path: string; readonly theme
   await expect(page.locator("#main")).toBeVisible()
 }
 
+const scan = async (page: Page) => {
+  const results = await new AxeBuilder({ page })
+    // A tree item is named by its own label, but its text also holds its
+    // children's, which this rule reads as a mismatch. That's the
+    // pattern the ARIA Authoring Practices give for a tree.
+    .disableRules(["label-content-name-mismatch"])
+    .analyze()
+  return results.violations.map((violation) => ({
+    rule: violation.id,
+    where: violation.nodes.slice(0, 5).map((node) => node.target.join(" "))
+  }))
+}
+
 // axe-core, the checker behind most accessibility tools, with real layout here,
 // so colour contrast is checked too.
 for (const { name, path } of pages) {
@@ -26,20 +43,38 @@ for (const { name, path } of pages) {
     for (const dark of [false, true]) {
       test(`${name} passes axe, ${theme} theme, ${dark ? "dark" : "light"}`, async ({ page }) => {
         await open(page, { path, theme, dark })
-        const results = await new AxeBuilder({ page })
-          // A tree item is named by its own label, but its text also holds its
-          // children's, which this rule reads as a mismatch. That's the
-          // pattern the ARIA Authoring Practices give for a tree.
-          .disableRules(["label-content-name-mismatch"])
-          .analyze()
-        expect(results.violations.map((violation) => ({
-          rule: violation.id,
-          where: violation.nodes.slice(0, 5).map((node) => node.target.join(" "))
-        }))).toEqual([])
+        expect(await scan(page)).toEqual([])
       })
     }
   }
 }
+
+// Each component's page, in the Fibre theme light and the Effect theme dark.
+for (const file of componentPages) {
+  test(`components/${file} passes axe`, async ({ page }) => {
+    await open(page, { path: `components/${file}`, theme: "fibre", dark: false })
+    await expect(page.locator("#demo")).toBeVisible()
+    expect(await scan(page), "fibre, light").toEqual([])
+    await page.evaluate(() => localStorage.setItem("fibre-site", JSON.stringify({ theme: "effect", dark: true })))
+    await page.reload()
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    expect(await scan(page), "effect, dark").toEqual([])
+  })
+}
+
+test("the overview links to every component's page", async ({ page }) => {
+  await open(page, { path: "components.html", theme: "fibre", dark: false })
+  await expect(page.locator('a[href*="components/"]')).toHaveCount(componentPages.length)
+})
+
+test("a component page links back and to its neighbours", async ({ page }) => {
+  await open(page, { path: "components.html", theme: "fibre", dark: false })
+  await page.getByRole("link", { name: /^Tree view/ }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Tree view" })).toBeVisible()
+  await expect(page.getByRole("navigation", { name: "Component pages" }).getByRole("link", { name: "Tree view" })).toHaveAttribute("aria-current", "page")
+  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Components" }).click()
+  await expect(page).toHaveURL(/components\.html$/)
+})
 
 test("the theme and colour scheme are remembered across pages", async ({ page }) => {
   await open(page, { path: "index.html", theme: "fibre", dark: false })
@@ -52,8 +87,8 @@ test("the theme and colour scheme are remembered across pages", async ({ page })
 })
 
 test("the resizable panels move with a mouse drag and with the arrow keys", async ({ page }) => {
-  await open(page, { path: "components.html", theme: "fibre", dark: false })
-  const handle = page.locator("#resizable-panels").getByRole("separator")
+  await open(page, { path: "components/resizable-panels.html", theme: "fibre", dark: false })
+  const handle = page.locator("#demo").getByRole("separator")
   await handle.scrollIntoViewIfNeeded()
   const before = Number(await handle.getAttribute("aria-valuenow"))
   const box = (await handle.boundingBox())!
@@ -69,20 +104,20 @@ test("the resizable panels move with a mouse drag and with the arrow keys", asyn
 })
 
 test("the command palette runs a command and gives focus back", async ({ page }) => {
-  await open(page, { path: "components.html", theme: "fibre", dark: false })
+  await open(page, { path: "components/command-palette.html", theme: "fibre", dark: false })
   const trigger = page.getByRole("button", { name: "Open the palette" })
   await trigger.click()
   const search = page.getByRole("dialog").locator("input")
   await expect(search).toBeFocused()
   await search.fill("save")
   await page.keyboard.press("Enter")
-  await expect(page.locator("#command-palette")).toContainText("Ran: save")
+  await expect(page.locator("#demo")).toContainText("Ran: save")
   await expect(trigger).toBeFocused({ timeout: 3000 })
 })
 
 test("the tree view moves with the arrow keys", async ({ page }) => {
-  await open(page, { path: "components.html", theme: "fibre", dark: false })
-  const tree = page.locator("#tree-view").getByRole("tree")
+  await open(page, { path: "components/tree-view.html", theme: "fibre", dark: false })
+  const tree = page.locator("#demo").getByRole("tree")
   const first = tree.getByRole("treeitem").first()
   await first.focus()
   await page.keyboard.press("ArrowDown")
