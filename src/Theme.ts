@@ -304,7 +304,10 @@ export const checks: ReadonlyArray<{ readonly foreground: keyof Roles; readonly 
     ])
   ] as const).map(([foreground, background]) => ({ foreground, background, needs: 4.5 as const })),
   ...(["ring", "brand", "success", "warning", "destructive", "chart1", "chart2", "chart3", "chart4", "chart5"] as const)
-    .map((foreground) => ({ foreground, background: "background" as const, needs: 3 as const }))
+    .map((foreground) => ({ foreground, background: "background" as const, needs: 3 as const })),
+  // A field's border is its only outline: WCAG 1.4.11 asks 3:1 of it, on the
+  // page, on a card and on a muted panel.
+  ...(["background", "card", "muted"] as const).map((background) => ({ foreground: "input" as const, background, needs: 3 as const }))
 ]
 
 /**
@@ -380,7 +383,7 @@ export const effect: Theme = decode({
     accent: "#f0f0f0",
     accentForeground: "#18181a",
     border: "#e6e6e6",
-    input: "#dcdcdc",
+    input: "#8c8c8f",
     ring: "#18181a",
     primary: "#18181a",
     primaryForeground: "#ffffff",
@@ -420,7 +423,7 @@ export const effect: Theme = decode({
     accent: "#222226",
     accentForeground: "#f4f4f5",
     border: "#26262a",
-    input: "#303035",
+    input: "#67676e",
     ring: "#f4f4f5",
     primary: "#f4f4f5",
     primaryForeground: "#18181a",
@@ -478,7 +481,7 @@ export const fibre: Theme = decode({
     accent: "#e9eeee",
     accentForeground: "#141a1a",
     border: "#dfe5e5",
-    input: "#d2dada",
+    input: "#838d8d",
     ring: "#0f766e",
     primary: "#141a1a",
     primaryForeground: "#ffffff",
@@ -519,7 +522,7 @@ export const fibre: Theme = decode({
     accent: "#1e2828",
     accentForeground: "#e8eeee",
     border: "#223030",
-    input: "#2d3d3d",
+    input: "#5d6d6d",
     ring: "#5ccfc0",
     primary: "#e8eeee",
     primaryForeground: "#111818",

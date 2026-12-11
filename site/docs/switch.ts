@@ -32,12 +32,12 @@ SwitchLabel(h).children(
     "It's a `<button role=\"switch\">` with `aria-checked`, so a screen reader says \"Wi-Fi, switch, off\" and then \"on\".",
     "It has no name of its own. Wrap it in a `SwitchLabel` with the text, or point a `<label for>` at an `id` chained on it. A press on the label turns it on or off too.",
     "Keep the label the same in both states, such as \"Wi-Fi\", not \"Turn Wi-Fi on\". The state is read from `aria-checked`.",
-    "On and off differ by the thumb's position as well as the track's colour, so the state doesn't rely on colour alone. Off, the thumb is grey, so it stands out from the pale track; on, it is the page's background colour on the brand fill.",
+    "On and off differ by the thumb's position as well as the track's colour, so the state doesn't rely on colour alone. The thumb is the page's background colour, at least 3:1 against the off track (the input colour) and the brand fill.",
     "A disabled switch is dimmed to 50%, and a `SwitchLabel` around it turns muted and shows a not-allowed cursor. Say why it's disabled in nearby text.",
     "A `required` switch that is off blocks its form from submitting, as a required checkbox does.",
     "In a right-to-left layout the thumb is mirrored: off sits at the right, on at the left."
   ],
-  motion: "The track's and the thumb's colours change and the thumb slides across over 150ms. With `prefers-reduced-motion: reduce`, both are instant.",
+  motion: "The track's colour changes and the thumb slides across over 150ms. With `prefers-reduced-motion: reduce`, both are instant.",
   responsive: "The switch is 32px by 18px by default, 26px by 14px at `size: \"sm\"` and 42px by 24px at `lg`. Its press area reaches 6px above and below and 4px to each side, so it is at least 24px tall at every size. Wrap it in a `SwitchLabel` too: the label's text is part of the target. On touch screens, prefer the default or `lg`.",
   aiNotes: [
     "`props.checked` is required and lives in your model. Store what `onToggle` reports.",

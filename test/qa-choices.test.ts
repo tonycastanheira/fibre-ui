@@ -141,7 +141,7 @@ describe("press areas and contrast", () => {
     expect(readFileSync("ui/radio-group.ts", "utf8")).toContain("after:-inset-[5px]")
   })
 
-  test("an off switch's thumb is grey, so it shows against the pale track", () =>
+  test("an off switch's thumb is the page colour, which shows against the input-coloured track", () =>
     run(
       HtmlPlay.make(
         Html.component({ name: "QaChoicesSwitch", model: Schema.Struct({}), message: Nothing }).make({
@@ -153,8 +153,10 @@ describe("press areas and contrast", () => {
       ),
       (p) =>
         Effect.gen(function*() {
-          const thumb = Locator.inside(role("switch", { name: "Wi-Fi" }), Locator.className("data-unchecked:bg-muted-foreground"))
+          // The input colour is at least 3:1 against the page colour (Theme.audit), so the thumb shows.
+          const thumb = Locator.inside(role("switch", { name: "Wi-Fi" }), Locator.className("bg-background"))
           yield* p.expect(thumb).toHaveCount(1)
+          yield* p.expect(Locator.inside(role("switch", { name: "Wi-Fi" }), Locator.className("data-unchecked:bg-muted-foreground"))).toHaveCount(0)
         })
     ))
 

@@ -118,7 +118,7 @@ test("the playground redraws the component and its code as the controls change",
 test("the design page measures every theme's contrast", async ({ page }) => {
   await open(page, { path: "design.html", theme: "fibre", dark: false })
   const table = page.getByRole("table", { name: /Contrast of each pair/ })
-  await expect(table.getByRole("row")).toHaveCount(33)
+  await expect(table.getByRole("row")).toHaveCount(36)
   await expect(table.getByText("Fails")).toHaveCount(0)
 })
 
