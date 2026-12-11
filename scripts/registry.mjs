@@ -17,6 +17,8 @@ const packages = {
   "fibre-ui": "fibre-ui",
   lucide: "lucide",
   "pdfjs-dist": "pdfjs-dist@6.5.438",
+  // The video player loads hls.js's light build, `hls.js/light`, from the one package.
+  "hls.js/light": "hls.js@^1.7.5",
   // The core expects ProseMirror, `@tiptap/pm`, beside it.
   "@tiptap/core": ["@tiptap/core@^3.35.2", "@tiptap/pm@^3.35.2"],
   "@tiptap/starter-kit": "@tiptap/starter-kit@^3.35.2",
