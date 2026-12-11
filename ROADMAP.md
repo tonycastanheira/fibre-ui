@@ -94,12 +94,12 @@ over 200 components, counting the 63 kit components: everything below. Ticked on
 
 - [x] A headless `Run` model fed by `effect/ai`'s AG-UI events: messages, streamed text, tool calls, reasoning, steps, interrupts, errors; a Schema, so it sits in a component's model
 - [x] Approval of a tool call: `Run.answer` clears the interrupt, marks the call `running` or `denied`, and gives the AG-UI `resume` entry, whose payload matches `effect/ai`'s `tool-approval-response`
-- [ ] A server-side bridge: `AgUi.fromStreamParts` drops `effect/ai`'s approval requests, so a server still has to turn them into an interrupt
+- [x] A server-side bridge: `Bridge.fromStreamParts` passes on the approval requests `AgUi.fromStreamParts` drops, as AG-UI interrupts, and `Bridge.toPrompt` reads the answers back for `effect/ai`; checked end to end against a real `LanguageModel` and toolkit; the site's `agent.html` talks to a real model through it
 - [x] Tested with events from `effect/ai`'s own `AgUi.fromStreamParts`, not hand-written ones
 - [x] `message-list`: on the kit's `VirtualList` (`followEnd`, `contentAlignment`, `scrollTo` End), with a jump back that keeps focus; checked in a browser
 - [x] `Run.announcement` and `chat-announcer`: a finished reply is said once, never word by word, and so is a run that waits, fails or stops
 - [ ] Sub-agents: `SUBAGENT_*` events and `subagentRunId` are not drawn yet
-- [ ] `MESSAGES_SNAPSHOT`, to restore a conversation after a reconnect
+- [x] `MESSAGES_SNAPSHOT`, to restore a conversation after a reconnect; `Run.toMessages` gives the conversation back as AG-UI messages for the next run
 
 ## 4. Agent blocks
 

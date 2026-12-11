@@ -68,7 +68,7 @@ export const Logo = <Msg>(h: Html.H<Msg>) =>
     )
   )
 
-type PageName = "home" | "components" | "icons" | "design"
+type PageName = "home" | "components" | "icons" | "design" | "agent"
 
 const links: ReadonlyArray<{ readonly page: PageName; readonly label: string; readonly href: string }> = [
   { page: "home", label: "Home", href: `${root}index.html` },
@@ -82,7 +82,7 @@ const iconButton = "inline-flex size-9 items-center justify-center rounded-md te
 
 const Header = Html.component({
   name: "SiteHeader",
-  props: Schema.Struct({ page: Schema.Literals(["home", "components", "icons", "design"]) }),
+  props: Schema.Struct({ page: Schema.Literals(["home", "components", "icons", "design", "agent"]) }),
   model: Schema.Struct({ theme: ThemeName, dark: Schema.Boolean }),
   message: Message
 }).make({

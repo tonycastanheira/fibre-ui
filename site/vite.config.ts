@@ -42,6 +42,6 @@ export default defineConfig({
     target: "es2022",
     outDir: "../dist-site",
     emptyOutDir: true,
-    rollupOptions: { input: ["site/index.html", "site/components.html", "site/design.html", "site/icons.html", ...pages] }
+    rollupOptions: { input: ["site/index.html", "site/components.html", "site/design.html", "site/icons.html", "site/agent.html", ...pages] }
   }
 })

@@ -1,6 +1,5 @@
-import { Effect, Stream } from "effect"
-import { AgUi, IdGenerator, Response } from "effect/ai"
-import type { AgUiSchema } from "effect/ai"
+import { Effect, Schema, Stream } from "effect"
+import { AgUi, AgUiSchema, IdGenerator, Response } from "effect/ai"
 import { Run } from "fibre-ui"
 import { describe, expect, it } from "vitest"
 
@@ -255,5 +254,74 @@ describe("Run.answer", () => {
       status: "cancelled"
     })
     expect(Run.answer(paused, { interruptId: "nope", approved: true })).toEqual({ run: paused, resume: undefined })
+  })
+})
+
+describe("MESSAGES_SNAPSHOT", () => {
+  // A snapshot as a server sends it, checked by effect/ai's own schema.
+  const snapshotOf = (messages: ReadonlyArray<AgUiSchema.Message>): AgUiSchema.Event =>
+    Schema.decodeUnknownSync(AgUiSchema.Event)({ type: "MESSAGES_SNAPSHOT", messages })
+
+  const said = (options: { readonly id: string; readonly role: "user" | "assistant"; readonly text: string }) =>
+    [
+      { type: "TEXT_MESSAGE_START", messageId: options.id, role: options.role },
+      { type: "TEXT_MESSAGE_CONTENT", messageId: options.id, delta: options.text },
+      { type: "TEXT_MESSAGE_END", messageId: options.id }
+    ] as const
+
+  it("replaces three messages with the snapshot's, in order, and leaves the status alone", async () => {
+    const reply = await eventsOf([
+      Response.makePart("text-start", { id: "m1" }),
+      Response.makePart("text-delta", { id: "m1", delta: "Two wards are short tonight." }),
+      Response.makePart("text-end", { id: "m1" })
+    ])
+    const run = Run.applyAll([...said({ id: "u1", role: "user", text: "Who is short?" }), ...reply, ...said({ id: "u2", role: "user", text: "Thanks" })])
+    expect(run.items).toHaveLength(3)
+    expect(run.status).toBe("done")
+
+    // What the server holds for the thread: another conversation, as effect/ai's events drew it.
+    const saved = Run.applyAll([
+      ...said({ id: "s1", role: "user", text: "Start the course" }),
+      ...await eventsOf([
+        Response.makePart("text-start", { id: "s2" }),
+        Response.makePart("text-delta", { id: "s2", delta: "Lesson one is open." }),
+        Response.makePart("text-end", { id: "s2" })
+      ])
+    ])
+    const restored = Run.apply(run, snapshotOf(Run.toMessages(saved)))
+    expect(restored.status).toBe("done")
+    expect(restored.items).toEqual([
+      { _tag: "Message", id: "s1", role: "user", text: "Start the course", streaming: false },
+      { _tag: "Message", id: "s2", role: "assistant", text: "Lesson one is open.", streaming: false }
+    ])
+    expect(Run.apply(Run.initial, snapshotOf(Run.toMessages(saved))).status).toBe("idle")
+  })
+
+  it("restores reasoning, tool calls and their results, and keeps a failed tool failed", async () => {
+    const events = await eventsOf([
+      ...answer.slice(0, 8),
+      Response.makePart("tool-result", {
+        id: "call-1",
+        name: "weather",
+        result: "21°C",
+        encodedResult: "21°C",
+        isFailure: false,
+        providerExecuted: false,
+        preliminary: false
+      }),
+      Response.makePart("tool-call", { id: "b", name: "weather", params: { city: "Atlantis" }, providerExecuted: false }),
+      Response.makePart("tool-result", {
+        id: "b",
+        name: "weather",
+        result: "No such city",
+        encodedResult: "No such city",
+        isFailure: true,
+        providerExecuted: false,
+        preliminary: false
+      }),
+      ...answer.slice(8)
+    ])
+    const run = Run.applyAll(events)
+    expect(Run.apply(Run.initial, snapshotOf(Run.toMessages(run))).items).toEqual(run.items)
   })
 })

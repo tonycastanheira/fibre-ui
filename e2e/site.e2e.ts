@@ -9,7 +9,8 @@ const pages = [
   { name: "home", path: "index.html" },
   { name: "components", path: "components.html" },
   { name: "design", path: "design.html" },
-  { name: "icons", path: "icons.html" }
+  { name: "icons", path: "icons.html" },
+  { name: "agent", path: "agent.html" }
 ] as const
 
 // Each page and theme as a visitor would have them saved, before the page runs.

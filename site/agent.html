@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A Fibre UI chat talking to a real model through effect/ai's AgUiServer, with approvals." />
+    <title>A real model: Fibre UI</title>
+    <script>
+      // The theme and colour scheme, set before the first paint: the visitor's choice, or else the system's.
+      const saved = (() => { try { return JSON.parse(localStorage.getItem("fibre-site") ?? "null") } catch { return null } })()
+      document.documentElement.dataset.theme = saved?.theme === "effect" ? "effect" : "fibre"
+      document.documentElement.classList.toggle("dark", saved === null ? matchMedia("(prefers-color-scheme: dark)").matches : saved.dark === true)
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./agent.ts"></script>
+  </body>
+</html>

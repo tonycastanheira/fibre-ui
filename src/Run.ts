@@ -191,8 +191,8 @@ const textOf = (content: AgUiSchema.ToolCallResultEvent["content"]): unknown =>
 
 // `effect/ai`'s `AgUi.fromStreamParts` marks a tool that failed in the result's
 // metadata, since AG-UI's result event has no field for it.
-const failedResult = (event: AgUiSchema.ToolCallResultEvent): boolean => {
-  const own = event.metadata?.["effect/ai"]
+const failedResult = (metadata: AgUiSchema.Metadata | undefined): boolean => {
+  const own = metadata?.["effect/ai"]
   return typeof own === "object" && own !== null && "isFailure" in own && own.isFailure === true
 }
 
@@ -209,9 +209,12 @@ const settle = (run: Run, failedTools: boolean): Run => ({
 
 /**
  * Folds one AG-UI event into the run. Events it doesn't draw from, such as
- * state snapshots and raw events, leave it as it was. A new `RUN_STARTED`
- * after the run is over keeps what was said and starts working again, as a
- * run that resumes after an approval does.
+ * state snapshots and raw events, leave it as it was. A `MESSAGES_SNAPSHOT`
+ * replaces what was said with the snapshot's messages, in order, and leaves
+ * where the run stands alone: it is how a page that reloads shows the
+ * conversation again. A new `RUN_STARTED` after the run is over keeps what
+ * was said and starts working again, as a run that resumes after an approval
+ * does.
  *
  * @since 0.1.0
  */
@@ -317,14 +320,119 @@ export const apply = (run: Run, event: AgUiSchema.Event): Run => {
         // A tool the person denied stays denied, whatever the server answers for it.
         change: (call) => ({
           ...call,
-          state: call.state === "denied" ? "denied" : failedResult(event) ? "failed" : "done",
+          state: call.state === "denied" ? "denied" : failedResult(event.metadata) ? "failed" : "done",
           result: textOf(event.content)
         })
       })
+    case "MESSAGES_SNAPSHOT":
+      return { ...run, items: itemsOf({ messages: event.messages, run }) }
     default:
       return run
   }
 }
+
+// `effect/ai` answers a denied tool call with this result.
+const deniedResult = (content: AgUiSchema.ToolMessage["content"]): boolean => {
+  if (typeof content !== "string") return false
+  try {
+    const parsed: unknown = JSON.parse(content)
+    return typeof parsed === "object" && parsed !== null && "type" in parsed && parsed.type === "execution-denied"
+  } catch {
+    return false
+  }
+}
+
+// A snapshot's messages as items, in order. A tool message becomes its call's
+// result; a call with none keeps the state the run already gave it.
+const itemsOf = (
+  { messages, run }: { readonly messages: ReadonlyArray<AgUiSchema.Message>; readonly run: Run }
+): ReadonlyArray<Item> => {
+  const results = new Map(messages.flatMap((message) => (message.role === "tool" ? [[message.toolCallId, message] as const] : [])))
+  const before = new Map(run.items.flatMap((item) => (item._tag === "ToolCall" ? [[item.id, item.state] as const] : [])))
+  const callOf = (call: AgUiSchema.ToolCall): ToolCall => {
+    const result = results.get(call.id)
+    const state: ToolCallState = result === undefined
+      ? before.get(call.id) ?? (run.interrupts.some((each) => each.toolCallId === call.id) ? "waiting" : "running")
+      : before.get(call.id) === "denied" || deniedResult(result.content)
+      ? "denied"
+      : result.error !== undefined || failedResult(result.metadata)
+      ? "failed"
+      : "done"
+    return ToolCall.make({
+      id: call.id,
+      name: call.function.name,
+      args: call.function.arguments,
+      state,
+      ...(result === undefined ? {} : { result: result.error ?? textOf(result.content) })
+    })
+  }
+  return messages.flatMap((message): ReadonlyArray<Item> => {
+    switch (message.role) {
+      case "user":
+        return [Message.make({
+          id: message.id,
+          role: "user",
+          text: typeof message.content === "string"
+            ? message.content
+            : message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join(""),
+          streaming: false
+        })]
+      case "system":
+      case "developer":
+        return [Message.make({ id: message.id, role: message.role, text: message.content, streaming: false })]
+      case "assistant":
+        return [
+          ...(message.content === undefined || message.content === ""
+            ? []
+            : [Message.make({ id: message.id, role: "assistant", text: message.content, streaming: false })]),
+          ...(message.toolCalls ?? []).map(callOf)
+        ]
+      case "reasoning":
+        return [Reasoning.make({ id: message.id, text: message.content, streaming: false })]
+      default:
+        return []
+    }
+  })
+}
+
+/**
+ * The run's conversation as AG-UI messages, to send as the next run's
+ * `messages`: `AgUi.toPrompt` reads them back into a `Prompt` on the server.
+ * A tool call joins the assistant message before it, and its result, if it
+ * has one, follows as a tool message. `apply` reads the same shape from a
+ * `MESSAGES_SNAPSHOT`.
+ *
+ * @since 0.1.0
+ */
+export const toMessages = (run: Run): ReadonlyArray<AgUiSchema.Message> =>
+  run.items.reduce<ReadonlyArray<AgUiSchema.Message>>((messages, item) => {
+    switch (item._tag) {
+      case "Message":
+        return [...messages, { id: item.id, role: item.role, content: item.text }]
+      case "Reasoning":
+        return [...messages, { id: item.id, role: "reasoning", content: item.text }]
+      case "ToolCall": {
+        const call: AgUiSchema.ToolCall = { id: item.id, type: "function", function: { name: item.name, arguments: item.args } }
+        // The assistant message the call belongs to: the last one, with only
+        // other calls' results after it.
+        const at = messages.findLastIndex((message) => message.role !== "tool")
+        const owner = messages[at]
+        const withCall = owner?.role === "assistant"
+          ? messages.map((message, index) =>
+            index === at && message.role === "assistant" ? { ...message, toolCalls: [...(message.toolCalls ?? []), call] } : message
+          )
+          : [...messages, { id: item.id, role: "assistant" as const, toolCalls: [call] }]
+        return item.result === undefined ? withCall : [...withCall, {
+          id: `${item.id}-result`,
+          role: "tool",
+          toolCallId: item.id,
+          content: typeof item.result === "string" ? item.result : JSON.stringify(item.result) ?? "",
+          // The mark `AgUi.toPrompt` reads as a failed result.
+          ...(item.state === "failed" ? { metadata: { "effect/ai": { isFailure: true } } } : {})
+        }]
+      }
+    }
+  }, [])
 
 /**
  * Folds a list of events into a run, from `initial` unless given one.
