@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html"
-import { Switch as KitSwitch, type SwitchProps } from "effect/ui/kit"
+import { Switch as KitSwitch, type SwitchButton, type SwitchProps } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 
 const sizes = {
@@ -28,7 +28,7 @@ export type SwitchSize = keyof typeof sizes
  * press area is at least 24px tall at every size. Chain an `id` or an
  * `aria-label` on what it returns.
  */
-export const Switch = <Msg>(
+export const Switch = <Msg, R = never>(
   h: Html.H<Msg>,
   options: {
     /** `sm` for dense rows, `lg` for touch. `default` when left out. */
@@ -37,6 +37,8 @@ export const Switch = <Msg>(
     readonly props: SwitchProps
     /** The message to send with the new `checked` when the switch is pressed. */
     readonly onToggle?: ((event: { readonly checked: boolean }) => NoInfer<Msg> | undefined) | undefined
+    /** The `<button>` builder to use, such as a field's `field.control(h.button)`, so the field's label and description name it. `h.button` when left out. */
+    readonly element?: SwitchButton<Msg, R> | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -45,7 +47,7 @@ export const Switch = <Msg>(
     props: options.props,
     onToggle: options.onToggle,
     view: (parts) =>
-      parts.root(h.button.class(cn(
+      parts.root((options.element ?? h.button).class(cn(
         "relative inline-flex shrink-0 items-center rounded-full bg-input p-0.5 transition-colors " +
           "after:absolute after:-inset-x-1 after:-inset-y-1.5 motion-reduce:transition-none " +
           "data-checked:bg-brand disabled:opacity-50 data-readonly:cursor-default",

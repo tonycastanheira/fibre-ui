@@ -36,9 +36,9 @@ export const Sidebar = <Msg>(
     /** The message to send when the collapse button is pressed. Flip `collapsed` when it arrives. */
     readonly onToggle: Msg
     /** Shown at the top, beside the collapse button, such as the app's name. Hidden when collapsed. */
-    readonly header?: View.Content<Msg> | undefined
+    readonly header?: View.Input<Msg> | undefined
     /** Shown at the bottom, under a rule, such as the account. Still shown when collapsed. */
-    readonly footer?: View.Content<Msg> | undefined
+    readonly footer?: View.Input<Msg> | undefined
     /** Names the button while expanded; "Collapse sidebar" by default. */
     readonly collapseLabel?: string | undefined
     /** Names the button while collapsed; "Expand sidebar" by default. */

@@ -34,7 +34,7 @@ PricingTable(h, {
   accessibility: [
     "It takes no keys of its own. Each plan's `action` is an ordinary link or button that Tab reaches.",
     "It is a list named by `label`, each plan a list item named by its heading, so a screen reader says the plan's name on entering it and \"2 of 3\".",
-    "Each plan's name is a level 3 heading, so a screen reader can move between plans by heading.",
+    "Each plan's name is a heading, level 3 unless `headingLevel` says otherwise, so a screen reader can move between plans by heading.",
     "A featured plan has a brand-coloured border and ring. The `badge` is text in the card, so pass one with `featured`: without it, the border is the only sign.",
     "Each feature has a tick drawn before it, hidden from screen readers; the features are a list.",
     "Name each plan's button for what it does, such as \"Start a trial\". If several say the same, such as \"Choose\", a screen reader's list of links can't tell them apart.",
@@ -47,7 +47,7 @@ PricingTable(h, {
     "`label` and `plans` are required. Each plan needs a unique `id`, a `name`, a `price` as text, `features` and an `action`.",
     "`price` is shown as given: format it, with its currency, yourself. Put \"a month\" or \"a person a month\" in `period`.",
     "Each feature must be unique within its plan: it is the list item's key.",
-    "Plan names are always level 3 headings. Put a level 2 heading above the table.",
+    "Plan names are level 3 headings by default. Set `headingLevel` to one below the heading above the table.",
     "Feature only one plan, and give it a `badge`."
   ],
   related: ["comparison-table", "plan", "feature-grid", "cta-band", "faq"]

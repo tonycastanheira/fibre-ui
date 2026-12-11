@@ -116,6 +116,11 @@ describe("charts", () => {
 })
 
 describe("data display", () => {
+  test("diffLines reads an empty text as no lines, so a new file is all added", () => {
+    expect(diffLines({ before: "", after: "a\nb" }).map((line) => line.kind)).toEqual(["added", "added"])
+    expect(diffLines({ before: "a", after: "" }).map((line) => line.kind)).toEqual(["removed"])
+  })
+
   test("diffLines keeps, adds and removes by line", () => {
     expect(diffLines({ before: "a\nb\nc", after: "a\nB\nc\nd" }).map((line) => `${line.kind}:${line.text}`)).toEqual([
       "same:a",
@@ -124,7 +129,7 @@ describe("data display", () => {
       "same:c",
       "added:d"
     ])
-    expect(diffLines({ before: "", after: "" })).toEqual([{ kind: "same", text: "", before: 1, after: 1 }])
+    expect(diffLines({ before: "", after: "" })).toEqual([])
   })
 
   test("the diff viewer says Added and Removed, and counts them", () =>

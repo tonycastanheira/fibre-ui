@@ -110,6 +110,8 @@ export const Markdown = <Msg>(
      * keep the size of their Markdown level. 0 by default.
      */
     readonly headingOffset?: number | undefined
+    /** What a task list's boxes are called, done and not done. "Done" and "To do" by default. */
+    readonly taskLabels?: { readonly done: string; readonly todo: string } | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -118,6 +120,7 @@ export const Markdown = <Msg>(
   const newTab = options.newTabLabel ?? "opens in a new tab"
   const tables = tablesOf(document.blocks)
   const tableLabel = options.tableLabel ?? markdownTableLabel
+  const taskLabels = options.taskLabels ?? { done: "Done", todo: "To do" }
   const offset = Math.max(0, Math.floor(options.headingOffset ?? 0))
   return Md.view(h, document, {
     views: {
@@ -164,7 +167,13 @@ export const Markdown = <Msg>(
       ListItem: (h, item, blocks) =>
         Option.isSome(item.checked)
           ? h.li.class("-ml-6 flex list-none items-start gap-2").children(
-            h.input.class("mt-1 accent-brand").attrs({ type: "checkbox", disabled: "", ...(item.checked.value ? { checked: "" } : {}) }),
+            h.input.class("mt-1 accent-brand").attrs({
+              type: "checkbox",
+              disabled: "",
+              // The box has no label of its own: the item's text follows it.
+              "aria-label": item.checked.value ? taskLabels.done : taskLabels.todo,
+              ...(item.checked.value ? { checked: "" } : {})
+            }),
             h.div.class("grid gap-1").children(...blocks)
           )
           : h.li.class("pl-0.5 [&>*+*]:mt-1").children(...blocks),

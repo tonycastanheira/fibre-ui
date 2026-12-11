@@ -19,7 +19,7 @@ export const SliderRoot = <Msg>(h: Html.H<Msg>, slider: SliderParts, options: { 
 
 /** A row above the control for the label at the start and the value at the end. */
 export const SliderHeader = <Msg>(h: Html.H<Msg>, slider: SliderParts, options: { readonly class?: string | undefined } = {}) =>
-  h.div.class(cn("flex items-baseline justify-between gap-3", slider.disabled && "opacity-50", options.class))
+  h.div.class(cn("flex items-baseline justify-between gap-3", options.class))
 
 /** A `<label>` for a thumb: point its `for` at the thumb input's `id`. */
 export const SliderLabel = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>

@@ -45,7 +45,7 @@ export const SearchInput = <Msg>(
     readonly class?: string | undefined
   }
 ) =>
-  InputGroup(h, { class: cn("pe-1", options.class) }).attr("role", "search").children(
+  InputGroup(h, { class: cn("pe-1", options.class) }).attrs({ role: "search", "aria-label": options.label }).children(
     InputIcon(h).children(
       h.svg.attrs({ viewBox: "0 0 16 16" }).children(
         h.path.attrs({ d: "M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM14.5 14.5l-3.6-3.6", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })

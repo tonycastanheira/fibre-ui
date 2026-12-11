@@ -190,7 +190,7 @@ export const SelectGroup = <Msg>(
   h: Html.H<Msg>,
   parts: SelectParts,
   options: {
-    /** The `group` of the items inside, as set on their entries in `items`. It also keys the element. */
+    /** A name for this group of items, of your choosing: it keys the element and ties the group to its label. */
     readonly group: string
     readonly class?: string | undefined
   }

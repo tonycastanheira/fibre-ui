@@ -42,7 +42,7 @@ Field(h, {
     "While `invalid` is true and the field is enabled, the control gets `aria-invalid=\"true\"` and `FieldError` is drawn with `role=\"alert\"`, so the message is read out as it appears.",
     "An invalid field's label turns the destructive colour and its control gets a thicker red border, and the error message says what's wrong in words, so it doesn't rely on colour.",
     "In a group, `FieldLegend` names the group with `aria-labelledby`, and each member still needs its own name, such as an `aria-label` of \"Lowest price\".",
-    "A disabled field disables its control and dims the label, the description and the control to 50%."
+    "A disabled field disables its control and dims the label and the control to 50%. The description keeps full contrast, so it can still be read."
   ],
   motion: "Nothing moves.",
   responsive: "A vertical field stacks label, control, hint and error 6px apart, and fills its container's width. A horizontal field puts `FieldContent` on one side and the control on the other with a 16px gap; on a narrow screen the text wraps and the control keeps its size. If the control is wide, such as a text input, keep the field vertical.",

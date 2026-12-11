@@ -28,10 +28,13 @@ export const PricingTable = <Msg>(
     readonly label: string
     /** The plans, in the order shown. Each `id` must be unique on the page: it makes the id of the plan's heading. */
     readonly plans: ReadonlyArray<Plan<Msg>>
+    /** The level of each plan's heading, to fit the page's outline. 3 when left out. */
+    readonly headingLevel?: 2 | 3 | 4 | undefined
     readonly class?: string | undefined
   }
-) =>
-  h.ul.attr("role", "list").class(cn(
+) => {
+  const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]
+  return h.ul.attr("role", "list").class(cn(
     "m-0 grid list-none items-stretch gap-4 p-0 sm:grid-cols-2",
     options.plans.length >= 3 ? "lg:grid-cols-3" : "",
     options.class
@@ -42,7 +45,7 @@ export const PricingTable = <Msg>(
         plan.featured === true ? "border-brand ring-1 ring-brand" : ""
       )).attrs({ "aria-labelledby": `plan-${plan.id}` }).children(
         h.div.class("flex items-center justify-between gap-2").children(
-          h.h3.attr("id", `plan-${plan.id}`).class("m-0 text-base font-semibold").children(plan.name),
+          heading.attr("id", `plan-${plan.id}`).class("m-0 text-base font-semibold").children(plan.name),
           plan.badge === undefined
             ? ""
             : h.span.class("rounded-full bg-brand px-2 py-0.5 text-[11px] font-medium text-brand-foreground").children(plan.badge)
@@ -66,3 +69,4 @@ export const PricingTable = <Msg>(
       )
     )
   )
+}

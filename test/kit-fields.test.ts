@@ -21,6 +21,7 @@ import {
   NumberFieldRoot
 } from "../ui/number-field.ts"
 import { OTPFieldGroup, OTPFieldInput, OTPFieldRoot, OTPFieldSeparator } from "../ui/otp-field.ts"
+import { Switch } from "../ui/switch.ts"
 import { Textarea } from "../ui/textarea.ts"
 
 const Msg = UiSchema.TaggedEnum({
@@ -111,6 +112,16 @@ const Page = Html.component({
                   FieldDescription(h, field).children("As registered.")
                 )
             })
+          )
+      }),
+      Field(h, {
+        key: "alerts",
+        props: { described: true },
+        view: (field) =>
+          FieldRoot(h, field).children(
+            FieldLabel(h, field).children("Email alerts"),
+            Switch(h, { element: field.control(h.button), props: { checked: false } }),
+            FieldDescription(h, field).children("A message when a report is ready.")
           )
       }),
       Form(h, {
@@ -214,7 +225,8 @@ describe("Input", () => {
     play((p) =>
       Effect.gen(function*() {
         yield* p.expect(textbox("Website")).toHaveValue("fibre-ui.dev")
-        yield* p.expect(Locator.and(Locator.tag("span"), Locator.attr("aria-hidden", "true"))).toHaveCount(2)
+        // The group's icon and addon, and the alerts switch's thumb.
+        yield* p.expect(Locator.and(Locator.tag("span"), Locator.attr("aria-hidden", "true"))).toHaveCount(3)
         const clear = HtmlLocator.role("button", { name: "Clear the website" })
         yield* p.expect(clear).toHaveAttribute("type", "button")
         yield* p.click(clear)
@@ -235,6 +247,13 @@ describe("Textarea", () => {
 })
 
 describe("Field and Fieldset", () => {
+  test("a switch drawn through the field's control takes the field's label", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(HtmlLocator.role("switch", { name: "Email alerts" })).toHaveCount(1)
+      })
+    ))
+
   test("the label and description reach the control, and the fieldset is a named group", () =>
     play((p) =>
       Effect.gen(function*() {

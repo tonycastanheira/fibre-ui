@@ -7,7 +7,7 @@ import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { CopyButton } from "#ui/copy-button"
 import { cn } from "#lib/cn"
-import { afterDemo, beforeDemo, headings, loadApi, loadDoc, OnThisPage } from "./doc-page.ts"
+import { headings, loadApi, loadDoc, loadExamples, loadPlayground, OnThisPage, reference, tryIt } from "./doc-page.ts"
 import { kitEntries } from "./kit/index.ts"
 import { Eyebrow, page, root } from "./shell.ts"
 
@@ -44,10 +44,10 @@ export interface Entry<Msg> {
 /** The component this page shows, from `<body data-component="…">`; none on the overview. */
 export const current = document.body.dataset["component"]
 
-// This page's doc and API, loaded before the page mounts.
-const [doc, api] = current === undefined
-  ? [undefined, []]
-  : await Promise.all([loadDoc(current), loadApi({ root, name: current })])
+// This page's doc, API, examples and playground, loaded before the page mounts.
+const [doc, api, examples, Playground] = current === undefined
+  ? [undefined, [], [], undefined]
+  : await Promise.all([loadDoc(current), loadApi({ root, name: current }), loadExamples(current), loadPlayground(current)])
 
 const install = (entry: { readonly name: string }) => `bunx shadcn@latest add @fibre/${entry.name}`
 
@@ -197,12 +197,12 @@ const detail = <Msg>(
           ),
           h.span.class("font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase").children(sourceLabel[entry.source])
         ),
-        ...beforeDemo(h, { doc, name: entry.name, pageOf }),
-        h.section.class("mt-12 scroll-mt-20").attr("aria-labelledby", "example").children(
-          h.h2.class("m-0 text-lg font-semibold tracking-tight").attr("id", "example").children("Example"),
-          h.div.attr("id", "demo").class("mt-4 grid content-start gap-4 rounded-xl border bg-background p-5 sm:p-8").children(...entry.children)
+        h.section.class("mt-10 scroll-mt-20").attr("aria-labelledby", "preview").children(
+          h.h2.class("sr-only").attr("id", "preview").children("Preview"),
+          h.div.attr("id", "demo").class("grid content-start gap-4 rounded-xl border bg-background p-5 sm:p-8").children(...entry.children)
         ),
-        ...afterDemo(h, { doc, api, pageOf }),
+        ...tryIt(h, { name: entry.name, playground: Playground === undefined ? undefined : Playground(h, { key: `playground-${entry.name}` }), examples }),
+        ...reference(h, { doc, api, name: entry.name, pageOf }),
         h.nav.attr("aria-label", "Next and previous").class("mt-12 flex flex-wrap justify-between gap-3 border-t pt-6 text-sm").children(
           previous === undefined
             ? h.span
@@ -218,7 +218,7 @@ const detail = <Msg>(
             )
         )
       ),
-      h.div.class("hidden py-10 pr-5 xl:block").children(OnThisPage(h, headings({ doc, api })))
+      h.div.class("hidden py-10 pr-5 xl:block").children(OnThisPage(h, headings({ doc, api, playground: Playground !== undefined, examples })))
     )
   ]
 }

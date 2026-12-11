@@ -1,7 +1,9 @@
-// The documentation on a component's page, around its live demo: when to use
-// it, how, its API (read from the code), its keyboard, accessibility, motion
-// and responsive behaviour, notes for AI, and related components. The page
-// loads its own doc and API before it mounts, so the view stays synchronous.
+// The documentation on a component's page, after its live demo: a playground,
+// examples with their code, the API (read from the code), then the guidelines
+// folded away (when to use it, usage, keyboard, accessibility, motion,
+// responsive behaviour, notes for AI) and related components. The page loads
+// its own doc, API, examples and playground before it mounts, so the view
+// stays synchronous.
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { CodeBlock } from "#ui/code-block"
@@ -10,8 +12,46 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, Ta
 import { TableOfContents } from "#ui/table-of-contents"
 import type { ApiExport } from "./api-docs.ts"
 import type { Doc } from "./doc.ts"
+import type { playground } from "./playground.ts"
 
 const loaders = import.meta.glob<{ readonly default: Doc }>("./docs/*.ts")
+const playgrounds = import.meta.glob<{ readonly default: ReturnType<typeof playground> }>("./playgrounds/*.ts")
+const examples = import.meta.glob<{
+  readonly meta: { readonly title: string; readonly about?: string }
+  readonly default: <Msg>(h: Html.H<Msg>) => View.Content<Msg>
+}>("./examples/*/*.ts")
+const sources = import.meta.glob<string>("./examples/*/*.ts", { query: "?raw", import: "default" })
+
+/** One example on a page: what it shows, how it's drawn, and its source. */
+export interface Example {
+  readonly slug: string
+  readonly title: string
+  readonly about: string | undefined
+  readonly view: <Msg>(h: Html.H<Msg>) => View.Content<Msg>
+  readonly source: string
+}
+
+/** This page's examples, in file-name order, each with its own source. */
+export const loadExamples = async (name: string): Promise<ReadonlyArray<Example>> => {
+  const paths = Object.keys(examples).filter((path) => path.startsWith(`./examples/${name}/`)).sort()
+  return Promise.all(paths.map(async (path) => {
+    const [module, source] = await Promise.all([examples[path]!(), sources[path]!()])
+    return {
+      slug: path.slice(path.lastIndexOf("/") + 1, -3).replace(/^\d+-/, ""),
+      title: module.meta.title,
+      about: module.meta.about,
+      view: module.default,
+      // The `meta` line is for this page, not for the reader's code.
+      source: source.replace(/^export const meta = .*\n\n?/m, "").trim()
+    }
+  }))
+}
+
+/** This page's playground component, if it has one. */
+export const loadPlayground = async (name: string) => {
+  const load = playgrounds[`./playgrounds/${name}.ts`]
+  return load === undefined ? undefined : (await load()).default
+}
 
 /** This page's doc, if it has one. */
 export const loadDoc = async (name: string): Promise<Doc | undefined> => {
@@ -123,59 +163,77 @@ const keyboardTable = <Msg>(h: Html.H<Msg>, doc: Doc) =>
     )
   )
 
-/** The headings of a doc, for "On this page". */
-export const headings = (options: { readonly doc: Doc | undefined; readonly api: ReadonlyArray<ApiExport> }) => [
-  ...(options.doc === undefined ? [] : [{ id: "when-to-use", label: "When to use" }, { id: "usage", label: "Usage" }]),
-  { id: "example", label: "Example" },
+/** The headings of a page, for "On this page". */
+export const headings = (options: {
+  readonly doc: Doc | undefined
+  readonly api: ReadonlyArray<ApiExport>
+  readonly playground: boolean
+  readonly examples: ReadonlyArray<Example>
+}) => [
+  { id: "preview", label: "Preview" },
+  ...(options.playground ? [{ id: "playground", label: "Playground" }] : []),
+  ...(options.examples.length === 0 ? [] : [{ id: "examples", label: "Examples" }]),
   ...(options.api.length === 0 ? [] : [{ id: "api", label: "API reference" }]),
-  ...(options.doc === undefined ? [] : [
-    { id: "keyboard", label: "Keyboard" },
-    { id: "accessibility", label: "Accessibility" },
-    { id: "motion", label: "Motion" },
-    { id: "responsive", label: "Responsive" },
-    { id: "ai", label: "Notes for AI" },
-    { id: "related", label: "Related" }
-  ])
+  ...(options.doc === undefined ? [] : [{ id: "guidelines", label: "Guidelines" }, { id: "related", label: "Related" }])
 ]
 
 export const OnThisPage = <Msg>(h: Html.H<Msg>, items: ReturnType<typeof headings>) =>
   TableOfContents(h, { items, class: "sticky top-24" })
 
-/** What goes before the demo. */
-export const beforeDemo = <Msg>(h: Html.H<Msg>, options: { readonly doc: Doc | undefined; readonly name: string; readonly pageOf: (name: string) => { readonly title: string } | undefined }) => {
-  const { doc } = options
-  if (doc === undefined) return []
-  return [
-    Section(h, { id: "when-to-use", title: "When to use" },
-      h.div.class("mt-3 grid max-w-3xl gap-6 sm:grid-cols-2").children(
-        h.div.children(
-          h.h3.class("m-0 font-mono text-[11px] font-semibold tracking-[0.14em] text-success uppercase").children("Use it for"),
-          List(h, doc.whenToUse.map((text) => prose(h, text)))
-        ),
-        h.div.children(
-          h.h3.class("m-0 font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase").children("Not for"),
-          List(h, doc.whenNotToUse.map((item) => {
-            const instead = item.instead === undefined ? undefined : options.pageOf(item.instead)
-            return [
-              ...prose(h, item.text),
-              ...(instead === undefined || item.instead === undefined ? [] : [
-                h.span.children(" Use ", h.a.attr("href", `${item.instead}.html`).class("text-brand underline underline-offset-4").children(instead.title), ".")
-              ])
-            ]
-          }))
+/** The playground, then each example: live, with its code folded under it. */
+export const tryIt = <Msg>(h: Html.H<Msg>, options: {
+  readonly name: string
+  readonly playground: View.Content<Msg> | undefined
+  readonly examples: ReadonlyArray<Example>
+}) => [
+  ...(options.playground === undefined ? [] : [
+    Section(h, { id: "playground", title: "Playground" },
+      Paragraph(h, "Change the controls to see each variant, size and state, with the code for what's on screen."),
+      options.playground
+    )
+  ]),
+  ...(options.examples.length === 0 ? [] : [
+    Section(h, { id: "examples", title: "Examples" },
+      ...options.examples.map((example) =>
+        h.div.key(example.slug).class("mt-8 grid gap-3").children(
+          h.h3.class("m-0 text-base font-semibold").attr("id", `example-${example.slug}`).children(example.title),
+          ...(example.about === undefined ? [] : [h.p.class("m-0 max-w-3xl text-[14px] text-pretty text-muted-foreground").children(...prose(h, example.about))]),
+          h.div.class("overflow-hidden rounded-xl border").children(
+            h.div.class("flex min-h-32 flex-wrap items-center justify-center gap-3 bg-background p-6 sm:p-8").children(example.view(h)),
+            h.details.class("group border-t bg-card").children(
+              h.summary.class(
+                "flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase " +
+                  "hover:text-foreground [&::-webkit-details-marker]:hidden"
+              ).children(
+                h.span.attr("aria-hidden", "true").class("inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none").children("›"),
+                "Code"
+              ),
+              CodeBlock(h, { key: `example-${options.name}-${example.slug}`, code: example.source, title: `${example.title}, TypeScript`, class: "rounded-none border-x-0 border-b-0" })
+            )
+          )
         )
       )
-    ),
-    Section(h, { id: "usage", title: "Usage" },
-      CodeBlock(h, { key: `usage-${options.name}`, code: doc.usage.trim(), title: "Usage, TypeScript", class: "mt-3 max-w-3xl" })
     )
-  ]
-}
+  ])
+]
 
-/** What goes after the demo. */
-export const afterDemo = <Msg>(h: Html.H<Msg>, options: {
+/** One folded guideline: a heading that opens to its content. */
+const Fold = <Msg>(h: Html.H<Msg>, options: { readonly id: string; readonly title: string }, ...children: ReadonlyArray<View.Content<Msg>>) =>
+  h.details.key(options.id).attr("id", options.id).class("group scroll-mt-20 border-b").children(
+    h.summary.class("flex cursor-pointer list-none items-center gap-3 py-3.5 hover:text-brand [&::-webkit-details-marker]:hidden").children(
+      h.span.attr("aria-hidden", "true").class(
+        "inline-block w-3 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+      ).children("›"),
+      h.h3.class("m-0 text-[15px] font-semibold").children(options.title)
+    ),
+    h.div.class("pb-6 ps-6").children(...children)
+  )
+
+/** The API reference, the guidelines folded away, and related pages. */
+export const reference = <Msg>(h: Html.H<Msg>, options: {
   readonly doc: Doc | undefined
   readonly api: ReadonlyArray<ApiExport>
+  readonly name: string
   readonly pageOf: (name: string) => { readonly title: string; readonly about: string } | undefined
 }) => {
   const { api, doc } = options
@@ -191,15 +249,42 @@ export const afterDemo = <Msg>(h: Html.H<Msg>, options: {
       )
     ]),
     ...(doc === undefined ? [] : [
-      Section(h, { id: "keyboard", title: "Keyboard" },
-        ...(doc.keyboard.length === 0 ? [Paragraph(h, "It takes no keyboard input of its own.")] : [keyboardTable(h, doc)])
-      ),
-      Section(h, { id: "accessibility", title: "Accessibility" }, List(h, doc.accessibility.map((text) => prose(h, text)))),
-      Section(h, { id: "motion", title: "Motion" }, Paragraph(h, doc.motion)),
-      Section(h, { id: "responsive", title: "Responsive" }, Paragraph(h, doc.responsive)),
-      Section(h, { id: "ai", title: "Notes for AI" },
-        Paragraph(h, "Rules for an AI assistant writing code with this component."),
-        List(h, doc.aiNotes.map((text) => prose(h, text)))
+      Section(h, { id: "guidelines", title: "Guidelines" },
+        h.div.class("mt-3 max-w-3xl border-t").children(
+          Fold(h, { id: "when-to-use", title: "When to use" },
+            h.div.class("grid gap-6 sm:grid-cols-2").children(
+              h.div.children(
+                h.h4.class("m-0 font-mono text-[11px] font-semibold tracking-[0.14em] text-success uppercase").children("Use it for"),
+                List(h, doc.whenToUse.map((text) => prose(h, text)))
+              ),
+              h.div.children(
+                h.h4.class("m-0 font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase").children("Not for"),
+                List(h, doc.whenNotToUse.map((item) => {
+                  const instead = item.instead === undefined ? undefined : options.pageOf(item.instead)
+                  return [
+                    ...prose(h, item.text),
+                    ...(instead === undefined || item.instead === undefined ? [] : [
+                      h.span.children(" Use ", h.a.attr("href", `${item.instead}.html`).class("text-brand underline underline-offset-4").children(instead.title), ".")
+                    ])
+                  ]
+                }))
+              )
+            )
+          ),
+          Fold(h, { id: "usage", title: "Usage" },
+            CodeBlock(h, { key: `usage-${options.name}`, code: doc.usage.trim(), title: "Usage, TypeScript" })
+          ),
+          Fold(h, { id: "keyboard", title: "Keyboard" },
+            ...(doc.keyboard.length === 0 ? [Paragraph(h, "It takes no keyboard input of its own.")] : [keyboardTable(h, doc)])
+          ),
+          Fold(h, { id: "accessibility", title: "Accessibility" }, List(h, doc.accessibility.map((text) => prose(h, text)))),
+          Fold(h, { id: "motion", title: "Motion" }, Paragraph(h, doc.motion)),
+          Fold(h, { id: "responsive", title: "Responsive" }, Paragraph(h, doc.responsive)),
+          Fold(h, { id: "ai", title: "Notes for AI" },
+            Paragraph(h, "Rules for an AI assistant writing code with this component."),
+            List(h, doc.aiNotes.map((text) => prose(h, text)))
+          )
+        )
       ),
       Section(h, { id: "related", title: "Related" },
         h.ul.class("m-0 mt-3 grid list-none gap-3 p-0 sm:grid-cols-2").children(

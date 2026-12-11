@@ -46,8 +46,10 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
   `dist-site/`, and `.github/workflows/site.yml` puts it on GitHub Pages with the registry's JSON at `r/`.
   `index.html` is the home page (a live chat against a mock agent, the theme's colours, install steps);
   `components.html` the gallery. A new file under `site/` needs a dev server restart before Tailwind
-  sees its classes. Each component page's docs are `site/docs/<name>.ts`, its API table is read from the
-  source by `site/api-docs.ts`, and `design.html` shows the design system
+  sees its classes. A component page reads: the live preview, a playground (`site/playgrounds/<name>.ts`,
+  built with `site/playground.ts`), examples (`site/examples/<name>/NN-slug.ts`, each shown with its own
+  source), the API table (read from the source by `site/api-docs.ts`), then the guidelines from
+  `site/docs/<name>.ts`, folded away. `design.html` shows the design system
 - `test/` — mirrors `src/`; `components.test.ts` mounts the components with Effect UI's test host
 
 ## Commands

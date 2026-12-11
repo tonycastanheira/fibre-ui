@@ -37,6 +37,8 @@ export const ToastViewport = <Msg>(
      * `"bottom-right"` when left out.
      */
     readonly position?: ToastPosition | undefined
+    /** Names the stack for a screen reader. "Notifications" when left out; give each stack on a page its own. */
+    readonly label?: string | undefined
   } = {}
 ) => {
   const position = options.position ?? "bottom-right"
@@ -45,7 +47,7 @@ export const ToastViewport = <Msg>(
     "overflow-y-auto overscroll-contain border-0 bg-transparent p-1 text-foreground",
     positions[position],
     options.class
-  )).attr("data-position", position))
+  )).attrs({ "data-position": position, ...(options.label === undefined ? {} : { "aria-label": options.label }) }))
 }
 
 /**
@@ -160,6 +162,8 @@ export const Toaster = <Msg>(
     readonly class?: string | undefined
     /** The corner or edge the stack sits at. `"bottom-right"` when left out. */
     readonly position?: ToastPosition | undefined
+    /** Names the stack for a screen reader. "Notifications" when left out; give each stack on a page its own. */
+    readonly label?: string | undefined
   } = {}
 ) =>
   ToastViewport(h, toastProvider, options).children(

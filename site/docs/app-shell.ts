@@ -30,7 +30,7 @@ h.div.class("h-dvh").children(
   accessibility: [
     "The page is a `<main>` landmark, so a screen reader can jump straight to it. With `mainElement: \"div\"` it is a plain `div`, for a shell inside a page that already has a `<main>`.",
     "The skip link is the shell's first element. It is visually hidden until focused, then shows with a border on the page's background.",
-    "The page has `tabindex=\"-1\"`, so the skip link moves focus there, and the next Tab starts from the page. It draws no outline when focused this way.",
+    "The page scrolls on its own, so it is a Tab stop (`tabindex=\"0\"`): keyboard users can scroll it with the arrow keys, and the skip link moves focus there. It shows the focus outline just inside its edge.",
     "The shell adds no other roles or names. Give the sidebar its own landmark and name, as `sidebar` does with a `nav`, and put a heading at the top of the page.",
     "The sidebar comes before the page in the reading order on every width, including when it stacks above the page."
   ],

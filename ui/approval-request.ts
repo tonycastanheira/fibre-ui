@@ -42,9 +42,12 @@ export const ApprovalRequest = <Msg>(
     readonly reasonLabel?: string | undefined
     /** True while the answer is being sent: the buttons stop taking presses. */
     readonly busy?: boolean | undefined
+    /** The level of the title's heading, to fit the page's outline. 3 when left out. */
+    readonly headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
     readonly class?: string | undefined
   }
 ) => {
+  const heading = { 2: h.h2, 3: h.h3, 4: h.h4, 5: h.h5, 6: h.h6 }[options.headingLevel ?? 3]
   const { call, interrupt } = options
   const titleId = `approval-${interrupt.id}`
   const title = options.title ?? (call === undefined ? "Approval needed" : `Allow ${call.name}?`)
@@ -56,7 +59,7 @@ export const ApprovalRequest = <Msg>(
       h.div.class("flex items-start gap-2").children(
         h.span.class("mt-0.5 text-agent-waiting").children(AgentStateIcon(h, { state: "waiting" })),
         h.div.class("grid gap-1").children(
-          h.h3.class("m-0 text-sm font-semibold").attr("id", titleId).children(title),
+          heading.class("m-0 text-sm font-semibold").attr("id", titleId).children(title),
           interrupt.message === undefined ? "" : h.p.class("m-0 text-foreground").children(interrupt.message)
         )
       ),

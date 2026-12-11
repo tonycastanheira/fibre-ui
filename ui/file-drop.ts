@@ -21,7 +21,7 @@ export const FileDropZone = <Msg>(
   fileDrop.root(h.div.class(cn(
     "flex w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed border-input bg-background px-6 py-8 text-center " +
       "transition-colors duration-(--duration-fast) motion-reduce:transition-none " +
-      "data-[drag-over]:border-solid data-[drag-over]:border-brand data-[drag-over]:bg-brand-wash data-[disabled]:opacity-50",
+      "data-[drag-over]:border-solid data-[drag-over]:border-brand data-[drag-over]:bg-brand-wash data-[disabled]:cursor-not-allowed data-[disabled]:border-muted-foreground/40 data-[disabled]:bg-muted",
     options.class
   )))
 

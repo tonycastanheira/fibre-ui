@@ -41,7 +41,7 @@ FileDrop(h, {
     "The zone has no role and isn't announced. Put the accepted types and the size limit in `FileDropHint`, so everyone reads them before picking.",
     "Nothing is announced when files are added or refused. Show the files in a list and the reason for a refusal in an element with `role=\"alert\"`, as the demo does.",
     "While files are dragged over it, the zone's dashed border turns solid and brand coloured, and its background takes the brand wash. That's a visual cue for pointer users only.",
-    "With `disabled`, the trigger is disabled and loses its underline, and the zone dims; drops are ignored."
+    "With `disabled`, the trigger is disabled and loses its underline, and the zone turns grey with a fainter border and a not-allowed cursor, its text still readable; drops are ignored."
   ],
   motion: "The zone's border and background fade to the brand colours over 150ms as files are dragged over it, and the trigger's underline darkens over 150ms on hover. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
   responsive: "The zone fills its container's width and centres its text, which wraps on a narrow screen. Phones and tablets have no drag from a desktop, so the trigger is how people add files there. `FileDropTrigger` looks as tall as its line of text, with a 24px hit area; on touch screens prefer `FileDropButton`, which has a button's height and takes dropped files too.",

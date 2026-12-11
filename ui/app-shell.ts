@@ -43,7 +43,7 @@ export const AppShell = <Msg>(
       options.header === undefined
         ? h.div.class("hidden")
         : h.div.class("flex h-14 items-center gap-3 border-b px-4").children(options.header),
-      main.attrs({ id: mainId, tabindex: "-1" }).class("min-h-0 overflow-auto p-4 outline-none @2xl:p-6").children(options.children)
+      main.attrs({ id: mainId, tabindex: "0" }).class("min-h-0 overflow-auto p-4 -outline-offset-2 @2xl:p-6").children(options.children)
     )
     )
   )

@@ -25,6 +25,16 @@ const open = async (page: Page, options: { readonly path: string; readonly theme
 }
 
 const scan = async (page: Page) => {
+  // A popup that is still fading in has its text at part opacity: wait for it.
+  await expect(page.locator("[data-starting-style]")).toHaveCount(0)
+  // Openings and fades end; spinners and shimmers loop, so they're left out.
+  await page.evaluate(() =>
+    Promise.all(
+      document.getAnimations()
+        .filter((animation) => animation.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY)
+        .map((animation) => animation.finished)
+    )
+  )
   const results = await new AxeBuilder({ page })
     // A tree item is named by its own label, but its text also holds its
     // children's, which this rule reads as a mismatch. That's the
@@ -59,6 +69,8 @@ for (const file of componentPages) {
     await page.evaluate(() => localStorage.setItem("fibre-site", JSON.stringify({ theme: "effect", dark: true })))
     await page.reload()
     await expect(page.locator("html")).toHaveClass(/dark/)
+    // The page mounts once its doc, API and examples have loaded.
+    await expect(page.locator("#demo")).toBeVisible()
     expect(await scan(page), "effect, dark").toEqual([])
   })
 }
@@ -77,12 +89,30 @@ test("a component page links back and to its neighbours", async ({ page }) => {
   await expect(page).toHaveURL(/components\.html$/)
 })
 
-test("a component page documents the component around its demo", async ({ page }) => {
-  await open(page, { path: "components/segmented-control.html", theme: "fibre", dark: false })
-  const sections = ["When to use", "Usage", "Example", "API reference", "Keyboard", "Accessibility", "Motion", "Responsive", "Notes for AI", "Related"]
+test("a component page leads with the component, and folds its guidelines away", async ({ page }) => {
+  await open(page, { path: "components/button.html", theme: "fibre", dark: false })
+  const sections = ["Preview", "Playground", "Examples", "API reference", "Guidelines", "Related"]
   await expect(page.locator("article h2")).toHaveText(sections)
   await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link")).toHaveText(sections)
-  await expect(page.getByRole("table", { name: "SegmentedControl options" }).getByRole("row", { name: /onPick/ })).toContainText("The message to send")
+  // The guidelines start folded, and open on a press.
+  const keyboard = page.locator("details#keyboard")
+  await expect(keyboard).not.toHaveAttribute("open")
+  await keyboard.locator("summary").click()
+  await expect(keyboard.getByRole("table")).toBeVisible()
+  await expect(page.getByRole("table", { name: "Button options" }).getByRole("row", { name: /^onPress/ })).toContainText("The message a press sends")
+})
+
+test("the playground redraws the component and its code as the controls change", async ({ page }) => {
+  await open(page, { path: "components/button.html", theme: "fibre", dark: false })
+  const preview = page.locator("#playground-button")
+  const controls = page.getByRole("group", { name: "Controls" })
+  await controls.getByLabel("Variant").selectOption("destructive")
+  await controls.getByRole("radio", { name: "lg" }).click()
+  await controls.getByRole("switch", { name: "Loading" }).click()
+  await expect(preview.getByRole("button")).toHaveAttribute("aria-disabled", "true")
+  await expect(page.getByRole("region", { name: "Playground code, TypeScript" })).toContainText(
+    'Button(h, { variant: "destructive", size: "lg", loading: true'
+  )
 })
 
 test("the design page measures every theme's contrast", async ({ page }) => {
@@ -163,7 +193,8 @@ for (const overlay of [
     await open(page, { path: `components/${overlay.page}.html`, theme: "fibre", dark: false })
     const trigger = page.locator("#demo").getByRole("button", { name: overlay.trigger })
     await trigger.click()
-    const popup = page.getByRole(overlay.role)
+    // Modal, so it's the one the trigger opened, not a playground's in-place one.
+    const popup = page.locator(`[role="${overlay.role}"][aria-modal="true"], [role="${overlay.role}"]:not([id*="Playground"])`).first()
     await expect(popup).toBeVisible()
     const box = await popup.boundingBox()
     const viewport = page.viewportSize()

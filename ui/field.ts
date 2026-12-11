@@ -73,7 +73,7 @@ export const FieldDescription = <Msg>(
   h: Html.H<Msg>,
   field: FieldParts,
   options: { readonly class?: string | undefined } = {}
-) => field.description(h.p.class(cn("m-0 text-xs leading-normal text-muted-foreground data-[disabled]:opacity-50", options.class)))
+) => field.description(h.p.class(cn("m-0 text-xs leading-normal text-muted-foreground", options.class)))
 
 /**
  * The reason a field is invalid, with `role="alert"`, so it's read out as it

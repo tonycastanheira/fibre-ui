@@ -61,7 +61,7 @@ export const TagInput = <Msg>(
     .class(cn(
       "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2 py-1.5 text-[13px] " +
         "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
-      disabled && "opacity-50",
+      disabled && "cursor-not-allowed bg-muted",
       options.class
     ))
     .attr("data-tag-input", "")

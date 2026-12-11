@@ -15,8 +15,9 @@ export interface DiffLine {
  * for texts of thousands of lines, work the diff out on a server.
  */
 export const diffLines = (options: { readonly before: string; readonly after: string }): ReadonlyArray<DiffLine> => {
-  const a = options.before.split("\n")
-  const b = options.after.split("\n")
+  // An empty text has no lines, not one empty line: a new file is all added.
+  const a = options.before === "" ? [] : options.before.split("\n")
+  const b = options.after === "" ? [] : options.after.split("\n")
   // lengths[i][j]: the longest common run of lines from a[i] and b[j] on.
   const lengths = Array.from({ length: a.length + 1 }, () => Array.from({ length: b.length + 1 }, () => 0))
   for (let i = a.length - 1; i >= 0; i--) {
