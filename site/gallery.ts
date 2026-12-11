@@ -4,6 +4,21 @@ import { Effect, Layer, Schema } from "effect"
 import { Command, UiSchema, type View } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
 import { AgentStatus } from "#ui/agent-status"
+import { Changelog } from "#ui/changelog"
+import { ComparisonTable } from "#ui/comparison-table"
+import { CtaBand } from "#ui/cta-band"
+import { ErrorPage } from "#ui/error-page"
+import { Faq } from "#ui/faq"
+import { Hero } from "#ui/hero"
+import { LogoCloud } from "#ui/logo-cloud"
+import { MembersList } from "#ui/members-list"
+import { NewsletterForm } from "#ui/newsletter-form"
+import { NotificationSettings } from "#ui/notification-settings"
+import { SettingsSection } from "#ui/settings-section"
+import { SignInForm } from "#ui/sign-in-form"
+import { StatsBand } from "#ui/stats-band"
+import { TeamGrid } from "#ui/team-grid"
+import { Testimonials } from "#ui/testimonials"
 import { ActivityFeed } from "#ui/activity-feed"
 import { AreaChart } from "#ui/area-chart"
 import { BulletChart } from "#ui/bullet-chart"
@@ -71,6 +86,7 @@ const groups = [
   { id: "navigation", title: "Navigation" },
   { id: "layout", title: "Layout and feedback" },
   { id: "blocks", title: "Page blocks" },
+  { id: "app", title: "App blocks" },
   { id: "agent", title: "Agent apps" }
 ] as const
 
@@ -100,8 +116,19 @@ const Msg = UiSchema.TaggedEnum({
   SearchCleared: {},
   ColourPicked: { value: Schema.String },
   BannerDismissed: {},
-  BannerRestored: {}
+  BannerRestored: {},
+  Emailed: { value: Schema.String },
+  SignInPassword: { value: Schema.String },
+  SignInPasswordToggled: {},
+  SignedIn: {},
+  Subscribing: { value: Schema.String },
+  Subscribed: {},
+  RoleChanged: { id: Schema.String, role: Schema.String },
+  MemberRemoved: { id: Schema.String },
+  NotificationToggled: { topic: Schema.String, channel: Schema.String, on: Schema.Boolean }
 })
+
+const Member = Schema.Struct({ id: Schema.String, name: Schema.String, email: Schema.String, role: Schema.String, invited: Schema.optionalKey(Schema.Boolean) })
 
 const gallerySources = [
   { id: "md", title: "Markdown and MarkdownParser", url: "https://effect.website", site: "Effect UI", snippet: "CommonMark without raw HTML, plus GFM tables, strikethrough and task lists." },
@@ -145,7 +172,12 @@ const Page = Html.component({
     passwordVisible: Schema.Boolean,
     search: Schema.String,
     colour: Schema.String,
-    bannerShown: Schema.Boolean
+    bannerShown: Schema.Boolean,
+    signIn: Schema.Struct({ email: Schema.String, password: Schema.String, passwordVisible: Schema.Boolean, sending: Schema.Boolean, error: Schema.optionalKey(Schema.String) }),
+    newsletter: Schema.String,
+    subscribed: Schema.Boolean,
+    members: Schema.Array(Member),
+    notifications: Schema.Record(Schema.String, Schema.Array(Schema.String))
   }),
   message: Msg
 }).make({
@@ -169,7 +201,17 @@ const Page = Html.component({
     passwordVisible: false,
     search: "",
     colour: "#7c3aed",
-    bannerShown: true
+    bannerShown: true,
+    signIn: { email: "", password: "", passwordVisible: false, sending: false },
+    newsletter: "",
+    subscribed: false,
+    members: [
+      { id: "u1", name: "Ines Duarte", email: "ines@example.com", role: "owner" },
+      { id: "u2", name: "Rui Costa", email: "rui@example.com", role: "admin" },
+      { id: "u3", name: "Ana Lima", email: "ana@example.com", role: "member" },
+      { id: "u4", name: "Tomás Reis", email: "tomas@example.com", role: "member", invited: true }
+    ],
+    notifications: { comments: ["email", "app"], mentions: ["email", "push", "app"], billing: ["email"] }
   }),
   update: {
     Opened: ($, { open }) => ({ ...$.model, open }),
@@ -183,6 +225,19 @@ const Page = Html.component({
     ColourPicked: ($, { value }) => ({ ...$.model, colour: value }),
     BannerDismissed: ($) => ({ ...$.model, bannerShown: false }),
     BannerRestored: ($) => ({ ...$.model, bannerShown: true }),
+    Emailed: ($, { value }) => ({ ...$.model, signIn: { ...$.model.signIn, email: value } }),
+    SignInPassword: ($, { value }) => ({ ...$.model, signIn: { ...$.model.signIn, password: value } }),
+    SignInPasswordToggled: ($) => ({ ...$.model, signIn: { ...$.model.signIn, passwordVisible: !$.model.signIn.passwordVisible } }),
+    // The demo has no server: any sign-in fails, to show the error state.
+    SignedIn: ($) => ({ ...$.model, signIn: { ...$.model.signIn, password: "", error: "That email and password don't match. Try again, or reset your password." } }),
+    Subscribing: ($, { value }) => ({ ...$.model, newsletter: value, subscribed: false }),
+    Subscribed: ($) => ({ ...$.model, subscribed: $.model.newsletter.includes("@") }),
+    RoleChanged: ($, { id, role }) => ({ ...$.model, members: $.model.members.map((member) => (member.id === id ? { ...member, role } : member)) }),
+    MemberRemoved: ($, { id }) => ({ ...$.model, members: $.model.members.filter((member) => member.id !== id) }),
+    NotificationToggled: ($, { channel, on, topic }) => {
+      const current = $.model.notifications[topic] ?? []
+      return { ...$.model, notifications: { ...$.model.notifications, [topic]: on ? [...current, channel] : current.filter((each) => each !== channel) } }
+    },
     Queried: ($, { query }) => ({ ...$.model, query }),
     Ran: ($, { value }) => ({ ...$.model, ran: value, open: false }),
     Collapsed: ($) => ({ ...$.model, collapsed: !$.model.collapsed }),
@@ -993,7 +1048,7 @@ const Page = Html.component({
           ),
           group(
             "blocks",
-            "Whole sections of a page: what a product does, and what it costs.",
+            "Whole sections of a landing page: the hero, proof, prices, questions and the close.",
             demo({
               name: "pricing-table",
               title: "Pricing table",
@@ -1023,6 +1078,257 @@ const Page = Html.component({
                     { title: "Source you own", description: "Each component lands in your project with the shadcn CLI.", icon: icon("M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4") },
                     { title: "Keyboard first", description: "Every control works from the keyboard and is scanned in every theme.", icon: icon("M2 4.5h12v7H2zM5 8h.01M8 8h.01M11 8h.01") }
                   ]
+                })
+              ]
+            }),
+            demo({
+              name: "hero",
+              title: "Hero",
+              about: "The top of a landing page: eyebrow, heading, sentence and actions.",
+              wide: true,
+              children: [
+                Hero(h, {
+                  level: 2,
+                  class: "py-8 sm:py-10",
+                  eyebrow: ["New", h.span.class("text-muted-foreground").children("Charts are here")],
+                  title: "Ship the whole product, not just the chat box",
+                  description: "Components you own, themed by a Schema, checked in every theme.",
+                  actions: [
+                    h.a.class(buttonVariants({ size: "lg" })).attr("href", "#hero").children("Get started"),
+                    h.a.class(buttonVariants({ variant: "outline", size: "lg" })).attr("href", "#hero").children("See the components")
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "logo-cloud",
+              title: "Logo cloud",
+              about: "Customers' logos, each named for a screen reader.",
+              wide: true,
+              children: [
+                LogoCloud(h, { label: "Used by teams at", logos: ["Harbour", "North Mill", "Blue Finch", "Oak Studio", "Lumen"].map((name) => ({ name })) })
+              ]
+            }),
+            demo({
+              name: "stats-band",
+              title: "Stats band",
+              about: "Headline numbers, each read with what it counts.",
+              wide: true,
+              children: [
+                StatsBand(h, { stats: [{ value: String(componentCount), label: "Components" }, { value: "4", label: "Themes to start from" }, { value: "0", label: "Accessibility findings" }, { value: "MIT", label: "Licence" }] })
+              ]
+            }),
+            demo({
+              name: "testimonials",
+              title: "Testimonials",
+              about: "Quotes as figures with a caption naming who said them.",
+              wide: true,
+              children: [
+                Testimonials(h, {
+                  label: "What people say",
+                  items: [
+                    { quote: "We replaced three component libraries with one, and the dark mode finally matches.", name: "Ines Duarte", role: "Design lead, Harbour" },
+                    { quote: "The charts open their numbers as a table. Our accessibility audit had nothing to say.", name: "Rui Costa", role: "Engineer, North Mill" },
+                    { quote: "It's source in our repo, so we changed what we needed and kept going.", name: "Ana Lima", role: "CTO, Blue Finch" }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "faq",
+              title: "FAQ",
+              about: "Native details: opening one closes the others.",
+              children: [
+                Faq(h, {
+                  exclusive: true,
+                  open: "faq-own",
+                  headingLevel: 4,
+                  items: [
+                    { id: "faq-own", question: "Do I own the code?", answer: "Yes. Each component is copied into your project by the shadcn CLI." },
+                    { id: "faq-effect", question: "Which Effect version?", answer: "Effect 4.2 and up, with Effect UI." },
+                    { id: "faq-theme", question: "Can I use my own colours?", answer: "Yes: a theme is a Schema, so a wrong value fails when the theme is made." }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "newsletter-form",
+              title: "Newsletter form",
+              about: "An email field that says how it went, in words.",
+              children: [
+                NewsletterForm(h, {
+                  id: "demo-newsletter",
+                  label: "Get the monthly release notes",
+                  value: model.newsletter,
+                  state: model.subscribed ? { _tag: "Subscribed" } : { _tag: "Idle" },
+                  onUpdate: (value) => Msg.Subscribing({ value }),
+                  onSubmit: () => Msg.Subscribed(),
+                  note: "One email a month. Unsubscribe from any of them."
+                })
+              ]
+            }),
+            demo({
+              name: "comparison-table",
+              title: "Comparison table",
+              about: "Plans feature by feature; the ticks are read as Included.",
+              wide: true,
+              children: [
+                ComparisonTable(h, {
+                  caption: "What each plan includes",
+                  plans: ["Hobby", "Team", "Company"],
+                  highlight: 1,
+                  sections: [
+                    { title: "Basics", rows: [{ feature: "Projects", values: ["1", "Unlimited", "Unlimited"] }, { feature: "Storage", values: ["1 GB", "100 GB", "1 TB"] }] },
+                    { title: "Security", rows: [{ feature: "Two-factor sign-in", values: [true, true, true] }, { feature: "Single sign-on", values: [false, false, true] }, { feature: "Audit log", values: [false, true, true] }] }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "team-grid",
+              title: "Team grid",
+              about: "The people behind a product; links say whose they are.",
+              wide: true,
+              children: [
+                TeamGrid(h, {
+                  label: "The team",
+                  headingLevel: 4,
+                  people: [
+                    { name: "Ines Duarte", role: "Design", links: [{ label: "GitHub", href: "#team-grid" }] },
+                    { name: "Rui Costa", role: "Engineering", links: [{ label: "GitHub", href: "#team-grid" }] },
+                    { name: "Ana Lima", role: "Product" },
+                    { name: "Tomás Reis", role: "Support" }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "changelog",
+              title: "Changelog",
+              about: "Releases down a timeline, each change tagged in words.",
+              wide: true,
+              children: [
+                Changelog(h, {
+                  headingLevel: 3,
+                  releases: [
+                    { version: "0.2.0", date: "2026-12-11", dateLabel: "11 December 2026", title: "Charts and data", changes: [{ kind: "added", text: "Area, donut, scatter, radar and funnel charts." }, { kind: "changed", text: "Charts share one frame, ChartFigure." }, { kind: "fixed", text: "The heatmap's numbers read in every theme." }] },
+                    { version: "0.1.0", date: "2026-12-01", dateLabel: "1 December 2026", changes: [{ kind: "added", text: "The first 30 components." }] }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "cta-band",
+              title: "CTA band",
+              about: "A closing call to action across the page.",
+              wide: true,
+              children: [
+                CtaBand(h, {
+                  id: "demo-cta",
+                  headingLevel: 3,
+                  title: "Start with the parts you need",
+                  description: "Add one component, or all of them. They're yours either way.",
+                  actions: [
+                    h.a.class(buttonVariants({ variant: "secondary", size: "lg" })).attr("href", "#cta-band").children("Install Fibre UI"),
+                    h.a.class(buttonVariants({ variant: "ghost", size: "lg", class: "text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" })).attr("href", "#cta-band").children("Read the docs")
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "error-page",
+              title: "Error page",
+              about: "Says what happened in words; the code is decoration.",
+              wide: true,
+              children: [
+                ErrorPage(h, {
+                  level: 2,
+                  class: "min-h-0 py-8",
+                  code: "404",
+                  title: "We can't find that page",
+                  description: "It may have moved, or the link may be wrong.",
+                  actions: [
+                    h.a.class(buttonVariants({})).attr("href", "#error-page").children("Go home"),
+                    h.a.class(buttonVariants({ variant: "outline" })).attr("href", "#error-page").children("Search the docs")
+                  ],
+                  details: "Reference: req_8f2a91"
+                })
+              ]
+            })
+          ),
+          group(
+            "app",
+            "The screens every app has: signing in, settings, the team.",
+            demo({
+              name: "sign-in-form",
+              title: "Sign-in form",
+              about: "Autocomplete for password managers; a failure says so without saying which field.",
+              children: [
+                SignInForm(h, {
+                  id: "demo-sign-in",
+                  level: 2,
+                  model: model.signIn,
+                  description: "Welcome back.",
+                  forgotHref: "#sign-in-form",
+                  providers: h.a.class(buttonVariants({ variant: "outline", class: "w-full" })).attr("href", "#sign-in-form").children("Continue with GitHub"),
+                  footer: ["No account? ", h.a.class("text-brand underline underline-offset-4").attr("href", "#sign-in-form").children("Sign up")],
+                  onEmail: (value) => Msg.Emailed({ value }),
+                  onPassword: (value) => Msg.SignInPassword({ value }),
+                  onTogglePassword: () => Msg.SignInPasswordToggled(),
+                  onSubmit: () => Msg.SignedIn()
+                })
+              ]
+            }),
+            demo({
+              name: "members-list",
+              title: "Members list",
+              about: "Roles and removal, each named for the person.",
+              children: [
+                MembersList(h, {
+                  label: "Team members",
+                  you: "u1",
+                  members: model.members,
+                  roles: [{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }],
+                  onRole: (change) => Msg.RoleChanged(change),
+                  onRemove: (id) => Msg.MemberRemoved({ id })
+                })
+              ]
+            }),
+            demo({
+              name: "settings-section",
+              title: "Settings section",
+              about: "Heading on the left, fields on the right, its own Save.",
+              wide: true,
+              children: [
+                SettingsSection(h, {
+                  id: "demo-notifications",
+                  headingLevel: 3,
+                  title: "Notifications",
+                  description: "Choose what reaches you, and where.",
+                  children: NotificationSettings(h, {
+                    caption: "Notifications by channel",
+                    topics: [
+                      { id: "comments", label: "Comments", description: "On things you made or follow" },
+                      { id: "mentions", label: "Mentions", description: "When someone names you" },
+                      { id: "billing", label: "Billing", description: "Invoices and failed payments" }
+                    ],
+                    channels: [{ id: "email", label: "Email", by: "by email" }, { id: "push", label: "Push", by: "by push" }, { id: "app", label: "In app", by: "in the app" }],
+                    value: model.notifications,
+                    onToggle: (change) => Msg.NotificationToggled(change)
+                  }),
+                  footer: [
+                    h.span.class("mr-auto text-muted-foreground").children("Saved as you change them."),
+                    h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#settings-section").children("Reset to defaults")
+                  ]
+                }),
+                SettingsSection(h, {
+                  id: "demo-danger",
+                  headingLevel: 3,
+                  danger: true,
+                  title: "Delete the workspace",
+                  description: "Deletes every project and file. This can't be undone.",
+                  children: h.p.class("m-0").children("Export your data first if you'll want it later."),
+                  footer: h.button.class(buttonVariants({ variant: "destructive" })).attr("type", "button").children("Delete the workspace")
                 })
               ]
             })

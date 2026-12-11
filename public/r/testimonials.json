@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "testimonials",
+  "type": "registry:ui",
+  "title": "Testimonials",
+  "description": "Quotes as figures with a blockquote and a caption naming who said them, in columns.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/testimonials.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** One quote: what they said, who said it, their role and company, and an optional photo. */\nexport interface Testimonial {\n  readonly quote: string\n  readonly name: string\n  readonly role?: string | undefined\n  readonly image?: string | undefined\n}\n\n/**\n * Customers' words as cards: each a `figure` with a `blockquote` and a\n * `figcaption` naming who said it, the structure a screen reader expects\n * for a quote. Masonry-like columns from `md` up.\n */\nexport const Testimonials = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly label: string\n    readonly items: ReadonlyArray<Testimonial>\n    readonly class?: string | undefined\n  }\n) => {\n  const initials = (name: string) => name.split(/\\s+/).map((part) => part[0] ?? \"\").join(\"\").slice(0, 2).toUpperCase()\n  return h.ul.class(cn(\"m-0 list-none columns-1 gap-4 p-0 md:columns-2 lg:columns-3\", options.class)).attr(\"aria-label\", options.label).children(\n    ...options.items.map((item) =>\n      h.li.key(item.name).class(\"mb-4 break-inside-avoid\").children(\n        h.figure.class(\"m-0 grid gap-4 rounded-xl border bg-card p-5 text-[13px]\").children(\n          h.blockquote.class(\"m-0 text-sm leading-relaxed text-pretty\").children(\n            h.p.class(\"m-0\").children(`“${item.quote}”`)\n          ),\n          h.figcaption.class(\"flex items-center gap-3\").children(\n            item.image === undefined\n              ? h.span.class(\"grid size-9 place-items-center rounded-full bg-brand-wash text-xs font-semibold text-brand\").attr(\"aria-hidden\", \"true\")\n                .children(initials(item.name))\n              : h.img.class(\"size-9 rounded-full object-cover\").attrs({ src: item.image, alt: \"\" }),\n            h.span.class(\"grid\").children(\n              h.span.class(\"font-medium\").children(item.name),\n              item.role === undefined ? \"\" : h.span.class(\"text-muted-foreground\").children(item.role)\n            )\n          )\n        )\n      )\n    )\n  )\n}\n"
+    }
+  ]
+}

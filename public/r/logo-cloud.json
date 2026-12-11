@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "logo-cloud",
+  "type": "registry:ui",
+  "title": "Logo Cloud",
+  "description": "Customers' logos in a row under a short line, each named for a screen reader.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/logo-cloud.ts",
+      "type": "registry:ui",
+      "content": "import type { View } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** One logo: the company's name (read out, and shown if there's no picture), and its picture or SVG. */\nexport interface Logo<Msg> {\n  readonly name: string\n  readonly logo?: View.Input<Msg> | undefined\n  readonly href?: string | undefined\n}\n\n/**\n * \"Trusted by\": a row of customers' logos under a short line. A list, each\n * logo named for a screen reader; without a picture the name itself is\n * shown in a wordmark style. Logos are muted until hovered, so they don't\n * shout over the page.\n */\nexport const LogoCloud = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly label: string\n    readonly logos: ReadonlyArray<Logo<Msg>>\n    readonly class?: string | undefined\n  }\n) =>\n  h.section.class(cn(\"grid gap-6 py-8 text-center\", options.class)).attr(\"aria-label\", options.label).children(\n    h.p.class(\"m-0 text-sm text-muted-foreground\").children(options.label),\n    h.ul.class(\"m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-6 p-0\").children(\n      ...options.logos.map((each) => {\n        const mark = each.logo === undefined\n          ? h.span.class(\"text-lg font-semibold tracking-tight\").children(each.name)\n          : h.span.class(\"inline-flex h-7 items-center [&_img]:h-full [&_svg]:h-full\").attrs({ role: \"img\", \"aria-label\": each.name }).children(each.logo)\n        return h.li.key(each.name).class(\"text-muted-foreground transition-colors hover:text-foreground\").children(\n          each.href === undefined ? mark : h.a.class(\"rounded-sm text-inherit no-underline\").attr(\"href\", each.href).children(mark)\n        )\n      })\n    )\n  )\n"
+    }
+  ]
+}

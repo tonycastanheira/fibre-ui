@@ -198,6 +198,21 @@ bunx shadcn@latest add @fibre/code-block
 | `log-viewer` | Log lines with levels in words, filterable |
 | `activity-feed` | What people have done, newest first |
 | `user-card` | A person at a glance, with facts and actions |
+| `hero` | The top of a landing page: heading, sentence, actions, picture |
+| `logo-cloud` | Customers' logos, each named |
+| `stats-band` | Headline numbers, each read with what it counts |
+| `testimonials` | Quotes with who said them |
+| `faq` | Questions that open to answers, on native details |
+| `newsletter-form` | An email sign-up that announces the result |
+| `comparison-table` | Plans compared feature by feature |
+| `team-grid` | The people behind a product |
+| `changelog` | Releases on a timeline, changes tagged in words |
+| `cta-band` | A closing call to action |
+| `error-page` | A 404 or 500 page that says what to do next |
+| `sign-in-form` | Sign in or sign up, ready for password managers |
+| `members-list` | A team's members, roles and removal |
+| `settings-section` | One part of a settings page with its own footer |
+| `notification-settings` | Topics by channels, a named checkbox in each cell |
 
 ## Works with effectcn
 

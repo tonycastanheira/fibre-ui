@@ -71,11 +71,12 @@ doesn't have. Ticked ones are built.
 - [ ] section, stack, cluster, grid, container, split-view, masonry, aspect-ratio, sticky action-bar, dock, floating-panel, bento-grid
 
 **Page blocks**
-- [x] pricing-table, feature-grid
-- [ ] hero, logo-cloud, logo-marquee, testimonials, faq, cta-band, stats-band, team-grid, comparison-table, changelog, blog-card, newsletter, footer, 404 and error pages
+- [x] pricing-table, feature-grid, hero, logo-cloud, testimonials, faq, cta-band, stats-band, team-grid, comparison-table, changelog, newsletter-form, error-page
+- [ ] logo-marquee, blog-card, footer
 
 **App blocks**
-- [ ] sign-in, sign-up, reset-password, two-factor, settings page, profile, billing and plans, team members and invites, notification settings, onboarding, dashboard, file manager, inbox, calendar app, kanban app, empty states
+- [x] sign-in-form (sign in and sign up), members-list, settings-section, notification-settings
+- [ ] reset-password, two-factor, profile, billing and plans, invite form, onboarding, dashboard, file manager, inbox, calendar app, kanban app
 
 **Agent apps** (see 4)
 - [ ] question, thread-list, launcher, context-meter, branch-picker, checkpoints, model-selector, artifact canvas, voice input, agent team and handoffs, trace viewer, decision inbox

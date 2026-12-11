@@ -195,6 +195,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "changelog",
+      "type": "registry:ui",
+      "title": "Changelog",
+      "description": "Releases down a timeline with dates, anchors, and changes tagged Added, Changed, Fixed or Removed.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/changelog.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "chart",
       "type": "registry:ui",
       "title": "Chart",
@@ -330,6 +346,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "comparison-table",
+      "type": "registry:ui",
+      "title": "Comparison Table",
+      "description": "Plans compared feature by feature in a real table; ticks are read as Included.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/comparison-table.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "copy-button",
       "type": "registry:ui",
       "title": "Copy Button",
@@ -341,6 +373,22 @@
       "files": [
         {
           "path": "ui/copy-button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "cta-band",
+      "type": "registry:ui",
+      "title": "CTA Band",
+      "description": "A closing call to action across the page, on the brand colour or a quiet card.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/cta-band.ts",
           "type": "registry:ui"
         }
       ]
@@ -390,6 +438,38 @@
       "files": [
         {
           "path": "ui/donut-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "error-page",
+      "type": "registry:ui",
+      "title": "Error Page",
+      "description": "A 404 or 500 page: what happened in words, what to do next, and a reference for support.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/error-page.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "faq",
+      "type": "registry:ui",
+      "title": "FAQ",
+      "description": "Questions that open to their answers on native details, optionally one open at a time.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/faq.ts",
           "type": "registry:ui"
         }
       ]
@@ -460,6 +540,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "hero",
+      "type": "registry:ui",
+      "title": "Hero",
+      "description": "The top of a landing page: eyebrow, h1, a sentence, actions and an optional picture, centred or to one side.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/hero.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "inline-edit",
       "type": "registry:ui",
       "title": "Inline Edit",
@@ -524,6 +620,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "logo-cloud",
+      "type": "registry:ui",
+      "title": "Logo Cloud",
+      "description": "Customers' logos in a row under a short line, each named for a screen reader.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/logo-cloud.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "markdown",
       "type": "registry:ui",
       "title": "Markdown",
@@ -536,6 +648,24 @@
       "files": [
         {
           "path": "ui/markdown.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "members-list",
+      "type": "registry:ui",
+      "title": "Members List",
+      "description": "A team's members with a role picker and remove button named for each person, and invited people marked.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button",
+        "@effectcn/input"
+      ],
+      "files": [
+        {
+          "path": "ui/members-list.ts",
           "type": "registry:ui"
         }
       ]
@@ -571,6 +701,40 @@
       "files": [
         {
           "path": "ui/message-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "newsletter-form",
+      "type": "registry:ui",
+      "title": "Newsletter Form",
+      "description": "An email field and a button that announce how it went: subscribed politely, a failure assertively.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button",
+        "@effectcn/input"
+      ],
+      "files": [
+        {
+          "path": "ui/newsletter-form.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "notification-settings",
+      "type": "registry:ui",
+      "title": "Notification Settings",
+      "description": "Which notifications go where: a table of topics by channels with a named checkbox in each cell.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/notification-settings.ts",
           "type": "registry:ui"
         }
       ]
@@ -782,6 +946,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "settings-section",
+      "type": "registry:ui",
+      "title": "Settings Section",
+      "description": "One part of a settings page: heading and sentence beside the fields, its own footer, and a danger variant.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/settings-section.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "shimmer",
       "type": "registry:ui",
       "title": "Shimmer",
@@ -825,6 +1005,25 @@
       "files": [
         {
           "path": "ui/sidebar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "sign-in-form",
+      "type": "registry:ui",
+      "title": "Sign-in Form",
+      "description": "Email and password with the autocomplete password managers need, other providers, and a failure that doesn't say which field.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button",
+        "@effectcn/input",
+        "@fibre/password-input"
+      ],
+      "files": [
+        {
+          "path": "ui/sign-in-form.ts",
           "type": "registry:ui"
         }
       ]
@@ -895,6 +1094,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "stats-band",
+      "type": "registry:ui",
+      "title": "Stats Band",
+      "description": "Headline numbers in a row, as a description list so each is read with what it counts.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/stats-band.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "status-dot",
       "type": "registry:ui",
       "title": "Status Dot",
@@ -953,6 +1168,38 @@
       "files": [
         {
           "path": "ui/tag-input.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "team-grid",
+      "type": "registry:ui",
+      "title": "Team Grid",
+      "description": "The people behind a product, each headed by their name, with links that say whose they are.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/team-grid.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "testimonials",
+      "type": "registry:ui",
+      "title": "Testimonials",
+      "description": "Quotes as figures with a blockquote and a caption naming who said them, in columns.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/testimonials.ts",
           "type": "registry:ui"
         }
       ]

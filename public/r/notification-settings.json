@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notification-settings",
+  "type": "registry:ui",
+  "title": "Notification Settings",
+  "description": "Which notifications go where: a table of topics by channels with a named checkbox in each cell.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/notification-settings.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** One kind of notification, and a word for each way it can arrive. */\nexport interface NotificationTopic {\n  readonly id: string\n  readonly label: string\n  readonly description?: string | undefined\n}\n\n/**\n * Which notifications go where: a table with a row per topic and a column\n * per channel (email, push, in the app), a native checkbox in each cell. The\n * checkbox's name is the topic and channel together (\"Comments by email\"),\n * so it makes sense on its own. The app keeps `value` as topic → channels.\n */\nexport const NotificationSettings = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly caption: string\n    readonly topics: ReadonlyArray<NotificationTopic>\n    readonly channels: ReadonlyArray<{ readonly id: string; readonly label: string; readonly by: string }>\n    readonly value: Readonly<Record<string, ReadonlyArray<string>>>\n    readonly onToggle: (change: { readonly topic: string; readonly channel: string; readonly on: boolean }) => Msg\n    readonly class?: string | undefined\n  }\n) =>\n  h.div.class(cn(\"overflow-x-auto\", options.class)).children(\n    h.table.class(\"w-full border-collapse text-[13px]\").children(\n      h.caption.class(\"sr-only\").children(options.caption),\n      h.thead.children(\n        h.tr.class(\"border-b\").children(\n          h.th.attr(\"scope\", \"col\").class(\"py-2 pr-4 text-left font-medium text-muted-foreground\").children(\"Notify me about\"),\n          ...options.channels.map((channel) => h.th.attr(\"scope\", \"col\").class(\"w-20 px-2 py-2 text-center font-medium text-muted-foreground\").children(channel.label))\n        )\n      ),\n      h.tbody.children(\n        ...options.topics.map((topic) =>\n          h.tr.key(topic.id).class(\"border-b last:border-b-0\").children(\n            h.th.attr(\"scope\", \"row\").class(\"py-3 pr-4 text-left font-normal\").children(\n              h.span.class(\"grid gap-0.5\").children(\n                h.span.class(\"font-medium\").children(topic.label),\n                topic.description === undefined ? \"\" : h.span.class(\"text-muted-foreground\").children(topic.description)\n              )\n            ),\n            ...options.channels.map((channel) => {\n              const on = (options.value[topic.id] ?? []).includes(channel.id)\n              return h.td.class(\"px-2 py-3 text-center\").children(\n                h.input\n                  .class(\"size-4 accent-brand\")\n                  .attrs({ type: \"checkbox\", \"aria-label\": `${topic.label} ${channel.by}`, name: `${topic.id}.${channel.id}` })\n                  .prop(\"checked\", on)\n                  .on(\"change\", () => options.onToggle({ topic: topic.id, channel: channel.id, on: !on }))\n              )\n            })\n          )\n        )\n      )\n    )\n  )\n"
+    }
+  ]
+}

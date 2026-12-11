@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "newsletter-form",
+  "type": "registry:ui",
+  "title": "Newsletter Form",
+  "description": "An email field and a button that announce how it went: subscribed politely, a failure assertively.",
+  "registryDependencies": [
+    "@effectcn/base",
+    "@effectcn/button",
+    "@effectcn/input"
+  ],
+  "files": [
+    {
+      "path": "ui/newsletter-form.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { buttonVariants } from \"#ui/button\"\nimport { Input } from \"#ui/input\"\nimport { cn } from \"#lib/cn\"\n\n/** Where the form is: typing, sending, done, or failed with a message. */\nexport type NewsletterState =\n  | { readonly _tag: \"Idle\" }\n  | { readonly _tag: \"Sending\" }\n  | { readonly _tag: \"Subscribed\" }\n  | { readonly _tag: \"Failed\"; readonly message: string }\n\n/**\n * An email field and a button, for a newsletter or a waitlist. The label is\n * visible-to-screen-readers only when `hideLabel` is on, and never just a\n * placeholder. The result is announced: \"Subscribed\" politely, a failure\n * assertively, tied to the field with `aria-describedby`. The app does the\n * sending: `onSubmit` fires on Enter or the button.\n */\nexport const NewsletterForm = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly id: string\n    readonly label: string\n    readonly value: string\n    readonly state: NewsletterState\n    readonly onUpdate: (value: string) => Msg\n    readonly onSubmit: () => Msg\n    readonly submitLabel?: string | undefined\n    readonly subscribedLabel?: string | undefined\n    readonly placeholder?: string | undefined\n    readonly hideLabel?: boolean | undefined\n    readonly note?: string | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const input = `${options.id}-email`\n  const status = `${options.id}-status`\n  const note = `${options.id}-note`\n  const sending = options.state._tag === \"Sending\"\n  return h.form\n    .class(cn(\"grid gap-2 text-[13px]\", options.class))\n    .attrs({ novalidate: \"\", \"aria-busy\": sending ? \"true\" : \"false\" })\n    .on(\"submit\", () => (sending ? undefined : options.onSubmit()))\n    .children(\n      h.label.class(options.hideLabel === true ? \"sr-only\" : \"font-medium\").attr(\"for\", input).children(options.label),\n      h.div.class(\"flex flex-col gap-2 sm:flex-row\").children(\n        Input(h, { props: { value: options.value }, onUpdate: ({ value }) => options.onUpdate(value) }).attrs({\n          id: input,\n          type: \"email\",\n          name: \"email\",\n          autocomplete: \"email\",\n          required: \"\",\n          placeholder: options.placeholder ?? \"you@example.com\",\n          \"aria-describedby\": [options.note === undefined ? \"\" : note, status].filter((each) => each !== \"\").join(\" \"),\n          ...(options.state._tag === \"Failed\" ? { \"aria-invalid\": \"true\" } : {})\n        }).class(\"sm:flex-1\"),\n        h.button.class(buttonVariants({})).attrs({ type: \"submit\", ...(sending ? { \"aria-disabled\": \"true\" } : {}) }).children(\n          sending ? \"Sending…\" : options.submitLabel ?? \"Subscribe\"\n        )\n      ),\n      options.note === undefined ? \"\" : h.p.class(\"m-0 text-xs text-muted-foreground\").attr(\"id\", note).children(options.note),\n      h.p.class(cn(\"m-0 text-xs\", options.state._tag === \"Failed\" ? \"text-destructive\" : \"text-foreground\"))\n        .attrs({ id: status, role: options.state._tag === \"Failed\" ? \"alert\" : \"status\" })\n        .children(\n          options.state._tag === \"Subscribed\"\n            ? options.subscribedLabel ?? \"Subscribed. Check your inbox to confirm.\"\n            : options.state._tag === \"Failed\"\n            ? options.state.message\n            : \"\"\n        )\n    )\n}\n"
+    }
+  ]
+}

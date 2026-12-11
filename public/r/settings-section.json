@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "settings-section",
+  "type": "registry:ui",
+  "title": "Settings Section",
+  "description": "One part of a settings page: heading and sentence beside the fields, its own footer, and a danger variant.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/settings-section.ts",
+      "type": "registry:ui",
+      "content": "import type { View } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/**\n * One part of a settings page: a heading and a sentence on the left, the\n * fields on the right (stacked on a phone), and an optional footer for its\n * own Save button and a note, so each part saves by itself. Pass `danger`\n * for the part that deletes things; it gets a red border and heading.\n */\nexport const SettingsSection = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly id: string\n    readonly title: string\n    readonly description?: View.Input<Msg> | undefined\n    readonly children: View.Input<Msg>\n    readonly footer?: View.Input<Msg> | undefined\n    readonly danger?: boolean | undefined\n    readonly headingLevel?: 2 | 3 | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const heading = options.headingLevel === 3 ? h.h3 : h.h2\n  return h.section\n    .class(cn(\"grid gap-6 rounded-xl border bg-card text-[13px] md:grid-cols-[minmax(0,16rem)_1fr]\", options.danger === true ? \"border-destructive/50\" : \"\", options.class))\n    .attr(\"aria-labelledby\", `${options.id}-title`)\n    .children(\n      h.div.class(\"grid content-start gap-1.5 px-6 pt-6 md:pb-6\").children(\n        heading.class(cn(\"m-0 text-sm font-semibold\", options.danger === true ? \"text-destructive\" : \"\")).attr(\"id\", `${options.id}-title`).children(options.title),\n        options.description === undefined ? \"\" : h.p.class(\"m-0 text-pretty text-muted-foreground\").children(options.description)\n      ),\n      h.div.class(\"grid content-start\").children(\n        h.div.class(\"grid gap-4 px-6 pb-6 md:pt-6\").children(options.children),\n        options.footer === undefined\n          ? \"\"\n          : h.div.class(\"flex flex-wrap items-center justify-end gap-3 border-t bg-muted/30 px-6 py-3\").children(options.footer)\n      )\n    )\n}\n"
+    }
+  ]
+}

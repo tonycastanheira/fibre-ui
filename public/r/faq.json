@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "faq",
+  "type": "registry:ui",
+  "title": "FAQ",
+  "description": "Questions that open to their answers on native details, optionally one open at a time.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/faq.ts",
+      "type": "registry:ui",
+      "content": "import type { View } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** One question and its answer. */\nexport interface Question<Msg> {\n  readonly id: string\n  readonly question: string\n  readonly answer: View.Input<Msg>\n}\n\n/**\n * Questions that open to their answers, built on native `<details>`: no\n * state to keep, Enter or Space opens one, the browser's find-in-page opens\n * a closed answer that matches, and a screen reader says whether each is\n * open. With `exclusive`, opening one closes the others (the `name`\n * attribute). Each question is a heading at `headingLevel` (3 by default),\n * so the list can be skimmed by heading. For an accordion the app controls,\n * use effectcn's `accordion`.\n */\nexport const Faq = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly items: ReadonlyArray<Question<Msg>>\n    readonly exclusive?: boolean | undefined\n    /** Which question starts open. */\n    readonly open?: string | undefined\n    readonly name?: string | undefined\n    readonly headingLevel?: 2 | 3 | 4 | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]\n  return h.div.class(cn(\"divide-y rounded-xl border bg-card\", options.class)).children(\n    ...options.items.map((item) =>\n      h.details\n        .key(item.id)\n        .attrs({\n          id: item.id,\n          ...(options.exclusive === true ? { name: options.name ?? \"faq\" } : {}),\n          ...(options.open === item.id ? { open: \"\" } : {})\n        })\n        .children(\n          h.summary.class(\n            \"flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 hover:bg-accent/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden\"\n          ).children(\n            heading.class(\"m-0 text-sm font-medium\").children(item.question),\n            h.svg.class(\"size-4 shrink-0 text-muted-foreground transition-transform [details[open]>summary>&]:rotate-45\").attrs({ viewBox: \"0 0 16 16\", \"aria-hidden\": \"true\" })\n              .children(h.path.attrs({ d: \"M8 3v10M3 8h10\", fill: \"none\", stroke: \"currentColor\", \"stroke-width\": \"1.5\", \"stroke-linecap\": \"round\" }))\n          ),\n          h.div.class(\"px-5 pb-5 text-[13px] leading-relaxed text-muted-foreground\").children(item.answer)\n        )\n    )\n  )\n}\n"
+    }
+  ]
+}
