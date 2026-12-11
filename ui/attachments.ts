@@ -86,7 +86,7 @@ export const Attachments = <Msg>(
                 .children(h.path.attrs({ d: iconPath(item.type), fill: "none", stroke: "currentColor", "stroke-width": "1.3", "stroke-linejoin": "round" })),
               h.span.class("grid min-w-0").children(
                 h.span.class("truncate font-medium").attr("title", item.name).children(item.name),
-                h.span.class("text-muted-foreground").children(
+                h.span.class(item.state === "failed" ? "text-foreground/80" : "text-muted-foreground").children(
                   item.state === "failed" ? (options.labels?.failed ?? "Upload failed") : formatBytes(item.size)
                 )
               ),

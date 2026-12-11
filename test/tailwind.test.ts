@@ -15,7 +15,7 @@ const kebab = (name: string) =>
 const build = async ({ css, classes }: { css: string; classes: Array<string> }) => {
   const compiler = await compile(css, {
     base: dirname(ours),
-    loadStylesheet: async (id, base) => {
+    loadStylesheet: async (id) => {
       const path =
         id === "tailwindcss" ? require.resolve("tailwindcss/index.css") : id === "fibre-ui/tailwind.css" ? ours : id
       return { path, base: dirname(path), content: await readFile(path, "utf8") }

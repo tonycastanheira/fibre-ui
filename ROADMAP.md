@@ -74,6 +74,11 @@ The first six checked in a browser on the dev page, with the keyboard, against a
 
 ## 6. First release
 
-- [ ] 0.1.0 on npm
+- [x] Release workflow, changelog and versioning policy
+- [x] Contributing guide, code of conduct, security policy, issue and pull request templates, Dependabot, CodeQL
+- [x] Lint, accessibility scans and browser tests in CI, and an install check in a new project
+- [x] The registry served from the site, published per release tag
+- [ ] effectcn adds a licence (every component installs effectcn's code)
+- [ ] 0.1.0 on npm (by hand the first time, then trusted publishing)
 - [ ] Offer the blocks to effectcn's registry
 - [ ] A post in Effect's Discord

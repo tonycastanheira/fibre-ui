@@ -612,7 +612,7 @@ const Page = Html.component({
                   index: model.slide,
                   onIndex: (index) => Msg.Slid({ index }),
                   slide: (index) =>
-                    h.div.class("grid h-32 place-items-center text-lg font-semibold text-white").style({ background: `var(--chart-${index + 1})` })
+                    h.div.class("grid h-32 place-items-center text-lg font-semibold text-background").style({ background: `var(--chart-${index + 1})` })
                       .children(`Slide ${index + 1}`)
                 })
               ]

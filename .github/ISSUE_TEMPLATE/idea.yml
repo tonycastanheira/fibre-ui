@@ -1,0 +1,16 @@
+name: An idea or a new component
+description: Something Fibre UI could do or have.
+labels: [idea]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need?
+      description: What you're building and where Fibre UI falls short. Say whether effectcn or the Effect UI kit already has part of it.
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: What could it look like?
+      description: Optional. An API, a sketch, or a library that does it well.

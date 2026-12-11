@@ -62,7 +62,7 @@ export const RunNotice = <Msg>(
         h.span.class("font-medium").children(options.notice.title),
         options.notice.description === undefined
           ? ""
-          : h.span.class("text-muted-foreground").children(options.notice.description)
+          : h.span.class("text-foreground/80").children(options.notice.description)
       ),
       kind === "error" && options.onRetry !== undefined
         ? h.button

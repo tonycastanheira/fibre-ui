@@ -91,7 +91,7 @@ const Header = Html.component({
         h.a.attr("href", "./index.html").class(
           "mr-4 flex items-center gap-2 text-[17px] font-semibold tracking-tight whitespace-nowrap text-foreground no-underline"
         ).children(Logo(h), "Fibre UI"),
-        h.nav.attr("aria-label", "Main").children(
+        h.nav.attr("aria-label", "Site").children(
           h.ul.class("m-0 flex list-none items-center gap-1 p-0").children(
             ...links.map((link) =>
               h.li.key(link.page).children(
@@ -215,7 +215,7 @@ export const page = <Msg>(
       "sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border " +
         "focus:bg-background focus:px-3 focus:py-2 focus:text-sm"
     ).children("Skip to content"),
-    h.div.class("border-b bg-card/50").children(
+    h.aside.attr("aria-label", "Project status").class("border-b bg-card/50").children(
       h.a.attr("href", roadmap).class(
         "flex h-9 items-center justify-center gap-2 px-4 font-mono text-[11px] tracking-[0.14em] text-muted-foreground " +
           "uppercase no-underline hover:text-foreground"

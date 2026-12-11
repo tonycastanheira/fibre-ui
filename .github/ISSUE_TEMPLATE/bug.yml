@@ -1,0 +1,28 @@
+name: Something is broken
+description: A component or the package does the wrong thing.
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which component or module?
+      placeholder: "@fibre/chat-composer, Run.apply, Theme.toCss…"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. A few lines of code that show it help most.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "fibre-ui 0.1.0, effect 4.2.1, Chrome 140"
+  - type: dropdown
+    id: access
+    attributes:
+      label: Does it affect keyboard or screen reader use?
+      options: ["No", "Yes", "Not sure"]

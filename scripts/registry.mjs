@@ -40,8 +40,8 @@ writeFileSync(
     {
       $schema: "https://ui.shadcn.com/schema/registry.json",
       name: "fibre",
-      homepage: "https://github.com/tonycastanheira/fibre-ui",
-      items: built.map(({ files, ...item }) => ({ ...item, files: files.map(({ content, ...file }) => file) }))
+      homepage: "https://tonycastanheira.github.io/fibre-ui/",
+      items: built.map(({ files, ...item }) => ({ ...item, files: files.map(({ content: _, ...file }) => file) }))
     },
     null,
     2

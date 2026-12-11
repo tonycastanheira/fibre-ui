@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
@@ -12,10 +16,23 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "skipLibCheck": true,
-    "types": ["vite/client"],
+    "types": [
+      "vite/client"
+    ],
     "paths": {
-      "fibre-ui": ["./src/index.ts"]
+      "fibre-ui": [
+        "./src/index.ts"
+      ]
     }
   },
-  "include": ["src", "ui", "lib", "test", "site", "vitest.config.ts"]
+  "include": [
+    "src",
+    "ui",
+    "lib",
+    "test",
+    "site",
+    "vitest.config.ts",
+    "e2e",
+    "playwright.config.ts"
+  ]
 }

@@ -118,10 +118,15 @@ Fibre UI's components are added as source with the shadcn CLI, and build on
 {
   "registries": {
     "@effectcn": "https://www.effectcn.com/r/{name}.json",
-    "@fibre": "https://raw.githubusercontent.com/tonycastanheira/fibre-ui/main/public/r/{name}.json"
+    "@fibre": "https://tonycastanheira.github.io/fibre-ui/r/{name}.json"
   }
 }
 ```
+
+That address follows the latest release. To stay on one release, name its tag
+instead, such as
+`https://raw.githubusercontent.com/tonycastanheira/fibre-ui/v0.1.0/public/r/{name}.json`:
+a component then only changes when you move the tag.
 
 Then add a component; what it needs from effectcn comes with it:
 
@@ -169,6 +174,25 @@ variables (`--background`, `--primary`, `--brand`, `--radius`, …), so effectcn
 components take a Fibre UI theme as it is. `Theme.effect` has the same colours
 as effectcn's default theme.
 
+## Versions
+
+Fibre UI is at 0.x. Until 1.0, a minor release (0.1 → 0.2) can break what
+you built on the last one, and [the changelog](CHANGELOG.md) says how to move
+over; a patch release never does. Effect UI's APIs are still marked unstable,
+so Fibre UI follows one minor of `effect` at a time (`~4.2.1` today), and a new
+minor of `effect` is always a minor release here.
+
+The registry on the site is the latest release's. A component you add is your
+code from then on: a new release changes nothing in your project until you add
+the component again.
+
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Report a security problem privately, as [SECURITY.md](SECURITY.md) says, not in
+an issue.
+
 ## Licence
 
-MIT
+MIT. Fibre UI's components build on effectcn's, which come from effectcn's
+own registry under effectcn's terms.

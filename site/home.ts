@@ -13,7 +13,7 @@ import { buttonLink, Eyebrow, page, sectionTitle } from "./shell.ts"
 const registries = `{
   "registries": {
     "@effectcn": "https://www.effectcn.com/r/{name}.json",
-    "@fibre": "https://raw.githubusercontent.com/tonycastanheira/fibre-ui/main/public/r/{name}.json"
+    "@fibre": "https://tonycastanheira.github.io/fibre-ui/r/{name}.json"
   }
 }`
 

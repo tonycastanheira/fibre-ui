@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "fibre",
-  "homepage": "https://github.com/tonycastanheira/fibre-ui",
+  "homepage": "https://tonycastanheira.github.io/fibre-ui/",
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",

@@ -22,7 +22,34 @@ jobs:
       - run: bun run effectcn
       # The registry files must match the components' source.
       - run: bun run registry:build && git diff --exit-code public
-      # The type checker, then the tests.
+      # The linter, the type checker, then the tests.
       - run: bun run validate
       # What npm would publish.
       - run: bun run build
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run effectcn
+      - run: bunx playwright install --with-deps chromium
+      # The built site in Chromium: an accessibility scan of every page in
+      # each theme, light and dark, then dragging, focus and the agent demo.
+      - run: bun run test:browser
+
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run effectcn
+      # Every component added to a new project with the shadcn CLI, then
+      # type checked there.
+      - run: bun run install-check

@@ -53,7 +53,9 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
 ```bash
 bun run effectcn   # install effectcn's components (needed once, and in CI)
 bun run registry:build
-bun run validate   # typecheck, then tests
+bun run validate   # lint, typecheck, then tests
+bun run test:browser   # the built site in Chromium: axe scans, drag, focus (port 5201)
+bun run install-check  # every component added to a new project, then type checked
 bun run test:watch
 bun run dev        # the dev page, port 5200
 bun run build      # what npm publishes, into dist/

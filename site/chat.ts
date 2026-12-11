@@ -350,7 +350,7 @@ export const Chat = Html.component({
       ? ""
       : AgentStatus(h, { state: run.status === "working" ? "working" : run.status === "waiting" ? "waiting" : run.status === "done" ? "done" : "failed" })
     return h.div.class("grid h-[46rem] gap-4 md:grid-cols-[1fr_14rem]").children(
-      h.main.class("flex min-h-0 flex-col gap-3").children(
+      h.div.class("flex min-h-0 flex-col gap-3").children(
         h.header.class("flex items-center justify-between").children(
           h.h2.class("m-0 text-sm font-semibold").children("Assistant (a mock agent, no API key)"),
           header

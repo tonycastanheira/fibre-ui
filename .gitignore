@@ -7,3 +7,5 @@ coverage
 
 # effectcn's helper, installed by `bun run effectcn`
 lib/
+test-results
+playwright-report
