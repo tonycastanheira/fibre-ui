@@ -290,6 +290,33 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "block-editor",
+      "type": "registry:ui",
+      "title": "Block editor",
+      "description": "A lesson as a list of blocks the app defines: add from a menu or by typing a slash, move by handle or Alt with an arrow key, delete with Undo, and run AI actions on one block, each change sent as one operation.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/empty",
+        "@fibre/icon",
+        "@fibre/menu",
+        "@fibre/shimmer",
+        "@fibre/sortable-list",
+        "@fibre/toast",
+        "@fibre/toolbar",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/block-editor.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
@@ -1003,6 +1030,53 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "file-list",
+      "type": "registry:ui",
+      "title": "File list",
+      "description": "The files a person has added and how far each has got, one row each with its size, state and a bar; a screen reader hears once when a file is ready or has failed.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/icon",
+        "@fibre/progress",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/file-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "flashcard",
+      "type": "registry:ui",
+      "title": "Flashcard",
+      "description": "A deck of cards shown one at a time: each is a button that turns over to show a term's meaning, and says the new side to a screen reader. Its editor puts the cards in order.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/card",
+        "@fibre/icon",
+        "@fibre/input",
+        "@fibre/sortable-list",
+        "@fibre/textarea",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/flashcard.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
@@ -1666,6 +1740,58 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "quiz",
+      "type": "registry:ui",
+      "title": "Quiz",
+      "description": "Several quiz questions one at a time or all on one page, then the score, the pass mark and the wrong answers explained; focus follows the question and the result.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/icon",
+        "@fibre/progress",
+        "@fibre/progress-ring",
+        "@fibre/quiz-question",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/quiz.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "quiz-question",
+      "type": "registry:ui",
+      "title": "Quiz question",
+      "description": "One multiple-choice question: one answer, several or true or false, locked with feedback said once when checked, never giving the answer away before; and an editor for it, with problems to block publishing on.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/checkbox",
+        "@fibre/checkbox-group",
+        "@fibre/icon",
+        "@fibre/input",
+        "@fibre/radio-group",
+        "@fibre/segmented-control",
+        "@fibre/sortable-list",
+        "@fibre/textarea",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/quiz-question.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "radar-chart",
       "type": "registry:ui",
       "title": "Radar Chart",
@@ -1704,7 +1830,8 @@
       "title": "Range calendar",
       "description": "A calendar that picks a first and a last day; it moves by keyboard like a calendar and shows the range as you go.",
       "registryDependencies": [
-        "@fibre/calendar"
+        "@fibre/calendar",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -2078,7 +2205,9 @@
         "lucide"
       ],
       "registryDependencies": [
+        "@fibre/button",
         "@fibre/icon",
+        "@fibre/preview-card",
         "@fibre/utils"
       ],
       "files": [

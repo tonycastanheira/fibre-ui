@@ -3,7 +3,7 @@
 import { Effect, Layer, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
-import { CircleCheck, Code, Download, Folder, House, Keyboard, Palette, Sparkles } from "lucide"
+import { CircleCheck, Code, Download, Folder, House, Image, Keyboard, ListChecks, Palette, Scissors, Sparkles, Type } from "lucide"
 import { AgentStatus } from "#ui/agent-status"
 import { ActivityLog } from "#ui/activity-log"
 import { CopyButton } from "#ui/copy-button"
@@ -82,6 +82,12 @@ import { StatCard } from "#ui/stat-card"
 import { TagInput, tagInputRef } from "#ui/tag-input"
 import { ToolCall } from "#ui/tool-call"
 import { TreeView } from "#ui/tree-view"
+import { FileList, fileListFocusAfterRemove, type FileListItem } from "#ui/file-list"
+import { type FlashcardData, FlashcardDeck } from "#ui/flashcard"
+import { QuizQuestion, QuizQuestionData, QuizQuestionEditor } from "#ui/quiz-question"
+import { BlockEditor, BlockEditorAddMenu, type EditorBlock } from "#ui/block-editor"
+import { Input } from "#ui/input"
+import { Quiz, QuizResult } from "#ui/quiz"
 import { componentCount } from "./count.ts"
 import { type Entry as CatalogueEntry, type GroupId, render } from "./catalogue.ts"
 
@@ -122,8 +128,146 @@ const Msg = UiSchema.TaggedEnum({
   Subscribed: {},
   RoleChanged: { id: Schema.String, role: Schema.String },
   MemberRemoved: { id: Schema.String },
-  NotificationToggled: { topic: Schema.String, channel: Schema.String, on: Schema.Boolean }
+  NotificationToggled: { topic: Schema.String, channel: Schema.String, on: Schema.Boolean },
+  UploadRemoved: { id: Schema.String },
+  UploadRetried: { id: Schema.String },
+  CardFlipped: {},
+  CardWent: { index: Schema.Number },
+  PracticeSelected: { selected: Schema.Array(Schema.String) },
+  PracticeChecked: {},
+  PracticeRetried: {},
+  QuizAnswered: { question: Schema.String, selected: Schema.Array(Schema.String) },
+  QuizWent: { index: Schema.Number },
+  QuizSubmitted: {},
+  QuizRetried: {},
+  QuizContinued: {},
+  BlockOperated: { operation: Schema.Union([
+    Schema.Struct({ op: Schema.Literal("insert"), type: Schema.String, index: Schema.Number }),
+    Schema.Struct({ op: Schema.Literal("delete"), id: Schema.String }),
+    Schema.Struct({ op: Schema.Literal("move"), id: Schema.String, from: Schema.Number, to: Schema.Number })
+  ]) },
+  BlockWrote: { id: Schema.String, text: Schema.String },
+  BlockQuestioned: { id: Schema.String, question: QuizQuestionData },
+  BlockAsked: { id: Schema.String },
+  BlockShorten: { id: Schema.String },
+  BlockShortened: { id: Schema.String },
+  BlockUndone: {}
 })
+
+const LessonBlock = Schema.Struct({
+  id: Schema.String,
+  type: Schema.String,
+  text: Schema.String,
+  question: Schema.optionalKey(QuizQuestionData),
+  generating: Schema.Boolean,
+  // Goes up when the AI replaces the text, so the rich text editor takes it in.
+  revision: Schema.Number
+})
+type LessonBlock = typeof LessonBlock.Type
+
+// The AI's stand-in: two seconds, then the shorter text.
+const PretendShorten = Command.make("gallery/BlockEditorShorten", { args: { id: Schema.String } }, ({ id }) =>
+  Effect.sleep("2 seconds").pipe(Effect.as(Msg.BlockShortened({ id }))))
+
+const lessonQuestion = (id: string): QuizQuestionData => ({
+  id,
+  kind: "single",
+  prompt: "When do you clean your hands?",
+  options: [{ id: `${id}-before`, text: "Before and after touching a patient" }, { id: `${id}-end`, text: "At the end of a shift" }],
+  correct: [`${id}-before`]
+})
+
+// Counts the options the quiz editors add, so no id is used twice.
+let lessonOptions = 0
+
+const firstWords = (text: string) => {
+  const words = text.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter((word) => word !== "")
+  return words.length === 0 ? "Empty" : words.slice(0, 4).join(" ") + (words.length > 4 ? "…" : "")
+}
+
+const lessonLabel = (block: LessonBlock) =>
+  block.type === "text"
+    ? `Text: ${firstWords(block.text)}`
+    : block.type === "image"
+    ? `Image: ${firstWords(block.text)}`
+    : `Quiz question: ${firstWords(block.question?.prompt ?? "")}`
+
+const Upload = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  kind: Schema.Literals(["pdf", "docx", "pptx", "image", "video", "url", "other"]),
+  size: Schema.optionalKey(Schema.Number),
+  state: Schema.Literals(["queued", "uploading", "processing", "ready", "failed"]),
+  progress: Schema.optionalKey(Schema.Number),
+  detail: Schema.optionalKey(Schema.String),
+  error: Schema.optionalKey(Schema.String)
+})
+
+const uploads: ReadonlyArray<FileListItem & typeof Upload.Type> = [
+  { id: "handbook", name: "Onboarding handbook.pdf", kind: "pdf", size: 2_400_000, state: "uploading", progress: 0.4 },
+  { id: "rota", name: "Ward rota.docx", kind: "docx", size: 48_000, state: "processing", detail: "Reading page 12 of 30" },
+  { id: "slides", name: "Induction slides.pptx", kind: "pptx", size: 9_100_000, state: "queued" },
+  { id: "page", name: "Hand hygiene guidance", kind: "url", state: "ready" },
+  { id: "scan", name: "Scanned consent form.png", kind: "image", size: 812_000, state: "failed", error: "The picture has no text we can read." }
+]
+
+const flashcards: ReadonlyArray<FlashcardData> = [
+  { id: "handover", front: "Handover", back: "Passing the care of a patient to the next shift, with what they need to know." },
+  { id: "triage", front: "Triage", back: "Sorting patients by how urgently they need care." },
+  { id: "escalation", front: "Escalation", back: "Asking a more senior colleague for help when a patient gets worse." },
+  { id: "news2", front: "NEWS2", back: "A score from six vital signs that shows when a patient is getting worse." }
+]
+
+const handoverQuestion: QuizQuestionData = {
+  id: "handover",
+  kind: "single",
+  prompt: "When should a handover note be written?",
+  options: [
+    { id: "start", text: "At the start of the next shift" },
+    { id: "end", text: "Before the end of your shift" },
+    { id: "week", text: "Once a week, for every patient" }
+  ],
+  correct: ["end"],
+  explanation: "The next team needs it before they start, while you are still there to answer questions.",
+  citation: { title: "Ward handbook", page: 12 }
+}
+
+const quizQuestions: ReadonlyArray<QuizQuestionData> = [
+  handoverQuestion,
+  {
+    id: "checks",
+    kind: "multiple",
+    prompt: "Which of these need a second person to check them?",
+    options: [
+      { id: "controlled", text: "Controlled drugs" },
+      { id: "water", text: "A jug of water" },
+      { id: "blood", text: "Blood products" }
+    ],
+    correct: ["controlled", "blood"],
+    explanation: "Both are checked by two people at the bedside before they are given."
+  },
+  {
+    id: "doors",
+    kind: "true-false",
+    prompt: "A fire door may be propped open on a busy shift.",
+    options: [{ id: "t", text: "" }, { id: "f", text: "" }],
+    correct: ["f"],
+    explanation: "Fire doors must stay shut, or smoke spreads through the ward."
+  }
+]
+
+// The demo has no server: this scores the answers in its place.
+const scoreQuiz = (answers: Readonly<Record<string, ReadonlyArray<string>>>): QuizResult => {
+  const wrong = quizQuestions
+    .filter((question) => {
+      const given = answers[question.id] ?? []
+      return given.length !== question.correct.length || given.some((id) => !question.correct.includes(id))
+    })
+    .map((question) => question.id)
+  return { score: (quizQuestions.length - wrong.length) / quizQuestions.length, passMark: 0.6, wrong }
+}
+
+const quizStart = { answers: {}, current: 0, result: null, done: false }
 
 const Member = Schema.Struct({ id: Schema.String, name: Schema.String, email: Schema.String, role: Schema.String, invited: Schema.optionalKey(Schema.Boolean) })
 
@@ -174,7 +318,22 @@ const Page = Html.component({
     newsletter: Schema.String,
     subscribed: Schema.Boolean,
     members: Schema.Array(Member),
-    notifications: Schema.Record(Schema.String, Schema.Array(Schema.String))
+    notifications: Schema.Record(Schema.String, Schema.Array(Schema.String)),
+    uploads: Schema.Array(Upload),
+    deck: Schema.Struct({ current: Schema.Number, flipped: Schema.Boolean }),
+    practice: Schema.Struct({ selected: Schema.Array(Schema.String), checked: Schema.Boolean }),
+    quiz: Schema.Struct({
+      answers: Schema.Record(Schema.String, Schema.Array(Schema.String)),
+      current: Schema.Number,
+      result: Schema.NullOr(QuizResult),
+      done: Schema.Boolean
+    }),
+    lesson: Schema.Struct({
+      blocks: Schema.Array(LessonBlock),
+      made: Schema.Number,
+      // The last deleted block and where it was, for Undo.
+      deleted: Schema.NullOr(Schema.Struct({ block: LessonBlock, index: Schema.Number }))
+    })
   }),
   message: Msg
 }).make({
@@ -208,7 +367,20 @@ const Page = Html.component({
       { id: "u3", name: "Ana Lima", email: "ana@example.com", role: "member" },
       { id: "u4", name: "Tomás Reis", email: "tomas@example.com", role: "member", invited: true }
     ],
-    notifications: { comments: ["email", "app"], mentions: ["email", "push", "app"], billing: ["email"] }
+    notifications: { comments: ["email", "app"], mentions: ["email", "push", "app"], billing: ["email"] },
+    uploads,
+    deck: { current: 0, flipped: false },
+    practice: { selected: [], checked: false },
+    quiz: quizStart,
+    lesson: {
+      blocks: [
+        { id: "intro", type: "text", text: "<p>Clean hands stop infections spreading between patients.</p>", generating: false, revision: 0 },
+        { id: "poster", type: "image", text: "The five moments for hand hygiene", generating: false, revision: 0 },
+        { id: "check", type: "quiz", text: "", question: lessonQuestion("check"), generating: false, revision: 0 }
+      ],
+      made: 0,
+      deleted: null
+    }
   }),
   update: {
     Opened: ($, { open }) => ({ ...$.model, open }),
@@ -234,6 +406,88 @@ const Page = Html.component({
     NotificationToggled: ($, { channel, on, topic }) => {
       const current = $.model.notifications[topic] ?? []
       return { ...$.model, notifications: { ...$.model.notifications, [topic]: on ? [...current, channel] : current.filter((each) => each !== channel) } }
+    },
+    UploadRemoved: ($, { id }) => {
+      const next = fileListFocusAfterRemove({ key: "demo-uploads", items: $.model.uploads, id })
+      const model = { ...$.model, uploads: $.model.uploads.filter((item) => item.id !== id) }
+      return next === undefined ? model : $.set(model).run(HtmlCommand.Focus.make({ ref: next }).pipe(Command.asNoop))
+    },
+    // A retried file waits its turn again.
+    UploadRetried: ($, { id }) => ({
+      ...$.model,
+      uploads: $.model.uploads.map((item) => {
+        if (item.id !== id) return item
+        const { error: _, ...rest } = item
+        return { ...rest, state: "queued" as const }
+      })
+    }),
+    CardFlipped: ($) => ({ ...$.model, deck: { ...$.model.deck, flipped: !$.model.deck.flipped } }),
+    CardWent: ($, { index }) => ({ ...$.model, deck: { current: index, flipped: false } }),
+    PracticeSelected: ($, { selected }) => ({ ...$.model, practice: { ...$.model.practice, selected } }),
+    PracticeChecked: ($) => ({ ...$.model, practice: { ...$.model.practice, checked: true } }),
+    PracticeRetried: ($) => ({ ...$.model, practice: { selected: [], checked: false } }),
+    QuizAnswered: ($, { question, selected }) => ({ ...$.model, quiz: { ...$.model.quiz, answers: { ...$.model.quiz.answers, [question]: selected } } }),
+    QuizWent: ($, { index }) => ({ ...$.model, quiz: { ...$.model.quiz, current: index } }),
+    QuizSubmitted: ($) => ({ ...$.model, quiz: { ...$.model.quiz, result: scoreQuiz($.model.quiz.answers) } }),
+    QuizRetried: ($) => ({ ...$.model, quiz: quizStart }),
+    QuizContinued: ($) => ({ ...$.model, quiz: { ...$.model.quiz, done: true } }),
+    // One operation at a time, as the editor sends them.
+    BlockOperated: ($, { operation }) => {
+      const lesson = $.model.lesson
+      const { blocks } = lesson
+      if (operation.op === "insert") {
+        const id = `block-${lesson.made + 1}`
+        const block: LessonBlock = {
+          id,
+          type: operation.type,
+          text: "",
+          generating: false,
+          revision: 0,
+          ...(operation.type === "quiz" ? { question: lessonQuestion(id) } : {})
+        }
+        return { ...$.model, lesson: { ...lesson, made: lesson.made + 1, blocks: [...blocks.slice(0, operation.index), block, ...blocks.slice(operation.index)] } }
+      }
+      if (operation.op === "delete") {
+        const index = blocks.findIndex((block) => block.id === operation.id)
+        const block = blocks[index]
+        return block === undefined
+          ? $.model
+          : { ...$.model, lesson: { ...lesson, blocks: blocks.filter((each) => each.id !== operation.id), deleted: { block, index } } }
+      }
+      const moving = blocks[operation.from]
+      const rest = blocks.filter((_, index) => index !== operation.from)
+      return moving === undefined
+        ? $.model
+        : { ...$.model, lesson: { ...lesson, blocks: [...rest.slice(0, operation.to), moving, ...rest.slice(operation.to)] } }
+    },
+    BlockWrote: ($, { id, text }) => ({
+      ...$.model,
+      lesson: { ...$.model.lesson, blocks: $.model.lesson.blocks.map((block) => (block.id === id ? { ...block, text } : block)) }
+    }),
+    BlockQuestioned: ($, { id, question }) => ({
+      ...$.model,
+      lesson: { ...$.model.lesson, blocks: $.model.lesson.blocks.map((block) => (block.id === id ? { ...block, question } : block)) }
+    }),
+    BlockAsked: ($, { id }) => $.set($.model).run(BlockEditorAddMenu.make({ editor: "demo-lesson", after: id })),
+    BlockShorten: ($, { id }) =>
+      $.set({
+        ...$.model,
+        lesson: { ...$.model.lesson, blocks: $.model.lesson.blocks.map((block) => (block.id === id ? { ...block, generating: true } : block)) }
+      }).run(PretendShorten.make({ id })),
+    BlockShortened: ($, { id }) => ({
+      ...$.model,
+      lesson: {
+        ...$.model.lesson,
+        blocks: $.model.lesson.blocks.map((block) =>
+          block.id === id ? { ...block, generating: false, revision: block.revision + 1, text: "<p>Clean hands stop infections.</p>" } : block
+        )
+      }
+    }),
+    BlockUndone: ($) => {
+      const { blocks, deleted } = $.model.lesson
+      return deleted === null
+        ? $.model
+        : { ...$.model, lesson: { ...$.model.lesson, deleted: null, blocks: [...blocks.slice(0, deleted.index), deleted.block, ...blocks.slice(deleted.index)] } }
     },
     Queried: ($, { query }) => ({ ...$.model, query }),
     Ran: ($, { value }) => ({ ...$.model, ran: value, open: false }),
@@ -467,6 +721,125 @@ const Page = Html.component({
                   onReorder: ({ from, to }) => Msg.Reordered({ from, to })
                 })
               ]
+            }),
+            demo({
+              name: "block-editor",
+              title: "Block editor",
+              about: "A lesson built from text, image and quiz blocks that you can add, move, delete and undo, with an AI action to shorten the text.",
+              wide: true,
+              children: [
+                BlockEditor(h, {
+                  key: "demo-lesson",
+                  label: "Hand hygiene basics",
+                  class: "w-full",
+                  blocks: model.lesson.blocks.map((block): EditorBlock => ({
+                    id: block.id,
+                    type: block.type,
+                    label: lessonLabel(block),
+                    generating: block.generating
+                  })),
+                  types: {
+                    text: {
+                      name: "Text",
+                      icon: Type,
+                      view: (id) => {
+                        const block = model.lesson.blocks.find((each) => each.id === id)
+                        return RichTextEditor(h, {
+                          key: `demo-lesson-text-${id}`,
+                          props: {
+                            label: "Text",
+                            content: block?.text ?? "",
+                            revision: block?.revision ?? 0,
+                            tools: ["bold", "italic", "bulletList", "link"],
+                            placeholder: "Type, or press / to add a block",
+                            slashMenu: true,
+                            contentClass: "min-h-16"
+                          },
+                          onEmit: (event) =>
+                            event._tag === "Changed"
+                              ? Msg.BlockWrote({ id, text: event.content.html })
+                              : event._tag === "Slash"
+                              ? Msg.BlockAsked({ id })
+                              : undefined
+                        })
+                      }
+                    },
+                    image: {
+                      name: "Image",
+                      icon: Image,
+                      view: (id) => {
+                        const text = model.lesson.blocks.find((each) => each.id === id)?.text ?? ""
+                        return h.div.class("grid gap-2").children(
+                          h.div
+                            .class("grid aspect-[3/1] place-items-center rounded-md border border-dashed bg-muted text-muted-foreground")
+                            .attrs({ role: "img", "aria-label": text === "" ? "No picture yet" : text })
+                            .children(h.span.attr("aria-hidden", "true").children("Picture")),
+                          Input(h, {
+                            size: "sm",
+                            props: { value: text },
+                            onUpdate: ({ value }) => Msg.BlockWrote({ id, text: value })
+                          }).attrs({ "aria-label": "Description", placeholder: "Describe the picture" })
+                        )
+                      }
+                    },
+                    quiz: {
+                      name: "Quiz question",
+                      icon: ListChecks,
+                      view: (id) =>
+                        QuizQuestionEditor(h, {
+                          id: `demo-lesson-quiz-${id}`,
+                          question: model.lesson.blocks.find((each) => each.id === id)?.question ?? lessonQuestion(id),
+                          onChange: (question) => Msg.BlockQuestioned({ id, question }),
+                          onNewOptionId: () => `${id}-option-${++lessonOptions}`
+                        })
+                    }
+                  },
+                  onOperation: (operation) => Msg.BlockOperated({ operation }),
+                  actions: [{ id: "shorten", label: "Shorten", icon: Scissors, for: ["text"] }],
+                  onAction: (id) => Msg.BlockShorten({ id }),
+                  onUndo: () => Msg.BlockUndone()
+                })
+              ]
+            }),
+            demo({
+              name: "file-list",
+              title: "File list",
+              about: "Files on their way in, each with its state in words, and buttons to remove any file or retry one that failed.",
+              wide: true,
+              children: [
+                h.div.class("grid w-full gap-2").children(
+                  FileList(h, {
+                    key: "demo-uploads",
+                    label: "Sources",
+                    items: model.uploads,
+                    onRemove: (id) => Msg.UploadRemoved({ id }),
+                    onRetry: (id) => Msg.UploadRetried({ id })
+                  }),
+                  model.uploads.length === 0
+                    ? h.p.class("m-0 text-[13px] text-muted-foreground").children("Every file was removed.")
+                    : ""
+                )
+              ]
+            }),
+            demo({
+              name: "quiz-question",
+              title: "Quiz question",
+              about: "Pick an answer and press Check to see whether it was right, why, and where it comes from.",
+              children: [
+                h.div.class("grid w-full gap-3").children(
+                  QuizQuestion(h, {
+                    id: "demo-quiz-question",
+                    question: handoverQuestion,
+                    selected: model.practice.selected,
+                    checked: model.practice.checked,
+                    onSelect: (selected) => Msg.PracticeSelected({ selected }),
+                    onCheck: () => Msg.PracticeChecked()
+                  }),
+                  model.practice.checked
+                    ? h.button.class(buttonVariants({ variant: "outline", size: "sm", class: "w-fit" })).attr("type", "button").on("click", Msg.PracticeRetried()).children("Try again")
+                    : null
+                )
+              ]
             })
           ),
           group(
@@ -650,6 +1023,23 @@ const Page = Html.component({
                     { time: "14:02:20", level: "error", message: "Upload failed: 503 from the Pages API; retrying in 5 s" },
                     { time: "14:02:26", level: "info", message: "Deployed to https://example.github.io/fibre-ui/" }
                   ]
+                })
+              ]
+            }),
+            demo({
+              name: "flashcard",
+              title: "Flashcard",
+              about: "Press the card to turn it over, and use Previous and Next, or a swipe, to move through the deck.",
+              children: [
+                FlashcardDeck(h, {
+                  id: "demo-flashcards",
+                  label: "Ward vocabulary",
+                  class: "max-w-sm",
+                  cards: flashcards,
+                  current: model.deck.current,
+                  flipped: model.deck.flipped,
+                  onFlip: () => Msg.CardFlipped(),
+                  onGo: (index) => Msg.CardWent({ index })
                 })
               ]
             })
@@ -1353,6 +1743,33 @@ const Page = Html.component({
                   children: h.p.class("m-0").children("Export your data first if you'll want it later."),
                   footer: h.button.class(buttonVariants({ variant: "destructive" })).attr("type", "button").children("Delete the workspace")
                 })
+              ]
+            }),
+            demo({
+              name: "quiz",
+              title: "Quiz",
+              about: "Answer each question in turn and submit to see your score, the pass mark and what you got wrong.",
+              wide: true,
+              children: [
+                h.div.class("grid w-full max-w-lg gap-3").children(
+                  Quiz(h, {
+                    id: "demo-quiz",
+                    title: "Ward safety quiz",
+                    questions: quizQuestions,
+                    current: model.quiz.current,
+                    answers: model.quiz.answers,
+                    ...(model.quiz.result === null ? {} : { result: model.quiz.result }),
+                    onAnswer: ({ questionId, selected }) => Msg.QuizAnswered({ question: questionId, selected }),
+                    onGo: (index) => Msg.QuizWent({ index }),
+                    onSubmit: () => Msg.QuizSubmitted(),
+                    onRetry: () => Msg.QuizRetried(),
+                    onContinue: () => Msg.QuizContinued(),
+                    locale: "en-GB"
+                  }),
+                  model.quiz.done
+                    ? h.p.class("m-0 text-[13px] text-muted-foreground").attr("role", "status").children("On to the next lesson.")
+                    : null
+                )
               ]
             })
           ),
