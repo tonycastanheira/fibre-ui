@@ -98,7 +98,8 @@ export type RichTextEditorLabels = {
   readonly invalidLink: string
 }
 
-const defaultLabels: RichTextEditorLabels = {
+/** The English words of the rich text editor: the defaults `labels` replaces. */
+export const richTextEditorLabels: RichTextEditorLabels = {
   toolbar: "Formatting",
   tools: {
     bold: "Bold",
@@ -124,9 +125,9 @@ const defaultLabels: RichTextEditorLabels = {
 }
 
 const labelsOf = (given: Partial<RichTextEditorLabels> | undefined): RichTextEditorLabels => ({
-  ...defaultLabels,
+  ...richTextEditorLabels,
   ...given,
-  tools: { ...defaultLabels.tools, ...given?.tools }
+  tools: { ...richTextEditorLabels.tools, ...given?.tools }
 })
 
 const tools: ReadonlyArray<{
@@ -235,13 +236,18 @@ const Message = UiSchema.TaggedEnum({
   TypedLink: { value: Schema.String },
   SavedLink: {},
   RemovedLink: {},
-  CancelledLink: {}
+  CancelledLink: {},
+  Slashed: {}
 })
 
-/** What a `RichTextEditor` sends its parent: each edit, and focus leaving the text. */
+/**
+ * What a `RichTextEditor` sends its parent: each edit, focus leaving the
+ * text, and, with `slashMenu`, "/" typed at the start of an empty paragraph.
+ */
 export const RichTextEditorEvents = UiSchema.TaggedEnum({
   Changed: { content: RichTextContent },
-  Left: {}
+  Left: {},
+  Slash: {}
 })
 
 const Model = Schema.Struct({
@@ -374,7 +380,8 @@ const Args = {
   class: Schema.String,
   headingLevels: Schema.Array(Schema.Literals([2, 3])),
   extensions: Schema.Array(Extension),
-  handle: Schema.String
+  handle: Schema.String,
+  slash: Schema.Boolean
 }
 type Args = {
   readonly id: string
@@ -391,6 +398,24 @@ type Args = {
   readonly headingLevels: ReadonlyArray<2 | 3>
   readonly extensions: ReadonlyArray<AnyExtension>
   readonly handle: string
+  readonly slash: boolean
+}
+
+// Where "/" asks for a menu instead of being typed: the caret, with nothing
+// selected, in a paragraph that holds nothing yet, in text that can be edited.
+type SlashState = {
+  readonly isEditable: boolean
+  readonly state: {
+    readonly selection: {
+      readonly empty: boolean
+      readonly $from: { readonly parent: { readonly type: { readonly name: string }; readonly content: { readonly size: number } } }
+    }
+  }
+}
+const atEmptyParagraph = (editor: SlashState): boolean => {
+  const { selection } = editor.state
+  const block = selection.$from.parent
+  return editor.isEditable && selection.empty && block.type.name === "paragraph" && block.content.size === 0
 }
 
 const contentOf = (editor: Editor): RichTextContent => ({
@@ -414,9 +439,12 @@ const AttachEditor = Mount.makeStream(
           Queue.offerUnsafe(queue, message)
         }
         const [{ Editor, Extension }, { StarterKit }, { Placeholder }] = yield* Effect.promise(tiptap)
+        // Read as "/" is typed, so a change to `slashMenu` applies at once.
+        let slash = initial.slash
         // Escape and Alt+F10 leave the text for the toolbar, so Tab can move on
         // even inside a list, where Tab indents. Control or Command with K asks
-        // for a link.
+        // for a link. With `slashMenu`, "/" in an empty paragraph asks for the
+        // parent's menu and isn't typed; anywhere else it is typed as usual.
         const keys = Extension.create({
           name: "fibreRichTextKeys",
           addKeyboardShortcuts: () => ({
@@ -424,6 +452,11 @@ const AttachEditor = Mount.makeStream(
             "Alt-F10": () => toToolbar(node),
             "Mod-k": () => {
               send(Message.AskedLink())
+              return true
+            },
+            "/": ({ editor }) => {
+              if (!slash || !atEmptyParagraph(editor)) return false
+              send(Message.Slashed())
               return true
             }
           })
@@ -465,6 +498,7 @@ const AttachEditor = Mount.makeStream(
           Stream.runForEach((args) =>
             Effect.sync(() => {
               if (editor.isDestroyed) return
+              slash = args.slash
               if (args.revision !== revision) {
                 revision = args.revision
                 editor.commands.setContent(args.content, { emitUpdate: false })
@@ -546,7 +580,9 @@ export const RichText = Html.component({
      */
     extensions: Schema.optionalKey(Schema.Array(Extension)),
     /** A name, unique on the page, to reach this editor from outside with `RichTextCommand`. */
-    handle: Schema.optionalKey(Schema.String)
+    handle: Schema.optionalKey(Schema.String),
+    /** Sends `Slash` when "/" is typed at the start of an empty paragraph, instead of typing it, so the parent can open a menu. Off by default. */
+    slashMenu: Schema.optionalKey(Schema.Boolean)
   }),
   model: Model,
   message: Message,
@@ -587,7 +623,8 @@ export const RichText = Html.component({
     RemovedLink: ($) =>
       $.set({ ...$.model, ...linkClosed }).run(Run.make({ id: $.model.id, action: "unsetLink", href: "" }).pipe(Command.asNoop)),
     CancelledLink: ($) =>
-      $.set({ ...$.model, ...linkClosed }).run(Run.make({ id: $.model.id, action: "focus", href: "" }).pipe(Command.asNoop))
+      $.set({ ...$.model, ...linkClosed }).run(Run.make({ id: $.model.id, action: "focus", href: "" }).pipe(Command.asNoop)),
+    Slashed: ($) => $.emit(RichTextEditorEvents.Slash())
   },
   parts: (p, model) => {
     const props = p.props
@@ -657,7 +694,8 @@ export const RichText = Html.component({
             class: contentClass,
             headingLevels: [2, 3],
             extensions: props.extensions ?? [],
-            handle: props.handle ?? ""
+            handle: props.handle ?? "",
+            slash: props.slashMenu === true
           })
         )),
       tool: p.part("button", (b, tool: RichTextTool) =>
@@ -965,6 +1003,8 @@ export const RichTextEditor = Html.component({
     extensions: Schema.optionalKey(Schema.Array(Extension)),
     /** A name, unique on the page, to reach this editor from outside with `RichTextCommand`. */
     handle: Schema.optionalKey(Schema.String),
+    /** Sends `Slash` when "/" is typed at the start of an empty paragraph, instead of typing it, so the parent can open a menu. Off by default. */
+    slashMenu: Schema.optionalKey(Schema.Boolean),
     /** Which buttons the toolbar shows, in its order. All of them by default. */
     tools: Schema.optionalKey(Schema.Array(Tool)),
     /** Classes for the outer box. */
@@ -1000,4 +1040,4 @@ export const RichTextEditor = Html.component({
  * browser would, such as
  * `p.mounted(RichTextEditorParts.AttachEditor, RichTextEditorParts.Message.Started({ id: "e" }))`.
  */
-export const RichTextEditorParts = { Message, AttachEditor, Run, safeHref }
+export const RichTextEditorParts = { Message, AttachEditor, Run, safeHref, atEmptyParagraph }

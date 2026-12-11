@@ -332,12 +332,45 @@ describe("RichTextEditor, assembled", () => {
       })
     ))
 
+  test("with `slashMenu`, \"/\" at the start of an empty paragraph is passed on as `Slash`", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* start(p)
+        yield* p.mounted(AttachEditor, Message.Slashed())
+        expect(p.root.emitted.map((event) => event._tag)).toEqual(["Slash"])
+      }), { slashMenu: true }))
+
   test("`tools: []` draws no toolbar", () =>
     run((p) =>
       Effect.gen(function*() {
         yield* start(p)
         yield* p.expect(toolbar).toHaveCount(0)
       }), { tools: [] }))
+})
+
+describe("atEmptyParagraph", () => {
+  const { atEmptyParagraph } = RichTextEditorParts
+  const editor = (options: { readonly editable?: boolean; readonly empty?: boolean; readonly block?: string; readonly size?: number }) => ({
+    isEditable: options.editable ?? true,
+    state: {
+      selection: {
+        empty: options.empty ?? true,
+        $from: { parent: { type: { name: options.block ?? "paragraph" }, content: { size: options.size ?? 0 } } }
+      }
+    }
+  })
+
+  test("is true only for the caret in an empty paragraph of editable text", () => {
+    expect(atEmptyParagraph(editor({}))).toBe(true)
+    // A paragraph with words in it: "/" is typed, wherever the caret is.
+    expect(atEmptyParagraph(editor({ size: 5 }))).toBe(false)
+    // A heading or a code block, though empty.
+    expect(atEmptyParagraph(editor({ block: "heading" }))).toBe(false)
+    expect(atEmptyParagraph(editor({ block: "codeBlock" }))).toBe(false)
+    // A selection, or read-only text.
+    expect(atEmptyParagraph(editor({ empty: false }))).toBe(false)
+    expect(atEmptyParagraph(editor({ editable: false }))).toBe(false)
+  })
 })
 
 describe("RichTextTools", () => {

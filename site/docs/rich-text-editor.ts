@@ -83,6 +83,7 @@ RichText(h, {
   responsive:
     "It fills its container's width. The toolbar wraps onto a second line on a narrow screen, and its buttons are 32px squares. The text grows with its content from 128px tall; set `contentClass` for another height. On a phone the toolbar stays above the text, not the keyboard.",
   aiNotes: [
+    "For another language pass `props.labels`: any of `RichTextEditorLabels`, with `tools` naming each tool. Words left out stay English; `richTextEditorLabels` holds them.",
     "`label` is required, even with `labelledBy`: the toolbar is named after it.",
     "`content` is read once, when the editor starts. Store what `Changed` sends and don't pass it back on each edit: that fights the caret. To replace the text, change `revision` with `content`.",
     "`Changed` sends `content.html`, `content.json`, `content.text` and `content.empty`. Store the JSON to render it without the editor; the HTML only holds what the editor knows, but sanitise it again if it comes from someone else before putting it in a page.",
