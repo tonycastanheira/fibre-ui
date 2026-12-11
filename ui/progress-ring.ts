@@ -11,11 +11,17 @@ const sizes = { sm: 32, md: 48, lg: 72 } as const
 export const ProgressRing = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names it for a screen reader, such as "Storage used". Not shown. */
     readonly label: string
+    /** How far along, from 0 to `max`. */
     readonly value: number
+    /** The value when complete; 100 by default. */
     readonly max?: number | undefined
+    /** Says the value another way, such as "7 of 10", inside the ring and to a screen reader. The percentage by default. */
     readonly valueText?: string | undefined
+    /** `sm` is 32px with no number inside, `md` 48px (the default), `lg` 72px. */
     readonly size?: keyof typeof sizes | undefined
+    /** The ring's colour; `brand` by default. */
     readonly tone?: "brand" | "success" | "warning" | "destructive" | undefined
     readonly class?: string | undefined
   }
@@ -41,7 +47,7 @@ export const ProgressRing = <Msg>(
     .children(
       h.svg.class("absolute inset-0 -rotate-90").attrs({ viewBox: `0 0 ${size} ${size}`, "aria-hidden": "true" }).children(
         h.circle.attrs({ cx: String(size / 2), cy: String(size / 2), r: String(radius), fill: "none", stroke: "var(--muted)", "stroke-width": String(stroke) }),
-        h.circle.class("transition-[stroke-dashoffset] duration-(--duration-slow)").attrs({
+        h.circle.class("transition-[stroke-dashoffset] duration-(--duration-slow) motion-reduce:transition-none").attrs({
           cx: String(size / 2),
           cy: String(size / 2),
           r: String(radius),

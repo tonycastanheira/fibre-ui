@@ -50,12 +50,21 @@ const doneIcon = "M3.5 8.5l3 3 6-7"
 export const CopyButton = Html.component({
   name: "CopyButton",
   props: Schema.Struct({
+    /** What goes on the clipboard. */
     text: Schema.String,
+    /** Names the button, such as "Copy the command". Shown too with `showLabel`. */
     label: Schema.String,
+    /** Said, and shown with `showLabel`, after a copy. "Copied" by default. */
     copiedLabel: Schema.optionalKey(Schema.String),
+    /** Said, and shown with `showLabel`, when the browser refuses. "Couldn't copy" by default. */
     failedLabel: Schema.optionalKey(Schema.String),
+    /** Shown as the browser's tooltip on hover, such as `label` again on an icon-only button. None by default. */
+    title: Schema.optionalKey(Schema.String),
+    /** Shows `label` beside the icon. Icon only by default. */
     showLabel: Schema.optionalKey(Schema.Boolean),
+    /** The button's look. `ghost` by default. */
     variant: Schema.optionalKey(Schema.Literals(["default", "secondary", "outline", "ghost"])),
+    /** The button's size. `icon-sm` by default, or `sm` with `showLabel`. */
     size: Schema.optionalKey(Schema.Literals(["default", "sm", "icon", "icon-sm"])),
     class: Schema.optionalKey(Schema.String)
   }),
@@ -76,19 +85,30 @@ export const CopyButton = Html.component({
       ? h.props.failedLabel ?? "Couldn't copy"
       : ""
     const showLabel = h.props.showLabel === true
-    return h.button
-      .class(buttonVariants({
-        variant: (h.props.variant ?? "ghost") satisfies ButtonVariant,
-        size: (h.props.size ?? (showLabel ? "sm" : "icon-sm")) satisfies ButtonSize,
-        class: cn(model.result === "copied" && "text-agent-done", h.props.class)
-      }))
-      .attrs({ type: "button", "aria-label": h.props.label, "data-result": model.result })
-      .on("click", Message.Clicked())
-      .children(
-        icon(h, model.result === "copied" ? doneIcon : copyIcon),
-        showLabel ? h.span.children(said === "" ? h.props.label : said) : "",
-        // Said out loud once, without moving focus.
-        h.span.class("sr-only").attr("role", "status").children(said)
-      )
+    // `contents` keeps the wrapper out of the layout, so the button sits in its
+    // parent's flex or grid as before.
+    return h.span.class("contents").children(
+      h.button
+        .class(buttonVariants({
+          variant: (h.props.variant ?? "ghost") satisfies ButtonVariant,
+          size: (h.props.size ?? (showLabel ? "sm" : "icon-sm")) satisfies ButtonSize,
+          class: cn("motion-reduce:transition-none", model.result === "copied" && "text-agent-done", h.props.class)
+        }))
+        .attrs({
+          type: "button",
+          "aria-label": h.props.label,
+          "data-result": model.result,
+          ...(h.props.title === undefined ? {} : { title: h.props.title })
+        })
+        .on("click", Message.Clicked())
+        .children(
+          icon(h, model.result === "copied" ? doneIcon : copyIcon),
+          showLabel ? h.span.children(said === "" ? h.props.label : said) : ""
+        ),
+      // Said out loud once, without moving focus. A sibling of the button, not
+      // inside it: a button's content is only its name, so a screen reader
+      // wouldn't announce a live region in there.
+      h.span.class("sr-only").attrs({ role: "status", "data-copy-status": "" }).children(said)
+    )
   }
 })

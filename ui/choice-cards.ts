@@ -21,14 +21,21 @@ export interface Choice<Msg> {
 export const ChoiceCards = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Needed when a view shows more than one, so each keeps its own focus. */
     readonly key?: string | undefined
+    /** Names the group for a screen reader, such as "Delivery". Not shown. */
     readonly label: string
+    /** The picked card's `value`, or `null` while nothing is picked. */
     readonly value: string | null
+    /** The cards, in order. */
     readonly items: ReadonlyArray<Choice<Msg>>
+    /** The message to send when a card is picked, by click or arrow key. */
     readonly onPick: (value: string) => Msg
     /** Makes the cards' ids unique on the page; the label's words by default. */
     readonly id?: string | undefined
+    /** How many cards in a row from the `sm` breakpoint up; 2 by default. Narrower screens always show one. */
     readonly columns?: 1 | 2 | 3 | undefined
+    /** A form field name: set it to submit the picked value with a form. */
     readonly name?: string | undefined
     readonly class?: string | undefined
   }
@@ -54,7 +61,7 @@ export const ChoiceCards = <Msg>(
         ...options.items.map((item) =>
           group.radio({
             element: h.button.key(item.value).class(
-              "group/choice relative grid gap-1 rounded-lg border bg-card p-4 pr-10 text-left text-[13px] transition-colors " +
+              "group/choice relative grid gap-1 rounded-lg border bg-card p-4 pr-10 text-left text-[13px] transition-colors motion-reduce:transition-none " +
                 "hover:border-muted-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
                 "data-[checked]:border-brand data-[checked]:bg-brand-wash data-[checked]:ring-1 data-[checked]:ring-brand " +
                 "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
@@ -68,7 +75,7 @@ export const ChoiceCards = <Msg>(
               "absolute top-4 right-4 grid size-4 place-items-center rounded-full border border-input bg-background " +
                 "group-data-[checked]/choice:border-brand"
             ).attr("aria-hidden", "true").children(
-              h.span.class("size-2 scale-0 rounded-full bg-brand transition-[scale] group-data-[checked]/choice:scale-100")
+              h.span.class("size-2 scale-0 rounded-full bg-brand transition-[scale] motion-reduce:transition-none group-data-[checked]/choice:scale-100")
             ),
             h.span.attr("id", idOf(item.value, "title")).class("font-medium").children(item.title),
             item.description === undefined && item.meta === undefined ? "" : h.span.attr("id", idOf(item.value, "description")).class("grid gap-1").children(

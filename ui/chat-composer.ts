@@ -29,17 +29,27 @@ export const chatComposerRef = (key = "chat") => Field.at(key)
 export const ChatComposer = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Needed when a view has more than one composer; `chatComposerRef(key)` then finds its field. `"chat"` by default. */
     readonly key?: string | undefined
+    /** The draft, kept in the model. */
     readonly value: string
+    /** The message to send with the new draft on each keystroke. */
     readonly onInput: (value: string) => Msg
+    /** The message to send when the draft is sent, by Enter or the send button. Clear `value` when it arrives. */
     readonly onSend: Msg
+    /** True while the agent works: sending waits, and the stop button shows if there is `onStop`. */
     readonly working?: boolean | undefined
     /** Without it, no stop button shows while working, and sending waits. */
     readonly onStop?: Msg | undefined
+    /** Names the field for a screen reader; "Message" by default. Not shown. */
     readonly label?: string | undefined
+    /** Shown in the empty field; "Ask anything" by default. */
     readonly placeholder?: string | undefined
+    /** The send button's text; "Send" by default. */
     readonly sendLabel?: string | undefined
+    /** The stop button's text; "Stop" by default. */
     readonly stopLabel?: string | undefined
+    /** Turns the field off and hides the attach button, such as while signed out. */
     readonly disabled?: boolean | undefined
     /** Shown above the field, such as the message's `Attachments`. */
     readonly attachments?: View.Content<Msg> | undefined
@@ -51,6 +61,7 @@ export const ChatComposer = <Msg>(
     readonly onFiles?: ((files: ReadonlyArray<File>) => Msg) | undefined
     /** Which files the attach button offers, as `<input accept>` takes. */
     readonly accept?: string | undefined
+    /** Names the attach button; "Attach files" by default. */
     readonly attachLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -61,8 +72,15 @@ export const ChatComposer = <Msg>(
   const send = () => (canSend ? options.onSend : undefined)
   const stop = working ? options.onStop : undefined
   const onFiles = disabled ? undefined : options.onFiles
+  // The field draws no outline of its own; the whole composer shows the
+  // full-strength focus outline while the field has focus. The buttons show
+  // their own.
   return h.form
-    .class(cn("grid gap-2 rounded-lg border bg-card p-2 focus-within:ring-2 focus-within:ring-ring/40", options.class))
+    .class(cn(
+      "grid gap-2 rounded-lg border bg-card p-2",
+      "has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-ring",
+      options.class
+    ))
     .attr("data-chat-composer", working ? "working" : "ready")
     .on("submit", () => send())
     .children(

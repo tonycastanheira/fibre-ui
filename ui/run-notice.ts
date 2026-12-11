@@ -37,8 +37,11 @@ const icons: Record<NoticeKind, string> = {
 export const RunNotice = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** What to say: its `kind`, a `title` and an optional `description`. `noticeOf(run)` makes one from a finished run. */
     readonly notice: Notice
+    /** The message to send when "Try again" is pressed. Only shown for an `error`. */
     readonly onRetry?: Msg | undefined
+    /** The retry button's text. "Try again" by default. */
     readonly retryLabel?: string | undefined
     readonly class?: string | undefined
   }

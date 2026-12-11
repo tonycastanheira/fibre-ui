@@ -55,15 +55,25 @@ export const messageListRef = (key: string) => Viewport.at(key)
 export const MessageList = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: it mounts the list and names `messageListRef(key)`. */
     readonly key: string
+    /** Names the conversation for a screen reader, such as "Conversation". Not shown. */
     readonly label: string
+    /** Each message's id, oldest first. One item is drawn for each. */
     readonly keys: ReadonlyArray<string>
+    /** Draws the message at an index into `keys`. Called only for the messages near the visible ones. */
     readonly item: (index: number) => View.Content<Msg>
+    /** Whether the reader is at the bottom, from `onScrolled`. `true` to start. Hides the jump button. */
     readonly atEnd: boolean
+    /** Add one on `onJump`: each new value scrolls to the bottom once. 0 to start. */
     readonly jump: number
+    /** Sent as the list scrolls, with whether it's at the bottom. */
     readonly onScrolled: (atEnd: boolean) => Msg
+    /** Sent when the jump button is pressed. */
     readonly onJump: Msg
+    /** A message's height in pixels until it's measured. 96 by default. */
     readonly estimate?: number | undefined
+    /** The jump button's words. "Jump to latest" by default. */
     readonly jumpLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -108,7 +118,7 @@ export const MessageList = <Msg>(
             .class(buttonVariants({
               variant: "outline",
               size: "sm",
-              class: "absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full shadow-float"
+              class: "absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full shadow-float motion-reduce:transition-none"
             }))
             .attrs({ type: "button", "data-jump": "" })
             .on("click", options.onJump)

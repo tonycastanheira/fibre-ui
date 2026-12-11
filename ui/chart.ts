@@ -26,15 +26,23 @@ export interface ChartTable {
 export const ChartFigure = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The chart's name, shown at the top and read with the drawing. */
     readonly title: string
+    /** One sentence on what the chart shows, shown under the title and read with the drawing. */
     readonly summary: string
+    /** What kind of chart it is, set as `data-chart`, such as "bar". */
     readonly kind: string
+    /** A key for each series: its name and a swatch drawn in a 12 by 12 box. Hidden from screen readers, which get the table. */
     readonly legend?: ReadonlyArray<{ readonly label: string; readonly swatch: View.Content<Msg> }> | undefined
+    /** The drawing's SVG `viewBox`, such as "0 0 640 240". It scales to the figure's width. */
     readonly viewBox: string
+    /** The SVG elements of the chart itself. */
     readonly drawing: ReadonlyArray<View.Content<Msg>>
+    /** The same numbers as a table, opened by "Show data". */
     readonly table: ChartTable
     /** Drawn under the picture, such as a legend with numbers. */
     readonly below?: View.Content<Msg> | undefined
+    /** The text of the control that opens the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -92,10 +100,15 @@ export const ChartFigure = <Msg>(
 export const gridLines = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The axis's top value, such as from `niceMax`. Lines are drawn at zero, a quarter, half, three quarters and all of it. */
     readonly top: number
+    /** Where the lines start on the x axis. Labels sit 8 units to its left. */
     readonly left: number
+    /** Where the lines end on the x axis. */
     readonly right: number
+    /** Turns a value into its y position in the drawing. */
     readonly y: (value: number) => number
+    /** Writes a value for its label. */
     readonly format: (value: number) => string
   }
 ) =>
@@ -108,7 +121,19 @@ export const gridLines = <Msg>(
   )
 
 /** A point's marker: a circle, a square or a triangle by series, so series differ by more than colour. */
-export const marker = <Msg>(h: Html.H<Msg>, options: { readonly at: number; readonly x: number; readonly y: number; readonly color: string }) => {
+export const marker = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    /** The series' index: 0 draws a circle, 1 a square, 2 a triangle, and so on round. */
+    readonly at: number
+    /** The point's x position in the drawing. */
+    readonly x: number
+    /** The point's y position in the drawing. */
+    readonly y: number
+    /** The fill, such as one of `chartColors`. */
+    readonly color: string
+  }
+) => {
   const { at, color, x, y } = options
   const shape = at % 3
   return shape === 0
@@ -136,14 +161,21 @@ export const niceMax = (max: number): number => {
 export const Chart = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The chart's name, shown at the top and read with the drawing. */
     readonly title: string
     /** One sentence on what the chart shows, such as the trend. */
     readonly summary: string
+    /** `bar` for amounts side by side; `line` for change over time. */
     readonly kind: "bar" | "line"
+    /** The series, up to five; any more are left out. Each `key` names its value in every point. */
     readonly series: ReadonlyArray<ChartSeries>
+    /** The points along the x axis, in order. A missing value counts as zero. */
     readonly data: ReadonlyArray<ChartPoint>
+    /** Writes a value for the axis and the table, such as a currency. `toLocaleString` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The text of the control that opens the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
+    /** The drawing's height in viewBox units, against a width of 640; 240 by default. */
     readonly height?: number | undefined
     readonly class?: string | undefined
   }

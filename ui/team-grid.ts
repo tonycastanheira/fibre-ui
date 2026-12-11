@@ -19,15 +19,18 @@ export interface TeamMember {
 export const TeamGrid = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the list for a screen reader, such as "The team". Not shown. */
     readonly label: string
+    /** The people, in order. */
     readonly people: ReadonlyArray<TeamMember>
+    /** The heading level of each name, to fit the page's outline. 3 by default. */
     readonly headingLevel?: 2 | 3 | 4 | undefined
     readonly class?: string | undefined
   }
 ) => {
   const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]
   const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
-  return h.ul.class(cn("m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4", options.class)).attr("aria-label", options.label).children(
+  return h.ul.attr("role", "list").class(cn("m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4", options.class)).attr("aria-label", options.label).children(
     ...options.people.map((person) =>
       h.li.key(person.name).class("grid content-start gap-3 text-[13px]").children(
         person.image === undefined

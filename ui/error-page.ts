@@ -11,11 +11,17 @@ import { cn } from "#lib/cn"
 export const ErrorPage = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The status code, such as "404", drawn large. Hidden from screen readers, so `title` must say it in words. */
     readonly code?: string | undefined
+    /** The heading: what happened, in words. */
     readonly title: string
+    /** What to do next. */
     readonly description?: View.Input<Msg> | undefined
+    /** Links or buttons, such as "Go home". */
     readonly actions?: View.Input<Msg> | undefined
+    /** A small line for support, such as a request reference. */
     readonly details?: View.Input<Msg> | undefined
+    /** The heading's level: 1 (the default) when it is the page, 2 when it sits inside one. */
     readonly level?: 1 | 2 | undefined
     readonly class?: string | undefined
   }

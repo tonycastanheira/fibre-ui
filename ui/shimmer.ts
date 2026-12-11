@@ -7,7 +7,11 @@ import { cn } from "#lib/cn"
  * screen readers with `ChatAnnouncer`. With reduced motion it's still text,
  * in the muted colour.
  */
-export const Shimmer = <Msg>(h: Html.H<Msg>, options: { readonly text: string; readonly class?: string | undefined }) =>
+export const Shimmer = <Msg>(h: Html.H<Msg>, options: {
+  /** The text to show, such as "Thinking…". */
+  readonly text: string
+  readonly class?: string | undefined
+}) =>
   h.span
     .class(cn(
       "inline-block text-muted-foreground",

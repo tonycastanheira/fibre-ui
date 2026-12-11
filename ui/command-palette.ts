@@ -28,16 +28,32 @@ export type Command = {
 export const CommandPalette = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: the dialog and its search are mounted with it. */
     readonly key: string
+    /** Whether the palette shows. Keep it in the model and set it from `onOpenChange`. */
     readonly open: boolean
+    /** The text in the search field, which filters the commands. Keep it in the model and set it from `onQuery`. */
     readonly query: string
+    /** Every command, in order. Commands with the same `group` are shown together under its name. */
     readonly commands: ReadonlyArray<Command>
+    /** Sent when the palette asks to open or close, such as on Escape or a press outside. */
     readonly onOpenChange: (open: boolean) => Msg
+    /** Sent as the search text changes, and with `""` once the palette has closed. */
     readonly onQuery: (query: string) => Msg
+    /** Sent with the picked command's `value`. The palette stays open: close it here if it should. */
     readonly onRun: (value: string) => Msg
+    /** Names the dialog and the search field for a screen reader. "Command palette" by default. Not shown. */
     readonly title?: string | undefined
+    /** The search field's placeholder. "Type a command or search" by default. */
     readonly placeholder?: string | undefined
+    /** Shown when no command matches. "No commands found." by default. */
     readonly emptyLabel?: string | undefined
+    /**
+     * What a screen reader hears as the list changes, given how many commands
+     * match: "3 results" and "1 result" by default. With none, it hears
+     * `emptyLabel` instead.
+     */
+    readonly resultsLabel?: ((count: number) => string) | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -48,6 +64,7 @@ export const CommandPalette = <Msg>(
     ...(disabled === undefined ? {} : { disabled })
   }))
   const title = options.title ?? "Command palette"
+  const resultsLabel = options.resultsLabel ?? ((count: number) => (count === 1 ? "1 result" : `${count} results`))
   return Dialog(h, {
     key: options.key,
     props: { open: options.open },
@@ -64,7 +81,7 @@ export const CommandPalette = <Msg>(
           dialog.popup(h.div).class(cn(
             "pointer-events-auto flex max-h-[min(28rem,80vh)] w-full max-w-xl flex-col overflow-hidden rounded-xl border",
             "bg-popover text-[13px] text-foreground shadow-float outline-none",
-            "transition-[opacity,scale] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+            "transition-[opacity,scale] duration-150 motion-reduce:transition-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
             "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
             options.class
           )).children(
@@ -118,7 +135,8 @@ export const CommandPalette = <Msg>(
                     )
                   ),
                   search.empty(h.div.class("px-3 py-6 text-center text-muted-foreground")).children(options.emptyLabel ?? "No commands found."),
-                  search.status(h.div.class("sr-only"))
+                  // A polite live region. Empty with no matches, as `empty` is a live region too and says so.
+                  search.status(h.div.class("sr-only")).children(search.items.length === 0 ? "" : resultsLabel(search.items.length))
                 )
               }
             })

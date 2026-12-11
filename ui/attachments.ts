@@ -52,9 +52,13 @@ const iconPath = (type: string | undefined) =>
 export const Attachments = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The files, in order. With none, it renders an empty, hidden element. */
     readonly items: ReadonlyArray<Attachment>
+    /** Names the list for a screen reader; "Attachments" by default. Not shown. */
     readonly label?: string | undefined
+    /** The message to send when a file's remove button is pressed. Without it, there are no remove buttons. */
     readonly onRemove?: ((id: string) => Msg) | undefined
+    /** The words it uses, to translate them: the remove button's name, the upload bar's name, and the text shown for a failed upload. */
     readonly labels?: {
       readonly remove?: (name: string) => string
       readonly uploading?: (name: string) => string
@@ -68,7 +72,7 @@ export const Attachments = <Msg>(
   const onRemove = options.onRemove
   return options.items.length === 0
     ? h.div.attr("hidden", "")
-    : h.ul
+    : h.ul.attr("role", "list")
       .class(cn("m-0 flex list-none flex-wrap gap-2 p-0", options.class))
       .attrs({ "aria-label": options.label ?? "Attachments", "data-attachments": "" })
       .children(

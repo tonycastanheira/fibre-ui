@@ -15,6 +15,7 @@ export interface Stat {
 export const StatsBand = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The numbers, in order. Each `label` must be unique: it keys the item. Two to four read best. */
     readonly stats: ReadonlyArray<Stat>
     readonly class?: string | undefined
   }

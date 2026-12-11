@@ -41,16 +41,33 @@ const sourceLink = <Msg>(h: Html.H<Msg>, source: Source) =>
  * A numbered marker in the text, such as ¹, linking to the source it cites.
  * A screen reader hears "Source 1: the source's title". `index` counts from 1.
  */
-export const Citation = <Msg>(h: Html.H<Msg>, options: { readonly index: number; readonly source: Source }) =>
-  h.sup.class("mx-0.5 align-super text-[0.7em] leading-none").children(
-    sourceLink(h, options.source)
-      .class(
-        "inline-grid min-w-[1.5em] place-items-center rounded-full bg-muted px-1 py-0.5 font-medium text-muted-foreground " +
-          "no-underline hover:bg-brand-wash hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+export const Citation = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    /** The number shown, counting from 1. Match the source's place in `Sources`. */
+    readonly index: number
+    /** The source it cites. */
+    readonly source: Source
+  }
+) => {
+  const name = `Source ${options.index}: ${options.source.title}`
+  const marker = sourceLink(h, options.source)
+    .class(
+      "inline-grid min-w-[1.5em] place-items-center rounded-full bg-muted px-1 py-0.5 font-medium text-muted-foreground " +
+        "no-underline hover:bg-brand-wash hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    )
+    .attr("title", options.source.title)
+  return h.sup.class("mx-0.5 align-super text-[0.7em] leading-none").children(
+    Markdown.isAllowedUrl(options.source.url)
+      ? marker.attr("aria-label", name).children(String(options.index))
+      // Not a link, so a plain `span`, where an `aria-label` is ignored: the
+      // name is real text for a screen reader, and the number is for the eye.
+      : marker.children(
+        h.span.attr("aria-hidden", "true").children(String(options.index)),
+        h.span.class("sr-only").children(name)
       )
-      .attrs({ "aria-label": `Source ${options.index}: ${options.source.title}`, title: options.source.title })
-      .children(String(options.index))
   )
+}
 
 /**
  * The sources an answer used, folded under "Used 3 sources". Each is a
@@ -62,11 +79,13 @@ export const Citation = <Msg>(h: Html.H<Msg>, options: { readonly index: number;
 export const Sources = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The sources, in the order their citations number them. */
     readonly sources: ReadonlyArray<Source>
     /** Starts open. */
     readonly open?: boolean | undefined
     /** The summary, given how many sources there are. */
     readonly label?: ((count: number) => string) | undefined
+    /** Added to an external link's name. "opens in a new tab" by default. */
     readonly newTabLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -83,12 +102,12 @@ export const Sources = <Msg>(
             "hover:bg-accent hover:text-accent-foreground [&::-webkit-details-marker]:hidden"
         )
         .children(
-          h.svg.class("size-3.5 transition-transform group-open/sources:rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
+          h.svg.class("size-3.5 transition-transform motion-reduce:transition-none group-open/sources:rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
             h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
           ),
           label(count)
         ),
-      h.ol.class("m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2").children(
+      h.ol.attr("role", "list").class("m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2").children(
         ...options.sources.map((source, index) =>
           h.li.class("min-w-0").children(
             sourceLink(h, source)

@@ -17,10 +17,15 @@ export interface FunnelStep {
 export const FunnelChart = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Shown above the steps, as the figure's caption. */
     readonly title: string
+    /** One sentence on what the funnel shows, such as where most drop off. Shown under the title. */
     readonly summary?: string | undefined
+    /** The steps, in order. Each bar's width is its share of the first step. */
     readonly steps: ReadonlyArray<FunnelStep>
+    /** Writes each step's number. `toLocaleString()` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** Words for the conversion from the step before, given the percentage. "40% of the step before" by default. */
     readonly fromPreviousLabel?: ((percent: string) => string) | undefined
     readonly class?: string | undefined
   }
@@ -33,7 +38,7 @@ export const FunnelChart = <Msg>(
       h.div.class("font-semibold").children(options.title),
       options.summary === undefined ? "" : h.div.class("text-muted-foreground").children(options.summary)
     ),
-    h.ol.class("m-0 grid list-none gap-2 p-0").children(
+    h.ol.attr("role", "list").class("m-0 grid list-none gap-2 p-0").children(
       ...options.steps.map((step, index) => {
         const previous = options.steps[index - 1]?.value
         const share = first === 0 ? 0 : step.value / first

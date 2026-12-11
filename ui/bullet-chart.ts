@@ -10,13 +10,19 @@ import { cn } from "#lib/cn"
 export const BulletChart = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** What is measured, such as "Sales this quarter". Shown, and the meter's name. */
     readonly label: string
+    /** The number now, drawn as the bar. */
     readonly value: number
+    /** The number aimed for, drawn as the line. */
     readonly target: number
+    /** The top of the scale. The bar and line stop at it. */
     readonly max: number
     /** Where the ranges behind the bar end, such as `[50, 75]`; the last runs to `max`. */
     readonly ranges?: ReadonlyArray<number> | undefined
+    /** Writes a number for people, such as in thousands of euros. `toLocaleString` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The word before the target, shown and read out. "target" by default. */
     readonly targetLabel?: string | undefined
     readonly class?: string | undefined
   }

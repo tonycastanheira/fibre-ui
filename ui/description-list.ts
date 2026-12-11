@@ -16,7 +16,9 @@ export interface Description<Msg> {
 export const DescriptionList = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The terms and their details, in order. */
     readonly items: ReadonlyArray<Description<Msg>>
+    /** `columns` by default: details beside the term from 640px wide, under it below. `stacked` always puts them under it. */
     readonly layout?: "columns" | "stacked" | undefined
     readonly class?: string | undefined
   }

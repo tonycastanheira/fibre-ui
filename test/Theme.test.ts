@@ -1,54 +1,23 @@
 import { Theme } from "fibre-ui"
 import { describe, expect, it } from "vitest"
 
-// WCAG relative luminance and contrast, for the starter themes' hex colours.
-const luminance = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((at) => {
-    const c = Number.parseInt(hex.slice(at, at + 2), 16) / 255
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }) as [number, number, number]
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-const contrast = (a: string, b: string) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
-  return (hi + 0.05) / (lo + 0.05)
-}
-
-const textPairs = [
-  ["foreground", "background"],
-  ["foreground", "card"],
-  ["mutedForeground", "background"],
-  ["mutedForeground", "muted"],
-  ["accentForeground", "accent"],
-  ["primaryForeground", "primary"],
-  ["secondaryForeground", "secondary"],
-  ["brandForeground", "brand"],
-  ["brandSoftForeground", "brandSoft"],
-  ["destructiveForeground", "destructive"],
-  ...(["Working", "Waiting", "Done", "Failed"] as const).flatMap((state) => [
-    [`agent${state}`, "background"] as const,
-    [`agent${state}`, `agent${state}Wash`] as const,
-    ["foreground", `agent${state}Wash`] as const
-  ])
-] as const
-
 describe("Theme", () => {
   describe.each([Theme.effect, Theme.fibre])("$name", (theme) => {
-    it.each(["light", "dark"] as const)("keeps 4.5:1 for text in %s", (mode) => {
-      const roles = theme[mode]
-      const failing = textPairs
-        .map(([text, fill]) => ({ pair: `${text} on ${fill}`, ratio: contrast(roles[text], roles[fill]) }))
-        .filter(({ ratio }) => ratio < 4.5)
-      expect(failing).toEqual([])
+    it("keeps 4.5:1 for text and 3:1 for the focus ring, status and chart colours, in light and dark", () => {
+      expect(Theme.audit(theme).filter((check) => !check.passes)).toEqual([])
     })
+  })
 
-    it.each(["light", "dark"] as const)("keeps 3:1 for the focus ring and status colours in %s", (mode) => {
-      const roles = theme[mode]
-      const failing = (["ring", "brand", "success", "warning", "destructive", "chart1", "chart2", "chart3", "chart4", "chart5"] as const)
-        .map((role) => ({ role, ratio: contrast(roles[role], roles.background) }))
-        .filter(({ ratio }) => ratio < 3)
-      expect(failing).toEqual([])
-    })
+  it("measures contrast as WCAG does", () => {
+    expect(Theme.contrast({ foreground: "#000", background: "#ffffff" })).toBeCloseTo(21)
+    expect(Theme.contrast({ foreground: "#767676", background: "#fff" })).toBeCloseTo(4.54, 2)
+    expect(Theme.contrast({ foreground: "oklch(0.5 0 0)", background: "#fff" })).toBeUndefined()
+  })
+
+  it("fails a theme whose text is too faint", () => {
+    const faint = Theme.make({ name: "faint", from: Theme.fibre, light: { mutedForeground: "#b0b0b0" } })
+    expect(Theme.audit(faint).filter((check) => !check.passes).map((check) => `${check.mode} ${check.foreground} on ${check.background}`))
+      .toEqual(["light mutedForeground on background", "light mutedForeground on muted"])
   })
 
   it("makes a theme from another, changing only what is given", () => {

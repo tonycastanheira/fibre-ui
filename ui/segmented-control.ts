@@ -25,12 +25,19 @@ const sizes = {
 export const SegmentedControl = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Needed when a view shows more than one, so each keeps its own focus. */
     readonly key?: string | undefined
+    /** Names the group for a screen reader, such as "View". Not shown. */
     readonly label: string
+    /** The picked segment's `value`. */
     readonly value: string
+    /** The segments, in order. Keep it to two to five short labels. */
     readonly items: ReadonlyArray<Segment<Msg>>
+    /** The message to send when a segment is picked, by click or arrow key. */
     readonly onPick: (value: string) => Msg
+    /** `sm` for toolbars and dense rows. */
     readonly size?: keyof typeof sizes | undefined
+    /** A form field name: set it to submit the picked value with a form. */
     readonly name?: string | undefined
     readonly class?: string | undefined
   }
@@ -55,7 +62,7 @@ export const SegmentedControl = <Msg>(
           group.radio({
             element: h.button.key(item.value).class(
               "inline-flex items-center gap-1.5 rounded-md font-medium whitespace-nowrap text-muted-foreground " +
-                "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring " +
+                "transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring " +
                 "data-[checked]:bg-background data-[checked]:text-foreground data-[checked]:shadow-sm " +
                 "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 [&_svg]:size-3.5"
             ),

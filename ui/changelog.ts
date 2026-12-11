@@ -28,7 +28,9 @@ const kinds = {
 export const Changelog = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The releases, newest first. Each version must be unique: it is the key and the anchor. */
     readonly releases: ReadonlyArray<Release<Msg>>
+    /** The level of each version's heading: 2 by default, 3 under a page heading at level 2. */
     readonly headingLevel?: 2 | 3 | undefined
     readonly class?: string | undefined
   }
@@ -47,7 +49,7 @@ export const Changelog = <Msg>(
         h.div.class("grid content-start gap-3 border-l pl-6").children(
           release.title === undefined ? "" : h.p.class("m-0 text-base font-semibold").children(release.title),
           Array.isArray(release.changes)
-            ? h.ul.class("m-0 grid list-none gap-2 p-0").children(
+            ? h.ul.attr("role", "list").class("m-0 grid list-none gap-2 p-0").children(
               ...(release.changes as ReadonlyArray<{ readonly kind: keyof typeof kinds; readonly text: string }>).map((change, index) =>
                 h.li.key(String(index)).class("flex items-start gap-2").children(
                   h.span.class(cn("mt-px shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium", kinds[change.kind].class)).children(kinds[change.kind].label),

@@ -17,14 +17,21 @@ export interface Slice {
 export const DonutChart = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Shown above the chart, and the first part of its name for a screen reader. */
     readonly title: string
+    /** One sentence on what the chart shows, such as the largest part. Shown under the title and read out after it. */
     readonly summary: string
+    /** The parts, in any order: they're drawn largest first. Zero and negative values are left out. */
     readonly slices: ReadonlyArray<Slice>
+    /** Writes a number for the total, the legend and the table. `toLocaleString()` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The word under the total in the hole. "Total" by default; not shown on a pie. */
     readonly totalLabel?: string | undefined
+    /** Names the part that groups the smallest slices when there are more than five. "Other" by default. */
     readonly otherLabel?: string | undefined
     /** The hole's share of the radius, 0 for a pie. 0.6 by default. */
     readonly hole?: number | undefined
+    /** The words that open the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
     readonly class?: string | undefined
   }

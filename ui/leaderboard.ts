@@ -18,9 +18,13 @@ export interface LeaderboardEntry {
 export const Leaderboard = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the list for a screen reader, such as "Top customers this month". Not shown. */
     readonly label: string
+    /** The entries, in any order: they are sorted highest first. Each `id` must be unique. */
     readonly entries: ReadonlyArray<LeaderboardEntry>
+    /** Writes each number. `toLocaleString` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** How many to show, from the top. All of them by default. */
     readonly limit?: number | undefined
     readonly class?: string | undefined
   }
@@ -30,7 +34,7 @@ export const Leaderboard = <Msg>(
   const top = Math.max(1, sorted[0]?.value ?? 1)
   const rankOf = (value: number) => sorted.findIndex((entry) => entry.value === value) + 1
   const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
-  return h.ol.class(cn("m-0 grid list-none gap-1 p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
+  return h.ol.attr("role", "list").class(cn("m-0 grid list-none gap-1 p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
     ...sorted.map((entry) =>
       h.li.key(entry.id).class("relative grid grid-cols-[1.5rem_auto_1fr_auto] items-center gap-3 rounded-md px-2 py-2").children(
         h.span.class("absolute inset-y-0 left-0 rounded-md bg-brand-wash").style({ width: `${(entry.value / top) * 100}%` }).attr("aria-hidden", "true"),

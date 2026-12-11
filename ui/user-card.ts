@@ -11,12 +11,19 @@ import { cn } from "#lib/cn"
 export const UserCard = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The person's name, the card's heading. Its initials stand in when there's no `image`. */
     readonly name: string
+    /** A line under the name, such as their job. */
     readonly role?: string | undefined
+    /** The URL of their photo, drawn as a circle. It's decorative: the name says who it is. */
     readonly image?: string | undefined
+    /** Drawn under the role, such as a `StatusDot`. */
     readonly status?: View.Input<Msg> | undefined
+    /** Facts about them as label and value pairs, such as their team and local time. */
     readonly facts?: ReadonlyArray<{ readonly label: string; readonly value: View.Input<Msg> }> | undefined
+    /** Buttons or links at the foot of the card, such as "Message". */
     readonly actions?: View.Input<Msg> | undefined
+    /** The heading level of the name, to fit the page's outline. 3 by default. */
     readonly headingLevel?: 2 | 3 | 4 | undefined
     readonly class?: string | undefined
   }

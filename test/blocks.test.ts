@@ -64,7 +64,7 @@ const Page = Html.component({
       Testimonials(h, { label: "Quotes", items: [{ quote: "Great.", name: "Ana Lima", role: "CTO" }] }),
       Faq(h, { exclusive: true, open: "q1", items: [{ id: "q1", question: "Own it?", answer: "Yes." }, { id: "q2", question: "Version?", answer: "4.2" }] }),
       NewsletterForm(h, { id: "news", label: "Newsletter", value: "", state: model.subscribed ? { _tag: "Subscribed" } : { _tag: "Idle" }, onUpdate: (value) => Msg.Typed({ value }), onSubmit: () => Msg.Subscribe() }),
-      ComparisonTable(h, { caption: "Plans", plans: ["Free", "Team"], sections: [{ title: "Basics", rows: [{ feature: "SSO", values: [false, true] }, { feature: "Storage", values: ["1 GB", "1 TB"] }] }] }),
+      ComparisonTable(h, { caption: "Plans", plans: ["Free", "Team"], highlight: 1, sections: [{ title: "Basics", rows: [{ feature: "SSO", values: [false, true] }, { feature: "Storage", values: ["1 GB", "1 TB"] }] }] }),
       TeamGrid(h, { label: "Team", people: [{ name: "Ana Lima", role: "CTO", links: [{ label: "GitHub", href: "#" }] }] }),
       Changelog(h, { releases: [{ version: "1.2.0", date: "2026-12-11", changes: [{ kind: "fixed", text: "A bug." }] }] }),
       CtaBand(h, { id: "cta", title: "Start now", actions: h.a.attr("href", "#").children("Go") }),
@@ -120,6 +120,18 @@ describe("page blocks", () => {
       })
     ))
 
+  test("lists without bullets keep their list role, for Safari", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        for (const name of ["Quotes", "Team", "Members"]) {
+          yield* p.expect(Locator.and(Locator.attr("role", "list"), Locator.attr("aria-label", name))).toHaveCount(1)
+        }
+        // The logo cloud's and the changelog's lists have no name of their own.
+        yield* p.expect(Locator.and(Locator.tag("ul"), Locator.attr("role", "list"), Locator.className("justify-center"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.tag("ul"), Locator.attr("role", "list"), Locator.className("gap-2"))).toHaveCount(1)
+      })
+    ))
+
   test("the FAQ is native details, one name, the chosen one open", () =>
     play((p) =>
       Effect.gen(function*() {
@@ -138,12 +150,33 @@ describe("page blocks", () => {
       })
     ))
 
+  test("the comparison table names its highlighted plan and scrolls in a focusable region", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(HtmlLocator.role("columnheader", { name: "Team, Recommended" })).toHaveCount(1)
+        yield* p.expect(HtmlLocator.role("columnheader", { name: "Free" })).toHaveCount(1)
+        yield* p.expect(HtmlLocator.role("region", { name: "Plans" })).toHaveAttribute("tabindex", "0")
+      })
+    ))
+
   test("the newsletter form announces it subscribed", () =>
     play((p) =>
       Effect.gen(function*() {
         yield* p.expect(HtmlLocator.role("textbox", { name: "Newsletter" })).toHaveAttribute("autocomplete", "email")
         yield* p.click(HtmlLocator.role("button", { name: "Subscribe" }))
         yield* p.expect(HtmlLocator.role("status")).toHaveText("Subscribed. Check your inbox to confirm.")
+      })
+    ))
+
+  test("the newsletter form keeps both live regions mounted, so their text is announced", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.attr("id", "news-status")).toHaveAttribute("role", "status")
+        yield* p.expect(Locator.attr("id", "news-error")).toHaveAttribute("role", "alert")
+        yield* p.expect(HtmlLocator.role("textbox", { name: "Newsletter" })).toHaveAttribute("aria-describedby", "news-status news-error")
+        yield* p.click(HtmlLocator.role("button", { name: "Subscribe" }))
+        yield* p.expect(Locator.attr("id", "news-status")).toHaveAttribute("role", "status")
+        yield* p.expect(Locator.attr("id", "news-error")).toHaveAttribute("role", "alert")
       })
     ))
 })
@@ -154,7 +187,8 @@ describe("app blocks", () => {
       Effect.gen(function*() {
         yield* p.expect(HtmlLocator.role("textbox", { name: "Email" })).toHaveAttribute("autocomplete", "username")
         yield* p.click(HtmlLocator.role("button", { name: "Sign in" }))
-        yield* p.expect(HtmlLocator.role("alert")).toHaveText("That email and password don't match.")
+        // The newsletter form's empty alert region is on the page too.
+        yield* p.expect(Locator.and(HtmlLocator.role("alert"), Locator.text("That email and password don't match."))).toHaveCount(1)
         yield* p.expect(HtmlLocator.role("textbox", { name: "Email" })).toHaveAttribute("aria-invalid", "true")
         yield* p.expect(Locator.attr("id", "in-password")).toHaveAttribute("aria-invalid", "true")
       })
@@ -177,6 +211,15 @@ describe("app blocks", () => {
         yield* p.expect(HtmlLocator.role("region", { name: "Notifications" })).toHaveCount(1)
         yield* p.expect(HtmlLocator.role("checkbox", { name: "Comments by email" })).toHaveCount(1)
         yield* p.expect(HtmlLocator.role("checkbox", { name: "Comments by push" })).toHaveCount(1)
+        yield* p.expect(HtmlLocator.role("columnheader", { name: "Notify me about" })).toHaveCount(1)
+      })
+    ))
+
+  test("each notification checkbox sits in a label that widens its hit area", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        // A press on the label's 32px area ticks the 16px box inside it.
+        yield* p.expect(Locator.inside(Locator.tag("label"), HtmlLocator.role("checkbox"))).toHaveCount(2)
       })
     ))
 })

@@ -11,11 +11,17 @@ import { cn } from "#lib/cn"
 export const PageHeader = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The page's heading. */
     readonly title: string
+    /** A line under the heading about the page. */
     readonly description?: View.Input<Msg> | undefined
+    /** Shown above the heading, such as a `breadcrumb` navigation. */
     readonly breadcrumbs?: View.Input<Msg> | undefined
+    /** Facts about the page in a row under the description, such as a status and a due date. */
     readonly meta?: View.Input<Msg> | undefined
+    /** The page's main buttons or links, on the right, or under the title when there isn't room. */
     readonly actions?: View.Input<Msg> | undefined
+    /** `1` (the default) makes the heading an `h1`; `2` an `h2`, for a header inside a page. */
     readonly level?: 1 | 2 | undefined
     readonly class?: string | undefined
   }

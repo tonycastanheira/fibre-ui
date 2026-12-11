@@ -1,5 +1,14 @@
-import type { Html } from "effect/ui/html"
+import { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
+
+const Field = Html.ref("TagInputField", "input")
+
+/**
+ * The field of the tag input mounted with this `key`. Removing a tag with its
+ * own button removes the focused button, so focus it in your `onRemove`
+ * update: `.run(HtmlCommand.Focus.make({ ref: tagInputRef("tags") }).pipe(Command.asNoop))`.
+ */
+export const tagInputRef = (key: string) => Field.at(key)
 
 /**
  * A field that collects tags: type one and press Enter or a comma to add it,
@@ -8,20 +17,36 @@ import { cn } from "#lib/cn"
  * names its tag.
  *
  * It holds no state: pass the `tags` and the `draft`, and apply what
- * `onAdd` and `onRemove` ask. A blank or repeated tag is not added.
+ * `onAdd` and `onRemove` ask. A blank or repeated tag is not added. Give it a
+ * `key` and focus `tagInputRef(key)` after a removal, so keyboard focus
+ * isn't lost with the removed button.
  */
 export const TagInput = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: it names the field `tagInputRef(key)` returns. */
+    readonly key?: string | undefined
+    /** Names the field and the list of tags for a screen reader, such as "Tags". Not shown. */
     readonly label: string
+    /** The tags added so far, in order. */
     readonly tags: ReadonlyArray<string>
+    /** What is typed in the field now, kept in your model. */
     readonly draft: string
+    /** The message to send as the field changes. Store the value as `draft`. */
     readonly onDraft: (value: string) => Msg
+    /** The message to send to add a tag, already trimmed. Add it to `tags` and clear `draft`. */
     readonly onAdd: (tag: string) => Msg
+    /** The message to send to remove a tag. Take it out of `tags`. */
     readonly onRemove: (tag: string) => Msg
+    /** The field's hint text. "Add a tag" by default. */
     readonly placeholder?: string | undefined
+    /** Names each tag's remove button. "Remove <tag>" by default. */
     readonly removeLabel?: ((tag: string) => string) | undefined
+    /** The most tags allowed. At the limit the field turns read-only, keeping focus, and its hint says why. */
     readonly max?: number | undefined
+    /** The field's hint at the limit. "Remove a tag to add another" by default. */
+    readonly fullPlaceholder?: string | undefined
+    /** Disables the field and every remove button. */
     readonly disabled?: boolean | undefined
     readonly class?: string | undefined
   }
@@ -35,7 +60,7 @@ export const TagInput = <Msg>(
   return h.div
     .class(cn(
       "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2 py-1.5 text-[13px] " +
-        "focus-within:ring-2 focus-within:ring-ring/40",
+        "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
       disabled && "opacity-50",
       options.class
     ))
@@ -46,7 +71,11 @@ export const TagInput = <Msg>(
           h.li.class("inline-flex items-center gap-1 rounded-sm bg-secondary py-0.5 pr-0.5 pl-2 text-secondary-foreground").children(
             h.span.children(each),
             h.button
-              .class("grid size-5 place-items-center rounded-xs text-muted-foreground hover:bg-background hover:text-foreground")
+              // 20px to look at, with a 28px area to hit (WCAG 2.5.8).
+              .class(
+                "relative grid size-5 place-items-center rounded-xs text-muted-foreground after:absolute after:-inset-1 " +
+                  "hover:bg-background hover:text-foreground"
+              )
               .attrs({ type: "button", "aria-label": removeLabel(each), ...(disabled ? { disabled: "" } : {}) })
               .on("click", () => options.onRemove(each))
               .children(
@@ -57,13 +86,14 @@ export const TagInput = <Msg>(
           )
         )
       ),
-      h.input
+      (options.key === undefined ? h.input : h.input.ref(Field.at(options.key)))
+        // The box around it draws the focus outline.
         .class("h-6 min-w-24 flex-1 bg-transparent outline-none placeholder:text-muted-foreground")
         .attrs({
           "aria-label": options.label,
-          placeholder: options.placeholder ?? "Add a tag",
+          placeholder: full ? options.fullPlaceholder ?? "Remove a tag to add another" : options.placeholder ?? "Add a tag",
           enterkeyhint: "done",
-          ...(disabled || full ? { disabled: "" } : {})
+          ...(disabled ? { disabled: "" } : full ? { readonly: "" } : {})
         })
         .value(options.draft)
         .on("input", ({ value }) =>

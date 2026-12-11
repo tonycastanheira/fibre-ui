@@ -34,12 +34,19 @@ const arrow = <Msg>(h: Html.H<Msg>, d: string) =>
 export const Carousel = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the carousel for a screen reader, such as "Screenshots". Not shown. */
     readonly label: string
+    /** How many slides there are. */
     readonly count: number
+    /** Draws the slide at an index, from 0. Only the current slide is drawn. */
     readonly slide: (index: number) => View.Content<Msg>
+    /** The slide shown, from 0. Kept between 0 and `count - 1`. */
     readonly index: number
+    /** The message to send with the index to show next, from the buttons or a dot. */
     readonly onIndex: (index: number) => Msg
+    /** Lets previous and next wrap around at either end. Off by default, so they stop. */
     readonly loop?: boolean | undefined
+    /** Replaces some of the words it uses, to translate them. */
     readonly labels?: Partial<CarouselLabels> | undefined
     readonly class?: string | undefined
   }
@@ -70,19 +77,26 @@ export const Carousel = <Msg>(
         .children(count === 0 ? "" : options.slide(index)),
       h.div.class("flex items-center justify-between gap-3").children(
         control(labels.previous, previous, "M10 3L5 8l5 5"),
-        h.div.class("flex flex-wrap justify-center gap-1.5").attrs({ role: "group", "aria-label": labels.picker }).children(
+        h.div.class("flex flex-wrap justify-center").attrs({ role: "group", "aria-label": labels.picker }).children(
           ...Array.from({ length: count }, (_, each) =>
+            // The button is a 24px target; the dot drawn inside it stays 8px tall.
             h.button
-              .class(cn(
-                "h-2 rounded-full transition-[width,background-color]",
-                each === index ? "w-5 bg-foreground" : "w-2 bg-muted-foreground/40 hover:bg-muted-foreground"
-              ))
+              .class("group/dot grid h-6 min-w-6 place-items-center rounded-full")
               .attrs({
                 type: "button",
                 "aria-label": labels.slide({ position: each + 1, count }),
+                "data-dot": String(each),
                 ...(each === index ? { "aria-current": "true" } : {})
               })
               .on("click", () => options.onIndex(each))
+              .children(
+                h.span
+                  .class(cn(
+                    "block h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none",
+                    each === index ? "w-5 bg-foreground" : "w-2 bg-muted-foreground/40 group-hover/dot:bg-muted-foreground"
+                  ))
+                  .attr("aria-hidden", "true")
+              )
           )
         ),
         control(labels.next, next, "M6 3l5 5-5 5")

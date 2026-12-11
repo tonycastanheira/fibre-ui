@@ -36,7 +36,11 @@ export const agentStateLabels: Record<AgentState, string> = {
  */
 export const AgentStateIcon = <Msg>(
   h: Html.H<Msg>,
-  options: { readonly state: AgentState; readonly class?: string | undefined }
+  options: {
+    /** Which state's icon to draw. */
+    readonly state: AgentState
+    readonly class?: string | undefined
+  }
 ) => {
   const stroke = {
     fill: "none",
@@ -78,9 +82,13 @@ export const AgentStateIcon = <Msg>(
 export const AgentStatus = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Where the run, tool call or step stands. Picks the colour, the icon and the default word. */
     readonly state: AgentState
+    /** Replaces the state's word, such as "Needs approval" or "3 of 5 done". Keep it true to `state`. */
     readonly label?: string | undefined
+    /** `pill` (the default) sits on the state's wash; `plain` draws only the icon and the word, for a row or a heading. */
     readonly variant?: "pill" | "plain" | undefined
+    /** Makes it a `status` region, so a screen reader says each new state. Use it on one status per page at most. */
     readonly live?: boolean | undefined
     readonly class?: string | undefined
   }

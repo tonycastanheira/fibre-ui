@@ -19,15 +19,19 @@ export interface Feature<Msg> {
 export const FeatureGrid = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The features, in order. Each `title` must be unique: it keys the card. */
     readonly items: ReadonlyArray<Feature<Msg>>
+    /** Cards in a row from the `lg` breakpoint up; 3 by default. Two from `sm`, one below it. */
     readonly columns?: 2 | 3 | 4 | undefined
+    /** The level of each card's heading, to fit under the section's own heading; 3 by default. */
     readonly headingLevel?: 2 | 3 | 4 | undefined
+    /** Names the list for a screen reader. Leave it out when a visible heading already introduces it. */
     readonly label?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
   const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]
-  return h.ul.class(cn(
+  return h.ul.attr("role", "list").class(cn(
     "m-0 grid list-none gap-4 p-0 sm:grid-cols-2",
     { 2: "", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" }[options.columns ?? 3],
     options.class

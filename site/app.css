@@ -33,10 +33,3 @@ html {
   background-position: -1px -1px;
   mask-image: linear-gradient(to bottom, black 40%, transparent);
 }
-
-/* effectcn's calendars fade days outside the month to 55% opacity, which
-   falls below WCAG AA contrast on a focusable day. The site shows them at full
-   muted-foreground strength until effectcn changes it. */
-[data-outside-month]:not([data-selected]) {
-  opacity: 1;
-}

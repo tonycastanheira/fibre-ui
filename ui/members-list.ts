@@ -23,18 +23,25 @@ export interface Member {
 export const MembersList = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the list for a screen reader, such as "Team members". Not shown. */
     readonly label: string
+    /** The people, in the order shown. Each `id` must be unique. */
     readonly members: ReadonlyArray<Member>
+    /** The roles each person can have, in the picker's order. A member's `role` is one of the `value`s. */
     readonly roles: ReadonlyArray<{ readonly value: string; readonly label: string }>
+    /** Sent when a role is picked, with the member's `id` and the new role's `value`. */
     readonly onRole: (change: { readonly id: string; readonly role: string }) => Msg
+    /** Sent with the member's `id` when Remove is pressed, at once: ask first in the app if it should. */
     readonly onRemove: (id: string) => Msg
+    /** The signed-in person's `id`. Their row shows "(you)" and their role as text, with no picker or Remove. */
     readonly you?: string | undefined
+    /** Words to replace "Invited", "(you)" and "Remove", such as for another language. */
     readonly labels?: { readonly invited?: string; readonly you?: string; readonly remove?: string } | undefined
     readonly class?: string | undefined
   }
 ) => {
   const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
-  return h.ul.class(cn("m-0 grid list-none divide-y rounded-xl border bg-card p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
+  return h.ul.attr("role", "list").class(cn("m-0 grid list-none divide-y rounded-xl border bg-card p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
     ...options.members.map((member) => {
       const self = member.id === options.you
       const roleLabel = options.roles.find((role) => role.value === member.role)?.label ?? member.role

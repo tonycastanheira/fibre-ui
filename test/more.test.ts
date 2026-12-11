@@ -86,7 +86,7 @@ const Page = Html.component({
         onCancel: Msg.Cancel()
       }),
       StatCard(h, { label: "Errors", value: "12", change: "-30%", trend: "down", good: "down", period: "this week" }),
-      ShortcutList(h, { mac: true, groups: [{ title: "General", shortcuts: [{ action: "Search", keys: ["Mod", "K"] }] }] }),
+      ShortcutList(h, { mac: true, headingLevel: 2, groups: [{ title: "General", shortcuts: [{ action: "Search", keys: ["Mod", "K"] }] }] }),
       h.output.attr("data-order", model.order.join(",")).attr("data-tags", model.tags.join(","))
     )
 })
@@ -168,6 +168,7 @@ describe("StatCard and ShortcutList", () => {
         yield* p.expect(Locator.and(Locator.attr("data-trend", "down"), Locator.className("rounded-lg"))).toHaveCount(1)
         yield* p.expect(Locator.and(Locator.tag("span"), Locator.text("Command + K"))).toHaveCount(1)
         yield* p.expect(Locator.tag("kbd")).toHaveCount(2)
+        yield* p.expect(HtmlLocator.role("heading", { name: "General", level: 2 })).toHaveCount(1)
       })
     ))
 })

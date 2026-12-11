@@ -30,11 +30,17 @@ export type BannerTone = keyof typeof tones
 export const Banner = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** `info` by default; `success`, `warning` or `danger`. Sets the colours and the icon. */
     readonly tone?: BannerTone | undefined
+    /** The message in one line, shown in bold. It also names the banner's region for a screen reader. */
     readonly title: string
+    /** More detail under the title. */
     readonly children?: View.Input<Msg> | undefined
+    /** A link or button at the end, such as "See the plans". */
     readonly action?: View.Input<Msg> | undefined
+    /** Adds a close button that sends this message. The app removes the banner. */
     readonly onDismiss?: (() => Msg) | undefined
+    /** Names the close button. "Dismiss: " and the title by default. */
     readonly dismissLabel?: string | undefined
     readonly class?: string | undefined
   }

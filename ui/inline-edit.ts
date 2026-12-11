@@ -31,17 +31,27 @@ export const inlineEditRefs = (key: string) => ({ field: Field.at(key), trigger:
 export const InlineEdit = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: it names the refs `inlineEditRefs(key)` returns. */
     readonly key: string
     /** What it edits, such as "Title": the button reads "Edit Title". */
     readonly label: string
+    /** The saved text, shown at rest. */
     readonly value: string
+    /** Shows the field instead of the text. Set it from `onEdit`; clear it on `onSave` and `onCancel`. */
     readonly editing: boolean
+    /** The field's text while editing. Copy `value` into it on `onEdit`. */
     readonly draft: string
+    /** Sent when the text is pressed. */
     readonly onEdit: Msg
+    /** Sent with the field's text on each keystroke. */
     readonly onDraft: (value: string) => Msg
+    /** Sent on Enter and when the field loses focus. Copy `draft` into `value` then. */
     readonly onSave: Msg
+    /** Sent on Escape. Keep `value` as it was. */
     readonly onCancel: Msg
+    /** Shown at rest when `value` is empty. "Empty" by default. */
     readonly placeholder?: string | undefined
+    /** Words for the button's name, given `label`. "Edit" and the label by default. */
     readonly editLabel?: ((label: string) => string) | undefined
     readonly class?: string | undefined
   }

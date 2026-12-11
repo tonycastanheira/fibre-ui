@@ -32,7 +32,6 @@ import {
 } from "#ui/alert-dialog"
 import {
   Breadcrumb,
-  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
@@ -914,8 +913,6 @@ const breadcrumbDemo = <Msg>(h: Html.H<Msg>) =>
   Breadcrumb(h, { label: "Example path" }).children(
     BreadcrumbList(h).children(
       BreadcrumbItem(h).children(BreadcrumbLink(h, { href: "#demo" }).children("Home")),
-      BreadcrumbSeparator(h),
-      BreadcrumbItem(h).children(BreadcrumbEllipsis(h)),
       BreadcrumbSeparator(h),
       BreadcrumbItem(h).children(BreadcrumbLink(h, { href: "#demo" }).children("Components")),
       BreadcrumbSeparator(h),

@@ -16,9 +16,11 @@ const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
 export const JsonViewer = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The value to show, as `JSON.parse` returns it. */
     readonly value: unknown
     /** How many levels start open; 1 by default. */
     readonly open?: number | undefined
+    /** Names the tree for a screen reader, such as "Response", and makes it a `group`. Not shown. */
     readonly label?: string | undefined
     readonly class?: string | undefined
   }
@@ -43,16 +45,16 @@ export const JsonViewer = <Msg>(
     return h.li.children(
       h.details.attrs(depth < openDepth ? { open: "" } : {}).children(
         h.summary.class("cursor-pointer list-none pl-4 marker:hidden hover:bg-accent [&::-webkit-details-marker]:hidden").children(
-          h.span.class("-ml-4 inline-block w-4 text-muted-foreground transition-transform [details[open]>summary>&]:rotate-90").attr("aria-hidden", "true").children("›"),
+          h.span.class("-ml-4 inline-block w-4 text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-90").attr("aria-hidden", "true").children("›"),
           name,
           h.span.class("text-muted-foreground").children(count(value))
         ),
-        h.ul.class("m-0 ml-1.5 list-none border-l pl-2").children(...entries.map(([k, v]) => node(k, v, depth + 1)))
+        h.ul.attr("role", "list").class("m-0 ml-1.5 list-none border-l pl-2").children(...entries.map(([k, v]) => node(k, v, depth + 1)))
       )
     )
   }
   return h.div
     .class(cn("overflow-auto rounded-lg border bg-card p-3 font-mono text-xs leading-6", options.class))
     .attrs(options.label === undefined ? {} : { role: "group", "aria-label": options.label })
-    .children(h.ul.class("m-0 list-none p-0").children(node(undefined, options.value, 0)))
+    .children(h.ul.attr("role", "list").class("m-0 list-none p-0").children(node(undefined, options.value, 0)))
 }

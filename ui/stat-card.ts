@@ -12,13 +12,19 @@ export type StatTrend = "up" | "down" | "flat"
 export const StatCard = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** What the number is, such as "Revenue". Shown above it, and names the card for a screen reader. */
     readonly label: string
+    /** The number, already formatted, such as "€12,400". */
     readonly value: string
+    /** How much it changed, formatted, such as "+8%". Without it, no trend line is shown. */
     readonly change?: string | undefined
+    /** Which way it went: sets the arrow, the colour and the word read out. `flat` by default. */
     readonly trend?: StatTrend | undefined
     /** Which way is good; `up` by default. */
     readonly good?: "up" | "down" | undefined
+    /** What the change is measured against, such as "vs last month". */
     readonly period?: string | undefined
+    /** Words read out before the change, replacing "Up", "Down" and "No change". */
     readonly trendLabels?: Partial<Record<StatTrend, string>> | undefined
     readonly class?: string | undefined
   }

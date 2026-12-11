@@ -17,11 +17,21 @@ export interface NotificationTopic {
 export const NotificationSettings = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the table for a screen reader, such as "Notifications by channel". Not shown. */
     readonly caption: string
+    /** The rows: one per kind of notification. */
     readonly topics: ReadonlyArray<NotificationTopic>
+    /**
+     * The columns: `label` heads the column, such as "Email", and `by` ends each
+     * checkbox's name, such as "by email", so it reads "Comments by email".
+     */
     readonly channels: ReadonlyArray<{ readonly id: string; readonly label: string; readonly by: string }>
+    /** What is on: for each topic's `id`, the `id`s of its channels that are ticked. */
     readonly value: Readonly<Record<string, ReadonlyArray<string>>>
+    /** Sent when a checkbox changes, with the topic, the channel, and whether it is now on. */
     readonly onToggle: (change: { readonly topic: string; readonly channel: string; readonly on: boolean }) => Msg
+    /** Heads the column of topics. "Notify me about" by default. */
+    readonly topicsLabel?: string | undefined
     readonly class?: string | undefined
   }
 ) =>
@@ -30,7 +40,7 @@ export const NotificationSettings = <Msg>(
       h.caption.class("sr-only").children(options.caption),
       h.thead.children(
         h.tr.class("border-b").children(
-          h.th.attr("scope", "col").class("py-2 pr-4 text-left font-medium text-muted-foreground").children("Notify me about"),
+          h.th.attr("scope", "col").class("py-2 pr-4 text-left font-medium text-muted-foreground").children(options.topicsLabel ?? "Notify me about"),
           ...options.channels.map((channel) => h.th.attr("scope", "col").class("w-20 px-2 py-2 text-center font-medium text-muted-foreground").children(channel.label))
         )
       ),
@@ -46,11 +56,14 @@ export const NotificationSettings = <Msg>(
             ...options.channels.map((channel) => {
               const on = (options.value[topic.id] ?? []).includes(channel.id)
               return h.td.class("px-2 py-3 text-center").children(
-                h.input
-                  .class("size-4 accent-brand")
-                  .attrs({ type: "checkbox", "aria-label": `${topic.label} ${channel.by}`, name: `${topic.id}.${channel.id}` })
-                  .prop("checked", on)
-                  .on("change", () => options.onToggle({ topic: topic.id, channel: channel.id, on: !on }))
+                // A 16px box to look at, with a 32px area to hit (WCAG 2.5.8): a press on the label around it ticks it.
+                h.label.class("relative inline-flex align-middle after:absolute after:-inset-2").children(
+                  h.input
+                    .class("size-4 accent-brand")
+                    .attrs({ type: "checkbox", "aria-label": `${topic.label} ${channel.by}`, name: `${topic.id}.${channel.id}` })
+                    .prop("checked", on)
+                    .on("change", () => options.onToggle({ topic: topic.id, channel: channel.id, on: !on }))
+                )
               )
             })
           )

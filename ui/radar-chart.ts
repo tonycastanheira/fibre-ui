@@ -10,12 +10,19 @@ import { type ChartSeries, chartColors, ChartFigure, marker } from "#ui/chart"
 export const RadarChart = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Shown above the chart, and the first part of its name for a screen reader. */
     readonly title: string
+    /** One sentence on what the chart shows, such as where profiles differ. Shown under the title and read out after it. */
     readonly summary: string
+    /** The measures, clockwise from the top. Three or more. */
     readonly axes: ReadonlyArray<string>
+    /** The profiles: a `key`, a `label` for the legend, and `values` in the order of `axes`. Up to five; more are dropped. */
     readonly series: ReadonlyArray<ChartSeries & { readonly values: ReadonlyArray<number> }>
+    /** The value at the outer ring. Values are drawn from zero to it; ones outside are kept to the edge. */
     readonly max: number
+    /** Writes a number for the table. `toLocaleString()` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The words that open the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
     readonly class?: string | undefined
   }

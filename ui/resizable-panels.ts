@@ -23,16 +23,26 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * starts, `first` and `second` the panels it sizes, and `handle` the bar,
  * a `separator` with its value, as the WAI-ARIA window splitter describes:
  * drag it, or focus it and use the arrow keys (Home and End go to the limits).
+ * With `dir: "rtl"` a side-by-side split runs right to left: the first panel
+ * is on the right, and ArrowLeft makes it larger.
  */
 export const ResizableSplit = Html.component({
   name: "ResizableSplit",
   props: Schema.Struct({
+    /** Names the bar for a screen reader, such as "Resize the sidebar". */
     label: Schema.String,
+    /** The first panel's share, in percent. Drawn clamped to `min` and `max`. */
     size: Schema.Number,
+    /** The smallest `size` a drag or a key can ask for, in percent. */
     min: Schema.Number,
+    /** The largest `size` a drag or a key can ask for, in percent. */
     max: Schema.Number,
+    /** How far one arrow key moves the bar, in percent. */
     step: Schema.Number,
-    vertical: Schema.Boolean
+    /** One panel above the other, with a bar across, instead of side by side. */
+    vertical: Schema.Boolean,
+    /** `"rtl"` when the panels run right to left, so a drag and the arrow keys move the bar the way they point. `"ltr"` by default. */
+    dir: Schema.optionalKey(Schema.Literals(["ltr", "rtl"]))
   }),
   // Where the container starts and how long it is, measured when a drag starts.
   model: Schema.Struct({ drag: Schema.optionalKey(Schema.Struct({ start: Schema.Number, extent: Schema.Number })) }),
@@ -61,8 +71,10 @@ export const ResizableSplit = Html.component({
     Released: () => ({}),
     Key: ($, { key }) => {
       const { max, min, size, step, vertical } = $.props
-      const less = vertical ? "ArrowUp" : "ArrowLeft"
-      const more = vertical ? "ArrowDown" : "ArrowRight"
+      // The key pointing away from the first panel makes it larger; right to left, that is ArrowLeft.
+      const rtl = $.props.dir === "rtl"
+      const less = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft"
+      const more = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight"
       const next = key === less ? size - step : key === more ? size + step : key === "Home" ? min : key === "End" ? max : undefined
       return next === undefined ? $.model : $.emit(Events.Resized({ size: clamp(next, min, max) }))
     }
@@ -105,13 +117,13 @@ export const ResizableSplit = Html.component({
 const sizeAt = (options: {
   readonly at: number
   readonly drag: { readonly start: number; readonly extent: number }
-  readonly props: { readonly min: number; readonly max: number }
-}) =>
-  clamp(
-    Math.round(((options.at - options.drag.start) / Math.max(1, options.drag.extent)) * 1000) / 10,
-    options.props.min,
-    options.props.max
-  )
+  readonly props: { readonly min: number; readonly max: number; readonly vertical: boolean; readonly dir?: "ltr" | "rtl" }
+}) => {
+  const share = (options.at - options.drag.start) / Math.max(1, options.drag.extent)
+  // Right to left, the first panel starts at the right edge.
+  const first = options.props.dir === "rtl" && !options.props.vertical ? 1 - share : share
+  return clamp(Math.round(first * 1000) / 10, options.props.min, options.props.max)
+}
 
 /**
  * Two panels side by side, or one above the other, with a bar between them
@@ -122,17 +134,28 @@ const sizeAt = (options: {
 export const ResizablePanels = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: the split is mounted with it. */
     readonly key: string
     /** Names the bar, such as "Resize the sidebar". */
     readonly label: string
+    /** The first panel's share, in percent. Keep it in the model and set it from `onResize`. */
     readonly size: number
+    /** Sent with the new `size` as the bar is dragged or moved with a key. */
     readonly onResize: (size: number) => Msg
+    /** The left panel, or the top one when `vertical`. It scrolls on its own. */
     readonly first: View.Content<Msg>
+    /** The right panel, or the bottom one when `vertical`. It scrolls on its own. */
     readonly second: View.Content<Msg>
+    /** `horizontal` (side by side) by default; `vertical` puts one above the other. */
     readonly orientation?: "horizontal" | "vertical" | undefined
+    /** The first panel's smallest share, in percent. 10 by default. */
     readonly min?: number | undefined
+    /** The first panel's largest share, in percent. 90 by default. */
     readonly max?: number | undefined
+    /** How far one arrow key moves the bar, in percent. 5 by default. */
     readonly step?: number | undefined
+    /** `"rtl"` lays side-by-side panels out right to left, the first on the right, and swaps ArrowLeft and ArrowRight. `"ltr"` by default. */
+    readonly dir?: "ltr" | "rtl" | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -145,21 +168,24 @@ export const ResizablePanels = <Msg>(
       min: options.min ?? 10,
       max: options.max ?? 90,
       step: options.step ?? 5,
-      vertical
+      vertical,
+      ...(options.dir === undefined ? {} : { dir: options.dir })
     },
     onEmit: { Resized: ({ size }) => options.onResize(size) },
     view: (split) =>
       split.root(h.div)
         .class(cn("flex h-full w-full overflow-hidden", vertical && "flex-col", options.class))
-        .attr("data-resizable-panels", options.key)
+        .attrs({ "data-resizable-panels": options.key, ...(options.dir === "rtl" ? { dir: "rtl" } : {}) })
         .children(
           split.first(h.div.class("min-h-0 min-w-0 overflow-auto")).children(options.first),
           split.handle(h.div).class(cn(
-            "relative z-10 flex shrink-0 items-center justify-center bg-border outline-none select-none",
-            "hover:bg-ring/60 focus-visible:bg-ring data-[dragging]:bg-ring",
+            "relative z-10 flex shrink-0 items-center justify-center bg-border select-none",
+            "hover:bg-ring/60 data-[dragging]:bg-ring",
+            // Focused, the line takes the ring colour and a 2px outline goes round it.
+            "focus-visible:bg-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             vertical ? "h-px w-full cursor-row-resize" : "h-full w-px cursor-col-resize",
-            // A wider area to grab than the line it draws.
-            vertical ? "before:absolute before:inset-x-0 before:-inset-y-1.5" : "before:absolute before:inset-y-0 before:-inset-x-1.5"
+            // A 25px area to grab, around the 1px line it draws (WCAG 2.5.8).
+            vertical ? "before:absolute before:inset-x-0 before:-inset-y-3" : "before:absolute before:inset-y-0 before:-inset-x-3"
           )),
           split.second(h.div.class("min-h-0 min-w-0 overflow-auto")).children(options.second)
         )

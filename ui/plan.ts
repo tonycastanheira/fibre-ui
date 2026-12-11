@@ -48,11 +48,15 @@ const colour: Record<TaskState, string> = {
 export const Plan = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The summary's heading, such as "Plan". */
     readonly title: string
+    /** The tasks, in order. */
     readonly tasks: ReadonlyArray<Task>
-    /** Starts open. */
+    /** Whether it starts open; true by default. Pass `false` to start folded. */
     readonly open?: boolean | undefined
+    /** Replaces some of the words a screen reader hears for each state, to translate them. */
     readonly labels?: Partial<TaskLabels> | undefined
+    /** Writes the count in the summary; "2 of 5 done" by default. */
     readonly progress?: ((done: number, total: number) => string) | undefined
     readonly class?: string | undefined
   }
@@ -68,13 +72,13 @@ export const Plan = <Msg>(
       h.summary
         .class("flex cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden")
         .children(
-          h.svg.class("size-3.5 text-muted-foreground transition-transform group-open/plan:rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
+          h.svg.class("size-3.5 text-muted-foreground transition-transform motion-reduce:transition-none group-open/plan:rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
             h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
           ),
           h.span.class("font-medium").children(options.title),
           h.span.class("ml-auto text-muted-foreground").children(progress(done, total))
         ),
-      h.ol.class("m-0 grid list-none gap-0.5 border-t p-0 px-3 py-2").children(
+      h.ol.attr("role", "list").class("m-0 grid list-none gap-0.5 border-t p-0 px-3 py-2").children(
         ...options.tasks.map((task) =>
           h.li.class("flex items-start gap-2 py-1").attrs({ "data-task": task.id, "data-state": task.state }).children(
             h.span.class(cn("mt-0.5 grid size-4 shrink-0 place-items-center", colour[task.state])).children(

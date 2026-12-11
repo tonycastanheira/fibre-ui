@@ -7,7 +7,8 @@ const componentPages = readdirSync("site/components").filter((file) => file.ends
 
 const pages = [
   { name: "home", path: "index.html" },
-  { name: "components", path: "components.html" }
+  { name: "components", path: "components.html" },
+  { name: "design", path: "design.html" }
 ] as const
 
 // Each page and theme as a visitor would have them saved, before the page runs.
@@ -74,6 +75,21 @@ test("a component page links back and to its neighbours", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Component pages" }).getByRole("link", { name: "Tree view" })).toHaveAttribute("aria-current", "page")
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Components" }).click()
   await expect(page).toHaveURL(/components\.html$/)
+})
+
+test("a component page documents the component around its demo", async ({ page }) => {
+  await open(page, { path: "components/segmented-control.html", theme: "fibre", dark: false })
+  const sections = ["When to use", "Usage", "Example", "API reference", "Keyboard", "Accessibility", "Motion", "Responsive", "Notes for AI", "Related"]
+  await expect(page.locator("article h2")).toHaveText(sections)
+  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link")).toHaveText(sections)
+  await expect(page.getByRole("table", { name: "SegmentedControl options" }).getByRole("row", { name: /onPick/ })).toContainText("The message to send")
+})
+
+test("the design page measures every theme's contrast", async ({ page }) => {
+  await open(page, { path: "design.html", theme: "fibre", dark: false })
+  const table = page.getByRole("table", { name: /Contrast of each pair/ })
+  await expect(table.getByRole("row")).toHaveCount(33)
+  await expect(table.getByText("Fails")).toHaveCount(0)
 })
 
 test("the theme and colour scheme are remembered across pages", async ({ page }) => {

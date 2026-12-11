@@ -7,7 +7,7 @@ import { Locator, TestHost } from "effect/ui/testing"
 import { describe, expect, test } from "vitest"
 import { Run } from "../src/index.ts"
 import { Attachments, attachmentOf, formatBytes } from "../ui/attachments.ts"
-import { Markdown } from "../ui/markdown.ts"
+import { Markdown, markdownTableLabel } from "../ui/markdown.ts"
 import { MessageActions } from "../ui/message-actions.ts"
 import { Plan } from "../ui/plan.ts"
 import { noticeOf, RunNotice } from "../ui/run-notice.ts"
@@ -72,6 +72,7 @@ const Page = Html.component({
   view: (h, model) =>
     h.main.children(
       Markdown(h, { key: "reply", source: reply, sources }),
+      Markdown(h, { key: "nested", source: "# Nested\n\n| A |\n| - |\n| 1 |\n\n> | B |\n> | - |\n> | 2 |", headingOffset: 2 }),
       Sources(h, { sources }),
       Suggestions(h, { label: "Suggested prompts", items: [{ value: "Summarise", label: "Summarise it" }], onPick: (value) => Msg.Picked({ value }) }),
       MessageActions(h, {
@@ -139,8 +140,23 @@ describe("Markdown", () => {
         yield* p.expect(HtmlLocator.role("link", { name: "Source 1: VirtualList" })).toHaveAttribute("href", "https://example.com/virtual-list")
         // An unsafe URL is cited as text, not a link.
         yield* p.expect(HtmlLocator.role("link", { name: "Source 2: The log role" })).toHaveCount(0)
-        yield* p.expect(Locator.attr("aria-label", "Source 2: The log role")).toHaveCount(1)
+        // Its name is visually hidden text, as a plain span's aria-label isn't read.
+        yield* p.expect(Locator.attr("aria-label", "Source 2: The log role")).toHaveCount(0)
+        yield* p.expect(Locator.and(Locator.className("sr-only"), Locator.text("Source 2: The log role"))).toHaveCount(1)
         yield* p.expect(Locator.text("[3]")).toHaveCount(1)
+      })
+    ))
+
+  test("names each table's region by its position and columns, and can shift heading levels", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(HtmlLocator.role("region", { name: "Table: Prop, Use" })).toHaveCount(1)
+        yield* p.expect(HtmlLocator.role("region", { name: "Table 1 of 2: A" })).toHaveCount(1)
+        yield* p.expect(HtmlLocator.role("region", { name: "Table 2 of 2: B" })).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.tag("h3"), Locator.text("Nested"))).toHaveCount(1)
+        // The reply cites sources, so its heading's text sits in a span.
+        yield* p.expect(Locator.inside(Locator.tag("h2"), Locator.text("Summary"))).toHaveCount(1)
+        expect(markdownTableLabel({ position: 1, count: 1, columns: [] })).toBe("Table")
       })
     ))
 })
@@ -155,6 +171,15 @@ describe("Sources", () => {
         yield* p.expect(Locator.and(Locator.tag("a"), Locator.attr("aria-label", "1. VirtualList, Docs (opens in a new tab)"))).toHaveCount(1)
         // An unsafe URL is a card, not a link.
         yield* p.expect(Locator.and(Locator.tag("a"), Locator.text("The log role"))).toHaveCount(0)
+      })
+    ))
+
+  test("lists without bullets keep their list role, for Safari", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.and(Locator.tag("ol"), Locator.attr("role", "list"), Locator.className("sm:grid-cols-2"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.attr("data-suggestions", ""), Locator.attr("role", "list"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.attr("data-attachments", ""), Locator.attr("role", "list"))).toHaveCount(1)
       })
     ))
 })
@@ -175,6 +200,15 @@ describe("Suggestions and actions", () => {
         yield* p.click(button("Ask again"))
         yield* p.expect(output).toHaveAttribute("data-regenerated", "1")
         yield* p.expect(HtmlLocator.role("group", { name: "Reply actions" })).toHaveCount(1)
+      })
+    ))
+
+  test("every reply action shows its name as a tooltip, the copy button too", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(button("Copy reply")).toHaveAttribute("title", "Copy reply")
+        yield* p.expect(button("Ask again")).toHaveAttribute("title", "Ask again")
+        yield* p.expect(button("Good reply")).toHaveAttribute("title", "Good reply")
       })
     ))
 })

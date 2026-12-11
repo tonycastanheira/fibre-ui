@@ -10,15 +10,24 @@ import { cn } from "#lib/cn"
 export const Heatmap = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Shown above the grid, and the table's caption for a screen reader. */
     readonly title: string
+    /** One sentence under the title saying what the grid shows, such as "Busiest on weekday mornings." */
     readonly summary?: string | undefined
+    /** The row headings, down the left. */
     readonly rows: ReadonlyArray<string>
+    /** The column headings, across the top. */
     readonly columns: ReadonlyArray<string>
     /** One array per row, one number per column. */
     readonly values: ReadonlyArray<ReadonlyArray<number>>
+    /** Writes each number. `toLocaleString` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** Shows each cell's number. On by default; when off, the numbers are only read out. */
     readonly showValues?: boolean | undefined
+    /** The colour of the largest number, as any CSS colour. `var(--chart-1)` by default. */
     readonly color?: string | undefined
+    /** Names the box the grid scrolls in, which keyboard users can focus. The `title` by default. */
+    readonly scrollLabel?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -33,7 +42,8 @@ export const Heatmap = <Msg>(
       h.div.class("font-semibold").children(options.title),
       options.summary === undefined ? "" : h.div.class("text-muted-foreground").children(options.summary)
     ),
-    h.div.class("overflow-x-auto").children(
+    // A named, focusable region, so keyboard users can scroll a wide grid sideways with the arrow keys.
+    h.div.class("overflow-x-auto").attrs({ role: "region", "aria-label": options.scrollLabel ?? options.title, tabindex: "0" }).children(
       h.table.class("w-full border-separate border-spacing-0.5 text-xs tabular-nums").children(
         h.caption.class("sr-only").children(options.title),
         h.thead.children(

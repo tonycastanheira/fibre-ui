@@ -20,16 +20,25 @@ import { formatJson } from "#ui/tool-call"
 export const ApprovalRequest = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The interrupt the run paused on. Its `message` is shown as the question, and its `id` makes the heading's id. */
     readonly interrupt: Run.Interrupt
     /** The call it asks about, to show its arguments. */
     readonly call?: Run.ToolCall | undefined
+    /** The heading, which also names the region. "Allow <tool>?" with a `call`, else "Approval needed". */
     readonly title?: string | undefined
+    /** The message to send when Approve is pressed. */
     readonly onApprove: Msg
+    /** The message to send when Deny is pressed. */
     readonly onDeny: Msg
+    /** The reason typed so far, kept in your model. Only used with `onReason`. */
     readonly reason?: string | undefined
+    /** Shows a field for a reason, and sends what is typed in it. Leave it out to show no field. */
     readonly onReason?: ((reason: string) => Msg) | undefined
+    /** The approve button's text. "Approve" by default. */
     readonly approveLabel?: string | undefined
+    /** The deny button's text. "Deny" by default. */
     readonly denyLabel?: string | undefined
+    /** The reason field's label. "Reason (optional)" by default. */
     readonly reasonLabel?: string | undefined
     /** True while the answer is being sent: the buttons stop taking presses. */
     readonly busy?: boolean | undefined

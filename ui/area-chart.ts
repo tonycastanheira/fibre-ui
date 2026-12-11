@@ -11,13 +11,21 @@ import { type ChartPoint, type ChartSeries, chartColors, ChartFigure, gridLines,
 export const AreaChart = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Shown above the chart, and the first part of its name for a screen reader. */
     readonly title: string
+    /** One sentence on what the chart shows, such as the trend. Shown under the title and read out after it. */
     readonly summary: string
+    /** The series, each a `key` into every point's `values` and a `label` for the legend. Up to five; more are dropped. */
     readonly series: ReadonlyArray<ChartSeries>
+    /** The points along the x axis, in order, each with a `label` and a value for each series. */
     readonly data: ReadonlyArray<ChartPoint>
+    /** Stacks each series on the ones before it, so the top edge is the total, and adds a Total column to the table. */
     readonly stacked?: boolean | undefined
+    /** Writes a number for the axis and the table. `toLocaleString()` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The drawing's height in SVG units against a width of 640. 240 by default. */
     readonly height?: number | undefined
+    /** The words that open the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
     readonly class?: string | undefined
   }

@@ -21,11 +21,15 @@ export interface Question<Msg> {
 export const Faq = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The questions, in order. Each `id` is the element's id, so it must be unique on the page and can be linked to. */
     readonly items: ReadonlyArray<Question<Msg>>
+    /** Opening one question closes the one that was open. Off by default. */
     readonly exclusive?: boolean | undefined
     /** Which question starts open. */
     readonly open?: string | undefined
+    /** The `name` that groups the questions when `exclusive`. "faq" by default; give each list on a page its own. */
     readonly name?: string | undefined
+    /** The level of each question's heading: 3 by default. */
     readonly headingLevel?: 2 | 3 | 4 | undefined
     readonly class?: string | undefined
   }
@@ -45,7 +49,7 @@ export const Faq = <Msg>(
             "flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 hover:bg-accent/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
           ).children(
             heading.class("m-0 text-sm font-medium").children(item.question),
-            h.svg.class("size-4 shrink-0 text-muted-foreground transition-transform [details[open]>summary>&]:rotate-45").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
+            h.svg.class("size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-45").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
               .children(h.path.attrs({ d: "M8 3v10M3 8h10", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" }))
           ),
           h.div.class("px-5 pb-5 text-[13px] leading-relaxed text-muted-foreground").children(item.answer)

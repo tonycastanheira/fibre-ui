@@ -73,7 +73,7 @@ import { ShortcutList } from "#ui/shortcut-list"
 import { Sidebar } from "#ui/sidebar"
 import { SortableList } from "#ui/sortable-list"
 import { StatCard } from "#ui/stat-card"
-import { TagInput } from "#ui/tag-input"
+import { TagInput, tagInputRef } from "#ui/tag-input"
 import { ToolCall } from "#ui/tool-call"
 import { TreeView } from "#ui/tree-view"
 import { componentCount } from "./count.ts"
@@ -249,7 +249,10 @@ const Page = Html.component({
     },
     Drafted: ($, { value }) => ({ ...$.model, draft: value }),
     Added: ($, { tag }) => ({ ...$.model, tags: [...$.model.tags, tag], draft: "" }),
-    Removed: ($, { tag }) => ({ ...$.model, tags: $.model.tags.filter((each) => each !== tag) }),
+    // Removing by a tag's button takes that button away, so focus goes back to the field.
+    Removed: ($, { tag }) =>
+      $.set({ ...$.model, tags: $.model.tags.filter((each) => each !== tag) })
+        .run(HtmlCommand.Focus.make({ ref: tagInputRef("demo-tags") }).pipe(Command.asNoop)),
     Edit: ($) =>
       $.set({ ...$.model, editing: true, titleDraft: $.model.title })
         .run(HtmlCommand.Focus.make({ ref: inlineEditRefs("title").field }).pipe(Command.asNoop))
@@ -411,6 +414,7 @@ const Page = Html.component({
               about: "Type a tag and press Enter or a comma. Backspace removes the last.",
               children: [
                 TagInput(h, {
+                  key: "demo-tags",
                   label: "Tags",
                   tags: model.tags,
                   draft: model.draft,
@@ -783,7 +787,7 @@ const Page = Html.component({
               about: "Links to a page's headings, the one being read marked as current.",
               children: [
                 TableOfContents(h, {
-                  label: "On this page",
+                  label: "Contents of an example page",
                   active: "toc-install",
                   items: [
                     { id: "toc-intro", label: "Introduction" },

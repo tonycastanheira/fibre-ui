@@ -18,19 +18,21 @@ export interface Logo<Msg> {
 export const LogoCloud = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The line shown above the logos, such as "Used by teams at". It names the section too. */
     readonly label: string
+    /** The logos, in order. */
     readonly logos: ReadonlyArray<Logo<Msg>>
     readonly class?: string | undefined
   }
 ) =>
   h.section.class(cn("grid gap-6 py-8 text-center", options.class)).attr("aria-label", options.label).children(
     h.p.class("m-0 text-sm text-muted-foreground").children(options.label),
-    h.ul.class("m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-6 p-0").children(
+    h.ul.attr("role", "list").class("m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-6 p-0").children(
       ...options.logos.map((each) => {
         const mark = each.logo === undefined
           ? h.span.class("text-lg font-semibold tracking-tight").children(each.name)
           : h.span.class("inline-flex h-7 items-center [&_img]:h-full [&_svg]:h-full").attrs({ role: "img", "aria-label": each.name }).children(each.logo)
-        return h.li.key(each.name).class("text-muted-foreground transition-colors hover:text-foreground").children(
+        return h.li.key(each.name).class("text-muted-foreground transition-colors motion-reduce:transition-none hover:text-foreground").children(
           each.href === undefined ? mark : h.a.class("rounded-sm text-inherit no-underline").attr("href", each.href).children(mark)
         )
       })

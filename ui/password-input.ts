@@ -15,20 +15,37 @@ const eyeOff = "M2 2l12 12M6.6 6.6a2 2 0 0 0 2.8 2.8M4.2 4.4C2.5 5.6 1.5 8 1.5 8
 export const PasswordInput = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** What's typed. */
     readonly value: string
+    /** Sent with the field's text on each keystroke. */
     readonly onUpdate: (value: string) => Msg
+    /** Shows the password as plain text. Keep it in the model and flip it on `onToggle`. */
     readonly visible: boolean
+    /** Sent when the show button is pressed. */
     readonly onToggle: () => Msg
+    /** `new-password` for a sign-up or a change, so a password manager offers a new one. `current-password` by default. */
     readonly autocomplete?: "current-password" | "new-password" | undefined
+    /** The field's id: point a `<label for>` at it. It also ties the show button to the field. */
     readonly id?: string | undefined
+    /** A form field name, to submit the password with a form. */
     readonly name?: string | undefined
+    /** Marks the field invalid, with a red border. Say why in the text `describedBy` points at. */
     readonly invalid?: boolean | undefined
+    /** The id of the hint or error text that describes the field. */
     readonly describedBy?: string | undefined
-    readonly labels?: { readonly show?: string; readonly hide?: string } | undefined
+    /**
+     * The show button's name, `show`. "Show password" by default. The button is a
+     * toggle (`aria-pressed`), so its name stays the same while the password shows.
+     */
+    readonly labels?: {
+      readonly show?: string
+      /** @deprecated Ignored: a toggle button keeps one name, and `aria-pressed` says it's on. Kept so existing callers still compile. */
+      readonly hide?: string
+    } | undefined
     readonly class?: string | undefined
   }
 ) =>
-  InputGroup(h, { class: cn("pr-0", options.class) }).children(
+  InputGroup(h, { class: cn("pr-0 motion-reduce:transition-none", options.class) }).children(
     Input(h, { props: { value: options.value }, onUpdate: ({ value }) => options.onUpdate(value) }).attrs({
       type: options.visible ? "text" : "password",
       autocomplete: options.autocomplete ?? "current-password",
@@ -39,7 +56,7 @@ export const PasswordInput = <Msg>(
       ...(options.invalid === true ? { "aria-invalid": "true" } : {}),
       ...(options.describedBy === undefined ? {} : { "aria-describedby": options.describedBy })
     }),
-    InputAction(h).attrs({
+    InputAction(h, { class: "motion-reduce:transition-none" }).attrs({
       "aria-label": options.labels?.show ?? "Show password",
       "aria-pressed": options.visible ? "true" : "false",
       ...(options.id === undefined ? {} : { "aria-controls": options.id })

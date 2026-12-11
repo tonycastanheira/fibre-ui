@@ -15,6 +15,42 @@ const headings = {
   6: "text-sm text-muted-foreground"
 } as const
 
+/** The plain text of some inline Markdown, such as a table's header cell. */
+const plain = (content: ReadonlyArray<Md.Inline>): string =>
+  content
+    .map((node) =>
+      node._tag === "Text" || node._tag === "InlineCode"
+        ? node.value
+        : node._tag === "HardBreak"
+        ? " "
+        : node._tag === "Image"
+        ? node.alt
+        : plain(node.content)
+    )
+    .join("")
+    .trim()
+
+/** Every table in the document, in reading order, so each can be named by its position. */
+const tablesOf = (blocks: ReadonlyArray<Md.Block>): ReadonlyArray<Md.Table> =>
+  blocks.flatMap((block) =>
+    block._tag === "Table"
+      ? [block]
+      : block._tag === "Blockquote" || block._tag === "Island"
+      ? tablesOf(block.blocks)
+      : block._tag === "List"
+      ? block.items.flatMap((item) => tablesOf(item.blocks))
+      : []
+  )
+
+/** Names each table's scrolling region. Pass your own to translate it. */
+export const markdownTableLabel = (
+  { columns, count, position }: { readonly position: number; readonly count: number; readonly columns: ReadonlyArray<string> }
+): string => {
+  const table = count > 1 ? `Table ${position} of ${count}` : "Table"
+  const named = columns.filter((column) => column !== "")
+  return named.length === 0 ? table : `${table}: ${named.join(", ")}`
+}
+
 /**
  * Splits `[1]`-style markers in a run of text into citations, when the
  * number names one of `sources`. Others stay as text.
@@ -40,29 +76,57 @@ const cite = <Msg>(h: Html.H<Msg>, text: string, sources: ReadonlyArray<Source>)
  * - With `sources`, `[1]`, `[2]`… in the text become citations of those
  *   sources, in order.
  *
+ * - Each table scrolls sideways in a region Tab can reach, named by its
+ *   position and its columns, such as "Table 2 of 3: Prop, Use".
+ * - `headingOffset` moves headings down a level or more, so a reply's `#`
+ *   doesn't become a second `h1` on the page.
+ *
  * `key` must be unique on the page: the code blocks' copy buttons use it.
  */
 export const Markdown = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page, such as the message's id: each code block's copy button is keyed from it. */
     readonly key: string
+    /** The Markdown text. It may be half-written while it streams. */
     readonly source: string
+    /** The sources that `[1]`, `[2]`… cite, in order. Markers with no source stay as text. */
     readonly sources?: ReadonlyArray<Source> | undefined
+    /** `link` (the default) shows each image as a link to it; `show` loads it. Use `show` only for Markdown you trust. */
     readonly images?: "link" | "show" | undefined
+    /** The word before an image link's text; "Image" by default. */
     readonly imageLabel?: string | undefined
+    /** What a screen reader hears after an external link; "opens in a new tab" by default. */
     readonly newTabLabel?: string | undefined
+    /**
+     * Names each table's scrolling region from its position, from 1, the
+     * number of tables, and its header cells' text. `markdownTableLabel` by
+     * default, which says "Table 2 of 3: Prop, Use"; pass your own to translate it.
+     */
+    readonly tableLabel?: ((table: { readonly position: number; readonly count: number; readonly columns: ReadonlyArray<string> }) => string) | undefined
+    /**
+     * How many levels to move every heading down, so with 2 a `#` becomes an
+     * `h3`, to fit under the page's own headings. Levels stop at `h6`. Headings
+     * keep the size of their Markdown level. 0 by default.
+     */
+    readonly headingOffset?: number | undefined
     readonly class?: string | undefined
   }
 ) => {
   const { document } = MarkdownParser.parseMarkdownLenient(options.source, { islands: {}, inlineIslands: {} })
   const sources = options.sources ?? []
   const newTab = options.newTabLabel ?? "opens in a new tab"
+  const tables = tablesOf(document.blocks)
+  const tableLabel = options.tableLabel ?? markdownTableLabel
+  const offset = Math.max(0, Math.floor(options.headingOffset ?? 0))
   return Md.view(h, document, {
     views: {
       Text: (h, text) => (sources.length === 0 ? text.value : h.span.children(...cite(h, text.value, sources))),
       Paragraph: (h, _, content) => h.p.class("my-0").children(...content),
       Heading: (h, heading, content) =>
-        h[`h${heading.level}`].class(cn("mt-2 mb-0 font-semibold tracking-tight", headings[heading.level])).children(...content),
+        h[`h${Math.min(6, heading.level + offset) as Md.HeadingLevel}`]
+          .class(cn("mt-2 mb-0 font-semibold tracking-tight", headings[heading.level]))
+          .children(...content),
       Strong: (h, _, content) => h.strong.class("font-semibold").children(...content),
       InlineCode: (h, code) => h.code.class("rounded bg-muted px-1 py-0.5 font-mono text-[0.9em]").children(code.value),
       Link: (h, link, content) =>
@@ -106,8 +170,16 @@ export const Markdown = <Msg>(
           : h.li.class("pl-0.5 [&>*+*]:mt-1").children(...blocks),
       Blockquote: (h, _, blocks) => h.blockquote.class("m-0 grid gap-2 border-l-2 pl-3 text-muted-foreground").children(...blocks),
       ThematicBreak: (h) => h.hr.class("my-1 border-border"),
-      Table: (h, _, header, rows) =>
-        h.div.class("overflow-x-auto rounded-md border").attrs({ tabindex: "0", role: "region", "aria-label": "Table" }).children(
+      Table: (h, table, header, rows) =>
+        h.div.class("overflow-x-auto rounded-md border").attrs({
+          tabindex: "0",
+          role: "region",
+          "aria-label": tableLabel({
+            position: tables.indexOf(table) + 1,
+            count: tables.length,
+            columns: table.headerRow.cells.map((cell) => plain(cell.content))
+          })
+        }).children(
           h.table.class("w-full border-collapse text-[13px]").children(
             h.thead.class("bg-muted").children(header),
             h.tbody.children(...rows)

@@ -22,15 +22,25 @@ export const searchInputRef = (key: string) => Field.at(key)
 export const SearchInput = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: `searchInputRef(key)` finds the field with it. */
     readonly key: string
+    /** Names the field for a screen reader, such as "Search the components". Not shown. */
     readonly label: string
+    /** The query, kept in the model. */
     readonly value: string
+    /** The message to send with the new query on each keystroke. */
     readonly onUpdate: (value: string) => Msg
+    /** The message to send when the clear button is pressed. Empty `value` and focus the field again. */
     readonly onClear: () => Msg
+    /** Shown in the empty field, such as "Search…". */
     readonly placeholder?: string | undefined
+    /** Keys to show while the field is empty, such as `["⌘", "K"]`. Only a hint: the app binds the shortcut. */
     readonly shortcut?: ReadonlyArray<string> | undefined
+    /** The field's id, for a `<label for>` elsewhere. */
     readonly id?: string | undefined
+    /** A form field name: set it to submit the query with a form. */
     readonly name?: string | undefined
+    /** Names the clear button; "Clear the search" by default. */
     readonly clearLabel?: string | undefined
     readonly class?: string | undefined
   }

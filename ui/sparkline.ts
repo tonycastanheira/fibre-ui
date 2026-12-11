@@ -9,12 +9,19 @@ import { cn } from "#lib/cn"
 export const Sparkline = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** What the series is, such as "Signups this week". The start of its name for a screen reader. */
     readonly label: string
+    /** The series, oldest first. The scale always includes 0. */
     readonly values: ReadonlyArray<number>
+    /** `line` (the default), ending in a dot, or `bars`. */
     readonly kind?: "line" | "bars" | undefined
+    /** Replaces the worked-out summary, "from 12 to 30, highest 34", that follows `label` in its name. */
     readonly summary?: string | undefined
+    /** In pixels; 96 by default. */
     readonly width?: number | undefined
+    /** In pixels; 28 by default. */
     readonly height?: number | undefined
+    /** Any CSS colour; `var(--chart-1)` by default. */
     readonly color?: string | undefined
     readonly class?: string | undefined
   }

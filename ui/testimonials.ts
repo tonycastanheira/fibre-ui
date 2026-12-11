@@ -17,13 +17,15 @@ export interface Testimonial {
 export const Testimonials = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the list for a screen reader, such as "What customers say". Not shown. */
     readonly label: string
+    /** The quotes, in order. Each person's `name` must be unique: it keys the card. */
     readonly items: ReadonlyArray<Testimonial>
     readonly class?: string | undefined
   }
 ) => {
   const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
-  return h.ul.class(cn("m-0 list-none columns-1 gap-4 p-0 md:columns-2 lg:columns-3", options.class)).attr("aria-label", options.label).children(
+  return h.ul.attr("role", "list").class(cn("m-0 list-none columns-1 gap-4 p-0 md:columns-2 lg:columns-3", options.class)).attr("aria-label", options.label).children(
     ...options.items.map((item) =>
       h.li.key(item.name).class("mb-4 break-inside-avoid").children(
         h.figure.class("m-0 grid gap-4 rounded-xl border bg-card p-5 text-[13px]").children(

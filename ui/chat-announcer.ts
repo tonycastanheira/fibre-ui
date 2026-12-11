@@ -10,7 +10,10 @@ import type { Html } from "effect/ui/html"
  * `Run.announcement`, which says a reply once it has finished streaming, and
  * when the run waits for the person, fails or stops.
  */
-export const ChatAnnouncer = <Msg>(h: Html.H<Msg>, options: { readonly text: string | undefined }) =>
+export const ChatAnnouncer = <Msg>(h: Html.H<Msg>, options: {
+    /** What to say. A screen reader reads it when it changes; the same text again, or `undefined`, says nothing. */
+    readonly text: string | undefined
+  }) =>
   h.div
     .class("sr-only")
     .attrs({ role: "status", "aria-live": "polite", "aria-atomic": "true", "data-chat-announcer": "" })

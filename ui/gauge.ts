@@ -16,11 +16,17 @@ export interface GaugeBand {
 export const Gauge = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** What it measures, such as "Response time". Shown under the number, and its name for a screen reader. */
     readonly label: string
+    /** The number to show. The needle stops at either end of the scale. */
     readonly value: number
+    /** The start of the scale; 0 by default. */
     readonly min?: number | undefined
+    /** The end of the scale. */
     readonly max: number
+    /** Writes the value, such as with its unit: `(v) => v + " ms"`. The value as a local number by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** Coloured bands, in order, each ending at `to`. The value's band is shown and read out by name. Without them, the arc fills up to the value. */
     readonly bands?: ReadonlyArray<GaugeBand> | undefined
     readonly class?: string | undefined
   }

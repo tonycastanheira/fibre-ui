@@ -10,11 +10,17 @@ import { cn } from "#lib/cn"
 export const CtaBand = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: the heading's id is `${id}-title`, and the section is named by it. */
     readonly id: string
+    /** The heading. */
     readonly title: string
+    /** A sentence under the heading. */
     readonly description?: View.Input<Msg> | undefined
+    /** One or two links or buttons, side by side. */
     readonly actions: View.Input<Msg>
+    /** `brand` (the default) fills it with the brand colour; `quiet` is a bordered card. */
     readonly tone?: "brand" | "quiet" | undefined
+    /** The heading's level, to fit the page's outline; 2 by default. */
     readonly headingLevel?: 2 | 3 | undefined
     readonly class?: string | undefined
   }

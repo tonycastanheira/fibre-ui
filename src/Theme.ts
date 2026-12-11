@@ -250,6 +250,91 @@ export const toTailwindCss = ({ themes }: { themes: ReadonlyArray<Theme> }): str
   return names.length === 0 ? "" : block(["@theme inline"], names.map((name) => `--color-${name}: var(--${name});`)) + "\n"
 }
 
+const channels = (colour: string): readonly [number, number, number] | undefined => {
+  const hex = colour.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1]
+  if (hex === undefined) return undefined
+  const full = hex.length === 3 ? [...hex].map((digit) => digit + digit).join("") : hex
+  return [0, 2, 4].map((at) => Number.parseInt(full.slice(at, at + 2), 16) / 255) as unknown as readonly [number, number, number]
+}
+
+// WCAG 2's relative luminance.
+const luminance = ([r, g, b]: readonly [number, number, number]) => {
+  const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+}
+
+/**
+ * The WCAG 2 contrast ratio of two hex colours, from 1 to 21, such as `4.5`
+ * for the AA minimum for text. `undefined` if either isn't a hex colour
+ * (`#rgb` or `#rrggbb`): check other CSS colours in a browser.
+ *
+ * @since 0.1.0
+ */
+export const contrast = ({ foreground, background }: { foreground: string; background: string }): number | undefined => {
+  const a = channels(foreground)
+  const b = channels(background)
+  if (a === undefined || b === undefined) return undefined
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
+  return (high + 0.05) / (low + 0.05)
+}
+
+/**
+ * The pairs a theme has to keep readable, and the ratio each needs: text on
+ * the fill it sits on (4.5:1, WCAG 1.4.3), and the focus ring, status and
+ * chart colours on the background (3:1, WCAG 1.4.11).
+ *
+ * @since 0.1.0
+ */
+export const checks: ReadonlyArray<{ readonly foreground: keyof Roles; readonly background: keyof Roles; readonly needs: 3 | 4.5 }> = [
+  ...([
+    ["foreground", "background"],
+    ["foreground", "card"],
+    ["mutedForeground", "background"],
+    ["mutedForeground", "muted"],
+    ["accentForeground", "accent"],
+    ["primaryForeground", "primary"],
+    ["secondaryForeground", "secondary"],
+    ["brandForeground", "brand"],
+    ["brandSoftForeground", "brandSoft"],
+    ["destructiveForeground", "destructive"],
+    ...(["Working", "Waiting", "Done", "Failed"] as const).flatMap((state) => [
+      [`agent${state}`, "background"] as const,
+      [`agent${state}`, `agent${state}Wash`] as const,
+      ["foreground", `agent${state}Wash`] as const
+    ])
+  ] as const).map(([foreground, background]) => ({ foreground, background, needs: 4.5 as const })),
+  ...(["ring", "brand", "success", "warning", "destructive", "chart1", "chart2", "chart3", "chart4", "chart5"] as const)
+    .map((foreground) => ({ foreground, background: "background" as const, needs: 3 as const }))
+]
+
+/**
+ * Measures every pair in `checks`, in light and dark: each pair's colours,
+ * its ratio (`undefined` for a colour that isn't hex) and whether it passes.
+ * Run it on a theme you make, in a test, so a colour change that breaks
+ * contrast fails the build:
+ *
+ * @example
+ * ```ts
+ * expect(Theme.audit(acme).filter((check) => !check.passes)).toEqual([])
+ * ```
+ *
+ * @since 0.1.0
+ */
+export const audit = (theme: Theme): ReadonlyArray<{
+  readonly mode: "light" | "dark"
+  readonly foreground: keyof Roles
+  readonly background: keyof Roles
+  readonly needs: 3 | 4.5
+  readonly ratio: number | undefined
+  readonly passes: boolean
+}> =>
+  (["light", "dark"] as const).flatMap((mode) =>
+    checks.map((check) => {
+      const ratio = contrast({ foreground: theme[mode][check.foreground], background: theme[mode][check.background] })
+      return { mode, ...check, ratio, passes: ratio !== undefined && ratio >= check.needs }
+    })
+  )
+
 /**
  * Three densities for `spacing`. Tailwind's own is `comfortable`. At
  * `compact`, keep controls at `h-7` or taller: anything smaller drops under
@@ -376,7 +461,7 @@ export const fibre: Theme = decode({
   name: "fibre",
   shape: {
     ...fonts,
-    radius: "10px",
+    radius: "6px",
     spacing: density.comfortable,
     durationFast: "140ms",
     durationSlow: "260ms",

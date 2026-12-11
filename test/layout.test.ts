@@ -120,6 +120,53 @@ const play = (steps: (p: Effect.Success<typeof mount>) => Effect.Effect<void, un
   Effect.runPromise(mount.pipe(Effect.flatMap(steps), Effect.scoped, Effect.provide(TestHost.layer())) as Effect.Effect<void>)
 
 const button = (name: string) => HtmlLocator.role("button", { name })
+
+// The same tree and split, laid out right to left.
+const RtlPage = Html.component({
+  name: "RtlPage",
+  model: Schema.Struct({ expanded: Schema.Array(Schema.String), size: Schema.Number }),
+  message: Msg
+}).make({
+  init: () => ({ expanded: ["src"], size: 30 }),
+  update: {
+    Opened: ($) => $.model,
+    Queried: ($) => $.model,
+    Ran: ($) => $.model,
+    Toggled: ($) => $.model,
+    TreeToggled: ($, { expanded, id }) => ({
+      ...$.model,
+      expanded: expanded ? [...$.model.expanded, id] : $.model.expanded.filter((each) => each !== id)
+    }),
+    TreeSelected: ($) => $.model,
+    Resized: ($, { size }) => ({ ...$.model, size }),
+    Slid: ($) => $.model
+  },
+  view: (h, model) =>
+    h.main.children(
+      TreeView(h, {
+        key: "files",
+        props: { id: "files", label: "Files", nodes, expanded: model.expanded, dir: "rtl" },
+        onEmit: {
+          Toggled: ({ expanded, id }) => Msg.TreeToggled({ id, expanded }),
+          Selected: ({ id }) => Msg.TreeSelected({ id })
+        }
+      }),
+      ResizablePanels(h, {
+        key: "split",
+        label: "Resize the panels",
+        size: model.size,
+        dir: "rtl",
+        onResize: (size) => Msg.Resized({ size }),
+        first: h.p.children("Right"),
+        second: h.p.children("Left")
+      }),
+      h.output.attrs({ "data-expanded": model.expanded.join(",") })
+    )
+})
+
+const mountRtl = HtmlPlay.make(RtlPage, {})
+const playRtl = (steps: (p: Effect.Success<typeof mountRtl>) => Effect.Effect<void, unknown>) =>
+  Effect.runPromise(mountRtl.pipe(Effect.flatMap(steps), Effect.scoped, Effect.provide(TestHost.layer())) as Effect.Effect<void>)
 const output = Locator.tag("output")
 
 describe("CommandPalette", () => {
@@ -130,6 +177,7 @@ describe("CommandPalette", () => {
         const search = HtmlLocator.role("combobox", { name: "Command palette" })
         yield* p.type(search, "file")
         yield* p.expect(HtmlLocator.role("option")).toHaveCount(2)
+        yield* p.expect(Locator.and(HtmlLocator.role("status"), Locator.text("2 results"))).toHaveCount(1)
         yield* p.click(HtmlLocator.role("option", { name: "Open file" }))
         yield* p.expect(output).toHaveAttribute("data-ran", "open")
         yield* p.expect(output).toHaveAttribute("data-open", "false")
@@ -145,7 +193,21 @@ describe("Sidebar", () => {
         yield* p.expect(Locator.attr("aria-current", "page")).toHaveText("Home")
         yield* p.click(button("Collapse sidebar"))
         yield* p.expect(button("Expand sidebar")).toHaveAttribute("aria-expanded", "false")
-        yield* p.expect(HtmlLocator.role("link", { name: "Docs" })).toHaveAttribute("title", "Docs")
+        yield* p.expect(HtmlLocator.role("link", { name: "Docs 3" })).toHaveAttribute("title", "Docs")
+      })
+    ))
+
+  test("points the collapse button at its links, and keeps badges and focus labels when collapsed", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(button("Collapse sidebar")).toHaveAttribute("aria-controls", "sidebar-main-links")
+        yield* p.expect(Locator.attr("id", "sidebar-main-links")).toHaveCount(1)
+        yield* p.expect(HtmlLocator.role("list", { name: "App" })).toHaveCount(1)
+        yield* p.click(button("Collapse sidebar"))
+        yield* p.expect(HtmlLocator.role("link", { name: "Docs 3" })).toHaveCount(1)
+        yield* p.expect(Locator.attr("data-badge-dot")).toHaveCount(1)
+        yield* p.expect(Locator.attr("data-focus-label")).toHaveCount(2)
+        yield* p.expect(Locator.and(Locator.attr("data-focus-label"), Locator.attr("aria-hidden", "true"))).toHaveCount(2)
       })
     ))
 })
@@ -173,6 +235,20 @@ describe("TreeView", () => {
       })
     ))
 
+  test("right to left, ArrowLeft opens and ArrowRight closes", () =>
+    playRtl((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(HtmlLocator.role("tree", { name: "Files" })).toHaveAttribute("dir", "rtl")
+        yield* p.focus(Locator.attr("data-node", "ui"))
+        yield* p.keydown(Locator.attr("data-node", "ui"), "ArrowLeft")
+        yield* p.expect(output).toHaveAttribute("data-expanded", "src,ui")
+        yield* p.keydown(Locator.attr("data-node", "ui"), "ArrowRight")
+        yield* p.expect(output).toHaveAttribute("data-expanded", "src")
+        yield* p.keydown(Locator.attr("data-node", "ui"), "ArrowRight")
+        yield* p.expect(Locator.attr("data-node", "src")).toBeFocused()
+      })
+    ))
+
   test("visibleNodes lists roots and the children of open nodes, in order", () => {
     expect(visibleNodes(nodes, ["src"]).map((node) => node.id)).toEqual(["src", "ui", "index", "readme"])
     expect(visibleNodes(nodes, []).map((node) => node.id)).toEqual(["src", "readme"])
@@ -193,6 +269,19 @@ describe("ResizablePanels", () => {
         yield* p.expect(bar).toHaveAttribute("aria-valuenow", "10")
       })
     ))
+
+  test("right to left, ArrowLeft makes the first panel larger", () =>
+    playRtl((p) =>
+      Effect.gen(function*() {
+        const bar = HtmlLocator.role("separator", { name: "Resize the panels" })
+        yield* p.keydown(bar, "ArrowLeft")
+        yield* p.expect(bar).toHaveAttribute("aria-valuenow", "35")
+        yield* p.keydown(bar, "ArrowRight")
+        yield* p.keydown(bar, "ArrowRight")
+        yield* p.expect(bar).toHaveAttribute("aria-valuenow", "25")
+        yield* p.expect(Locator.attr("data-resizable-panels", "split")).toHaveAttribute("dir", "rtl")
+      })
+    ))
 })
 
 describe("Carousel", () => {
@@ -206,6 +295,13 @@ describe("Carousel", () => {
         yield* p.click(button("Slide 3 of 3"))
         yield* p.expect(button("Slide 3 of 3")).toHaveAttribute("aria-current", "true")
         yield* p.expect(button("Next slide")).toHaveAttribute("aria-disabled", "true")
+      })
+    ))
+
+  test("gives each dot a 24px target", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.and(Locator.attr("data-dot"), Locator.className("h-6"), Locator.className("min-w-6"))).toHaveCount(3)
       })
     ))
 })

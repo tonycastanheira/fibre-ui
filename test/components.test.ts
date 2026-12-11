@@ -108,6 +108,15 @@ describe("CopyButton", () => {
         yield* p.expect(Locator.and(HtmlLocator.role("status"), Locator.text("Couldn't copy"))).toHaveCount(1)
       })
     ))
+
+  test("keeps its status region beside the button, where it is announced", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.click(button("Copy link"))
+        yield* p.expect(Locator.and(Locator.attr("data-copy-status"), HtmlLocator.role("status"), Locator.text("Copied"))).toHaveCount(1)
+        yield* p.expect(Locator.inside(button("Copy link"), Locator.attr("data-copy-status"))).toHaveCount(0)
+      })
+    ))
 })
 
 describe("CodeBlock", () => {
@@ -115,7 +124,9 @@ describe("CodeBlock", () => {
     play((p) =>
       Effect.gen(function*() {
         yield* p.expect(Locator.tag("figcaption")).toHaveText("Terminal")
-        yield* p.expect(Locator.and(Locator.tag("pre"), Locator.attr("tabindex", "0"))).toHaveText("bun add fibre-ui")
+        yield* p.expect(HtmlLocator.role("figure", { name: "Terminal" })).toHaveCount(1)
+        yield* p.expect(Locator.and(HtmlLocator.role("region", { name: "Terminal" }), Locator.attr("tabindex", "0"))).toHaveText("bun add fibre-ui")
+        yield* p.expect(Locator.and(Locator.tag("pre"), Locator.attr("aria-label"))).toHaveCount(0)
         yield* p.click(button("Copy Terminal"))
         expect(clipboard).toEqual(["bun add fibre-ui"])
       })

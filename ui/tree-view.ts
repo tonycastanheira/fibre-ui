@@ -44,7 +44,8 @@ export const visibleNodes = (
  * A tree of nodes, such as files and folders, as the WAI-ARIA tree pattern
  * describes: one stop in the tab order, the arrow keys to move, Right to open
  * a node or go into it, Left to close it or go to its parent, Home and End,
- * and Enter or Space to select.
+ * and Enter or Space to select. With `dir: "rtl"` Left and Right swap, and
+ * the tree is laid out right to left.
  *
  * It keeps which node has focus, and moves the browser's focus with it. You
  * keep which nodes are open and which is selected: apply its `Toggled` and
@@ -53,11 +54,18 @@ export const visibleNodes = (
 export const TreeView = Html.component({
   name: "TreeView",
   props: Schema.Struct({
+    /** Unique on the page: it prefixes each node's id and focus ref. */
     id: Schema.String,
+    /** Names the tree for a screen reader, such as "Files". Not shown. */
     label: Schema.String,
+    /** Every node, open or not. A node's children are the nodes whose `parent` is its `id`. */
     nodes: Schema.Array(TreeNode),
+    /** The ids of the open nodes. Update it from `Toggled`. */
     expanded: Schema.Array(Schema.String),
+    /** The id of the selected node, if any. Update it from `Selected`. */
     selected: Schema.optionalKey(Schema.String),
+    /** `"rtl"` for a right-to-left layout: Left opens and Right closes, and the arrows point the other way. `"ltr"` by default. */
+    dir: Schema.optionalKey(Schema.Literals(["ltr", "rtl"])),
     class: Schema.optionalKey(Schema.String)
   }),
   model: Schema.Struct({ focused: Schema.optionalKey(Schema.String) }),
@@ -78,6 +86,10 @@ export const TreeView = Html.component({
       if (node === undefined) return $.model
       const hasChildren = childrenOf(nodes, id).length > 0
       const open = expanded.includes(id)
+      // Right to left, the key that points into the tree is ArrowLeft.
+      const rtl = $.props.dir === "rtl"
+      const inward = rtl ? "ArrowLeft" : "ArrowRight"
+      const outward = rtl ? "ArrowRight" : "ArrowLeft"
       const move = (target: TreeNode | undefined) =>
         target === undefined
           ? $.model
@@ -91,9 +103,9 @@ export const TreeView = Html.component({
         ? move(visible[0])
         : key === "End"
         ? move(visible.at(-1))
-        : key === "ArrowRight"
+        : key === inward
         ? !hasChildren ? $.model : open ? move(childrenOf(nodes, id)[0]) : $.emit(TreeViewEvents.Toggled({ id, expanded: true }))
-        : key === "ArrowLeft"
+        : key === outward
         ? open ? $.emit(TreeViewEvents.Toggled({ id, expanded: false })) : move(nodes.find((each) => each.id === node.parent))
         : key === "Enter" || key === " "
         ? $.emit(TreeViewEvents.Selected({ id }))
@@ -102,6 +114,7 @@ export const TreeView = Html.component({
   },
   view: (h, model) => {
     const { expanded, id: treeId, nodes, selected } = h.props
+    const rtl = h.props.dir === "rtl"
     const visible = visibleNodes(nodes, expanded)
     // One stop in the tab order: the focused node, else the selected one, else the first.
     const stop = [model.focused, selected, visible[0]?.id].find((each) => visible.some((node) => node.id === each))
@@ -111,7 +124,10 @@ export const TreeView = Html.component({
         const open = expanded.includes(node.id)
         return h.li
           .ref(Item.at(`${treeId}:${node.id}`))
-          .class("outline-none [&:focus-visible>div]:ring-2 [&:focus-visible>div]:ring-ring/50")
+          // The row inside draws the focus outline, so it doesn't go round the open children too.
+          .class(
+            "outline-none [&:focus-visible>div]:outline-2 [&:focus-visible>div]:-outline-offset-2 [&:focus-visible>div]:outline-ring"
+          )
           .attrs({
             role: "treeitem",
             "aria-level": String(level),
@@ -133,16 +149,24 @@ export const TreeView = Html.component({
                 "flex h-7 cursor-default items-center gap-1 rounded-sm pr-2 select-none hover:bg-accent",
                 node.id === selected && "bg-accent font-medium text-accent-foreground"
               ))
-              .style({ paddingLeft: `${(level - 1) * 16 + 4}px` })
+              .style({ paddingInlineStart: `${(level - 1) * 16 + 4}px` })
               .on("click", Message.Clicked({ id: node.id }))
               .children(
                 kids
                   ? h.span
-                    .class("grid size-5 place-items-center rounded-xs text-muted-foreground hover:text-foreground")
+                    // 20px to look at, with a 28px area to hit (WCAG 2.5.8).
+                    .class(
+                      "relative grid size-5 place-items-center rounded-xs text-muted-foreground after:absolute after:-inset-1 " +
+                        "hover:text-foreground"
+                    )
                     .attr("aria-hidden", "true")
                     .on("click", Message.ClickedToggle({ id: node.id }))
                     .children(
-                      h.svg.class(cn("size-3 transition-transform", open && "rotate-90")).attrs({ viewBox: "0 0 16 16" }).children(
+                      h.svg.class(cn(
+                        "size-3 transition-transform motion-reduce:transition-none",
+                        rtl && "-scale-x-100",
+                        open && (rtl ? "-rotate-90" : "rotate-90")
+                      )).attrs({ viewBox: "0 0 16 16" }).children(
                         h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
                       )
                     )
@@ -154,7 +178,7 @@ export const TreeView = Html.component({
       })
     return h.ul
       .class(cn("m-0 list-none p-0 text-[13px]", h.props.class))
-      .attrs({ role: "tree", "aria-label": h.props.label })
+      .attrs({ role: "tree", "aria-label": h.props.label, ...(rtl ? { dir: "rtl" } : {}) })
       .children(...branch(undefined, 1))
   }
 })

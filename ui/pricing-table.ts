@@ -24,12 +24,14 @@ export interface Plan<Msg> {
 export const PricingTable = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the list of plans for a screen reader, such as "Plans". Not shown. */
     readonly label: string
+    /** The plans, in the order shown. Each `id` must be unique on the page: it makes the id of the plan's heading. */
     readonly plans: ReadonlyArray<Plan<Msg>>
     readonly class?: string | undefined
   }
 ) =>
-  h.ul.class(cn(
+  h.ul.attr("role", "list").class(cn(
     "m-0 grid list-none items-stretch gap-4 p-0 sm:grid-cols-2",
     options.plans.length >= 3 ? "lg:grid-cols-3" : "",
     options.class
@@ -51,7 +53,7 @@ export const PricingTable = <Msg>(
           plan.period === undefined ? "" : h.span.class("text-muted-foreground").children(plan.period)
         ),
         h.div.class("grid").children(plan.action),
-        h.ul.class("m-0 grid list-none gap-2 border-t p-0 pt-4").children(
+        h.ul.attr("role", "list").class("m-0 grid list-none gap-2 border-t p-0 pt-4").children(
           ...plan.features.map((feature) =>
             h.li.key(feature).class("flex gap-2").children(
               h.svg.class("mt-0.5 size-3.5 shrink-0 text-brand").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(

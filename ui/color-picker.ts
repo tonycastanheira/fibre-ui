@@ -18,11 +18,17 @@ export interface Swatch {
 export const ColorPicker = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Needed when a view shows more than one, so each keeps its own focus. */
     readonly key?: string | undefined
+    /** Names the swatches' group for a screen reader, such as "Accent colour". Not shown. */
     readonly label: string
+    /** The picked colour as hex. A value that isn't a swatch leaves every swatch unpicked. */
     readonly value: string
+    /** The colours to offer, in order, each with a name. */
     readonly swatches: ReadonlyArray<Swatch>
+    /** The message to send with the picked colour, as lowercase hex, from a swatch or the custom picker. */
     readonly onPick: (value: string) => Msg
+    /** The words beside the custom colour input; "Custom colour" by default. */
     readonly customLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -40,7 +46,7 @@ export const ColorPicker = <Msg>(
           ...swatches.map((swatch) =>
             group.radio({
               element: h.button.key(swatch.value).class(
-                "size-7 rounded-full border border-black/10 shadow-sm ring-offset-2 ring-offset-background transition-shadow " +
+                "size-7 rounded-full border border-black/10 shadow-sm ring-offset-2 ring-offset-background transition-shadow motion-reduce:transition-none " +
                   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring " +
                   "data-[checked]:ring-2 data-[checked]:ring-foreground dark:border-white/15"
               ).attrs({ "aria-label": swatch.name, title: swatch.name }).style({ background: swatch.value }),

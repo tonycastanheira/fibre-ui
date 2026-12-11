@@ -15,11 +15,17 @@ import { cn } from "#lib/cn"
 export const AppShell = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The navigation down the left, such as `Sidebar`. Above the page when the shell is narrower than 42rem. */
     readonly sidebar?: View.Input<Msg> | undefined
+    /** The bar across the top of the page, 56px tall, such as the page's title and actions. */
     readonly header?: View.Input<Msg> | undefined
+    /** The page. It scrolls on its own, under the bar and beside the sidebar. */
     readonly children: View.Input<Msg>
+    /** The page element's `id`, which the skip link points to. `content` by default; change it if the page already uses that id. */
     readonly mainId?: string | undefined
+    /** `main` by default. Pass `div` when the shell sits inside a page that already has a `<main>`. */
     readonly mainElement?: "main" | "div" | undefined
+    /** The skip link's words. "Skip to content" by default. */
     readonly skipLabel?: string | undefined
     readonly class?: string | undefined
   }

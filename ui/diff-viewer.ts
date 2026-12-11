@@ -50,15 +50,32 @@ const marks = { same: " ", added: "+", removed: "−" } as const
  * Two versions of a text with the changes marked, one under the other: a
  * removed line in red with "−", an added one in green with "+", and both
  * line numbers. Each changed line also says "Added" or "Removed" to a screen
- * reader, so colour and symbol are never the only signs.
+ * reader, so colour and symbol are never the only signs. The line-number
+ * columns have hidden headers, and the lines scroll sideways in a box
+ * keyboard users can focus.
  */
 export const DiffViewer = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The text as it was. Lines are split on `\n`. */
     readonly before: string
+    /** The text as it is now. */
     readonly after: string
+    /** Shown at the top, such as a file name, beside the counts of lines added and removed. */
     readonly title?: string | undefined
-    readonly labels?: { readonly added?: string; readonly removed?: string } | undefined
+    /**
+     * Words a screen reader hears, none of them shown: before a changed line,
+     * "Added" and "Removed"; the line-number columns' headers, "Old line" and
+     * "New line"; and the name of the box the lines scroll in, the `title`,
+     * else "Changes".
+     */
+    readonly labels?: {
+      readonly added?: string
+      readonly removed?: string
+      readonly before?: string
+      readonly after?: string
+      readonly region?: string
+    } | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -74,8 +91,23 @@ export const DiffViewer = <Msg>(
         h.span.class("text-destructive").children(`−${removed}`)
       )
     ),
-    h.div.class("overflow-x-auto").children(
+    // A named, focusable region, so keyboard users can scroll long lines with the arrow keys.
+    // The outline is drawn inside, as the figure clips what is outside.
+    h.div.class("overflow-x-auto focus-visible:-outline-offset-2").attrs({
+      role: "region",
+      "aria-label": options.labels?.region ?? (options.title === undefined || options.title === "" ? "Changes" : options.title),
+      tabindex: "0"
+    }).children(
       h.table.class("w-full border-collapse font-mono leading-5").children(
+        // Headers for a screen reader only: the row takes no height.
+        h.thead.children(
+          h.tr.children(
+            h.th.attr("scope", "col").class("p-0").children(h.span.class("sr-only").children(options.labels?.before ?? "Old line")),
+            h.th.attr("scope", "col").class("p-0").children(h.span.class("sr-only").children(options.labels?.after ?? "New line")),
+            h.td.class("p-0"),
+            h.td.class("p-0")
+          )
+        ),
         h.tbody.children(
           ...lines.map((line, index) =>
             h.tr.key(String(index)).class(

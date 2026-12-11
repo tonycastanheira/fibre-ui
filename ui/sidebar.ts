@@ -18,29 +18,40 @@ export type SidebarItem<Msg = never> = {
  * `label`, so a screen reader can jump to it.
  *
  * Collapsed, each link keeps its name for screen readers and shows it as a
- * tooltip. It holds no state: pass `collapsed` and `current`, and apply
+ * tooltip on hover, and as a label beside the link while it has keyboard
+ * focus. A badge is still read with the link, and shows as a dot. It holds no state: pass `collapsed` and `current`, and apply
  * `onToggle`. On a phone, put it in effectcn's `drawer` instead.
  */
 export const Sidebar = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the `nav` landmark, such as "Main". Unique on the page: the element's id is made from it. */
     readonly label: string
+    /** Groups of links, in order, each with an optional title. A title also names its list; it is hidden when collapsed. */
     readonly groups: ReadonlyArray<{ readonly title?: string | undefined; readonly items: ReadonlyArray<SidebarItem<Msg>> }>
+    /** The `id` of the current page's item, marked with `aria-current="page"`. */
     readonly current?: string | undefined
+    /** Shows icons only, 56px wide instead of 240px. */
     readonly collapsed: boolean
+    /** The message to send when the collapse button is pressed. Flip `collapsed` when it arrives. */
     readonly onToggle: Msg
+    /** Shown at the top, beside the collapse button, such as the app's name. Hidden when collapsed. */
     readonly header?: View.Content<Msg> | undefined
+    /** Shown at the bottom, under a rule, such as the account. Still shown when collapsed. */
     readonly footer?: View.Content<Msg> | undefined
+    /** Names the button while expanded; "Collapse sidebar" by default. */
     readonly collapseLabel?: string | undefined
+    /** Names the button while collapsed; "Expand sidebar" by default. */
     readonly expandLabel?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
   const collapsed = options.collapsed
   const id = `sidebar-${options.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+  const links = `${id}-links`
   return h.nav
     .class(cn(
-      "flex h-full flex-col gap-2 border-r bg-card p-2 text-[13px] text-card-foreground transition-[width]",
+      "flex h-full flex-col gap-2 border-r bg-card p-2 text-[13px] text-card-foreground transition-[width] motion-reduce:transition-none",
       collapsed ? "w-14" : "w-60",
       options.class
     ))
@@ -54,7 +65,7 @@ export const Sidebar = <Msg>(
             type: "button",
             "aria-label": collapsed ? options.expandLabel ?? "Expand sidebar" : options.collapseLabel ?? "Collapse sidebar",
             "aria-expanded": collapsed ? "false" : "true",
-            "aria-controls": id
+            "aria-controls": links
           })
           .on("click", () => options.onToggle)
           .children(
@@ -64,19 +75,19 @@ export const Sidebar = <Msg>(
             )
           )
       ),
-      h.div.class("grid min-h-0 flex-1 content-start gap-4 overflow-y-auto").children(
+      h.div.class("grid min-h-0 flex-1 content-start gap-4 overflow-y-auto").attr("id", links).children(
         ...options.groups.map((group) =>
           h.div.class("grid gap-0.5").children(
             group.title === undefined || collapsed
               ? ""
               : h.div.class("px-2 pb-1 text-xs font-medium text-muted-foreground").children(group.title),
-            h.ul.class("m-0 grid list-none gap-0.5 p-0").attr("aria-label", group.title).children(
+            h.ul.class("m-0 grid list-none gap-0.5 p-0").attrs({ role: "list", "aria-label": group.title }).children(
               ...group.items.map((item) => {
                 const current = item.id === options.current
                 return h.li.children(
                   h.a
                     .class(cn(
-                      "flex h-8 items-center gap-2.5 rounded-md px-2 no-underline hover:bg-accent hover:text-accent-foreground",
+                      "group/link relative flex h-8 items-center gap-2.5 rounded-md px-2 no-underline hover:bg-accent hover:text-accent-foreground",
                       "[&_svg]:size-4 [&_svg]:shrink-0",
                       current && "bg-accent font-medium text-accent-foreground",
                       collapsed && "justify-center px-0"
@@ -90,9 +101,29 @@ export const Sidebar = <Msg>(
                     .children(
                       item.icon ?? "",
                       h.span.class(collapsed ? "sr-only" : "min-w-0 flex-1 truncate").children(item.label),
-                      item.badge === undefined || collapsed
+                      item.badge === undefined
                         ? ""
-                        : h.span.class("rounded-sm bg-muted px-1.5 text-xs text-muted-foreground tabular-nums").children(item.badge)
+                        : collapsed
+                        ? h.span.class("contents").children(
+                          h.span.class("sr-only").children(` ${item.badge}`),
+                          h.span
+                            .class("absolute top-1.5 right-2.5 size-1.5 rounded-full bg-brand ring-2 ring-card")
+                            .attrs({ "aria-hidden": "true", "data-badge-dot": "" })
+                        )
+                        : h.span.class("rounded-sm bg-muted px-1.5 text-xs text-muted-foreground tabular-nums").children(item.badge),
+                      // Collapsed, the name shows beside the link while it has keyboard focus, as
+                      // `title` shows it on hover. `fixed` with no insets keeps the label where the
+                      // link lays it out, centred on it, but out of the scrolling list's clip;
+                      // the translate moves it past the link's right edge.
+                      collapsed
+                        ? h.span
+                          .class(
+                            "pointer-events-none fixed z-50 hidden translate-x-[calc(50%+28px)] rounded-sm bg-primary px-2.5 py-1.5 " +
+                              "text-xs font-medium whitespace-nowrap text-primary-foreground group-focus-visible/link:block"
+                          )
+                          .attrs({ "aria-hidden": "true", "data-focus-label": "" })
+                          .children(item.label)
+                        : ""
                     )
                 )
               })

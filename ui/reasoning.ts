@@ -14,8 +14,11 @@ import { AgentStateIcon } from "#ui/agent-status"
 export const Reasoning = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The run's reasoning item: its `id`, its `text` so far, and whether it is still `streaming`. */
     readonly reasoning: Run.Reasoning
+    /** The line while it streams; "Thinking" by default. */
     readonly thinkingLabel?: string | undefined
+    /** The line once it's done; "Thought" by default. */
     readonly thoughtLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -37,7 +40,7 @@ export const Reasoning = <Msg>(
           .class(
             "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm select-none hover:text-foreground " +
               "[&::-webkit-details-marker]:hidden after:size-1.5 after:-rotate-45 after:border-r-[1.5px] " +
-              "after:border-b-[1.5px] after:border-current after:transition-transform group-open/reasoning:after:rotate-45"
+              "after:border-b-[1.5px] after:border-current after:transition-transform motion-reduce:after:transition-none group-open/reasoning:after:rotate-45"
           )
           .children(line),
         h.div

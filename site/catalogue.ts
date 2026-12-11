@@ -7,6 +7,7 @@ import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { CopyButton } from "#ui/copy-button"
 import { cn } from "#lib/cn"
+import { afterDemo, beforeDemo, headings, loadApi, loadDoc, OnThisPage } from "./doc-page.ts"
 import { effectcnEntries } from "./effectcn/index.ts"
 import { Eyebrow, page, root } from "./shell.ts"
 
@@ -42,6 +43,11 @@ export interface Entry<Msg> {
 
 /** The component this page shows, from `<body data-component="…">`; none on the overview. */
 export const current = document.body.dataset["component"]
+
+// This page's doc and API, loaded before the page mounts.
+const [doc, api] = current === undefined
+  ? [undefined, []]
+  : await Promise.all([loadDoc(current), loadApi({ root, name: current })])
 
 const install = (entry: { readonly name: string; readonly source: "fibre" | "effectcn" }) =>
   `bunx shadcn@latest add @${entry.source}/${entry.name}`
@@ -161,13 +167,15 @@ const detail = <Msg>(
   const previous = options.all[at - 1]
   const next = options.all[at + 1]
   const nav = sidebar(h, { catalogue: options.catalogue, entry })
+  const pageOf = (name: string) => options.all.find((each) => each.name === name)
   return [
-    h.div.class("lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]").children(
+    h.div.class("lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem]").children(
       h.details.class("border-b px-5 py-3 lg:hidden").children(
         h.summary.class("cursor-pointer text-sm font-medium").children("All components"),
         h.nav.attr("aria-label", "All components").class("mt-3 grid gap-5 pb-2").children(...nav)
       ),
-      h.aside.class("hidden border-r lg:block").children(
+      // Plain boxes: the nav inside each is the landmark.
+      h.div.class("hidden border-r lg:block").children(
         h.nav.attr("aria-label", "Component pages").class("sticky top-16 grid max-h-[calc(100dvh-4rem)] gap-5 overflow-y-auto px-3 py-8").children(...nav)
       ),
       h.article.class("min-w-0 px-5 py-10 sm:px-10").children(
@@ -190,10 +198,12 @@ const detail = <Msg>(
           ),
           h.span.class("font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase").children(sourceLabel[entry.source])
         ),
-        h.section.class("mt-10").attr("aria-labelledby", "example").children(
-          h.h2.class("m-0 text-lg font-semibold").attr("id", "example").children("Example"),
+        ...beforeDemo(h, { doc, name: entry.name, pageOf }),
+        h.section.class("mt-12 scroll-mt-20").attr("aria-labelledby", "example").children(
+          h.h2.class("m-0 text-lg font-semibold tracking-tight").attr("id", "example").children("Example"),
           h.div.attr("id", "demo").class("mt-4 grid content-start gap-4 rounded-xl border bg-background p-5 sm:p-8").children(...entry.children)
         ),
+        ...afterDemo(h, { doc, api, pageOf }),
         h.nav.attr("aria-label", "Next and previous").class("mt-12 flex flex-wrap justify-between gap-3 border-t pt-6 text-sm").children(
           previous === undefined
             ? h.span
@@ -208,7 +218,8 @@ const detail = <Msg>(
               h.span.class("font-medium text-foreground").children(next.title)
             )
         )
-      )
+      ),
+      h.div.class("hidden py-10 pr-5 xl:block").children(OnThisPage(h, headings({ doc, api })))
     )
   ]
 }

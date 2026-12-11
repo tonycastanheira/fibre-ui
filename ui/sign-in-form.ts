@@ -26,20 +26,33 @@ export interface SignInModel {
 export const SignInForm = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: the ids of the heading, the fields and the error start with it. */
     readonly id: string
+    /** The form's values and state, kept in the app's model. */
     readonly model: SignInModel
+    /** Sent with the email field's text as it changes. */
     readonly onEmail: (value: string) => Msg
+    /** Sent with the password field's text as it changes. */
     readonly onPassword: (value: string) => Msg
+    /** Sent when the show password button is pressed. Flip `passwordVisible` in the model. */
     readonly onTogglePassword: () => Msg
+    /** Sent when the form is submitted, unless `model.sending` is true. */
     readonly onSubmit: () => Msg
+    /** `sign-in` by default. `sign-up` changes the words and asks for a new password. */
     readonly mode?: "sign-in" | "sign-up" | undefined
+    /** The heading. "Sign in", or "Create your account" for a sign-up, by default. */
     readonly title?: string | undefined
+    /** A line under the heading, such as "Welcome back." */
     readonly description?: View.Input<Msg> | undefined
+    /** Other ways in, such as a "Continue with GitHub" link, shown above the form with an "or" divider. */
     readonly providers?: View.Input<Msg> | undefined
+    /** Where "Forgot password?" goes. The link is left out without it, and in `sign-up` mode. */
     readonly forgotHref?: string | undefined
+    /** A line under the card, such as a link to sign up. Underline its links. */
     readonly footer?: View.Input<Msg> | undefined
     /** `h1` by default, as the page's only heading; `h2` inside a bigger page. */
     readonly level?: 1 | 2 | undefined
+    /** Words to replace the field labels, the button's text while idle and sending, "Forgot password?" and "or". */
     readonly labels?: {
       readonly email?: string
       readonly password?: string

@@ -11,16 +11,25 @@ export interface ComparisonRow {
  * Plans compared feature by feature: a real table with the plans as column
  * headers and the features as row headers, grouped under section rows. A
  * tick or a dash is shown, and "Included" or "Not included" is what a
- * screen reader hears. One plan can be `highlight`ed. Scrolls sideways on a
- * phone, with the feature column fixed.
+ * screen reader hears. One plan can be `highlight`ed: its column is tinted
+ * and its header says "Recommended" to a screen reader. Scrolls sideways on
+ * a phone, with the feature column fixed, in a box keyboard users can focus
+ * and scroll with the arrow keys.
  */
 export const ComparisonTable = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the table for a screen reader, such as "What each plan includes". Not shown. */
     readonly caption: string
+    /** The plans' names, one column each, in order. */
     readonly plans: ReadonlyArray<string>
+    /** Groups of rows, each under a heading row with its `title`. A row's `values` follow the order of `plans`. */
     readonly sections: ReadonlyArray<{ readonly title: string; readonly rows: ReadonlyArray<ComparisonRow> }>
+    /** The index in `plans` of the column to tint, such as the one most people pick. Its header also says `highlightLabel` to a screen reader. */
     readonly highlight?: number | undefined
+    /** What a screen reader hears after the `highlight`ed plan's name. "Recommended" by default. Not shown. */
+    readonly highlightLabel?: string | undefined
+    /** What a screen reader hears for a tick and a dash. "Included" and "Not included" by default. */
     readonly labels?: { readonly yes?: string; readonly no?: string } | undefined
     readonly class?: string | undefined
   }
@@ -38,14 +47,22 @@ export const ComparisonTable = <Msg>(
         h.span.class("sr-only").children(yes)
       ]
       : [h.span.class("text-muted-foreground").attr("aria-hidden", "true").children("—"), h.span.class("sr-only").children(no)]
-  return h.div.class(cn("overflow-x-auto rounded-xl border bg-card", options.class)).children(
+  // A named, focusable region, so keyboard users can scroll it sideways with the arrow keys.
+  return h.div.class(cn("overflow-x-auto rounded-xl border bg-card", options.class)).attrs({
+    role: "region",
+    "aria-label": options.caption,
+    tabindex: "0"
+  }).children(
     h.table.class("w-full min-w-xl border-collapse text-[13px]").children(
       h.caption.class("sr-only").children(options.caption),
       h.thead.children(
         h.tr.class("border-b").children(
           h.td.class("sticky left-0 bg-card"),
           ...options.plans.map((plan, index) =>
-            h.th.attr("scope", "col").class(cn("px-4 py-3 text-center font-semibold", tint(index))).children(plan)
+            h.th.attr("scope", "col").class(cn("px-4 py-3 text-center font-semibold", tint(index))).children(
+              plan,
+              index === options.highlight ? h.span.class("sr-only").children(`, ${options.highlightLabel ?? "Recommended"}`) : ""
+            )
           )
         )
       ),

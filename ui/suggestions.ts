@@ -10,14 +10,18 @@ import { cn } from "#lib/cn"
 export const Suggestions = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the list for a screen reader, such as "Suggested prompts". Not shown. */
     readonly label: string
+    /** The prompts, in order: each `value` is what's picked, and `label`, if given, is shown instead. */
     readonly items: ReadonlyArray<{ readonly value: string; readonly label?: string | undefined }>
+    /** The message to send with the picked prompt's `value`. */
     readonly onPick: (value: string) => Msg
+    /** Marks every chip `aria-disabled` and ignores presses, such as while the agent works. */
     readonly disabled?: boolean | undefined
     readonly class?: string | undefined
   }
 ) =>
-  h.ul
+  h.ul.attr("role", "list")
     .class(cn("m-0 flex list-none flex-wrap gap-2 p-0", options.class))
     .attrs({ "aria-label": options.label, "data-suggestions": "" })
     .children(
@@ -25,7 +29,7 @@ export const Suggestions = <Msg>(
         h.li.children(
           h.button
             .class(
-              "rounded-full border bg-card px-3 py-1.5 text-left text-[13px] text-foreground transition-colors " +
+              "rounded-full border bg-card px-3 py-1.5 text-left text-[13px] text-foreground transition-colors motion-reduce:transition-none " +
                 "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none " +
                 "aria-disabled:pointer-events-none aria-disabled:opacity-50"
             )

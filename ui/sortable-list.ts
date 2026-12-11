@@ -38,14 +38,19 @@ const Grip = <Msg>(h: Html.H<Msg>) =>
 export const SortableList = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page: the list keeps the move in progress under it. */
     readonly key: string
     /** The list's name, such as "Priorities". */
     readonly label: string
+    /** The rows in their order now. `label` names the row's handle and is read out as it moves. */
     readonly rows: ReadonlyArray<{ readonly id: string; readonly label: string }>
     /** A row's content. Defaults to its label. */
     readonly row?: ((id: string) => View.Content<Msg>) | undefined
+    /** The message to send when a row is dropped in a new place: its index before and after. */
     readonly onReorder: (move: { readonly from: number; readonly to: number }) => Msg
+    /** Stops every row from moving, and fades the list. */
     readonly disabled?: boolean | undefined
+    /** Your own wording for the handles and what is said as a row moves, such as a translation. */
     readonly labels?: Partial<SortableListLabels> | undefined
     readonly class?: string | undefined
   }
@@ -71,6 +76,7 @@ export const SortableList = <Msg>(
       return h.div.class(cn("grid gap-1", options.class)).children(
         sortable.list(h.ul)
           .class("m-0 grid list-none gap-1 p-0 text-[13px] data-[disabled]:opacity-60")
+          .attr("role", "list")
           .attr("aria-label", options.label)
           .children(
             ...options.rows.map((row) =>

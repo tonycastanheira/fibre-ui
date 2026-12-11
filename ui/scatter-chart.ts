@@ -17,13 +17,21 @@ export interface ScatterPoint {
 export const ScatterChart = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Shown above the chart, and the first part of its name for a screen reader. */
     readonly title: string
+    /** One sentence on what the chart shows, such as how the two numbers move together. Shown under the title and read out after it. */
     readonly summary: string
+    /** The dots. Groups are taken in the order they first appear. The first five get a colour each; points in later groups take the first group's. */
     readonly points: ReadonlyArray<ScatterPoint>
+    /** Names the horizontal axis, with its unit, such as "Weight (kB)". Also a table column. */
     readonly xLabel: string
+    /** Names the vertical axis, with its unit. Also a table column. */
     readonly yLabel: string
+    /** Writes a number for the axes and the table. `toLocaleString()` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The drawing's height in SVG units against a width of 640. 276 by default. */
     readonly height?: number | undefined
+    /** The words that open the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -62,7 +70,11 @@ export const ScatterChart = <Msg>(
     title: options.title,
     summary: options.summary,
     kind: "scatter",
-    legend: groups.filter((group) => group !== "").map((group, at) => ({ label: group, swatch: marker(h, { at, x: 6, y: 6.5, color: chartColors[at]! }) })),
+    // Each legend entry keeps its group's index in `groups`, the one its dots use, so an
+    // ungrouped first point doesn't shift every colour and shape by one.
+    legend: groups.flatMap((group, at) =>
+      group === "" ? [] : [{ label: group, swatch: marker(h, { at, x: 6, y: 6.5, color: chartColors[at]! }) }]
+    ),
     viewBox: `0 0 ${width} ${height}`,
     drawing: [...axes, ...dots],
     table: {

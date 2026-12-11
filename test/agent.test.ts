@@ -147,7 +147,7 @@ describe("ApprovalRequest", () => {
         yield* p.type(HtmlLocator.label("Reason (optional)"), "Wrong list")
         yield* p.click(button("Deny"))
         yield* p.expect(Locator.attr("data-tool-call", "email")).toHaveAttribute("data-state", "denied")
-        yield* p.expect(Locator.attr("data-activity", "email")).toHaveText("send_emailDenied")
+        yield* p.expect(Locator.attr("data-activity", "email")).toHaveText("Failed: send_emailDenied")
         yield* p.expect(output).toHaveAttribute(
           "data-resume",
           JSON.stringify({ interruptId: "ok", status: "resolved", payload: { approved: false, reason: "Wrong list" } })
@@ -164,6 +164,18 @@ describe("ToolCall, Reasoning and ChatMessage", () => {
         yield* p.expect(search).toHaveAttribute("data-state", "done")
         yield* p.expect(Locator.and(Locator.tag("summary"), Locator.text("search_docsDone"))).toHaveCount(1)
         yield* p.expect(HtmlLocator.label("Result")).toHaveText("3 pages")
+      })
+    ))
+
+  test("a tool call's arguments and result scroll in named regions Tab can reach", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        const search = Locator.attr("data-tool-call", "search")
+        // Closed, the call's content isn't rendered, so match the region by its attributes.
+        const region = (name: string) => Locator.and(Locator.attr("role", "region"), Locator.attr("aria-label", name), Locator.attr("tabindex", "0"))
+        yield* p.expect(Locator.inside(search, region("Result"))).toHaveText("3 pages")
+        yield* p.expect(Locator.inside(search, region("Arguments"))).toHaveCount(1)
+        yield* p.expect(Locator.inside(search, Locator.and(Locator.tag("pre"), Locator.attr("aria-label")))).toHaveCount(0)
       })
     ))
 
@@ -198,11 +210,30 @@ describe("ChatComposer", () => {
         yield* p.expect(field).toHaveValue("")
       })
     ))
+
+  test("shows a full-strength focus outline round the box while the field has focus", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        const composer = Locator.attr("data-chat-composer")
+        yield* p.expect(Locator.and(composer, Locator.className("has-[textarea:focus-visible]:outline-ring"))).toHaveCount(1)
+        yield* p.expect(Locator.and(composer, Locator.className("focus-within:ring-ring/40"))).toHaveCount(0)
+      })
+    ))
 })
 
 test("formatJson indents JSON and leaves half-streamed text alone", () => {
   expect(formatJson(`{"a":1}`)).toBe(`{\n  "a": 1\n}`)
   expect(formatJson(`{"a":`)).toBe(`{"a":`)
+})
+
+describe("ActivityLog", () => {
+  test("says each line's state in words, as its icon is hidden", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.attr("data-activity", "email")).toHaveText("Waiting for you: send_emailNeeds your approval")
+        yield* p.expect(Locator.and(Locator.className("sr-only"), Locator.text("Waiting for you: "))).toHaveCount(1)
+      })
+    ))
 })
 
 describe("activityOf", () => {

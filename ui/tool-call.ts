@@ -45,13 +45,19 @@ const show = (value: unknown): string =>
 export const ToolCall = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The tool call from the run: its `name`, `state`, `args` and, once answered, `result`. */
     readonly call: Run.ToolCall
     /** The tool's name as people should read it. Defaults to the name the agent used. */
     readonly title?: string | undefined
+    /** Replaces the state's words for this call only, such as "Waiting for the browser". */
     readonly label?: string | undefined
+    /** Words for each state, replacing `toolCallLabels`, such as for another language. */
     readonly labels?: Partial<Record<Run.ToolCallState, string>> | undefined
+    /** The heading over the arguments. "Arguments" by default. */
     readonly argumentsLabel?: string | undefined
+    /** The heading over the result. "Result" by default. */
     readonly resultLabel?: string | undefined
+    /** Starts open, showing the arguments and the result. */
     readonly open?: boolean | undefined
     readonly class?: string | undefined
   }
@@ -61,11 +67,14 @@ export const ToolCall = <Msg>(
   const section = (heading: string, body: string) =>
     h.div.class("grid gap-1").children(
       h.div.class("text-xs font-medium text-muted-foreground").children(heading),
-      h.pre
-        .class("m-0 max-h-60 overflow-auto rounded-md bg-muted px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words")
-        .attr("tabindex", "0")
-        .attr("aria-label", heading)
-        .children(body)
+      // A named region scrolls, so Tab reaches it and a screen reader says what
+      // it is; a `pre` can't take a name.
+      h.div
+        .class("max-h-60 overflow-auto rounded-md bg-muted")
+        .attrs({ role: "region", tabindex: "0", "aria-label": heading })
+        .children(
+          h.pre.class("m-0 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words").children(body)
+        )
     )
   return h.details
     .class(cn("group/tool rounded-lg border bg-card text-[13px]", options.class))
@@ -76,7 +85,7 @@ export const ToolCall = <Msg>(
           "flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 select-none hover:bg-accent " +
             "[&::-webkit-details-marker]:hidden " +
             "after:ml-auto after:size-1.5 after:shrink-0 after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] " +
-            "after:border-muted-foreground after:transition-transform group-open/tool:after:rotate-45"
+            "after:border-muted-foreground after:transition-transform motion-reduce:after:transition-none group-open/tool:after:rotate-45"
         )
         .children(
           h.span.class("font-mono text-xs font-medium").children(options.title ?? call.name),

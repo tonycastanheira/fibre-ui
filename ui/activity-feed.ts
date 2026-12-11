@@ -22,13 +22,15 @@ export interface Activity<Msg> {
 export const ActivityFeed = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the list for a screen reader, such as "Recent activity". Not shown. */
     readonly label: string
+    /** The activities, newest first. Each `id` must be unique in the list. */
     readonly items: ReadonlyArray<Activity<Msg>>
     readonly class?: string | undefined
   }
 ) => {
   const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
-  return h.ul.class(cn("m-0 grid list-none gap-0 p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
+  return h.ul.attr("role", "list").class(cn("m-0 grid list-none gap-0 p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
     ...options.items.map((item, index) =>
       h.li.key(item.id).class("relative grid grid-cols-[2rem_1fr] gap-3 pb-5 last:pb-0").children(
         index === options.items.length - 1

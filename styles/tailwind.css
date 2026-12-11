@@ -106,8 +106,75 @@
     *,
     *::before,
     *::after {
+      /* One short run: a looping animation stops instead of flickering. */
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /*
+   * Fibre's touch: small, precise defaults every component gets, effectcn's
+   * included, without changing their code. Each is in `:where()`, so any
+   * class on a component still wins.
+   */
+
+  /* Crisp text, and lines that break well. */
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  :where(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+  :where(p, li, dd, figcaption, blockquote) {
+    text-wrap: pretty;
+  }
+
+  /* Figures line up: in tables, meters, progress bars, times and number fields. */
+  :where(table, time, kbd, [role="meter"], [role="progressbar"], input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"]) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Code, keys and machine output are monospaced. */
+  :where(code, kbd, samp, pre) {
+    font-family: var(--font-mono);
+  }
+
+  /* A link in running text: a thin underline set clear of the letters. */
+  :where(a:not([class])) {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Selected text in the brand's wash. */
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
+  }
+
+  /* Something that can't be used says so on hover. */
+  :where(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+  }
+
+  /*
+   * A calendar day outside the month is a real, focusable day: keep it at full
+   * muted strength, which meets AA, rather than faded below it.
+   */
+  :where([data-outside-month]:not([data-selected])) {
+    opacity: 1 !important;
+  }
+
+  /* Windows high contrast: focus and the picked item stay visible. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+    :where([data-checked], [data-selected], [aria-current]:not([aria-current="false"])) {
+      outline: 1px solid Highlight;
     }
   }
 }

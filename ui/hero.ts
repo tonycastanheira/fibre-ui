@@ -11,11 +11,17 @@ import { cn } from "#lib/cn"
 export const Hero = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** The heading's content: what the product does, in a few words. */
     readonly title: View.Input<Msg>
+    /** A sentence or two under the heading. */
     readonly description?: View.Input<Msg> | undefined
+    /** A short label above the heading, in a rounded pill, such as "New" and a link to the news. */
     readonly eyebrow?: View.Input<Msg> | undefined
+    /** Links or buttons under the description, such as "Get started". They wrap onto more lines when they don't fit. */
     readonly actions?: View.Input<Msg> | undefined
+    /** A picture or demo: under the words, or beside them from `lg` up with `align: "start"`. Give an image its `alt`. */
     readonly media?: View.Input<Msg> | undefined
+    /** `center` (the default) centres the words; `start` puts them on the left. */
     readonly align?: "center" | "start" | undefined
     /** `h1` by default; `h2` for a hero that isn't the page's first heading. */
     readonly level?: 1 | 2 | undefined

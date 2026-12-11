@@ -42,6 +42,21 @@ made.
 The page picks a theme with `data-theme="acme"` on the root element and dark
 mode with the `dark` class.
 
+### Check its contrast
+
+`Theme.audit` measures every pair a component relies on, in light and dark:
+text on the fill it sits on needs 4.5:1, and the focus ring, status and chart
+colours need 3:1 against the background. Put it in a test, so a colour change
+that breaks contrast fails the build:
+
+```ts
+expect(Theme.audit(acme).filter((check) => !check.passes)).toEqual([])
+```
+
+It measures hex colours. A pair with another kind of CSS colour, such as
+`oklch(…)`, has no ratio and doesn't pass: check those in a browser.
+`Theme.contrast({ foreground, background })` gives one ratio.
+
 ## Density and motion
 
 `shape.spacing` is the unit Tailwind works every padding, gap and height out
@@ -91,6 +106,14 @@ the shadows and a `dark:` variant for the `dark` class:
 `themes.css` is what `Theme.toCss` writes. Then `bg-brand`,
 `text-muted-foreground`, `rounded-lg` and `shadow-float` follow whichever theme
 the page picks.
+
+It also brings Fibre's look to every component, effectcn's included, without
+changing their code: tabular figures in tables, meters and number fields; a
+monospaced face for code and keys; a 2 pixel focus outline in the ring colour;
+balanced headings; and, for people who ask for reduced motion, no motion at
+all. Each rule has the lowest specificity, so a class on a component still
+wins. The [design page](https://tonycastanheira.github.io/fibre-ui/design.html)
+shows the whole system.
 
 Custom tokens need naming too. `Theme.toTailwindCss({ themes })` writes the
 `@theme` block for them, so `highlight` gives `bg-highlight`. Add its output to the

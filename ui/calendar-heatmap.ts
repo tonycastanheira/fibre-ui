@@ -20,15 +20,23 @@ const iso = (time: number) => new Date(time).toISOString().slice(0, 10)
 export const CalendarHeatmap = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Shown above the grid, and the first part of its name for a screen reader. */
     readonly title: string
+    /** One sentence on what the grid shows, such as the busy and quiet spells. Shown under the title and read out after it. */
     readonly summary: string
+    /** A count for each day that has one. Days left out count as zero. */
     readonly days: ReadonlyArray<DayCount>
-    /** The first and last day shown, `YYYY-MM-DD`; the days' own range by default. */
+    /** The first day shown, `YYYY-MM-DD`. The earliest of `days` by default. */
     readonly from?: string | undefined
+    /** The last day shown, `YYYY-MM-DD`. The latest of `days` by default. */
     readonly to?: string | undefined
+    /** `1` starts each column on Monday, `0` on Sunday. 1 by default. */
     readonly weekStartsOn?: 0 | 1 | undefined
+    /** The locale for month and weekday names, such as "en-GB". The browser's by default. */
     readonly locale?: string | undefined
+    /** Writes a count for the table. `toLocaleString()` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The words that open the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
     readonly class?: string | undefined
   }

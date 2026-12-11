@@ -19,9 +19,13 @@ import { CopyButton } from "#ui/copy-button"
 export const ChatMessage = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Unique on the page, such as the message's `id`. The copy button is mounted with it. */
     readonly key: string
+    /** The message from the run: its `role`, `text`, and whether it is still `streaming`. */
     readonly message: Run.Message
+    /** Drawn in place of the plain text, such as `Markdown(h, { key, source: message.text })`. */
     readonly content?: View.Content<Msg> | undefined
+    /** Names the copy button. "Copy reply" by default. */
     readonly copyLabel?: string | undefined
     /** Shown under a finished reply in place of the copy button. */
     readonly actions?: View.Content<Msg> | undefined
@@ -56,7 +60,7 @@ export const ChatMessage = <Msg>(
         ? ""
         : options.actions !== undefined
         ? options.actions
-        : h.div.class("flex opacity-70 transition-opacity group-hover/message:opacity-100 focus-within:opacity-100").children(
+        : h.div.class("flex opacity-70 transition-opacity motion-reduce:transition-none group-hover/message:opacity-100 focus-within:opacity-100").children(
           CopyButton(h, {
             key: `${options.key}-copy`,
             props: { text: message.text, label: options.copyLabel ?? "Copy reply", variant: "ghost", size: "icon-sm" }

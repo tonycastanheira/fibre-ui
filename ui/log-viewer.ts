@@ -27,10 +27,15 @@ const levelClass = {
 export const LogViewer = <Msg>(
   h: Html.H<Msg>,
   options: {
+    /** Names the scrolling region for a screen reader, such as "Deploy log". Not shown. */
     readonly label: string
+    /** The lines, oldest first. */
     readonly lines: ReadonlyArray<LogLine>
+    /** The levels to show. Every level by default. */
     readonly levels?: ReadonlyArray<LogLevel> | undefined
+    /** `false` keeps each message on one line and scrolls sideways. On by default. */
     readonly wrap?: boolean | undefined
+    /** Shown when no line is left to show. "Nothing to show" by default. */
     readonly emptyLabel?: string | undefined
     readonly class?: string | undefined
   }
@@ -42,7 +47,7 @@ export const LogViewer = <Msg>(
     .children(
       shown.length === 0
         ? h.p.class("m-0 p-3 text-muted-foreground").children(options.emptyLabel ?? "Nothing to show")
-        : h.ol.class("m-0 list-none py-2 pl-0").children(
+        : h.ol.attr("role", "list").class("m-0 list-none py-2 pl-0").children(
           ...shown.map((line, index) =>
             h.li.key(String(index)).class(cn(
               "grid grid-cols-[auto_3.5rem_1fr] gap-3 px-3 hover:bg-accent",
