@@ -78,7 +78,7 @@ AlertDialog(h, {
   aiNotes: [
     "`open` lives in your model. Update it from `RequestedOpen` and `RequestedClose`; the alert dialog never opens or closes on its own.",
     "Handle every event in `onEmit`. Return `undefined` for one you don't need, such as `Settled`.",
-    "Draw the popup inside `alertDialog.portal(h.div)?.children(...)`. The portal is `undefined` while it's closed, so keep the `?.`.",
+    "Draw the popup inside `alertDialog.portal(h.div)`, chained with `?.children(...)`. The portal is `undefined` while it's closed, so keep the `?.`.",
     "The destructive answer is your own `Button` with an `onPress` message. Its `update` must also set `open` to false. Use `alertDialog.close` only for Cancel.",
     "Wrap Cancel in `alertDialog.initialFocus(...)`. Don't put initial focus on the destructive answer.",
     "Don't put a form or long content in an alert dialog. Use `dialog` instead."

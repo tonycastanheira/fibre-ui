@@ -26,7 +26,7 @@ ScatterChart(h, {
   ]
 })`,
   keyboard: [
-    { keys: ["Tab"], action: "Moves focus to \"Show data\". The points are not Tab stops." },
+    { keys: ["Tab"], action: "Moves focus to \"Show data\". The points are not Tab stops. With the table open, the next Tab stop is the box the table scrolls in, a `region` named \"<title>, data\", where the arrow keys scroll a long or wide table." },
     { keys: ["Enter"], action: "Opens or closes the table under \"Show data\". `Space` does the same." }
   ],
   accessibility: [
@@ -37,7 +37,7 @@ ScatterChart(h, {
     "Points don't respond to hover or focus. Anything a reader needs about a point is in the table."
   ],
   motion: "Nothing moves.",
-  responsive: "The drawing scales to the width of its card and keeps its proportions, so on a phone points and 11px labels draw at roughly half size, and close points cover each other. The table lists every point. The only thing to touch is \"Show data\".",
+  responsive: "The drawing scales to the width of its card and keeps its proportions, so on a phone points draw at roughly half size and close points cover each other; the axis labels are drawn 1.8 times larger there, so they stay about 9px. The table lists every point. The only thing to touch is \"Show data\".",
   aiNotes: [
     "`title`, `summary`, `points`, `xLabel` and `yLabel` are required. Put the unit in the axis labels.",
     "Give every point a `label`: it heads the point's row in the table.",

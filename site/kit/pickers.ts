@@ -76,7 +76,7 @@ const locale = "en-GB"
 const longDate = (date: DateTime.DateTime) =>
   DateTime.formatUtc(date, { locale, day: "numeric", month: "long", year: "numeric" })
 
-const today = () => DateTime.startOf(DateTime.nowUnsafe(), "day")
+const today = () => DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))
 
 /** The line under a control that says, in words, what it holds. */
 const said = <Msg>(h: Html.H<Msg>, text: string) => h.p.class("m-0 text-[13px] text-muted-foreground").children(text)

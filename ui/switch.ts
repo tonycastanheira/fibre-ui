@@ -24,7 +24,8 @@ export type SwitchSize = keyof typeof sizes
  * A switch that turns a setting on or off at once: the kit's `Switch` as a
  * pill with a sliding thumb. It is a `<button role="switch">`; name it by
  * wrapping it in `SwitchLabel`. On, the track fills with the brand colour
- * and the thumb moves to the end, mirrored in a right-to-left layout. Its
+ * and the thumb, grey while off, moves to the end in the page's background
+ * colour, mirrored in a right-to-left layout. Its
  * press area is at least 24px tall at every size. Chain an `id` or an
  * `aria-label` on what it returns.
  */
@@ -55,7 +56,9 @@ export const Switch = <Msg, R = never>(
         options.class
       ))).children(
         parts.thumb(h.span.class(cn(
-          "pointer-events-none block rounded-full bg-background shadow-sm transition-transform motion-reduce:transition-none",
+          "pointer-events-none block rounded-full bg-background shadow-sm transition-[translate,background-color] motion-reduce:transition-none " +
+            // Off, the thumb is grey: the background colour barely shows against the pale track.
+            "data-unchecked:bg-muted-foreground",
           size.thumb
         )))
       )

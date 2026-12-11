@@ -27,15 +27,15 @@ export const TableOfContents = <Msg>(
 ) =>
   h.nav.class(cn("text-[13px]", options.class)).attr("aria-label", options.label ?? "On this page").children(
     h.p.class("m-0 mb-2 font-medium").attr("aria-hidden", "true").children(options.label ?? "On this page"),
-    h.ul.attr("role", "list").class("m-0 grid list-none gap-0.5 border-l p-0").children(
+    h.ul.attr("role", "list").class("m-0 grid list-none gap-0.5 border-s p-0").children(
       ...options.items.map((item) =>
         h.li.key(item.id).children(
           h.a
             .attrs({ href: `#${item.id}`, ...(options.active === item.id ? { "aria-current": "location" } : {}) })
             .class(cn(
-              "-ml-px block border-l py-1 text-muted-foreground no-underline transition-colors motion-reduce:transition-none hover:text-foreground",
+              "-ms-px block border-s py-1 text-muted-foreground no-underline transition-colors motion-reduce:transition-none hover:text-foreground",
               "aria-[current=location]:border-brand aria-[current=location]:font-medium aria-[current=location]:text-foreground",
-              item.level === 3 ? "pl-6" : "pl-3",
+              item.level === 3 ? "ps-6" : "ps-3",
               "border-transparent"
             ))
             .children(item.label)

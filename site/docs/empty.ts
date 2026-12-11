@@ -4,11 +4,12 @@ export default {
   whenToUse: [
     "A list, table or page that has nothing in it yet, where people need to know why and what to do next.",
     "A search or filter that matched nothing, with a way to clear it.",
-    "A section that is empty because of a setting or a permission, with a sentence saying which."
+    "A section that is empty because of a setting or a permission, with a sentence saying which.",
+    "Content that failed to load, in the place it would have filled, with a button to try again."
   ],
   whenNotToUse: [
     { text: "Content that is still loading.", instead: "skeleton" },
-    { text: "Something that went wrong and may work if tried again.", instead: "alert" },
+    { text: "A failure beside content that is still shown, such as a save that didn't go through.", instead: "alert" },
     { text: "A whole page that wasn't found or failed.", instead: "error-page" },
     { text: "A short note inside a form or a card that needs no picture or actions. Write a plain sentence." }
   ],

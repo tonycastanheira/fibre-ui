@@ -53,11 +53,12 @@ export const ComparisonTable = <Msg>(
     "aria-label": options.caption,
     tabindex: "0"
   }).children(
-    h.table.class("w-full min-w-xl border-collapse text-[13px]").children(
+    // At least 8rem for the features and 6rem a plan: two plans fit a phone, five scroll.
+    h.table.class("w-full border-collapse text-[13px]").style({ minWidth: `${8 + options.plans.length * 6}rem` }).children(
       h.caption.class("sr-only").children(options.caption),
       h.thead.children(
         h.tr.class("border-b").children(
-          h.td.class("sticky left-0 bg-card"),
+          h.td.class("sticky start-0 bg-card"),
           ...options.plans.map((plan, index) =>
             h.th.attr("scope", "col").class(cn("px-4 py-3 text-center font-semibold", tint(index))).children(
               plan,
@@ -69,12 +70,13 @@ export const ComparisonTable = <Msg>(
       ...options.sections.map((section) =>
         h.tbody.children(
           h.tr.children(
-            h.th.attrs({ scope: "colgroup", colspan: String(options.plans.length + 1) }).class("bg-muted/50 px-4 py-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase")
-              .children(section.title)
+            h.th.attrs({ scope: "colgroup", colspan: String(options.plans.length + 1) }).class("bg-muted/50 px-4 py-2 text-start text-xs font-semibold tracking-wide text-muted-foreground uppercase")
+              // The title sticks to the start, so it stays in view while the table scrolls sideways.
+              .children(h.span.class("sticky start-4 inline-block").children(section.title))
           ),
           ...section.rows.map((row) =>
             h.tr.class("border-t").children(
-              h.th.attr("scope", "row").class("sticky left-0 bg-card px-4 py-2.5 text-left font-normal").children(row.feature),
+              h.th.attr("scope", "row").class("sticky start-0 bg-card px-4 py-2.5 text-start font-normal").children(row.feature),
               ...options.plans.map((_, index) =>
                 h.td.class(cn("px-4 py-2.5 text-center tabular-nums", tint(index))).children(cell(row.values[index] ?? false))
               )

@@ -134,7 +134,9 @@ export const CommandPalette = <Msg>(
                         )
                     )
                   ),
-                  search.empty(h.div.class("px-3 py-6 text-center text-muted-foreground")).children(options.emptyLabel ?? "No commands found."),
+                  // The kit keeps `empty` in the page while commands match, with no children:
+                  // `empty:p-0` stops its padding leaving a gap under the list then.
+                  search.empty(h.div.class("px-3 py-6 text-center text-muted-foreground empty:p-0")).children(options.emptyLabel ?? "No commands found."),
                   // A polite live region. Empty with no matches, as `empty` is a live region too and says so.
                   search.status(h.div.class("sr-only")).children(search.items.length === 0 ? "" : resultsLabel(search.items.length))
                 )

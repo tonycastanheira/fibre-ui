@@ -49,7 +49,11 @@ export const ScrollAreaViewport = <Msg>(
   h: Html.H<Msg>,
   scrollArea: ScrollAreaParts,
   options: {
-    /** Which edges fade while there's more beyond them: `none`, `y`, `x` or `both`. `none` when left out. */
+    /**
+     * Which edges fade while there's more beyond them: `none`, `y`, `x` or
+     * `both`. `none` when left out. The fade is dropped while the viewport
+     * has keyboard focus, so it doesn't hide the focus outline.
+     */
     readonly fade?: ScrollAreaFade | undefined
     /**
      * Names the viewport, such as "Release tags", and makes it a `region`,
@@ -63,6 +67,8 @@ export const ScrollAreaViewport = <Msg>(
   const viewport = scrollArea.viewport(h.div.class(cn(
     "size-full overscroll-contain rounded-[inherit] focus-visible:-outline-offset-2 [&::-webkit-scrollbar]:hidden",
     fades[options.fade ?? "none"],
+    // A mask hides the focus outline along with the content, so a focused viewport drops its fade.
+    (options.fade ?? "none") === "none" ? "" : "focus-visible:[mask-image:none] rtl:focus-visible:[mask-image:none]",
     options.class
   )))
   return options.label === undefined ? viewport : viewport.attrs({ role: "region", "aria-label": options.label })

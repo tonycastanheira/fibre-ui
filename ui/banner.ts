@@ -53,14 +53,16 @@ export const Banner = <Msg>(
       h.svg.class(cn("mt-0.5 size-4 shrink-0", iconTone[tone])).attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
         h.path.attrs({ d: icons[tone], fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
       ),
-      h.div.class("grid min-w-0 flex-1 gap-0.5").children(
+      // A 14rem basis: on a narrow screen the action and the close button wrap
+        // under the text rather than squeezing it into a thin column.
+        h.div.class("grid min-w-0 flex-[1_1_14rem] gap-0.5").children(
         h.p.class("m-0 font-medium").children(options.title),
         options.children === undefined ? "" : h.div.class("text-foreground/80").children(options.children)
       ),
       options.action === undefined ? "" : h.div.class("flex shrink-0 items-center gap-2").children(options.action),
       options.onDismiss === undefined
         ? ""
-        : h.button.class(buttonVariants({ variant: "ghost", size: "icon-sm", class: "-my-1 -mr-2 shrink-0" }))
+        : h.button.class(buttonVariants({ variant: "ghost", size: "icon-sm", class: "-my-1 -me-2 shrink-0" }))
           .attrs({ type: "button", "aria-label": options.dismissLabel ?? `Dismiss: ${options.title}` })
           .on("click", options.onDismiss)
           .children(

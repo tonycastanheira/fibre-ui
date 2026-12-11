@@ -41,7 +41,7 @@ h.div.class("grid gap-1.5").children(
     { keys: ["End"], action: "Moves to the first empty slot. `ArrowDown`, and `Ctrl` or `Cmd` with `ArrowRight`, do the same." },
     { keys: ["Backspace"], action: "Removes the slot's character and moves back, or from an empty slot removes the one before it. Later characters move back to close the gap." },
     { keys: ["Ctrl+Backspace"], action: "Clears the whole code. `Cmd+Backspace` does the same on a Mac." },
-    { keys: ["Delete"], action: "Removes the slot's character and stays in the slot." }
+    { keys: ["Delete"], action: "Removes the slot's character and stays in the slot. Later characters move back to close the gap." }
   ],
   accessibility: [
     "The root is a `group`. Name it with a `<label for>` that points at the `id` prop, an `aria-label`, or a `Field` with `FieldLegend`.",
@@ -53,7 +53,7 @@ h.div.class("grid gap-1.5").children(
     "The focused slot has the theme's 2px ring outline, a border in the ring colour and a brand-coloured caret. `OTPFieldSeparator` is decoration, hidden from screen readers."
   ],
   motion: "A slot's border colour changes over the theme's fast duration, 150ms by default, as it takes focus; the ring appears at once. With `prefers-reduced-motion: reduce`, the change is instant.",
-  responsive: "Each slot is 36px wide and 40px tall, or 44px by 48px at `size: \"lg\"`, which work by touch. The row doesn't wrap. The text is 16px, or 18px at `lg`, so iOS doesn't zoom in. Six slots in two groups with a separator take about 260px, or about 310px at `lg`, which barely fits a 320px screen: keep the default size on phones.",
+  responsive: "Each slot is 36px wide and 40px tall, or 44px by 48px at `size: \"lg\"`, which work by touch. The row doesn't wrap. The text is 16px, or 18px at `lg`, so iOS doesn't zoom in. Six slots in two groups with a separator take about 260px, or about 310px at `lg`, which barely fits a 320px screen: keep the default size on phones. Eight slots need narrower slots on a phone, as the letters-and-digits example shows.",
   aiNotes: [
     "`value` and `length` are required. `value` is a `Redacted<string>`: store it as `Schema.Redacted(Schema.String)`, never as a plain string.",
     "Draw exactly `length` slots, each with its own `index` from 0. An index out of range, or drawn twice, fails the render.",

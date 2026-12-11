@@ -28,8 +28,8 @@ CopyButton(h, {
   accessibility: [
     "It's a native `button` named by `label`, so a screen reader says \"Copy the command, button\". The icon is hidden from screen readers.",
     "After a press, a status region beside the button (not inside it, where a screen reader would only read the button's name) says \"Copied\", or \"Couldn't copy\" if the browser refused, without moving focus. It goes back after two seconds, and says nothing then.",
-    "Success shows as a tick in place of the copy icon, and with `showLabel` as the word \"Copied\", not by colour alone. The button also turns the theme's done colour.",
-    "The name stays `label` while the word \"Copied\" shows, so for those two seconds the visible word and the name differ.",
+    "Success shows as a tick in place of the copy icon, and with `showLabel` as the word \"Copied\", not by colour alone. With the `ghost` or `outline` look the button also turns the theme's done colour; on the filled looks it keeps its own, which the done colour wouldn't stand out from at 4.5:1.",
+    "Icon only, the button is named by `label` throughout. With `showLabel`, the shown words are its name, so for the two seconds \"Copied\" shows, that is its name too, and the name always matches what's on screen.",
     "The clipboard needs a secure page (https or localhost). Elsewhere every press says \"Couldn't copy\".",
     "Make `label` say what it copies, such as \"Copy the API key\". A page with several plain \"Copy\" buttons is hard to move through."
   ],

@@ -5,7 +5,7 @@ export const meta = { title: "With pictures", about: "Pass an SVG or `img` as `l
 
 const mark = <Msg>(h: Html.H<Msg>, d: string, word: string) =>
   h.span.class("inline-flex h-full items-center gap-2 text-base font-semibold").children(
-    h.svg.class("h-6").attrs({ viewBox: "0 0 28 28" }).children(h.path.attrs({ d, fill: "currentColor" })),
+    h.svg.class("h-6").attrs({ viewBox: "0 0 28 28", "aria-hidden": "true" }).children(h.path.attrs({ d, fill: "currentColor" })),
     word
   )
 

@@ -30,5 +30,5 @@ const UploadButton = Html.component({ name: "ExampleToastLoading", model: Schema
 export default <Msg>(h: Html.H<Msg>) =>
   ToastProvider(h, {
     key: "toast-loading-then-done",
-    view: (toastProvider) => h.div.children(UploadButton(h, { key: "toast-loading-then-done-button" }), Toaster(h, toastProvider, { label: "Upload notifications" }))
+    view: (toastProvider) => h.div.children(UploadButton(h, { key: "toast-loading-then-done-button" }), Toaster(h, toastProvider, { label: "Upload notifications", position: "bottom-center" }))
   })

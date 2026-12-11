@@ -29,7 +29,7 @@ export const CtaBand = <Msg>(
   const heading = options.headingLevel === 3 ? h.h3 : h.h2
   return h.section
     .class(cn(
-      "grid gap-6 rounded-2xl px-6 py-12 text-center sm:px-12",
+      "grid gap-6 rounded-lg px-6 py-12 text-center sm:px-12",
       brand ? "bg-brand text-brand-foreground" : "border bg-card",
       options.class
     ))

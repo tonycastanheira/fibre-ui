@@ -797,8 +797,7 @@ const PaginationDemo = Html.component({
       Pagination(h).children(
         PaginationContent(h).children(
           PaginationItem(h).children(
-            PaginationPrevious(h)
-              .attr("disabled", model.page === 1 ? "" : undefined)
+            PaginationPrevious(h, { disabled: model.page === 1 })
               .on("click", PaginationMsg.Went({ page: model.page - 1 }))
               .children("Previous")
           ),
@@ -813,8 +812,7 @@ const PaginationDemo = Html.component({
             )
           ),
           PaginationItem(h).children(
-            PaginationNext(h)
-              .attr("disabled", model.page === pageCount ? "" : undefined)
+            PaginationNext(h, { disabled: model.page === pageCount })
               .on("click", PaginationMsg.Went({ page: model.page + 1 }))
               .children("Next")
           )
@@ -897,11 +895,17 @@ const StepperDemo = Html.component({
         )
       ),
       h.div.class("flex gap-2").children(
-        Button(h, { variant: "outline", onPress: StepperMsg.Went({ step: model.step - 1 }) })
-          .attr("disabled", model.step === 0 ? "" : undefined)
+        // Focusable while disabled, so focus stays put at either end.
+        Button(h, {
+          variant: "outline",
+          props: { disabled: model.step === 0, focusableWhenDisabled: true },
+          onPress: StepperMsg.Went({ step: model.step - 1 })
+        })
           .children("Back"),
-        Button(h, { onPress: StepperMsg.Went({ step: model.step + 1 }) })
-          .attr("disabled", model.step === steps.length - 1 ? "" : undefined)
+        Button(h, {
+          props: { disabled: model.step === steps.length - 1, focusableWhenDisabled: true },
+          onPress: StepperMsg.Went({ step: model.step + 1 })
+        })
           .children("Next")
       )
     )

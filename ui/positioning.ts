@@ -90,8 +90,11 @@ export const arrowClass = (options: {
     options.side === "bottom" && "-top-[5px] border-r-0 border-b-0",
     options.side === "left" && "-right-[5px] border-b-0 border-l-0",
     options.side === "right" && "-left-[5px] border-t-0 border-r-0",
-    options.side === "inline-start" && "-right-[5px] border-b-0 border-l-0",
-    options.side === "inline-end" && "-left-[5px] border-t-0 border-r-0",
+    // The logical sides sit on the inline edge that faces the anchor, which
+    // swaps in right-to-left. Turning the square a further half turn there
+    // points its two bordered edges the other way.
+    options.side === "inline-start" && "-end-[5px] border-b-0 border-l-0 rtl:rotate-[225deg]",
+    options.side === "inline-end" && "-start-[5px] border-t-0 border-r-0 rtl:rotate-[225deg]",
     options.uncentered === true && "invisible",
     options.class
   )

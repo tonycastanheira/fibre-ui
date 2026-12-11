@@ -1,17 +1,28 @@
 import { Schema } from "effect"
-import { Mount, UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Command, Mount, UiSchema } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { Swipe } from "effect/ui/kit"
 import { Button } from "#ui/button"
 import { swipeActionVariants, swipeCollapseVariants, swipeTrackVariants, swipeUnderlayVariants, swipeVariants } from "#ui/swipe"
 
-export const meta = { title: "Two actions in a list", about: "Right marks a message read and left snoozes it, each with its own `tone`. The same actions are buttons in the row." }
+export const meta = { title: "Two actions in a list", about: "Right marks a message read and left snoozes it, each with its own `tone`. The same actions are buttons in the row; pressing one moves focus to the next message still in the list, or to \"Show all again\"." }
 
 const messages = [
   { id: "rota", title: "Next week's rota is out" },
   { id: "audit", title: "Hand hygiene audit results" },
   { id: "training", title: "Fire safety training booked" }
 ] as const
+
+const ReadButton = Html.ref("ExampleSwipeTwoActionsRead", "button")
+const ShowAll = Html.ref("ExampleSwipeTwoActionsShowAll", "button").at("swipe-two-actions")
+
+// A button that sends its row away goes with it, so focus moves to the next row
+// still in the list below it, or else to the "Show all again" button.
+const focusAfter = (id: string, leaving: Readonly<Record<string, unknown>>) => {
+  const index = messages.findIndex((message) => message.id === id)
+  const next = messages.find((message, at) => at > index && leaving[message.id] === undefined)
+  return HtmlCommand.Focus.make({ ref: next === undefined ? ShowAll : ReadButton.at(next.id) }).pipe(Command.asNoop)
+}
 
 const Message = UiSchema.TaggedEnum({ Swiped: { id: Schema.String, event: Swipe.Event }, Left: { id: Schema.String, direction: Swipe.Direction }, Reset: {} })
 
@@ -23,8 +34,11 @@ const Demo = Html.component({
   init: () => ({ leaving: {} }),
   update: {
     Swiped: ($, { id, event }) => event._tag === "Dismissed" ? { leaving: { ...$.model.leaving, [id]: event.direction } } : $.model,
-    Left: ($, { id, direction }) => ({ leaving: { ...$.model.leaving, [id]: direction } }),
-    Reset: () => ({ leaving: {} })
+    Left: ($, { id, direction }) => {
+      const leaving = { ...$.model.leaving, [id]: direction }
+      return $.set({ leaving }).run(focusAfter(id, leaving))
+    },
+    Reset: ($) => $.set({ leaving: {} }).run(HtmlCommand.Focus.make({ ref: ReadButton.at(messages[0].id) }).pipe(Command.asNoop))
   },
   view: (h, model) =>
     h.div.class("grid w-full max-w-md gap-3").children(
@@ -45,7 +59,7 @@ const Demo = Html.component({
                 .children(
                   h.span.class("min-w-0 flex-1 truncate").children(message.title),
                   Button(h, { variant: "ghost", size: "sm", onPress: Message.Left({ id: message.id, direction: "right" }) })
-                    .attr("aria-label", `Mark as read: ${message.title}`).children("Read"),
+                    .ref(ReadButton.at(message.id)).attr("aria-label", `Mark as read: ${message.title}`).children("Read"),
                   Button(h, { variant: "ghost", size: "sm", onPress: Message.Left({ id: message.id, direction: "left" }) })
                     .attr("aria-label", `Snooze: ${message.title}`).children("Snooze")
                 )
@@ -53,7 +67,7 @@ const Demo = Html.component({
           )
         )
       ),
-      Object.keys(model.leaving).length === 0 ? "" : Button(h, { variant: "ghost", size: "sm", class: "justify-self-start", onPress: Message.Reset() }).children("Show all again")
+      Object.keys(model.leaving).length === 0 ? "" : Button(h, { variant: "ghost", size: "sm", class: "justify-self-start", onPress: Message.Reset() }).ref(ShowAll).children("Show all again")
     )
 })
 

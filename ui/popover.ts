@@ -18,18 +18,19 @@ const widths: Record<PopoverSize, string> = {
 
 // The arrow sits outside the popup's scrolling box, so it can't be clipped:
 // its containing block is the positioner, and the popup is a grid, so with no
-// inset across the edge the arrow starts where the popup's padding box does.
-// Aligning it to that box's far end and pulling it 5px out puts half of it
-// over the edge facing the anchor.
+// inset across the edge the arrow starts where the popup's content box does.
+// Aligning it to that box's far end and pulling it out by the popup's padding
+// (`--popup-px` / `--popup-py`, which the popup sets) and 5px more puts half
+// of it over the edge facing the anchor.
 const arrowPlacement: Record<Positioning.Side, string> = {
-  top: "top-auto bottom-auto self-end -mb-[5px]",
-  bottom: "top-auto bottom-auto self-start -mt-[5px]",
-  left: "left-auto right-auto [justify-self:right] -mr-[5px]",
-  right: "left-auto right-auto [justify-self:left] -ml-[5px]",
+  top: "top-auto bottom-auto self-end -mb-[calc(var(--popup-py,0px)_+_5px)]",
+  bottom: "top-auto bottom-auto self-start -mt-[calc(var(--popup-py,0px)_+_5px)]",
+  left: "left-auto right-auto [justify-self:right] -mr-[calc(var(--popup-px,0px)_+_5px)]",
+  right: "left-auto right-auto [justify-self:left] -ml-[calc(var(--popup-px,0px)_+_5px)]",
   "inline-start":
-    "left-auto right-auto justify-self-end -me-[5px] rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
+    "left-auto right-auto justify-self-end -me-[calc(var(--popup-px,0px)_+_5px)] rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
   "inline-end":
-    "left-auto right-auto justify-self-start -ms-[5px] rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r"
+    "left-auto right-auto justify-self-start -ms-[calc(var(--popup-px,0px)_+_5px)] rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r"
 }
 
 /**
@@ -60,6 +61,8 @@ export const PopoverPopup = <Msg>(
   parts.popup(PositionerPopup(h, {
     class: cn(
       "max-w-(--available-width) data-[instant]:transition-none",
+      // The padding is set through variables so the arrow can find the edge.
+      "[--popup-px:calc(var(--spacing)*3)] [--popup-py:calc(var(--spacing)*3)] px-(--popup-px) py-(--popup-py)",
       // The popup takes focus when nothing in it can: it shows the ring then.
       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
       widths[options.size ?? "default"],
@@ -71,7 +74,9 @@ export const PopoverPopup = <Msg>(
  * A small square that points from the popup to its trigger. Draw it first
  * in `PopoverPopup`, and give the kit's `sideOffset` room for it, such as
  * `12`. It is hidden from screen readers, and hidden from sight when it
- * can't point at the trigger's middle.
+ * can't point at the trigger's middle. It finds the popup's edge through
+ * the popup's `--popup-px` and `--popup-py`, so to change the popup's
+ * padding, set those (`[--popup-py:1rem]`) rather than a `p-*` class.
  */
 export const PopoverArrow = <Msg>(
   h: Html.H<Msg>,

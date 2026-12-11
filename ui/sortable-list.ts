@@ -82,7 +82,7 @@ export const SortableList = <Msg>(
             ...options.rows.map((row) =>
               sortable.item({ element: h.li, id: row.id })
                 .class(
-                  "relative flex items-center gap-2 rounded-md border bg-card py-1.5 pr-3 pl-1 " +
+                  "relative flex items-center gap-2 rounded-md border bg-card py-1.5 pe-3 ps-1 " +
                     "data-[dragging]:z-10 data-[dragging]:shadow-lg data-[dragging]:[translate:var(--sortable-drag-x)_var(--sortable-drag-y)] " +
                     "data-[moving]:border-ring " +
                     // The landing line, just outside the row it lands next to.

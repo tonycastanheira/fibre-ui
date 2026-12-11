@@ -36,13 +36,18 @@ export default playground({
   code: (values) =>
     `VirtualList(h, {
   key: "patients",
-  props: { count: ${Number(values.text("count")).toLocaleString("en-GB").replaceAll(",", "_")}, itemSize: ${values.text("itemSize")} },
+  // Every row is exactly \`itemSize\` tall, so nothing needs measuring.
+  props: { count: ${Number(values.text("count")).toLocaleString("en-GB").replaceAll(",", "_")}, itemSize: ${values.text("itemSize")}, measure: false },
   view: (virtualList) =>
     VirtualListViewport(h, virtualList, { label: ${JSON.stringify(values.text("label"))} }).children(
       VirtualListItems(h, virtualList).children(
         virtualList.items.map((index) => {
           const patient = patients[index]
-          return patient === undefined ? "" : VirtualListItem(h, virtualList, { index, key: patient.id }).children(patient.name)
+          return patient === undefined
+            ? ""
+            : VirtualListItem(h, virtualList, { index, key: patient.id, class: "min-h-0" })
+              .style({ height: "${values.text("itemSize")}px" })
+              .children(patient.name)
         })
       )
     )

@@ -48,7 +48,7 @@ export const FunnelChart = <Msg>(
             h.span.class("font-medium").children(step.label),
             h.span.class("tabular-nums").children(
               h.strong.class("font-semibold").children(format(step.value)),
-              conversion === undefined ? "" : h.span.class("ml-2 text-muted-foreground").children(fromPrevious(conversion))
+              conversion === undefined ? "" : h.span.class("ms-2 text-muted-foreground").children(fromPrevious(conversion))
             )
           ),
           h.div.class("h-6 rounded-sm bg-muted").attr("aria-hidden", "true").children(

@@ -17,7 +17,7 @@ import { Calendar } from "effect/ui/kit"
 import { CalendarGrid, CalendarHeader, CalendarRoot } from "#ui/calendar"
 
 // In the model: \`date: Schema.NullOr(Schema.DateTimeUtc)\`, \`month: Schema.DateTimeUtc\`,
-// \`today: Schema.DateTimeUtc\` (from \`DateTime.nowInCurrentZone\`, so it's the local day).
+// \`today: Schema.DateTimeUtc\`, the local day: \`DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))\`.
 // In the messages: \`Picked: { date: Schema.DateTimeUtc }\`, \`Moved: { month: Schema.DateTimeUtc }\`.
 Calendar(h, {
   props: { value: model.date, month: model.month, today: model.today },
@@ -50,12 +50,12 @@ Calendar(h, {
     "Days outside the shown month are drawn in the full muted text colour, which meets 4.5:1. They are not faded, so they stay readable without any help from the stylesheet."
   ],
   motion: "The day and month buttons change colour on hover over the theme's fast duration. Moving between months has no animation. With `prefers-reduced-motion: reduce`, the colour change is instant.",
-  responsive: "The grid is a fixed seven columns of 32px days, about 250px wide with the card's padding, so it fits a 320px screen. Each day is a 32px square and the month buttons 28px, which work by touch. It doesn't stretch to fill a wider column. To show two months, draw a grid for each with `month`, side by side on a wide screen and stacked on a narrow one.",
+  responsive: "The grid is a fixed seven columns of 32px days, about 250px wide with the card's padding, so it fits a 320px screen. Each day is a 32px square and the month buttons 28px, which work by touch. It doesn't stretch to fill a wider column. To show two months, draw a grid for each with `month` in a wrapping row: they sit side by side where there is room for both and stack where there isn't, with the month buttons staying beside the first.",
   aiNotes: [
     "`value`, `month` and `today` are required, and all three live in your model. Update `month` from `RequestedMonth`; the calendar never changes month by itself.",
-    "Take `today` from `DateTime.nowInCurrentZone`. A UTC \"now\" gives the wrong day for people west or east of UTC near midnight.",
+    "Take `today` from the local day, such as `DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))` in `init`, or `DateTime.nowInCurrentZone` in an Effect. A UTC \"now\" gives the wrong day for people west or east of UTC near midnight.",
     "Every date the calendar emits is a `DateTime.Utc` at midnight UTC. Store it as it is; don't convert it to local time.",
-    "Pass `months: 2` to show two months, then draw a `CalendarHeading` and a `CalendarGrid` for each of `calendar.months` with `month`. Without `month`, the parts draw only the first.",
+    "Pass `months: 2` to show two months, then draw a `CalendarGrid` for each of `calendar.months` with `month`: under a `CalendarHeader` for the first and a `CalendarHeading` for the others, in a `flex flex-wrap items-start` row, as the Two months example does. Without `month`, the parts draw only the first.",
     "Use `unavailable` for days that are shown but can't be picked, and the kit's `min` and `max` props for the range that exists at all.",
     "Keep the `CalendarRoot` element mounted when the month changes, so focus can move to the new month.",
     "`variant: \"card\"`, the default, draws a hairline border and padding; inside a popup or another card pass `variant: \"ghost\"`.",

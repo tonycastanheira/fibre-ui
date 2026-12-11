@@ -19,7 +19,7 @@ export default playground({
     { kind: "text", name: "caption", label: "Caption", initial: "Invoices due this month" }
   ],
   render: (h, values) =>
-    TableContainer(h, { label: "Playground table", class: "w-full max-w-lg rounded-lg border bg-card" }).children(
+    TableContainer(h, { label: "Invoices due this month", class: "w-full max-w-lg rounded-lg border bg-card" }).children(
       Table(h, { size: sizes.find((each) => each === values.text("size")) ?? "default", striped: values.on("striped") }).children(
         TableCaption(h).children(values.text("caption")),
         TableHeader(h).children(
@@ -44,7 +44,7 @@ export default playground({
     ),
   code: (values) => {
     const table = options({ size: values.text("size"), striped: values.on("striped") }, { size: "default" })
-    return `TableContainer(h).children(
+    return `TableContainer(h, { label: "Invoices due this month" }).children(
   Table(h${table === "" ? "" : `, ${table}`}).children(
     TableCaption(h).children(${JSON.stringify(values.text("caption"))}),
     TableHeader(h).children(

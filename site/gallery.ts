@@ -88,6 +88,7 @@ const Msg = UiSchema.TaggedEnum({
   Edit: {},
   TitleDrafted: { value: Schema.String },
   Save: {},
+  Leave: {},
   Cancel: {},
   Opened: { open: Schema.Boolean },
   Queried: { query: Schema.String },
@@ -264,6 +265,13 @@ const Page = Html.component({
         editing: false,
         title: $.model.titleDraft.trim() === "" ? $.model.title : $.model.titleDraft.trim()
       }).run(HtmlCommand.Focus.make({ ref: inlineEditRefs("title").trigger }).pipe(Command.asNoop)),
+    // Focus has already gone where Tab or a click sent it: save, don't pull it back.
+    Leave: ($) =>
+      !$.model.editing ? $.model : {
+        ...$.model,
+        editing: false,
+        title: $.model.titleDraft.trim() === "" ? $.model.title : $.model.titleDraft.trim()
+      },
     Cancel: ($) =>
       $.set({ ...$.model, editing: false })
         .run(HtmlCommand.Focus.make({ ref: inlineEditRefs("title").trigger }).pipe(Command.asNoop))
@@ -403,6 +411,7 @@ const Page = Html.component({
                   onEdit: Msg.Edit(),
                   onDraft: (value) => Msg.TitleDrafted({ value }),
                   onSave: Msg.Save(),
+                  onLeave: Msg.Leave(),
                   onCancel: Msg.Cancel(),
                   class: "text-lg font-semibold"
                 })
@@ -630,7 +639,7 @@ const Page = Html.component({
                 }),
                 Chart(h, {
                   title: "Components",
-                  summary: "A line chart: each line marks its points with its own shape.",
+                  summary: "Fibre UI components grew fastest; agent blocks levelled off from Wednesday.",
                   kind: "line",
                   series: [{ key: "fibre", label: "Fibre UI" }, { key: "agent", label: "Agent blocks" }, { key: "tests", label: "Tests ÷ 10" }],
                   data: [
@@ -834,7 +843,7 @@ const Page = Html.component({
                 ShortcutList(h, {
                   groups: [
                     { title: "General", shortcuts: [{ action: "Search", keys: ["Mod", "K"] }, { action: "Shortcuts", keys: ["?"] }] },
-                    { title: "Chat", shortcuts: [{ action: "New line", keys: ["Shift", "Enter"] }, { action: "Stop", keys: ["Esc"] }] }
+                    { title: "Chat", shortcuts: [{ action: "New line", keys: ["Shift", "Enter"] }, { action: "Stop", keys: ["Escape"] }] }
                   ]
                 })
               ]
@@ -901,7 +910,7 @@ const Page = Html.component({
                         h.a.attr("href", "#demo").class("rounded-md px-2 py-1.5 text-muted-foreground no-underline hover:bg-accent hover:text-foreground").children(label)
                       )
                     ),
-                    header: [h.span.class("text-[13px] font-medium").children("Projects"), h.span.class("ml-auto").children(StatusDot(h, { tone: "online", label: "All systems normal" }))],
+                    header: [h.span.class("text-[13px] font-medium").children("Projects"), h.span.class("ms-auto").children(StatusDot(h, { tone: "online", label: "All systems normal" }))],
                     children: PageHeader(h, {
                       level: 2,
                       title: "Projects",

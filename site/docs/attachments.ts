@@ -31,7 +31,7 @@ Attachments(h, {
     "A failed upload says \"Upload failed\" in words in place of the size, as well as turning red.",
     "While a file uploads, a `progressbar` named \"Uploading chart.png\" sits along the chip's bottom edge. With `progress`, it has `aria-valuenow` from 0 to 100; without it, no amount is given.",
     "Each remove button is named for its file, such as \"Remove chart.png\", and shows that name as a tooltip. The icons are `aria-hidden`.",
-    "Removing a file removes its button too, so focus falls to the page. Move focus somewhere useful in your update, such as back to the composer with `chatComposerRef()`.",
+    "Removing a file leaves focus on the remove button now in its place, the next file's. Removing the last file in the row removes the button with focus, so focus falls to the page: move it somewhere useful in your update then, such as back to the composer with `chatComposerRef()`.",
     "Long names are cut with an ellipsis; the full name is in the `title` tooltip and is read in full by a screen reader."
   ],
   motion: "While a file uploads with no `progress`, a short bar slides along the bottom edge, once every 1.4s. It slides only with `motion-safe`, so with `prefers-reduced-motion: reduce` it stays still at a third of the width. With `progress`, the bar's width changes without a transition.",

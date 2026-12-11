@@ -49,7 +49,7 @@ TreeView(h, {
   ],
   accessibility: [
     "It follows the WAI-ARIA tree pattern: a `tree` named by `label`, each node a `treeitem` and each open branch a `group`. A screen reader says \"ui, level 2, expanded, 1 of 1\".",
-    "Each node has `aria-level`, `aria-selected`, and `aria-expanded` if it has children. It is named by its own label only, not by its children's text.",
+    "Each node has `aria-level`, `aria-setsize`, `aria-posinset`, `aria-selected`, and `aria-expanded` if it has children. It is named by its own label only: an open node's `group` sits beside its row in the markup and the row takes it with `aria-owns`, so the row's text and its name agree.",
     "Focus moves with the arrow keys: only one node at a time is a Tab stop, and the browser's focus is on it, so a screen reader follows.",
     "The selected node has a tinted background and bolder text, so it's not marked by colour alone. The focused node's row has a 2px outline in the ring colour, drawn just inside it.",
     "The arrow before a node with children points right when closed and down when open. It's hidden from screen readers, which hear `aria-expanded` instead.",

@@ -45,7 +45,7 @@ export const ProgressValue = <Msg>(h: Html.H<Msg>, progress: ProgressParts, opti
 /** The track, across the bar's full width. Put `ProgressIndicator` inside it. */
 export const ProgressTrack = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: { readonly class?: string | undefined } = {}) =>
   progress.track(h.div.class(cn(
-    "relative col-span-2 h-2 w-full overflow-hidden rounded-full bg-muted " +
+    "relative col-span-2 h-2 w-full overflow-hidden rounded-full bg-input " +
       "group-data-[size=lg]/progress:h-3 group-data-[size=sm]/progress:h-1 " +
       // The sliding bar's keyframes move left to right: turn the track round in a right-to-left layout.
       "data-indeterminate:rtl:-scale-x-100",

@@ -49,7 +49,8 @@ export const AutocompleteInputGroup = <Msg>(
   } = {}
 ) =>
   parts.inputGroup(h.div.class(cn(
-    "flex items-center gap-0.5 text-[13px] text-foreground transition-colors motion-reduce:transition-none data-[disabled]:opacity-50",
+    "flex items-center gap-0.5 text-[13px] text-foreground transition-colors motion-reduce:transition-none data-[disabled]:opacity-50 " +
+      "data-[readonly]:bg-muted",
     groupVariants[options.variant ?? "default"],
     options.class
   )))
@@ -178,7 +179,7 @@ export const AutocompleteGroupLabel = <Msg>(
     group: options.group
   })
 
-/** A hairline between suggestions or groups. */
+/** A hairline between suggestions or groups. It is only drawn, hidden from screen readers: the groups' labels already set them apart. */
 export const AutocompleteSeparator = <Msg>(
   h: Html.H<Msg>,
   parts: AutocompleteParts,
@@ -189,7 +190,9 @@ export const AutocompleteSeparator = <Msg>(
   } = {}
 ) => {
   const line = h.div.class(cn("-mx-1 my-1 h-px shrink-0 bg-border", options.class))
-  return parts.separator(options.key === undefined ? line : line.key(options.key))
+  // A listbox may hold only options and groups, so the line is hidden from
+  // screen readers rather than announced as a separator.
+  return parts.separator(options.key === undefined ? line : line.key(options.key)).attr("aria-hidden", "true")
 }
 
 /**
@@ -213,11 +216,11 @@ export const AutocompleteStatus = <Msg>(
 /**
  * With `inline`, the box that holds the input group and the list in place
  * of a popup, as in a command palette: Fibre's card surface, with the list
- * scrolling under the input.
+ * scrolling under the input, in the same 13px text as the popup.
  */
 export const AutocompletePanel = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
   h.div.class(cn(
-    "flex max-h-96 w-full flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground " +
+    "flex max-h-96 w-full flex-col overflow-hidden rounded-md border bg-popover text-[13px] text-popover-foreground " +
       "[&>[role=listbox]]:overflow-y-auto [&>[role=listbox]]:overscroll-contain [&>[role=listbox]]:p-1",
     options.class
   ))

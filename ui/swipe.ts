@@ -21,7 +21,10 @@ const variants: Record<SwipeVariant, string> = {
  * follows the pointer through `--swipe-movement-x` and `--swipe-movement-y`,
  * lifts while you render `data-swiping`, slides back after a short release,
  * and leaves its track the way `data-swipe-direction` says, fading as it
- * goes. The exit takes 200ms; with reduced motion it is instant.
+ * goes. Once it has left it is `visibility: hidden`, so the buttons in it
+ * can't be reached by Tab or a screen reader: move focus elsewhere when a
+ * button in it sends it away. The exit takes 200ms; with reduced motion it
+ * is instant.
  */
 export const swipeVariants = (
   options: {
@@ -34,7 +37,10 @@ export const swipeVariants = (
     "relative [translate:var(--swipe-movement-x,0px)_var(--swipe-movement-y,0px)] " +
       "transition-[translate,opacity,box-shadow] duration-200 ease-standard motion-reduce:transition-none " +
       "data-[swiping]:z-10 data-[swiping]:shadow-float data-[swiping]:cursor-grabbing " +
-      "data-[swipe-direction]:pointer-events-none data-[swipe-direction]:opacity-0 " +
+      // Once gone it is hidden as well as transparent, so its buttons leave the Tab order and the accessibility
+      // tree. Visibility waits for the exit only on the way out: brought back, it shows at once and can take focus.
+      "data-[swipe-direction]:pointer-events-none data-[swipe-direction]:invisible data-[swipe-direction]:opacity-0 " +
+      "data-[swipe-direction]:transition-[translate,opacity,box-shadow,visibility] motion-reduce:data-[swipe-direction]:transition-none " +
       "data-[swipe-direction=right]:[translate:calc(var(--swipe-movement-x,0px)_+_100%)_0] " +
       "data-[swipe-direction=left]:[translate:calc(var(--swipe-movement-x,0px)_-_100%)_0] " +
       "data-[swipe-direction=down]:[translate:0_calc(var(--swipe-movement-y,0px)_+_100%)] " +
@@ -67,11 +73,14 @@ export const swipeTrackVariants = (options: { readonly class?: string | undefine
 
 /**
  * The layer under a swiped element, uncovered as it moves. Put one
- * `swipeActionVariants` label at each end, and hide the layer from screen
- * readers with `aria-hidden`: the buttons in the element say the same.
+ * `swipeActionVariants` label at each end: the first sits at the left,
+ * uncovered by a swipe to the right, and the second at the right, in a
+ * right-to-left page too, since swipe directions are physical. Hide the layer
+ * from screen readers with `aria-hidden`: the buttons in the element say the
+ * same.
  */
 export const swipeUnderlayVariants = (options: { readonly class?: string | undefined } = {}): string =>
-  cn("absolute inset-0 -z-10 flex items-center justify-between gap-4 px-4", options.class)
+  cn("absolute inset-0 -z-10 flex items-center justify-between gap-4 px-4 rtl:flex-row-reverse", options.class)
 
 const tones: Record<SwipeActionTone, string> = {
   default: "text-muted-foreground",

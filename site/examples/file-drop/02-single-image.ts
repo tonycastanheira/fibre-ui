@@ -4,7 +4,7 @@ import { Html } from "effect/ui/html"
 import { FileDrop } from "effect/ui/kit"
 import { FileDropHint, FileDropTitle, FileDropTrigger, FileDropZone } from "#ui/file-drop"
 
-export const meta = { title: "One image, with errors", about: "Without `multiple`, a drop of several files is refused. Turn each `reason` into a sentence in an element with `role=\"alert\"`." }
+export const meta = { title: "One image, with errors", about: "Without `multiple`, a drop of several files is refused. Turn each `reason` into a sentence in an element with `role=\"alert\"`. The trigger stays once an image is chosen, so it can be replaced from the keyboard too." }
 
 const reasons: Record<string, string> = {
   "too-many-files": "Drop one image at a time.",
@@ -27,8 +27,12 @@ const Demo = Html.component({ name: "ExampleFileDropImage", model: Schema.Struct
         onEmit: { Picked: ({ files }) => Message.Picked({ name: files[0]?.name ?? "" }), Rejected: ({ reason }) => Message.Rejected({ reason }) },
         view: (fileDrop) =>
           FileDropZone(h, fileDrop, { class: "py-5" }).children(
-            FileDropTitle(h).children(model.file ?? "Drop a ward photo, or ", model.file === null ? FileDropTrigger(h, fileDrop).children("choose an image") : ""),
-            FileDropHint(h).children(model.file === null ? "PNG or JPEG, up to 2 MiB." : "Drop another image to replace it.")
+            model.file === null ? null : FileDropTitle(h).children(model.file),
+            FileDropTitle(h, { class: model.file === null ? undefined : "font-normal" }).children(
+              model.file === null ? "Drop a ward photo, or " : "Drop another image to replace it, or ",
+              FileDropTrigger(h, fileDrop).children(model.file === null ? "choose an image" : "choose another image")
+            ),
+            FileDropHint(h).children("PNG or JPEG, up to 2 MiB.")
           )
       }),
       model.error === null ? "" : h.p.attr("role", "alert").class("m-0 text-[13px] text-destructive").children(model.error)

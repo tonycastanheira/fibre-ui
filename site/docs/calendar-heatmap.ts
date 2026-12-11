@@ -23,13 +23,13 @@ CalendarHeatmap(h, {
   days: model.commits
 })`,
   keyboard: [
-    { keys: ["Tab"], action: "Moves focus to \"Show data\". The grid itself is not a Tab stop." },
+    { keys: ["Tab"], action: "Moves focus to \"Show data\". The grid itself is not a Tab stop. With the table open, the next Tab stop is the box the table scrolls in, a `region` named \"<title>, data\", where the arrow keys scroll a long or wide table." },
     { keys: ["Enter"], action: "Opens or closes the table under \"Show data\". `Space` does the same." }
   ],
   accessibility: [
     "It's a `figure` whose caption is the title and the summary. The grid is one `img` named by both, so a screen reader says \"Commits. Steady through the spring, quiet in August., image\". Days are not read one by one.",
-    "\"Show data\" opens a table with a row for each month: its total, and its busiest day with that day's count. Single days are not in the table, so if people need a day's exact count, give it another way.",
-    "In the grid a day's count is shown only by shade: five steps, from the muted colour for none to full `--chart-1`. The table carries the numbers in words.",
+    "\"Show data\" opens a table with a row for each month: its total, and its busiest day, written in `locale` such as \"Feb 3\", with that day's count. Single days are not in the table, so if people need a day's exact count, give it another way.",
+    "In the grid a day's count is shown only by shade: five steps, from the muted colour for none to full `--chart-1`, with a key from \"Less\" to \"More\" (`lessLabel`, `moreLabel`) under the grid. The lighter steps are below 3:1 against the card, so the shade is a pattern, not a reading: the table carries the numbers in words. The key is hidden from screen readers.",
     "Month and weekday names come from `locale`, the browser's by default. Weekday names are shown on every other row, starting with the second.",
     "Write `summary` as what the grid shows, in words. It's the only part of the drawing a screen reader hears."
   ],

@@ -52,7 +52,7 @@ export const CopyButton = Html.component({
   props: Schema.Struct({
     /** What goes on the clipboard. */
     text: Schema.String,
-    /** Names the button, such as "Copy the command". Shown too with `showLabel`. */
+    /** Names the button, such as "Copy the command". With `showLabel` it is shown, and the shown words are the name. */
     label: Schema.String,
     /** Said, and shown with `showLabel`, after a copy. "Copied" by default. */
     copiedLabel: Schema.optionalKey(Schema.String),
@@ -85,18 +85,23 @@ export const CopyButton = Html.component({
       ? h.props.failedLabel ?? "Couldn't copy"
       : ""
     const showLabel = h.props.showLabel === true
+    const variant = h.props.variant ?? "ghost"
+    const transparent = variant === "ghost" || variant === "outline"
     // `contents` keeps the wrapper out of the layout, so the button sits in its
     // parent's flex or grid as before.
     return h.span.class("contents").children(
       h.button
         .class(buttonVariants({
-          variant: (h.props.variant ?? "ghost") satisfies ButtonVariant,
+          variant: variant satisfies ButtonVariant,
           size: (h.props.size ?? (showLabel ? "sm" : "icon-sm")) satisfies ButtonSize,
-          class: cn("motion-reduce:transition-none", model.result === "copied" && "text-agent-done", h.props.class)
+          // The done colour is for the see-through looks: on a filled one it falls short of 4.5:1.
+          class: cn("motion-reduce:transition-none", model.result === "copied" && transparent && "text-agent-done", h.props.class)
         }))
         .attrs({
           type: "button",
-          "aria-label": h.props.label,
+          // With the label shown, the words are the name, so the name always holds what's
+          // on screen, "Copied" included (WCAG 2.5.3). Icon only, `label` names it.
+          ...(showLabel ? {} : { "aria-label": h.props.label }),
           "data-result": model.result,
           ...(h.props.title === undefined ? {} : { title: h.props.title })
         })

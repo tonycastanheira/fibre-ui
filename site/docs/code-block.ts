@@ -34,7 +34,8 @@ CodeBlock(h, {
     "The region is named by the title, or the language without one, or `label` (\"Code\" by default), so a screen reader says \"Terminal, region\" as focus lands on it.",
     "With a title or language, the header row is the `figure`'s `figcaption`, and the figure is named by that text alone (`aria-labelledby`), not by the copy button beside it. Without either, the figure has no name.",
     "The code is read as plain text. If you pass `highlighted`, colour should only decorate: nothing a reader needs is carried by it.",
-    "Text is the theme's foreground on its muted background; the header is on the card colour."
+    "Text is the theme's foreground on its muted background; the header is on the card colour.",
+    "The code is set `dir=\"ltr\"`, so it reads left to right on a right-to-left page; the header still follows the page."
   ],
   motion: "The copy button's colours change over 150ms when hovered, and it nudges down 1px while pressed. With `prefers-reduced-motion: reduce`, the colour change is instant. The icon swaps to a tick for two seconds after a copy; that's a swap, not an animation.",
   responsive: "The block is as wide as its container. Long lines scroll sideways inside it by default; `wrap: true` wraps them, which reads better on a phone for long commands. The title is cut with an ellipsis when there's no room. The copy button is 28px square, small for a finger, so leave space around the block's header.",

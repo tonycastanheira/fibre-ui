@@ -29,9 +29,9 @@ ToolCall(h, { call, title: "Search the docs" })`,
     "It is a native `<details>`, so a screen reader reads the summary row, the tool's name and its state such as \"Running\", and says whether it is expanded or collapsed. The keys come from the browser.",
     "The state is a word as well as a colour and an icon: a turning arc, a pause, a tick or a cross. The icon is hidden from screen readers.",
     "The state is not a live region, so changes aren't announced. Announce what matters, such as a failure, with `chat-announcer`, or show the run's state with `agent-status` and `live: true`.",
-    "The arguments and the result each sit in a region with `tabindex=\"0\"`, so a keyboard can reach and scroll them. Each region is named by its heading, \"Arguments\" or \"Result\" (or `argumentsLabel` and `resultLabel`), so a screen reader says \"Arguments, region\" as focus lands on it.",
+    "The arguments and the result each sit in a named group with `tabindex=\"0\"`, so a keyboard can reach and scroll them. Each is named by its heading and the call, such as \"Arguments, search_docs\" (from `argumentsLabel` or `resultLabel`, and `title` when given), so a screen reader says what it holds as focus lands on it, and two open calls are told apart. They are groups, not landmarks, since a run can call one tool many times.",
     "Arguments and results are shown as indented JSON. Long values wrap rather than scroll sideways.",
-    "Pass `title` with a name people can read, such as \"Search the docs\" for `search_docs`."
+    "Pass `title` with a name people can read, such as \"Search the docs\" for `search_docs`. A `title` is set in the body font; the agent's own name is set in monospace, and a long one breaks rather than widening the row."
   ],
   motion: "The chevron at the end of the row turns over 150ms as the call opens and closes; with `prefers-reduced-motion: reduce` it turns at once. While the call is preparing or running, the state's arc spins, and stays still with reduced motion.",
   responsive: "It fills the width it's given. The arguments and the result wrap long lines and scroll inside a box at most 240px tall. The summary row is the whole width, so it is easy to tap; on a touch screen there is no hover tint.",

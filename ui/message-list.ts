@@ -89,9 +89,13 @@ export const MessageList = <Msg>(
       // Within 48 pixels of the bottom counts as there, so a reader a line
       // short of it still follows the reply.
       followEnd: { threshold: 48, behavior: "smooth" },
-      ...(options.jump === 0
-        ? {}
-        : { scrollTo: { target: Virtualizer.ScrollTarget.End(), id: options.jump, behavior: "smooth" as const } })
+      // A conversation opens at its newest message: jump 0 places the list at
+      // the end once, on mount, and each later jump glides there.
+      scrollTo: {
+        target: Virtualizer.ScrollTarget.End(),
+        id: options.jump,
+        behavior: options.jump === 0 ? "instant" as const : "smooth" as const
+      }
     },
     onEmit: { Scrolled: ({ atEnd }) => options.onScrolled(atEnd) },
     view: (list) =>
@@ -99,8 +103,8 @@ export const MessageList = <Msg>(
         list
           .viewport(
             h.div.class(
-              "min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none " +
-                "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
+              "min-h-0 flex-1 overflow-y-auto overscroll-contain " +
+                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             )
           )
           .ref(messageListRef(options.key))

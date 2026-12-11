@@ -226,7 +226,7 @@ describe("display and layout", () => {
         yield* p.expect(Locator.and(Locator.attr("role", "list"), Locator.attr("aria-label", "Plans"))).toHaveCount(1)
         // Each plan's features, the table of contents and the feature grid.
         yield* p.expect(Locator.and(Locator.tag("ul"), Locator.attr("role", "list"), Locator.className("pt-4"))).toHaveCount(2)
-        yield* p.expect(Locator.and(Locator.tag("ul"), Locator.attr("role", "list"), Locator.className("border-l"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.tag("ul"), Locator.attr("role", "list"), Locator.className("border-s"))).toHaveCount(1)
         yield* p.expect(Locator.and(Locator.tag("ul"), Locator.attr("role", "list"), Locator.className("sm:grid-cols-2"))).toHaveCount(2)
       })
     ))

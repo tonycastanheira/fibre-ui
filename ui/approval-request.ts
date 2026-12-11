@@ -3,6 +3,7 @@ import type { Run } from "fibre-ui"
 import { cn } from "#lib/cn"
 import { AgentStateIcon } from "#ui/agent-status"
 import { buttonVariants } from "#ui/button"
+import { inputVariants } from "#ui/input"
 import { formatJson } from "#ui/tool-call"
 
 /**
@@ -65,16 +66,20 @@ export const ApprovalRequest = <Msg>(
       ),
       call === undefined || call.args === ""
         ? ""
-        : h.pre
-          .class("m-0 max-h-48 overflow-auto rounded-md border bg-background px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words")
-          .attrs({ tabindex: "0", "aria-label": `${call.name} arguments` })
-          .children(formatJson(call.args)),
+        // A named group scrolls, so Tab reaches it and a screen reader says
+        // what it holds; a `pre` can't take a name.
+        : h.div
+          .class("max-h-48 overflow-auto rounded-md border bg-background")
+          .attrs({ role: "group", tabindex: "0", "aria-label": `${call.name} arguments` })
+          .children(
+            h.pre.class("m-0 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words").attr("dir", "ltr").children(formatJson(call.args))
+          ),
       options.onReason === undefined ? "" : (() => {
         const onReason = options.onReason
         return h.label.class("grid gap-1.5").children(
           h.span.class("text-xs font-medium text-muted-foreground").children(options.reasonLabel ?? "Reason (optional)"),
           h.input
-            .class("h-8 rounded-md border border-input bg-background px-2.5 text-[13px]")
+            .class(inputVariants())
             .value(options.reason ?? "")
             .on("input", ({ value }) => onReason(value))
         )

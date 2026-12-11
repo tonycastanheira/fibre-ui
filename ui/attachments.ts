@@ -79,7 +79,8 @@ export const Attachments = <Msg>(
         ...options.items.map((item) =>
           h.li
             .class(cn(
-              "relative flex max-w-60 items-center gap-2 overflow-hidden rounded-md border bg-card py-1.5 pr-1 pl-2 text-xs",
+              "relative flex max-w-60 items-center gap-2 overflow-hidden rounded-md border bg-card py-1.5 ps-2 text-xs",
+              onRemove === undefined ? "pe-2.5" : "pe-1",
               item.state === "failed" && "border-agent-failed/50 bg-agent-failed-wash"
             ))
             .attrs({ "data-attachment": item.id, "data-state": item.state })
@@ -97,7 +98,7 @@ export const Attachments = <Msg>(
               onRemove === undefined
                 ? ""
                 : h.button
-                  .class(buttonVariants({ variant: "ghost", size: "icon-sm", class: "ml-auto size-6 shrink-0" }))
+                  .class(buttonVariants({ variant: "ghost", size: "icon-sm", class: "ms-auto size-6 shrink-0" }))
                   .attrs({ type: "button", "aria-label": remove(item.name), title: remove(item.name) })
                   .on("click", () => onRemove(item.id))
                   .children(

@@ -42,12 +42,13 @@ export const LogViewer = <Msg>(
 ) => {
   const shown = options.levels === undefined ? options.lines : options.lines.filter((line) => options.levels!.includes(line.level))
   return h.div
-    .class(cn("max-h-72 overflow-auto rounded-lg border bg-card font-mono text-xs leading-5 focus-visible:outline-2 focus-visible:outline-ring", options.class))
+    .class(cn("max-h-72 w-full overflow-auto rounded-lg border bg-card font-mono text-xs leading-5 focus-visible:outline-2 focus-visible:outline-ring", options.class))
     .attrs({ role: "region", "aria-label": options.label, tabindex: "0" })
     .children(
       shown.length === 0
         ? h.p.class("m-0 p-3 text-muted-foreground").children(options.emptyLabel ?? "Nothing to show")
-        : h.ol.attr("role", "list").class("m-0 list-none py-2 pl-0").children(
+        // Unwrapped, the list is as wide as its longest line, so every row's tint and hover reach the end of it.
+        : h.ol.attr("role", "list").class(cn("m-0 list-none py-2 ps-0", options.wrap === false && "w-max min-w-full")).children(
           ...shown.map((line, index) =>
             h.li.key(String(index)).class(cn(
               "grid grid-cols-[auto_3.5rem_1fr] gap-3 px-3 hover:bg-accent",

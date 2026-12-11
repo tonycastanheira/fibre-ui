@@ -39,7 +39,8 @@ MessageList(h, {
     "Each message is a list item that says where it is in the whole conversation, such as \"3 of 40\", even though only the ones near view are drawn.",
     "The message holding focus stays drawn wherever the list scrolls, so Tab goes where it would if every message were there. If that message is removed, focus moves to the one now in its place, or the one before if it was last.",
     "\"Jump to latest\" is a native button with words; its arrow is hidden from screen readers. It goes away once the list reaches the bottom, so the app must move focus to `messageListRef(key)` on `onJump`, or focus is lost.",
-    "When focused, the conversation shows an inset 2px ring.",
+    "When focused, the conversation shows the theme's full-strength 2px focus outline, inset so the box's edge doesn't clip it.",
+    "It opens at the newest message, as a chat does, however long the conversation is.",
     "Messages that aren't drawn can't be found with the browser's find in page."
   ],
   motion: "While the reader is at the bottom, the list glides down as messages arrive and as a reply grows, and \"Jump to latest\" glides there too. With `prefers-reduced-motion: reduce`, both jump instead. The jump button's colours change over 150ms on hover, instantly with reduced motion.",

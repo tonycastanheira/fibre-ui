@@ -51,7 +51,7 @@ Field(h, {
     "Pass `locale` when rendering on a server, or the server's locale may format the date differently from the browser's.",
     "Inside a `Field`, pass `element: field.control(h.input)` and `disabled: field.disabled`.",
     "Set `name` in `props` to submit it with a form: a hidden input carries it as `YYYY-MM-DD`.",
-    "Derive \"today\" from a zoned `DateTime`, not a UTC now, or the day can be off near midnight."
+    "Compare a committed date with today's local day, `DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))`, not with the time now: the date is midnight UTC, so a UTC comparison can be a day off near midnight."
   ],
   related: ["date-picker", "time-field", "field", "calendar"]
 } satisfies Doc

@@ -79,7 +79,7 @@ Combobox(h, {
     "Focus stays in the input. The highlighted option is named by `aria-activedescendant`, so a screen reader reads each option as the arrow keys reach it, and typing goes on working.",
     "The trigger, clear and remove buttons are not Tab stops, and pressing them leaves focus in the input. The trigger is named \"Open popup\" and the clear button \"Clear\" unless you chain an `aria-label`; name them for what they do, such as \"Show all wards\".",
     "`ComboboxEmpty` and `ComboboxStatus` are polite live regions, so \"No ward matches.\" or a count is read without moving focus.",
-    "With `multiple`, the chips are a `toolbar`, and a hidden status says which value was removed, as \"Cardiology removed\". Name each `ComboboxChipRemove` with `label`, such as \"Remove Cardiology\".",
+    "With `multiple`, the chips are a `toolbar`, and a hidden status says which value was removed, as \"Cardiology, removed\". Name each `ComboboxChipRemove` with `label`, such as \"Remove Cardiology\".",
     "The picked option has a tick and medium-weight text. Focus stays in the input, so the highlighted option shows a 2px ring as strong as the focus ring, as well as the accent background: neither depends on colour alone. The input group shows the focus ring while the input has focus, and a focused chip shows its own.",
     "`ComboboxSpinner` is `aria-hidden=\"true\"`. Say \"Searching…\" in `ComboboxStatus` while results load."
   ],

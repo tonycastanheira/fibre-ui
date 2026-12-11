@@ -29,7 +29,7 @@ export const Suggestions = <Msg>(
         h.li.children(
           h.button
             .class(
-              "rounded-full border bg-card px-3 py-1.5 text-left text-[13px] text-foreground transition-colors motion-reduce:transition-none " +
+              "rounded-full border bg-card px-3 py-1.5 text-start text-[13px] text-foreground transition-colors motion-reduce:transition-none " +
                 "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none " +
                 "aria-disabled:pointer-events-none aria-disabled:opacity-50"
             )

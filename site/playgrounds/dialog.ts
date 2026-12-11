@@ -70,7 +70,7 @@ const Preview = Html.component({
                     DialogTitle(h, dialog).children(h.props.title),
                     DialogDescription(h, dialog).children("What each role in the workspace can do.")
                   ),
-                  DialogBody(h, { scrollable: h.props.scrollable }).children(
+                  DialogBody(h, { scrollable: h.props.scrollable, label: "The roles" }).children(
                     ...(h.props.scrollable ? [...paragraphs, ...paragraphs] : paragraphs.slice(0, 2)).map((text, index) =>
                       h.p.key(String(index)).class("m-0").children(text)
                     )
@@ -109,7 +109,7 @@ export default playground({
   code: (values) => {
     const size = options({ size: values.text("size") }, { size: "default" })
     const viewportSize = values.text("size") === "full" ? `, ${size}` : ""
-    const body = options({ scrollable: values.on("scrollable") })
+    const body = options({ scrollable: values.on("scrollable"), label: values.on("scrollable") ? "The roles" : undefined })
     return `Dialog(h, {
   props: { open: model.open },
   onEmit: {

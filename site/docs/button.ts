@@ -32,7 +32,7 @@ Button(h, {
     "It is a native `button` with `type=\"button\"` unless `props.type` says otherwise, so it never submits a form by accident. A screen reader says its text and \"button\".",
     "An icon-only button (`size: \"icon\"` or `\"icon-sm\"`) has no text: give it an `aria-label`, such as \"Search\".",
     "`disabled` sets the native `disabled` attribute, so the button leaves the Tab order. With `focusableWhenDisabled` or `loading`, it sets `aria-disabled=\"true\"` instead, stays focusable and cancels its clicks.",
-    "`loading` draws a spinning ring before the label, but adds nothing a screen reader hears. Change the label, as in the example, and announce progress in a `role=\"status\"` element that is on the page before saving starts.",
+    "`loading` draws a spinning ring before the label (on an `icon` or `icon-sm` button, in place of the icon, keeping its `aria-label`), but adds nothing a screen reader hears. Change the label, as in the example, and announce progress in a `role=\"status\"` element that is on the page before saving starts.",
     "A disabled button dims to 50% opacity. Say why it's disabled in nearby text. A `loading` button keeps its full colour, as its spinner already shows the state.",
     "Focus shows the theme's 2px ring outline, offset by 2px, in every variant.",
     "The `link` variant is underlined at rest, not only on hover, so it doesn't rely on its brand colour to stand out from the text around it; the underline thickens on hover. Use it for low-weight actions beside other text, not as the only action in a form."

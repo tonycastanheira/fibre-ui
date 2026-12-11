@@ -27,7 +27,7 @@ export default playground({
             MeterValue(h, meter, { class: "text-lg font-semibold text-foreground" }),
             MeterLabel(h, meter, { class: "text-xs font-normal text-muted-foreground" }).children(controls.text("label"))
           )
-          : h.div.class("w-72").children(
+          : h.div.class("w-72 max-w-full").children(
             MeterRoot(h, meter, { level, size: sizes.find((each) => each === controls.text("size")) ?? "md" }).children(
               MeterLabel(h, meter).children(controls.text("label")),
               MeterValue(h, meter),

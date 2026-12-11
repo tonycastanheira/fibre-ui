@@ -368,7 +368,7 @@ export const announcement = (options: {
       ? [item.text.trim()]
       : []
   )
-  const replies = finished.map((text) => text.length > maxLength ? text.slice(0, maxLength).trimEnd() + "…" : text)
+  const replies = finished.map(spoken).map((text) => text.length > maxLength ? text.slice(0, maxLength).trimEnd() + "…" : text)
   const status = before.status === after.status
     ? undefined
     : after.status === "working"
@@ -383,6 +383,20 @@ export const announcement = (options: {
   const parts = [...replies, ...(status === undefined ? [] : [status])]
   return parts.length === 0 ? undefined : parts.join(" ")
 }
+
+// A reply's Markdown read as words: marks, citation numbers, fences and table
+// rules dropped, a link read as its text.
+const spoken = (text: string): string =>
+  text
+    .split("\n")
+    .filter((line) => !/^\s*(```|~~~)/.test(line) && !/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line))
+    .map((line) => line.replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/, "").replace(/\|/g, " "))
+    .join(" ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[\d+\]/g, "")
+    .replace(/[*_`~]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
 
 /**
  * The words `announcement` uses.

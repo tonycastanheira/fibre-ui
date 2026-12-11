@@ -40,11 +40,12 @@ export const Reasoning = <Msg>(
           .class(
             "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm select-none hover:text-foreground " +
               "[&::-webkit-details-marker]:hidden after:size-1.5 after:-rotate-45 after:border-r-[1.5px] " +
-              "after:border-b-[1.5px] after:border-current after:transition-transform motion-reduce:after:transition-none group-open/reasoning:after:rotate-45"
+              "after:border-b-[1.5px] after:border-current after:transition-transform motion-reduce:after:transition-none rtl:after:rotate-135 " +
+              "group-open/reasoning:after:rotate-45 rtl:group-open/reasoning:after:rotate-45"
           )
           .children(line),
         h.div
-          .class("mt-2 border-l-2 pl-3 leading-relaxed whitespace-pre-wrap italic")
+          .class("mt-2 border-s-2 ps-3 leading-relaxed whitespace-pre-wrap italic")
           .children(reasoning.text)
       )
 }

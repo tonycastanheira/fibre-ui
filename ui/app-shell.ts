@@ -3,9 +3,10 @@ import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 
 /**
- * The frame of an app: a sidebar down the left (such as `sidebar`), a bar
- * across the top, and the page in the rest, which scrolls on its own so the
- * bar and the sidebar stay put. It responds to its own width, not the
+ * The frame of an app: a sidebar down the start side, the left in a
+ * left-to-right page (such as `sidebar`), a bar across the top, and the
+ * page in the rest, which scrolls on its own so the bar and the sidebar
+ * stay put. It responds to its own width, not the
  * window's: narrower than 42rem, the sidebar goes above the page; put it in
  * the `drawer` there if you'd rather hide it.
  *
@@ -15,7 +16,7 @@ import { cn } from "#lib/cn"
 export const AppShell = <Msg>(
   h: Html.H<Msg>,
   options: {
-    /** The navigation down the left, such as `Sidebar`. Above the page when the shell is narrower than 42rem. */
+    /** The navigation down the start side (the left, or the right in a right-to-left page), such as `Sidebar`. Above the page when the shell is narrower than 42rem. */
     readonly sidebar?: View.Input<Msg> | undefined
     /** The bar across the top of the page, 56px tall, such as the page's title and actions. */
     readonly header?: View.Input<Msg> | undefined
@@ -35,10 +36,10 @@ export const AppShell = <Msg>(
   return h.div.class(cn("@container relative h-full min-h-0 bg-background text-foreground", options.class)).children(
     h.div.class("grid h-full min-h-0 grid-rows-[auto_1fr] @2xl:grid-cols-[auto_1fr] @2xl:grid-rows-1").children(
     h.a.attr("href", `#${mainId}`).class(
-      "sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:border " +
+      "sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-md focus:border " +
         "focus:bg-background focus:px-3 focus:py-2 focus:text-sm"
     ).children(options.skipLabel ?? "Skip to content"),
-    options.sidebar === undefined ? h.div.class("hidden") : h.div.class("min-h-0 border-b @2xl:border-r @2xl:border-b-0").children(options.sidebar),
+    options.sidebar === undefined ? h.div.class("hidden") : h.div.class("min-h-0 border-b @2xl:border-e @2xl:border-b-0").children(options.sidebar),
     h.div.class("grid min-h-0 min-w-0 grid-rows-[auto_1fr]").children(
       options.header === undefined
         ? h.div.class("hidden")

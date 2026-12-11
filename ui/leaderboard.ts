@@ -37,7 +37,7 @@ export const Leaderboard = <Msg>(
   return h.ol.attr("role", "list").class(cn("m-0 grid list-none gap-1 p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
     ...sorted.map((entry) =>
       h.li.key(entry.id).class("relative grid grid-cols-[1.5rem_auto_1fr_auto] items-center gap-3 rounded-md px-2 py-2").children(
-        h.span.class("absolute inset-y-0 left-0 rounded-md bg-brand-wash").style({ width: `${(entry.value / top) * 100}%` }).attr("aria-hidden", "true"),
+        h.span.class("absolute inset-y-0 start-0 rounded-md bg-brand-wash").style({ width: `${(entry.value / top) * 100}%` }).attr("aria-hidden", "true"),
         h.span.class("relative text-center font-semibold text-muted-foreground tabular-nums").children(
           h.span.class("sr-only").children("Rank "),
           String(rankOf(entry.value))

@@ -28,7 +28,7 @@ export const Testimonials = <Msg>(
   return h.ul.attr("role", "list").class(cn("m-0 list-none columns-1 gap-4 p-0 md:columns-2 lg:columns-3", options.class)).attr("aria-label", options.label).children(
     ...options.items.map((item) =>
       h.li.key(item.name).class("mb-4 break-inside-avoid").children(
-        h.figure.class("m-0 grid gap-4 rounded-xl border bg-card p-5 text-[13px]").children(
+        h.figure.class("m-0 grid gap-4 rounded-lg border bg-card p-5 text-[13px]").children(
           h.blockquote.class("m-0 text-sm leading-relaxed text-pretty").children(
             h.p.class("m-0").children(`“${item.quote}”`)
           ),

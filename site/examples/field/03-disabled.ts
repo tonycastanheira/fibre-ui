@@ -3,7 +3,7 @@ import { Field } from "effect/ui/kit"
 import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
 import { Input } from "#ui/input"
 
-export const meta = { title: "Disabled", about: "`disabled: true` in the field's `props` disables the control and dims the label and hint. Say why in the hint." }
+export const meta = { title: "Disabled", about: "`disabled: true` in the field's `props` disables the control and dims it and the label. The hint keeps full contrast, so say why there." }
 
 export default <Msg>(h: Html.H<Msg>) =>
   h.div.class("w-full max-w-80").children(

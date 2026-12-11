@@ -15,7 +15,7 @@ const iso = (time: number) => new Date(time).toISOString().slice(0, 10)
  * A year (or any run of days) as a grid of squares, one per day, a week to a
  * column, shaded by count, like a contributions graph. One image to a screen
  * reader, named by the title and summary; "Show data" gives each month's
- * total and its busiest day. Weeks start on Monday unless `weekStartsOn: 0`.
+ * total and its busiest day. A key under the grid runs from "Less" to "More". Weeks start on Monday unless `weekStartsOn: 0`.
  */
 export const CalendarHeatmap = <Msg>(
   h: Html.H<Msg>,
@@ -36,6 +36,10 @@ export const CalendarHeatmap = <Msg>(
     readonly locale?: string | undefined
     /** Writes a count for the table. `toLocaleString()` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The word before the key to the shades, under the grid. "Less" by default. */
+    readonly lessLabel?: string | undefined
+    /** The word after the key to the shades, under the grid. "More" by default. */
+    readonly moreLabel?: string | undefined
     /** The words that open the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
     readonly class?: string | undefined
@@ -52,6 +56,7 @@ export const CalendarHeatmap = <Msg>(
   const dates = Array.from({ length: total }, (_, index) => from + index * day)
   const high = Math.max(1, ...dates.map((time) => counts.get(iso(time)) ?? 0))
   const level = (value: number) => (value <= 0 ? 0 : Math.min(4, Math.ceil((value / high) * 4)))
+  const shade = (step: number) => (step === 0 ? "var(--muted)" : `color-mix(in oklab, var(--chart-1) ${[0, 30, 55, 78, 100][step]}%, var(--card))`)
   const cell = 11
   const gap = 3
   const left = 28
@@ -67,7 +72,7 @@ export const CalendarHeatmap = <Msg>(
       width: String(cell),
       height: String(cell),
       rx: "2",
-      fill: level(value) === 0 ? "var(--muted)" : `color-mix(in oklab, var(--chart-1) ${[0, 30, 55, 78, 100][level(value)]}%, var(--card))`
+      fill: shade(level(value))
     })
   })
   const months = dates
@@ -100,11 +105,22 @@ export const CalendarHeatmap = <Msg>(
     kind: "calendar-heatmap",
     viewBox: `0 0 ${left + weeks * (cell + gap)} ${top + 7 * (cell + gap)}`,
     drawing: [...months, ...weekdays, ...squares],
+    // The key to the shades, from none to the busiest day. Hidden from screen readers, which get the table.
+    below: h.div.class("flex items-center gap-1 text-xs text-muted-foreground").attr("aria-hidden", "true").children(
+      h.span.class("me-1").children(options.lessLabel ?? "Less"),
+      ...[0, 1, 2, 3, 4].map((step) => h.span.class("size-2.5 rounded-xs").style({ background: shade(step) })),
+      h.span.class("ms-1").children(options.moreLabel ?? "More")
+    ),
     table: {
       columns: ["", "Total", "Busiest day"],
       rows: byMonth.map((month) => ({
         label: month.label,
-        cells: [format(month.total), month.best === 0 ? "" : `${month.bestDay} (${format(month.best)})`]
+        cells: [
+          format(month.total),
+          month.best === 0
+            ? ""
+            : `${new Date(parse(month.bestDay)).toLocaleDateString(options.locale, { day: "numeric", month: "short", timeZone: "UTC" })} (${format(month.best)})`
+        ]
       }))
     },
     dataLabel: options.dataLabel,

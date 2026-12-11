@@ -32,7 +32,7 @@ TeamGrid(h, {
     "`label` is not shown. If there's a visible heading above the grid, use the same words, and set `headingLevel` one below it."
   ],
   motion: "Nothing moves. A link's underline appears on hover at once.",
-  responsive: "One column on a phone, two from 640px wide and four from 1024px. With a photo, it fills its column as a square. Without one, initials sit in a 64px circle. Links wrap, and are the height of their text, so give them space on touch screens.",
+  responsive: "One column on a phone, two from 640px wide and four from 1024px. With a photo, it fills its column as a square. Without one, initials sit in a 64px circle. Links wrap, 12px apart, and each is at least 24px tall.",
   aiNotes: [
     "`label` and `people` are required, and each person needs a `name` and a `role`.",
     "Names must be unique: they key the list.",

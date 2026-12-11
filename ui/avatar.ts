@@ -109,8 +109,9 @@ export const AvatarFallback = <Msg>(
   )))
 
 /**
- * A "+3" that sits in a group as one more avatar. It shows the number and
- * reads out words, "3 more" unless `label` says otherwise.
+ * A "+3" that sits in a group as one more avatar. It shows the number, as
+ * "+3" in a right-to-left page too, and reads out words, "3 more" unless
+ * `label` says otherwise.
  */
 export const AvatarCount = <Msg>(
   h: Html.H<Msg>,
@@ -129,7 +130,8 @@ export const AvatarCount = <Msg>(
   }
 ) =>
   h.span.class(avatarVariants({ ...options, class: cn("border tabular-nums", options.class) })).children(
-    h.span.attr("aria-hidden", "true").children(`+${options.count}`),
+    // Left to right always, or a right-to-left page shows "3+".
+    h.span.attrs({ "aria-hidden": "true", dir: "ltr" }).children(`+${options.count}`),
     h.span.class("sr-only").children(options.label ?? `${options.count} more`)
   )
 

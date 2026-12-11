@@ -14,7 +14,7 @@ export default <Msg>(h: Html.H<Msg>) =>
       {
         id: "faq-example-pay",
         question: "How can patients pay?",
-        answer: h.ul.class("m-0 grid gap-1 pl-5").children(
+        answer: h.ul.class("m-0 grid list-disc gap-1 ps-5").children(
           h.li.children("By card, from the link on the invoice"),
           h.li.children("By bank transfer, quoting the invoice number"),
           h.li.children("At the front desk")

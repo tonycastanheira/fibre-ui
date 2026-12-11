@@ -40,7 +40,8 @@ export const ComboboxLabel = <Msg>(
 /**
  * The field around the input and its buttons, and what the list lines up
  * with: 240px wide, 34px tall, flat with a hairline border. It shows the
- * focus ring while the input has focus, and grows to fit chips.
+ * focus ring while the input has focus, grows to fit chips, and has the
+ * muted background of a read-only input with the kit's `readOnly`.
  */
 export const ComboboxInputGroup = <Msg>(
   h: Html.H<Msg>,
@@ -50,7 +51,9 @@ export const ComboboxInputGroup = <Msg>(
   parts.inputGroup(h.div.class(cn(
     "flex min-h-8.5 w-60 max-w-full items-center gap-0.5 rounded-md border border-input bg-background pe-1 text-[13px] text-foreground " +
       "transition-colors motion-reduce:transition-none " +
-      "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring data-[disabled]:opacity-50",
+      "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring data-[disabled]:opacity-50 " +
+      // Read-only, as a read-only input: muted.
+      "data-[readonly]:bg-muted",
     options.class
   )))
 
@@ -100,7 +103,7 @@ export const ComboboxButton = <Msg>(
   parts.trigger(h.button.class(cn(
     "inline-flex h-8.5 w-60 max-w-full items-center justify-between gap-2 rounded-md border border-input bg-background ps-3 pe-2.5 " +
       "text-[13px] text-foreground transition-colors motion-reduce:transition-none hover:bg-muted/60 " +
-      "data-[popup-open]:border-ring data-[disabled]:opacity-50",
+      "data-[popup-open]:border-ring data-[disabled]:opacity-50 data-[readonly]:bg-muted data-[readonly]:hover:bg-muted",
     options.class
   ))).children(
     parts.value(h.span.class("min-w-0 truncate text-start data-[placeholder]:text-muted-foreground")),
@@ -277,12 +280,12 @@ export const ComboboxGroupLabel = <Msg>(
     group: options.group
   })
 
-/** A hairline between options or groups. */
+/** A hairline between options or groups. It is only drawn, hidden from screen readers: the groups' labels already set them apart. */
 export const ComboboxSeparator = <Msg>(
   h: Html.H<Msg>,
   parts: ComboboxParts,
   options: { readonly class?: string | undefined } = {}
-) => parts.separator(h.div.class(cn("-mx-1 my-1 h-px shrink-0 bg-border", options.class)))
+) => parts.separator(h.div.class(cn("-mx-1 my-1 h-px shrink-0 bg-border", options.class))).attr("aria-hidden", "true")
 
 /**
  * What to say when nothing matches, such as "No ward matches.". It is a

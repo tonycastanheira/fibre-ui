@@ -29,10 +29,10 @@ ActivityFeed(h, {
 })`,
   keyboard: [],
   accessibility: [
-    "It's a list named by `label`, so a screen reader says \"Recent activity, list, 3 items\" and then reads each entry as one sentence: \"Ines Duarte commented on Invoice #10294 · 10 minutes ago\".",
-    "Each entry is an `article` with its time in a `<time>` element. Pass `datetime` so the time has a machine-readable value as well as the words people see.",
+    "It's a list named by `label`, so a screen reader says \"Recent activity, list, 3 items\" and then reads each entry as one sentence: \"Ines Duarte commented on Invoice #10294 10 minutes ago\". The middle dot before the time is hidden from screen readers.",
+    "Each entry is an `article` with its time, and only the time, in a `<time>` element. Pass `datetime` so the time has a machine-readable value as well as the words people see.",
     "The avatar, or the initials drawn when there is no `image`, is hidden from screen readers. The actor's name is always in the text, so nothing is lost.",
-    "The line joining the entries is decoration and is hidden from screen readers.",
+    "The line joining the entries is decoration and is hidden from screen readers. It sits under the avatars on the inline start side, so it moves to the right on a right-to-left page.",
     "It takes no keyboard input of its own. Links or buttons you put in `action` or `content` are ordinary Tab stops.",
     "It isn't a live region: new entries aren't announced. If one arrives while someone is on the page and it matters, say so with a toast or a status message.",
     "`label` is required and not shown. If there's a visible heading above the feed, use the same words."

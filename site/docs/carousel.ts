@@ -34,6 +34,7 @@ Carousel(h, {
     "After each move, a polite live region says the new position, such as \"Slide 3 of 4\". Focus stays on the button that was pressed.",
     "At either end without `loop`, the previous or next button gets `aria-disabled=\"true\"` and dims, but stays focusable so focus isn't lost.",
     "The dots are a group named \"Choose a slide\". Each is named for its slide, and the current one has `aria-current=\"true\"` and is wider, not only darker.",
+    "In a right-to-left page the previous button is on the right and the next on the left, and their arrows point outwards, the way each one goes.",
     "Only the current slide is drawn. Give each slide's images real `alt` text; the slide's own content is what's read."
   ],
   motion: "The slides change without sliding. The current dot widens and darkens over 150ms. With `prefers-reduced-motion: reduce`, that change is instant.",

@@ -29,7 +29,7 @@ ChatComposer(h, {
   attachments: Attachments(h, { items: model.attachments, onRemove: (id) => Msg.Removed({ id }) })
 })`,
   keyboard: [
-    { keys: ["Enter"], action: "Sends the draft, if it has text other than spaces and the agent isn't working. Otherwise it starts a new line, as in any text field." },
+    { keys: ["Enter"], action: "Sends the draft, if it has text other than spaces and the agent isn't working. While the agent works it does nothing, so the draft waits as it is, with no extra line. In an empty draft it starts a new line, as in any text field." },
     { keys: ["Shift+Enter"], action: "Starts a new line." },
     { keys: ["Tab"], action: "Moves from the field to the attach button, if there is one, then to the send or stop button." },
     { keys: ["Space"], action: "On the attach button, opens the browser's file chooser. On the send or stop button, presses it." }
@@ -40,7 +40,7 @@ ChatComposer(h, {
     "Enter that ends an input method's composition, such as when typing Japanese, only confirms the text; it doesn't send.",
     "While it can't send, the send button has `aria-disabled=\"true\"` and stays focusable, so a screen reader says it's unavailable rather than skipping it.",
     "While `working` with `onStop`, the send button is replaced by a Stop button. The field still takes typing, so the next message can be ready.",
-    "The attach button is a visually hidden file input named \"Attach files\" (or `attachLabel`), inside a label that shows a focus ring when it has focus. Pasting files into the field attaches them too.",
+    "The attach button is a visually hidden file input named \"Attach files\" (or `attachLabel`), inside a label that shows the theme's 2px focus outline while the input has keyboard focus. Pasting files into the field attaches them too.",
     "Sending and replies aren't announced by the composer. Put a `chat-announcer` on the page for that.",
     "When something the person was using goes away, such as an approval once answered, move focus back to the field with `chatComposerRef(key)`."
   ],

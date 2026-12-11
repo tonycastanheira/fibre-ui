@@ -37,7 +37,7 @@ PasswordInput(h, {
     "While the password shows, a screen reader can read it back. That's what people asked for by pressing the button."
   ],
   motion: "The field's border and focus ring change over 150ms, and the show button's background on hover. With `prefers-reduced-motion: reduce`, both are instant.",
-  responsive: "It fills the width of its container and is 34px tall. The show button is 26px square, inside the field's right edge: small for a finger, so don't crowd anything else against the field.",
+  responsive: "It fills the width of its container and is 34px tall. The show button is 24px square, the smallest target WCAG 2.5.8 allows, inside the field's end edge: small for a finger, so don't crowd anything else against the field.",
   aiNotes: [
     "`value`, `onUpdate`, `visible` and `onToggle` are required. `onToggle` is a function that returns a message, not a message.",
     "Always pass `id` and a `label` that points at it.",

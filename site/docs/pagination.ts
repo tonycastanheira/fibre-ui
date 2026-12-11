@@ -29,7 +29,7 @@ const total = 12
 Pagination(h).children(
   PaginationContent(h).children(
     PaginationItem(h).children(
-      PaginationPrevious(h).disabled(model.page === 1).on("click", Msg.Went({ page: model.page - 1 })).children("Previous")
+      PaginationPrevious(h, { disabled: model.page === 1 }).on("click", Msg.Went({ page: model.page - 1 })).children("Previous")
     ),
     ...paginationRange(model.page, total).map((entry) =>
       PaginationItem(h).key(String(entry)).children(
@@ -42,7 +42,7 @@ Pagination(h).children(
       )
     ),
     PaginationItem(h).children(
-      PaginationNext(h).disabled(model.page === total).on("click", Msg.Went({ page: model.page + 1 })).children("Next")
+      PaginationNext(h, { disabled: model.page === total }).on("click", Msg.Went({ page: model.page + 1 })).children("Next")
     )
   )
 )`,
@@ -53,7 +53,7 @@ Pagination(h).children(
     "The current page has `aria-current=\"page\"`, so it's announced as the current page. It is also filled with the brand colour and drawn bolder, a change of shape and weight as well as colour.",
     "A bare number is a poor name. Chain an `aria-label` such as \"Page 4\" on each page, so a screen reader says \"Page 4, current page\".",
     "`PaginationEllipsis` is `aria-hidden=\"true\"`, so the gap isn't read. Say how many pages there are elsewhere, such as \"Page 4 of 12\".",
-    "Disable Previous on the first page and Next on the last with `.disabled(true)`. A disabled `PaginationLink` loses its `href`, so it leaves the Tab order, and is marked `aria-disabled=\"true\"`.",
+    "Turn Previous off on the first page and Next on the last with `disabled: true`. It is marked `aria-disabled=\"true\"`, fades and ignores the pointer, but keeps focus, so pressing Next onto the last page doesn't drop keyboard users on the page's body, as the `disabled` attribute would. A disabled `PaginationLink` loses its `href` instead, so it leaves the Tab order, and is marked `aria-disabled=\"true\"`.",
     "With `iconOnly`, Previous and Next are named \"Previous page\" and \"Next page\". Those names are in English; for another language, chain your own `aria-label`.",
     "After a page change, move focus to the top of the results or announce the new page, or keyboard users are left at the bottom of new content."
   ],
@@ -64,7 +64,7 @@ Pagination(h).children(
     "Mark exactly one page `active`.",
     "Use `paginationRange(page, total)` for the entries: it returns page numbers, 1-based, and `\"ellipsis-start\"` or `\"ellipsis-end\"` for the gaps. Key each item by its entry.",
     "Give `PaginationPrevious` and `PaginationNext` their text as children, \"Previous\" and \"Next\", unless `iconOnly` is set.",
-    "Clamp the page in `update`, so it stays between 1 and the last page.",
+    "Pass `disabled` to `PaginationPrevious` and `PaginationNext` on the first and last page, never the `disabled` attribute, which drops focus. `Enter` and `Space` still click a disabled one, so clamp the page in `update`, so it stays between 1 and the last page.",
     "Use the same `size` and `variant` on every item."
   ],
   related: ["table", "virtual-list", "stepper", "navigation-links"]

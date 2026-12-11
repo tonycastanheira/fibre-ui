@@ -11,7 +11,7 @@ export default <Msg>(h: Html.H<Msg>) =>
       mainId: "app-shell-no-sidebar-content",
       header: [
         h.span.class("text-[13px] font-semibold").children("Rota"),
-        h.a.class(buttonVariants({ variant: "ghost", size: "sm", class: "ml-auto" })).attr("href", "#help").children("Help")
+        h.a.class(buttonVariants({ variant: "ghost", size: "sm", class: "ms-auto" })).attr("href", "#help").children("Help")
       ],
       children: h.div.class("grid gap-2 text-[13px]").children(
         ...["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map((day) =>

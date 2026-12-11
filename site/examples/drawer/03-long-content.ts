@@ -33,7 +33,7 @@ const Demo = Html.component({ name: "ExampleDrawerLongContent", model: Schema.St
               DrawerPopup(h, drawer, { class: "h-[70%]" }).children(
                 DrawerHandle(h),
                 DrawerHeader(h, { class: "p-4" }).children(DrawerTitle(h, drawer).children("Uploaded files")),
-                DrawerScrollArea(h, drawer, { class: "border-y px-4" }).children(
+                DrawerScrollArea(h, drawer, { label: "Files", class: "border-y px-4" }).children(
                   h.ul.class("m-0 list-none p-0").children(
                     ...files.map((file) => h.li.key(file).class("border-b py-2 font-mono last:border-b-0").children(file))
                   )

@@ -112,7 +112,9 @@ export const InputAddon = <Msg>(
 /**
  * A small button inside an `InputGroup`, such as "Show password" or "Clear".
  * It has only an icon, so chain an `aria-label`. It is 24px square, the
- * smallest target that still meets the target-size rule.
+ * smallest target that still meets the target-size rule. If pressing it
+ * removes it, as a clear button does once the text is gone, move focus back
+ * to the input with an `HtmlCommand.Focus`, or focus is lost to the page.
  */
 export const InputAction = <Msg>(
   h: Html.H<Msg>,

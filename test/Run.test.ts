@@ -186,6 +186,14 @@ describe("Run.announcement", () => {
     expect(Run.announcement({ before: ended, after: finished })).toBeUndefined()
   })
 
+  it("says a reply's Markdown as words", () => {
+    const ended = Run.applyAll([
+      { type: "TEXT_MESSAGE_CONTENT", messageId: "m", delta: " **here** [1].\n\n| Ward | Beds |\n| --- | --- |\n| A | 4 |\n\n```ts\n- See [the rota](https://example.com)." },
+      { type: "TEXT_MESSAGE_END", messageId: "m" }
+    ], started)
+    expect(Run.announcement({ before: started, after: ended })).toBe("It's sunny here . Ward Beds A 4 See the rota.")
+  })
+
   it("says a stopped run stopped, not the half-written reply", () => {
     const stopped = Run.apply(started, { type: "RUN_FINISHED", threadId: "t", runId: "1", outcome: { type: "cancelled" } })
     expect(Run.announcement({ before: started, after: stopped })).toBe("Stopped.")

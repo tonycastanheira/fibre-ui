@@ -23,6 +23,7 @@ export const chatComposerRef = (key = "chat") => Field.at(key)
  *
  * Enter sends and Shift+Enter starts a new line. Enter that ends an input
  * method's composition only confirms the text. An empty draft doesn't send.
+ * While `working`, Enter leaves the draft as it is.
  * While `working`, the field still takes typing, so the next message can be
  * ready, but only the stop button acts.
  */
@@ -103,7 +104,13 @@ export const ChatComposer = <Msg>(
         .on("paste", ({ files }) => (files.length > 0 && onFiles !== undefined ? onFiles(files) : undefined), { preventDefault: true })
         .on(
           "keydown",
-          ({ composing, key, shift }) => (key === "Enter" && !shift && !composing ? send() : undefined),
+          // Enter sends. While the agent works it keeps the draft as it is,
+          // rather than adding a line the next send would carry: returning a
+          // message is what cancels the key.
+          ({ composing, key, shift }) =>
+            key === "Enter" && !shift && !composing
+              ? (send() ?? (working ? options.onInput(options.value) : undefined))
+              : undefined,
           { preventDefault: true }
         ),
       h.div.class("flex items-center justify-end gap-2").children(
@@ -113,7 +120,7 @@ export const ChatComposer = <Msg>(
             .class(buttonVariants({
               variant: "ghost",
               size: "icon-sm",
-              class: "mr-auto cursor-pointer text-muted-foreground focus-within:ring-2 focus-within:ring-ring"
+              class: "me-auto cursor-pointer text-muted-foreground has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring"
             }))
             .attrs({ title: options.attachLabel ?? "Attach files", "data-attach": "" })
             .children(

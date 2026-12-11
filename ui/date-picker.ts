@@ -3,7 +3,7 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { DatePicker } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { CalendarGrid, CalendarHeader, CalendarHeading, CalendarNext, CalendarPrevious, CalendarRoot } from "#ui/calendar"
+import { CalendarGrid, CalendarHeader, CalendarHeading, CalendarRoot } from "#ui/calendar"
 import { type DateFieldSize, dateFieldVariants } from "#ui/date-field"
 import { PositionerPopup } from "#ui/positioning"
 
@@ -75,10 +75,11 @@ export const DatePickerTrigger = <Msg>(
   )
 
 /**
- * The floating box the calendar opens in, a `role="dialog"` placed below the
- * input and lined up with its start edge. Name it with an `aria-label`. It
- * fades in and grows from 97% as it opens; with reduced motion it just
- * appears. Put `DatePickerCalendar` in it.
+ * The floating box the calendar opens in, a `role="dialog"` placed 4px below
+ * the input and lined up with its start edge, or above it when there is no
+ * room below. Name it with an `aria-label`. It fades in and grows from 97%
+ * as it opens; with reduced motion it just appears. Put `DatePickerCalendar`
+ * in it.
  */
 export const DatePickerPopup = <Msg>(
   h: Html.H<Msg>,
@@ -91,12 +92,22 @@ export const DatePickerPopup = <Msg>(
       // transition starts from `@starting-style`.
       class: cn("starting:scale-[0.97] starting:opacity-0", options.class)
     })
-  ).forward((popup) => datePicker.positioner(h.div.class("z-50")).children(popup))
+  ).forward((popup) =>
+    // The gap is padding on the positioner, on the side that faces the
+    // input, so the kit measures it when it decides whether the popup fits.
+    datePicker.positioner(
+      h.div.class(
+        "z-50 data-[side=bottom]:pt-1 data-[side=top]:pb-1 data-[side=left]:pr-1 data-[side=right]:pl-1 " +
+          "data-[side=inline-start]:pe-1 data-[side=inline-end]:ps-1"
+      )
+    ).children(popup)
+  )
 
 /**
  * The calendar inside `DatePickerPopup`: `#ui/calendar`'s header and grid,
  * without a card of its own. With `months` above 1, the months sit side by
- * side, each named, with one pair of previous and next buttons.
+ * side, top-aligned, and wrap under each other on a narrow screen. Each is
+ * named; the one pair of previous and next buttons stays beside the first.
  */
 export const DatePickerCalendar = <Msg>(
   h: Html.H<Msg>,
@@ -116,14 +127,10 @@ export const DatePickerCalendar = <Msg>(
     )
   }
   return root.children(
-    h.div.class("flex items-center justify-end gap-0.5").children(
-      CalendarPrevious(h, datePicker),
-      CalendarNext(h, datePicker)
-    ),
-    h.div.class("flex flex-wrap gap-4").children(
-      ...datePicker.months.map((month) =>
-        h.div.class("grid gap-2").children(
-          CalendarHeading(h, datePicker, { month }),
+    h.div.class("flex flex-wrap items-start gap-4").children(
+      ...datePicker.months.map((month, index) =>
+        h.div.class("grid content-start gap-2").children(
+          index === 0 ? CalendarHeader(h, datePicker, { month }) : CalendarHeading(h, datePicker, { month }),
           CalendarGrid(h, datePicker, { month, unavailable: options.unavailable })
         )
       )

@@ -63,17 +63,20 @@ export const ToolCall = <Msg>(
   }
 ) => {
   const { call } = options
+  const name = options.title ?? call.name
   const label = options.label ?? { ...toolCallLabels, ...options.labels }[call.state]
   const section = (heading: string, body: string) =>
     h.div.class("grid gap-1").children(
       h.div.class("text-xs font-medium text-muted-foreground").children(heading),
-      // A named region scrolls, so Tab reaches it and a screen reader says what
-      // it is; a `pre` can't take a name.
+      // A named group scrolls, so Tab reaches it and a screen reader says what
+      // it holds; a `pre` can't take a name. Not a region: a run can call the
+      // same tool twice, and two landmarks with one name can't be told apart.
       h.div
         .class("max-h-60 overflow-auto rounded-md bg-muted")
-        .attrs({ role: "region", tabindex: "0", "aria-label": heading })
+        .attrs({ role: "group", tabindex: "0", "aria-label": `${heading}, ${name}` })
         .children(
-          h.pre.class("m-0 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words").children(body)
+          // JSON reads left to right in any language.
+          h.pre.class("m-0 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words").attr("dir", "ltr").children(body)
         )
     )
   return h.details
@@ -84,12 +87,20 @@ export const ToolCall = <Msg>(
         .class(
           "flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 select-none hover:bg-accent " +
             "[&::-webkit-details-marker]:hidden " +
-            "after:ml-auto after:size-1.5 after:shrink-0 after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] " +
-            "after:border-muted-foreground after:transition-transform motion-reduce:after:transition-none group-open/tool:after:rotate-45"
+            "after:size-1.5 after:shrink-0 after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] " +
+            "after:border-muted-foreground after:transition-transform motion-reduce:after:transition-none rtl:after:rotate-135 " +
+            "group-open/tool:after:rotate-45 rtl:group-open/tool:after:rotate-45"
         )
         .children(
-          h.span.class("font-mono text-xs font-medium").children(options.title ?? call.name),
-          AgentStatus(h, { state: states[call.state], label, variant: "plain", class: "text-xs" })
+          // The name and the state wrap as one, so on a narrow screen the
+          // state goes under a long name rather than squeezing it.
+          h.span.class("flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1").children(
+            // A name for people reads as words; the agent's own name is code.
+            options.title === undefined
+              ? h.span.class("min-w-0 font-mono text-xs font-medium break-all").children(call.name)
+              : h.span.class("min-w-0 font-medium").children(options.title),
+            AgentStatus(h, { state: states[call.state], label, variant: "plain", class: "text-xs" })
+          )
         ),
       h.div.class("grid gap-3 border-t px-3 py-3").children(
         section(options.argumentsLabel ?? "Arguments", call.args === "" ? "{}" : formatJson(call.args)),

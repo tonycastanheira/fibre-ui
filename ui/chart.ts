@@ -38,6 +38,11 @@ export const ChartFigure = <Msg>(
     readonly viewBox: string
     /** The SVG elements of the chart itself. */
     readonly drawing: ReadonlyArray<View.Content<Msg>>
+    /**
+     * Draws the drawing's text at 1.8 times its size when the figure is under 28rem (448px) wide.
+     * For a drawing about 640 wide, whose 11-unit labels would otherwise shrink to 5px on a phone.
+     */
+    readonly growText?: boolean | undefined
     /** The same numbers as a table, opened by "Show data". */
     readonly table: ChartTable
     /** Drawn under the picture, such as a legend with numbers. */
@@ -48,7 +53,7 @@ export const ChartFigure = <Msg>(
   }
 ) =>
   h.figure
-    .class(cn("m-0 grid gap-3 rounded-lg border bg-card p-4 text-[13px]", options.class))
+    .class(cn("m-0 grid gap-3 rounded-lg border bg-card p-4 text-[13px]", options.growText === true && "@container", options.class))
     .attr("data-chart", options.kind)
     .children(
       h.figcaption.class("grid gap-0.5").children(
@@ -66,28 +71,35 @@ export const ChartFigure = <Msg>(
           )
         ),
       h.svg
-        .class("h-auto w-full overflow-visible")
+        // CSS outranks the text's `font-size` attribute; 20 units is about 9px in a phone-wide card.
+        .class(cn("h-auto w-full overflow-visible", options.growText === true && "@max-[28rem]:[&_text]:text-[20px]"))
         .attrs({ viewBox: options.viewBox, role: "img", "aria-label": `${options.title}. ${options.summary}` })
         .children(...options.drawing),
       options.below ?? "",
       h.details.class("text-xs").children(
-        h.summary.class("cursor-pointer text-muted-foreground hover:text-foreground").children(options.dataLabel ?? "Show data"),
-        h.div.class("mt-2 max-h-72 overflow-auto").children(
+        // `py-1` keeps the control at least 24px tall, a comfortable target on touch screens.
+        h.summary.class("w-fit cursor-pointer py-1 text-muted-foreground hover:text-foreground").children(options.dataLabel ?? "Show data"),
+        // A named, focusable region, so keyboard users can scroll a long or wide table.
+        h.div.class("mt-1 max-h-72 overflow-auto").attrs({ role: "region", "aria-label": `${options.title}, data`, tabindex: "0" }).children(
           h.table.class("w-full border-collapse tabular-nums").children(
             h.caption.class("sr-only").children(options.title),
             h.thead.children(
               h.tr.children(
                 ...options.table.columns.map((column, index) =>
-                  h.th.class(cn("sticky top-0 border-b bg-card py-1 pr-3 font-medium", index === 0 ? "text-left" : "text-right")).attr("scope", "col")
-                    .children(column)
+                  h.th.class(cn("sticky top-0 border-b bg-card py-1 pe-3 font-medium", index === 0 ? "text-start" : "text-end")).attr("scope", "col")
+                    .children(
+                      // The corner over the row headers is usually blank on screen. An empty header names
+                      // nothing, so a screen reader hears the chart's title there instead.
+                      index === 0 && column === "" ? h.span.class("sr-only").children(options.title) : column
+                    )
                 )
               )
             ),
             h.tbody.children(
               ...options.table.rows.map((row) =>
                 h.tr.children(
-                  h.th.class("py-1 pr-3 text-left font-normal").attr("scope", "row").children(row.label),
-                  ...row.cells.map((cell) => h.td.class("py-1 pr-3 text-right").children(cell))
+                  h.th.class("py-1 pe-3 text-start font-normal").attr("scope", "row").children(row.label),
+                  ...row.cells.map((cell) => h.td.class("py-1 pe-3 text-end").children(cell))
                 )
               )
             )
@@ -96,11 +108,22 @@ export const ChartFigure = <Msg>(
       )
     )
 
+/**
+ * Where an axis from zero to `top` gets its gridlines and labels: at quarters of `top`
+ * when it is 2 times a power of ten, at fifths otherwise, so with a `top` from `niceMax`
+ * every label is a round number (100, 200… 500, never 125 and 375). For a chart of your own.
+ */
+export const axisTicks = (top: number): ReadonlyArray<number> => {
+  const steps = Math.abs(top / 10 ** Math.floor(Math.log10(top)) - 2) < 1e-9 ? 4 : 5
+  // `top * step / steps`, not `top * share`: 0.6 * 500 is 299.99999999999994.
+  return Array.from({ length: steps + 1 }, (_, step) => (top * step) / steps)
+}
+
 /** The y axis's gridlines and labels, from `top` down to zero, for a chart of your own. */
 export const gridLines = <Msg>(
   h: Html.H<Msg>,
   options: {
-    /** The axis's top value, such as from `niceMax`. Lines are drawn at zero, a quarter, half, three quarters and all of it. */
+    /** The axis's top value, such as from `niceMax`. Lines are drawn at zero and at each quarter of it when it is 2 times a power of ten, each fifth otherwise, so labels are round numbers. */
     readonly top: number
     /** Where the lines start on the x axis. Labels sit 8 units to its left. */
     readonly left: number
@@ -112,7 +135,7 @@ export const gridLines = <Msg>(
     readonly format: (value: number) => string
   }
 ) =>
-  [0, 0.25, 0.5, 0.75, 1].map((share) => share * options.top).map((tick) =>
+  axisTicks(options.top).map((tick) =>
     h.g.children(
       h.line.attrs({ x1: String(options.left), x2: String(options.right), y1: String(options.y(tick)), y2: String(options.y(tick)), stroke: "var(--border)", "stroke-width": "1" }),
       h.svgText.attrs({ x: String(options.left - 8), y: String(options.y(tick) + 4), "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": "11" })
@@ -182,12 +205,12 @@ export const Chart = <Msg>(
 ) => {
   const format = options.format ?? ((value: number) => value.toLocaleString())
   const series = options.series.slice(0, colors.length)
-  const width = 640
   const height = options.height ?? 240
+  const top = niceMax(Math.max(0, ...options.data.flatMap((point) => series.map((each) => point.values[each.key] ?? 0))))
+  const width = 640
   const pad = { top: 12, right: 12, bottom: 28, left: 48 }
   const plotWidth = width - pad.left - pad.right
   const plotHeight = height - pad.top - pad.bottom
-  const top = niceMax(Math.max(0, ...options.data.flatMap((point) => series.map((each) => point.values[each.key] ?? 0))))
   const y = (value: number) => pad.top + plotHeight - (Math.max(0, value) / top) * plotHeight
   const band = plotWidth / Math.max(1, options.data.length)
   const center = (index: number) => pad.left + band * index + band / 2
@@ -238,6 +261,7 @@ export const Chart = <Msg>(
     })),
     viewBox: `0 0 ${width} ${height}`,
     drawing: [...grid, ...marks, ...xLabels],
+    growText: true,
     table: {
       columns: ["", ...series.map((each) => each.label)],
       rows: options.data.map((point) => ({ label: point.label, cells: series.map((each) => format(point.values[each.key] ?? 0)) }))

@@ -46,9 +46,9 @@ export const ColorPicker = <Msg>(
           ...swatches.map((swatch) =>
             group.radio({
               element: h.button.key(swatch.value).class(
-                "size-7 rounded-full border border-black/10 shadow-sm ring-offset-2 ring-offset-background transition-shadow motion-reduce:transition-none " +
+                "size-7 rounded-full border border-foreground/15 shadow-sm ring-offset-2 ring-offset-background transition-shadow motion-reduce:transition-none " +
                   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring " +
-                  "data-[checked]:ring-2 data-[checked]:ring-foreground dark:border-white/15"
+                  "data-[checked]:ring-2 data-[checked]:ring-foreground"
               ).attrs({ "aria-label": swatch.name, title: swatch.name }).style({ background: swatch.value }),
               value: swatch.value
             })
@@ -57,9 +57,11 @@ export const ColorPicker = <Msg>(
     }),
     h.label.class("flex items-center gap-2 text-[13px]").children(
       h.input.class("size-7 cursor-pointer rounded-md border bg-background p-0.5").attrs({ type: "color", value })
+        // The property too: once someone has picked a colour, the attribute alone no longer moves it.
+        .value(value)
         .on("change", ({ value: picked }) => options.onPick(picked.toLowerCase())),
       h.span.class("text-muted-foreground").children(options.customLabel ?? "Custom colour"),
-      h.code.class("ml-auto font-mono text-xs").children(named === undefined ? value : `${named.name} · ${value}`)
+      h.code.class("ms-auto font-mono text-xs").children(named === undefined ? value : `${named.name} · ${value}`)
     )
   )
 }

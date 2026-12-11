@@ -160,13 +160,13 @@ export const Markdown = <Msg>(
       List: (h, list, items) =>
         list.isOrdered
           ? h.ol
-            .class("my-0 grid list-decimal gap-1 pl-6 marker:text-muted-foreground")
+            .class("my-0 grid list-decimal gap-1 ps-6 marker:text-muted-foreground")
             .attrs(Option.isSome(list.startNumber) && list.startNumber.value !== 1 ? { start: String(list.startNumber.value) } : {})
             .children(...items)
-          : h.ul.class("my-0 grid list-disc gap-1 pl-6 marker:text-muted-foreground").children(...items),
+          : h.ul.class("my-0 grid list-disc gap-1 ps-6 marker:text-muted-foreground").children(...items),
       ListItem: (h, item, blocks) =>
         Option.isSome(item.checked)
-          ? h.li.class("-ml-6 flex list-none items-start gap-2").children(
+          ? h.li.class("-ms-6 flex list-none items-start gap-2").children(
             h.input.class("mt-1 accent-brand").attrs({
               type: "checkbox",
               disabled: "",
@@ -176,8 +176,8 @@ export const Markdown = <Msg>(
             }),
             h.div.class("grid gap-1").children(...blocks)
           )
-          : h.li.class("pl-0.5 [&>*+*]:mt-1").children(...blocks),
-      Blockquote: (h, _, blocks) => h.blockquote.class("m-0 grid gap-2 border-l-2 pl-3 text-muted-foreground").children(...blocks),
+          : h.li.class("ps-0.5 [&>*+*]:mt-1").children(...blocks),
+      Blockquote: (h, _, blocks) => h.blockquote.class("m-0 grid gap-2 border-s-2 ps-3 text-muted-foreground").children(...blocks),
       ThematicBreak: (h) => h.hr.class("my-1 border-border"),
       Table: (h, table, header, rows) =>
         h.div.class("overflow-x-auto rounded-md border").attrs({

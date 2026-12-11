@@ -77,6 +77,7 @@ export const AreaChart = <Msg>(
       swatch: h.line.attrs({ x1: "0", x2: "12", y1: "6", y2: "6", stroke: chartColors[at]!, "stroke-width": "3", "stroke-dasharray": dashes[at]! })
     })),
     viewBox: `0 0 ${width} ${height}`,
+    growText: true,
     drawing: [...gridLines(h, { top, left: pad.left, right: width - pad.right, y, format }), ...areas, ...labels],
     table: {
       columns: ["", ...series.map((each) => each.label), ...(options.stacked === true ? ["Total"] : [])],

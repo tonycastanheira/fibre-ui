@@ -10,8 +10,9 @@ const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
  * A JSON value as a tree that opens and closes, such as an API response or a
  * tool's result. Objects and arrays are native `<details>`, so they open with
  * Enter or Space and a screen reader says whether each is open; they say how
- * many entries they hold when closed. Levels deeper than `open` start
- * closed. Strings are quoted, so `"1"` and `1` look different.
+ * many entries they hold when closed; an empty one is just `{}` or `[]`.
+ * Levels deeper than `open` start closed. Strings are quoted, so `"1"` and
+ * `1` look different.
  */
 export const JsonViewer = <Msg>(
   h: Html.H<Msg>,
@@ -34,27 +35,32 @@ export const JsonViewer = <Msg>(
       : typeof value === "boolean"
       ? h.span.class("font-semibold text-brand").children(String(value))
       : h.span.class("text-muted-foreground").children(value === null ? "null" : String(value))
-  const count = (value: ReadonlyArray<unknown> | object) =>
-    Array.isArray(value) ? `[${value.length} ${value.length === 1 ? "item" : "items"}]` : `{${Object.keys(value).length} keys}`
+  const count = (value: ReadonlyArray<unknown> | object) => {
+    const size = Array.isArray(value) ? value.length : Object.keys(value).length
+    return Array.isArray(value) ? `[${size} ${size === 1 ? "item" : "items"}]` : `{${size} ${size === 1 ? "key" : "keys"}}`
+  }
   const node = (key: string | undefined, value: unknown, depth: number): View.Content<Msg> => {
     const name = key === undefined ? "" : h.span.class("text-foreground").children(`${key}: `)
-    if (!Array.isArray(value) && !isObject(value)) return h.li.class("pl-4").children(name, scalar(value))
+    if (!Array.isArray(value) && !isObject(value)) return h.li.class("ps-4").children(name, scalar(value))
     const entries: ReadonlyArray<readonly [string, unknown]> = Array.isArray(value)
       ? value.map((item, index) => [String(index), item] as const)
       : Object.entries(value)
+    // An empty object or array has nothing to open: it's shown as `{}` or `[]`.
+    if (entries.length === 0) return h.li.class("ps-4").children(name, h.span.class("text-muted-foreground").children(Array.isArray(value) ? "[]" : "{}"))
     return h.li.children(
       h.details.attrs(depth < openDepth ? { open: "" } : {}).children(
-        h.summary.class("cursor-pointer list-none pl-4 marker:hidden hover:bg-accent [&::-webkit-details-marker]:hidden").children(
-          h.span.class("-ml-4 inline-block w-4 text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-90").attr("aria-hidden", "true").children("›"),
+        h.summary.class("cursor-pointer list-none ps-4 marker:hidden hover:bg-accent [&::-webkit-details-marker]:hidden").children(
+          h.span.class("-ms-4 inline-block w-4 text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-90").attr("aria-hidden", "true").children("›"),
           name,
           h.span.class("text-muted-foreground").children(count(value))
         ),
-        h.ul.attr("role", "list").class("m-0 ml-1.5 list-none border-l pl-2").children(...entries.map(([k, v]) => node(k, v, depth + 1)))
+        h.ul.attr("role", "list").class("m-0 ms-1.5 list-none border-s pl-2").children(...entries.map(([k, v]) => node(k, v, depth + 1)))
       )
     )
   }
   return h.div
-    .class(cn("overflow-auto rounded-lg border bg-card p-3 font-mono text-xs leading-6", options.class))
-    .attrs(options.label === undefined ? {} : { role: "group", "aria-label": options.label })
+    .class(cn("w-full overflow-auto rounded-lg border bg-card p-3 font-mono text-xs leading-6", options.class))
+    // JSON reads left to right, like code, even on a right-to-left page.
+    .attrs(options.label === undefined ? { dir: "ltr" } : { dir: "ltr", role: "group", "aria-label": options.label })
     .children(h.ul.attr("role", "list").class("m-0 list-none p-0").children(node(undefined, options.value, 0)))
 }

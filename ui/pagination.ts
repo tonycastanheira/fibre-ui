@@ -77,10 +77,16 @@ export const PaginationButton = <Msg>(
     readonly variant?: PaginationVariant | undefined
     /** Marks the current page, with `aria-current="page"` and the brand fill. */
     readonly active?: boolean | undefined
+    /** Turns the button off but keeps it focusable, as `PaginationPrevious`'s `disabled` does. */
+    readonly disabled?: boolean | undefined
   } = {}
 ) =>
   h.button
-    .attrs({ type: "button", "aria-current": options.active === true ? "page" : undefined })
+    .attrs({
+      type: "button",
+      "aria-current": options.active === true ? "page" : undefined,
+      "aria-disabled": options.disabled === true ? "true" : undefined
+    })
     .class(paginationItemVariants(options))
 
 /**
@@ -123,19 +129,25 @@ type StepOptions = {
   readonly variant?: PaginationVariant | undefined
   /** Shows only the chevron, named for screen readers. Leave out the children. */
   readonly iconOnly?: boolean | undefined
+  /** Turns the button off but keeps it focusable. */
+  readonly disabled?: boolean | undefined
 }
 
 const step = <Msg>(h: Html.H<Msg>, options: StepOptions, edge: string, label: string, d: string) =>
   h.button
-    .attrs({ type: "button", "aria-label": options.iconOnly === true ? label : undefined })
+    .attrs({
+      type: "button",
+      "aria-label": options.iconOnly === true ? label : undefined,
+      "aria-disabled": options.disabled === true ? "true" : undefined
+    })
     .class(paginationItemVariants({ ...options, class: cn(options.iconOnly === true ? "px-0" : edge, options.class) }))
     .children(arrow(h, d))
 
 /**
  * The button to the previous page, a chevron before the text you give it,
  * "Previous". With `iconOnly` it is the chevron alone, named "Previous page";
- * chain your own `aria-label` in another language. Disable it on the first
- * page.
+ * chain your own `aria-label` in another language. Turn it off on the first
+ * page with `disabled`, not the `disabled` attribute, which drops focus.
  */
 export const PaginationPrevious = <Msg>(
   h: Html.H<Msg>,
@@ -147,13 +159,21 @@ export const PaginationPrevious = <Msg>(
     readonly variant?: PaginationVariant | undefined
     /** Shows only the chevron, named "Previous page". Leave out the children. */
     readonly iconOnly?: boolean | undefined
+    /**
+     * Turns the button off, on the first page. It is marked `aria-disabled="true"`,
+     * fades and ignores the pointer, but keeps focus, so pressing it onto the
+     * first page doesn't drop focus on the page's body. `Enter` and `Space` still
+     * click it: clamp the page in `update`.
+     */
+    readonly disabled?: boolean | undefined
   } = {}
 ) => step(h, options, "ps-2 pe-2.5", "Previous page", "M10 4l-4 4 4 4")
 
 /**
  * The button to the next page, the text you give it, "Next", then a
  * chevron. With `iconOnly` it is the chevron alone, named "Next page"; chain
- * your own `aria-label` in another language. Disable it on the last page.
+ * your own `aria-label` in another language. Turn it off on the last page
+ * with `disabled`, not the `disabled` attribute, which drops focus.
  */
 export const PaginationNext = <Msg>(
   h: Html.H<Msg>,
@@ -165,6 +185,13 @@ export const PaginationNext = <Msg>(
     readonly variant?: PaginationVariant | undefined
     /** Shows only the chevron, named "Next page". Leave out the children. */
     readonly iconOnly?: boolean | undefined
+    /**
+     * Turns the button off, on the last page. It is marked `aria-disabled="true"`,
+     * fades and ignores the pointer, but keeps focus, so pressing it onto the
+     * last page doesn't drop focus on the page's body. `Enter` and `Space` still
+     * click it: clamp the page in `update`.
+     */
+    readonly disabled?: boolean | undefined
   } = {}
 ) =>
   // The chevron is the first child; `order-last` puts it after the text.

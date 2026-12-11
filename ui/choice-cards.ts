@@ -61,7 +61,7 @@ export const ChoiceCards = <Msg>(
         ...options.items.map((item) =>
           group.radio({
             element: h.button.key(item.value).class(
-              "group/choice relative grid gap-1 rounded-lg border bg-card p-4 pr-10 text-left text-[13px] transition-colors motion-reduce:transition-none " +
+              "group/choice relative grid gap-1 rounded-lg border bg-card p-4 pe-10 text-start text-[13px] transition-colors motion-reduce:transition-none " +
                 "hover:border-muted-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
                 "data-[checked]:border-brand data-[checked]:bg-brand-wash data-[checked]:ring-1 data-[checked]:ring-brand " +
                 "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
@@ -72,7 +72,7 @@ export const ChoiceCards = <Msg>(
             ...(item.description === undefined && item.meta === undefined ? {} : { "aria-describedby": idOf(item.value, "description") })
           }).children(
             h.span.class(
-              "absolute top-4 right-4 grid size-4 place-items-center rounded-full border border-input bg-background " +
+              "absolute top-4 end-4 grid size-4 place-items-center rounded-full border border-input bg-background " +
                 "group-data-[checked]/choice:border-brand"
             ).attr("aria-hidden", "true").children(
               h.span.class("size-2 scale-0 rounded-full bg-brand transition-[scale] motion-reduce:transition-none group-data-[checked]/choice:scale-100")

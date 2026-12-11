@@ -35,7 +35,7 @@ const Demo = Html.component({
             FieldRoot(h, field).children(
               FieldLabel(h, field).children(h.props.label),
               DateFieldInput(h, dateField, { size: h.props.size, element: field.control(h.input) }),
-              FieldError(h, field)?.children("Enter a date such as 21/03/2026.")
+              FieldError(h, field)?.children(`Enter the date as ${dateField.pattern}.`)
             )
         })
     })
@@ -75,7 +75,7 @@ export default playground({
         FieldRoot(h, field).children(
           FieldLabel(h, field).children(${JSON.stringify(values.text("label"))}),
           DateFieldInput(h, dateField, { ${size}element: field.control(h.input) })${values.on("invalid") ? `,
-          FieldError(h, field)?.children("Enter a date such as 21/03/2026.")` : ""}
+          FieldError(h, field)?.children(\`Enter the date as \${dateField.pattern}.\`)` : ""}
         )
     })
 })`

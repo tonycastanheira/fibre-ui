@@ -112,9 +112,13 @@ export const DrawerSnapHandle = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, optio
 /** A hidden polite live region that says the sheet's height after each change. Put the words in it, such as "Half height". */
 export const DrawerSnapStatus = <Msg>(h: Html.H<Msg>, drawer: DrawerParts) => drawer.snapStatus(h.div.class("sr-only"))
 
-/** The drawer's content, kept to a readable width on a wide screen. */
+/**
+ * The drawer's content, kept to a readable width on a wide screen. Its parts
+ * stack from the top with 16px between them; given a height, such as
+ * `h-full` in a side drawer, the extra room goes above `DrawerFooter`.
+ */
 export const DrawerContent = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
-  h.div.class(cn("mx-auto grid w-full max-w-lg gap-4 p-4", options.class))
+  h.div.class(cn("mx-auto flex w-full max-w-lg flex-col gap-4 p-4", options.class))
 
 /** The title and description, stacked. */
 export const DrawerHeader = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
@@ -131,10 +135,19 @@ export const DrawerDescription = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, opti
 /**
  * Long content that scrolls inside the drawer. A finger scrolls it rather
  * than swiping the drawer, until it is scrolled to its top, and a mouse drag
- * selects its text.
+ * selects its text. It is a tab stop, so the keyboard can scroll it too.
  */
-export const DrawerScrollArea = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, options: { readonly class?: string | undefined } = {}) =>
-  drawer.content(h.div.class(cn("min-h-0 flex-1 overflow-y-auto overscroll-contain", options.class)))
+export const DrawerScrollArea = <Msg>(
+  h: Html.H<Msg>,
+  drawer: DrawerParts,
+  options: {
+    readonly class?: string | undefined
+    /** Names the area for a screen reader, such as "Files", and makes it a `region`. Left out, it is a tab stop with no name. */
+    readonly label?: string | undefined
+  } = {}
+) =>
+  drawer.content(h.div.class(cn("min-h-0 flex-1 overflow-y-auto overscroll-contain -outline-offset-2", options.class)))
+    .attrs({ tabindex: "0", ...(options.label === undefined ? {} : { role: "region", "aria-label": options.label }) })
 
 /** The buttons, stacked full width at the bottom. */
 export const DrawerFooter = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>

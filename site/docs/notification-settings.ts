@@ -30,11 +30,12 @@ NotificationSettings(h, {
   onToggle: (change) => Msg.NotificationToggled(change)
 })`,
   keyboard: [
-    { keys: ["Tab"], action: "Moves through the checkboxes, along each row, then down to the next." },
+    { keys: ["Tab"], action: "Moves to the table's scroll box, then through the checkboxes, along each row, then down to the next." },
+    { keys: ["ArrowLeft", "ArrowRight"], action: "On the scroll box, scrolls the table sideways when it's wider than the box." },
     { keys: ["Space"], action: "Ticks or clears the focused checkbox, and sends `onToggle`." }
   ],
   accessibility: [
-    "It is a table named by a hidden caption, the `caption` option. Channels are column headings and topics row headings, so a screen reader can read either for any cell.",
+    "It sits in a scroll box that is a `region` named by `caption`, and a Tab stop, so a keyboard can scroll a table too wide for a phone. It is a table named by a hidden caption, the same `caption` option. Channels are column headings and topics row headings, so a screen reader can read either for any cell.",
     "Each checkbox is a native `input` named by the topic and the channel's `by` words, such as \"Comments by email\", so it makes sense on its own, as when reached with Tab.",
     "Ticked and cleared are shown by the checkbox's own tick, in the brand colour, not by colour alone.",
     "Each change takes effect at once, with no Save. Say so near the table, such as \"Saved as you change them\", and save each change as it comes.",

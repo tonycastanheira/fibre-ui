@@ -105,16 +105,30 @@ export const DialogBody = <Msg>(
     readonly class?: string | undefined
     /**
      * Lets the body scroll on its own, between hairlines above and below it,
-     * so the header and footer stay in view when the content is long.
+     * so the header and footer stay in view when the content is long. The
+     * body is then a tab stop, so the keyboard can scroll it.
      */
     readonly scrollable?: boolean | undefined
+    /**
+     * With `scrollable`, names the body for a screen reader, such as
+     * "The terms", and makes it a `region`. Left out, the body is still a
+     * tab stop, so a keyboard can scroll it, but has no name.
+     */
+    readonly label?: string | undefined
   } = {}
-) =>
-  h.div.class(cn(
+) => {
+  const body = h.div.class(cn(
     "grid gap-3",
-    options.scrollable === true && "-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y px-5 py-4",
+    options.scrollable === true &&
+      "-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y px-5 py-4 -outline-offset-2",
     options.class
   ))
+  // A scrolling body is a tab stop, so the keyboard can scroll it even when
+  // nothing inside it can take focus.
+  return options.scrollable === true
+    ? body.attrs({ tabindex: "0", ...(options.label === undefined ? {} : { role: "region", "aria-label": options.label }) })
+    : body
+}
 
 /** The answers, at the end of the row. They wrap onto a new line when they don't fit. */
 export const DialogFooter = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>

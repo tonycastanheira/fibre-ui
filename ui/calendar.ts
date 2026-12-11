@@ -39,7 +39,9 @@ const monthOf = (calendar: CalendarParts, month: CalendarMonth | undefined): Cal
 /**
  * The month's name and year, such as "December 2026". It is a polite live
  * region, so moving to another month reads the new name out: keep it in the
- * tree, and hide it with `class: "sr-only"` rather than leaving it out.
+ * tree, and hide it with `class: "sr-only"` rather than leaving it out. It is
+ * as tall as `CalendarHeader`'s row, so with several months the grids under
+ * a heading and under a header start level.
  */
 export const CalendarHeading = <Msg>(
   h: Html.H<Msg>,
@@ -51,7 +53,7 @@ export const CalendarHeading = <Msg>(
   } = {}
 ) => {
   const month = monthOf(calendar, options.month)
-  return month.heading(h.div.class(cn("ps-1 text-[13px] font-medium", options.class))).children(month.title)
+  return month.heading(h.div.class(cn("ps-1 text-[13px] leading-7 font-medium", options.class))).children(month.title)
 }
 
 const stepClass = "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground " +
@@ -93,7 +95,10 @@ export const CalendarNext = <Msg>(
 
 /**
  * The row above a grid: the month's name at the start, then the previous
- * and next buttons at the end, in that Tab order.
+ * and next buttons at the end, in that Tab order. With several months, draw
+ * it over the first month and a `CalendarHeading` over each of the others,
+ * so the buttons stay beside the first month whether the months sit side
+ * by side or wrap under each other.
  */
 export const CalendarHeader = <Msg>(
   h: Html.H<Msg>,

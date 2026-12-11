@@ -162,19 +162,19 @@ describe("ToolCall, Reasoning and ChatMessage", () => {
       Effect.gen(function*() {
         const search = Locator.attr("data-tool-call", "search")
         yield* p.expect(search).toHaveAttribute("data-state", "done")
-        yield* p.expect(Locator.and(Locator.tag("summary"), Locator.text("search_docsDone"))).toHaveCount(1)
-        yield* p.expect(HtmlLocator.label("Result")).toHaveText("3 pages")
+        yield* p.expect(Locator.inside(search, Locator.tag("summary"))).toHaveText("search_docsDone")
+        yield* p.expect(HtmlLocator.label("Result, search_docs")).toHaveText("3 pages")
       })
     ))
 
-  test("a tool call's arguments and result scroll in named regions Tab can reach", () =>
+  test("a tool call's arguments and result scroll in named groups Tab can reach", () =>
     play((p) =>
       Effect.gen(function*() {
         const search = Locator.attr("data-tool-call", "search")
         // Closed, the call's content isn't rendered, so match the region by its attributes.
-        const region = (name: string) => Locator.and(Locator.attr("role", "region"), Locator.attr("aria-label", name), Locator.attr("tabindex", "0"))
-        yield* p.expect(Locator.inside(search, region("Result"))).toHaveText("3 pages")
-        yield* p.expect(Locator.inside(search, region("Arguments"))).toHaveCount(1)
+        const region = (name: string) => Locator.and(Locator.attr("role", "group"), Locator.attr("aria-label", name), Locator.attr("tabindex", "0"))
+        yield* p.expect(Locator.inside(search, region("Result, search_docs"))).toHaveText("3 pages")
+        yield* p.expect(Locator.inside(search, region("Arguments, search_docs"))).toHaveCount(1)
         yield* p.expect(Locator.inside(search, Locator.and(Locator.tag("pre"), Locator.attr("aria-label")))).toHaveCount(0)
       })
     ))

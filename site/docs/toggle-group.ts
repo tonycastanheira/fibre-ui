@@ -53,7 +53,7 @@ ToggleGroup(h, {
     "`value` and `items` are both required. `value` is an array, even when only one item can be pressed; store the array from `Toggled` and pass it back.",
     "`onEmit` is a function here, not an object: `onEmit: ({ value }) => …`.",
     "Draw one `ToggleGroupItem` for every entry in `items`, with the same `value`. A value that isn't in `items` fails the render.",
-    "Set `multiple: true` to let several items be pressed. Without it, pressing one releases the others.",
+    "Set `multiple: true` to let several items be pressed. Without it, pressing one releases the others, and pressing the pressed one releases it, so `value` can be empty: to keep one always pressed, ignore an empty array in `update`.",
     "Give `ToggleGroupRoot` and every `ToggleGroupItem` the same `variant` and `size`: the root lays the row out, and each item draws itself. Spread one `look` object into both.",
     "Inside a `Toolbar`, stack each item in a toolbar button with the same value, so the toolbar owns the Tab stop and the arrow keys."
   ],

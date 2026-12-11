@@ -17,7 +17,7 @@ import {
   SelectValue
 } from "#ui/select"
 
-export const meta = { title: "A long list", about: "Past 320px the list scrolls. Put the options in a `SelectList` and add the scroll arrows, which show only while there is more to see." }
+export const meta = { title: "A long list", about: "When the options don't fit on screen, the list scrolls. Put the options in a `SelectList` and add the scroll arrows, which show only while there is more to see." }
 
 const slots = Array.from({ length: 24 }, (_, hour) => {
   const time = `${String(hour).padStart(2, "0")}:00`

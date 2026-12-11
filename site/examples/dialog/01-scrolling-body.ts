@@ -31,7 +31,7 @@ const Demo = Html.component({ name: "ExampleDialogScrollingBody", model: Schema.
             DialogViewport(h, dialog).children(
               DialogPopup(h, dialog, { size: "lg", class: "max-h-[32rem]" }).children(
                 DialogHeader(h).children(DialogTitle(h, dialog).children("Terms of service")),
-                DialogBody(h, { scrollable: true }).children(
+                DialogBody(h, { scrollable: true, label: "The terms" }).children(
                   ...sections.map((section) =>
                     h.div.key(section).class("grid gap-1").children(
                       h.p.class("m-0 font-medium").children(section),

@@ -46,11 +46,11 @@ export const CodeBlock = <Msg>(
   // The header is the figure's `figcaption` when there's a heading. It also
   // holds the copy button, so the figure is named by the heading alone.
   return h.figure
-    .class(cn("overflow-hidden rounded-lg border bg-muted text-foreground", options.class))
+    .class(cn("w-full overflow-hidden rounded-lg border bg-muted text-foreground", options.class))
     .attrs(heading === undefined ? {} : { "aria-labelledby": caption })
     .children(
       (heading === undefined ? h.div : h.figcaption)
-        .class("flex h-9 items-center justify-between gap-2 border-b bg-card pl-3 pr-1")
+        .class("flex h-9 items-center justify-between gap-2 border-b bg-card ps-3 pe-1")
         .children(
           heading === undefined
             ? h.span
@@ -69,7 +69,8 @@ export const CodeBlock = <Msg>(
         .children(
           h.pre
             .class(cn("p-3 font-mono text-[13px] leading-relaxed", options.wrap === true && "whitespace-pre-wrap break-words"))
-            .attrs(options.language === undefined ? {} : { "data-language": options.language })
+            // Code reads left to right, even on a right-to-left page.
+            .attrs(options.language === undefined ? { dir: "ltr" } : { dir: "ltr", "data-language": options.language })
             .children(h.code.children(options.highlighted ?? options.code))
         )
     )

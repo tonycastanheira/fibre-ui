@@ -7,6 +7,7 @@ import {
   DrawerBackdrop,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
   DrawerHeader,
   DrawerPopup,
   DrawerSnapHandle,
@@ -57,7 +58,8 @@ const Demo = Html.component({
                   ),
                   h.ol.class("m-0 grid gap-2 ps-5").children(
                     ...steps.map((step) => h.li.key(step).children(step))
-                  )
+                  ),
+                  DrawerFooter(h).children(drawer.close(h.button.class(buttonVariants({ variant: "outline" }))).children("Close"))
                 )
               )
             )

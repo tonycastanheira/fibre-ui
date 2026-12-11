@@ -42,11 +42,11 @@ export const Changelog = <Msg>(
       h.article.key(release.version).attr("id", anchor(release.version)).class("grid gap-3 text-[13px] md:grid-cols-[10rem_1fr] md:gap-8").children(
         h.div.class("grid content-start gap-1 md:sticky md:top-24").children(
           heading.class("m-0 font-mono text-sm font-semibold").children(
-            h.a.class("text-inherit no-underline hover:underline").attr("href", `#${anchor(release.version)}`).children(release.version)
+            h.a.class("inline-flex min-h-6 items-center text-inherit no-underline hover:underline").attr("href", `#${anchor(release.version)}`).children(release.version)
           ),
           h.time.class("text-muted-foreground").attr("datetime", release.date).children(release.dateLabel ?? release.date)
         ),
-        h.div.class("grid content-start gap-3 border-l pl-6").children(
+        h.div.class("grid content-start gap-3 border-s ps-6").children(
           release.title === undefined ? "" : h.p.class("m-0 text-base font-semibold").children(release.title),
           Array.isArray(release.changes)
             ? h.ul.attr("role", "list").class("m-0 grid list-none gap-2 p-0").children(

@@ -2,10 +2,10 @@ import { DateTime, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { RangeCalendar } from "effect/ui/kit"
-import { CalendarHeading, CalendarNext, CalendarPrevious } from "#ui/calendar"
-import { RangeCalendarGrid, RangeCalendarRoot } from "#ui/range-calendar"
+import { CalendarHeading } from "#ui/calendar"
+import { RangeCalendarGrid, RangeCalendarHeader, RangeCalendarRoot } from "#ui/range-calendar"
 
-export const meta = { title: "Two months", about: "A range that crosses a month end reads best with both months in view: pass `months: 2` and draw a heading and grid for each." }
+export const meta = { title: "Two months", about: "A range that crosses a month end reads best with both months in view: pass `months: 2` and draw a grid for each, under a `RangeCalendarHeader` for the first and a `CalendarHeading` for the second." }
 
 const Message = UiSchema.TaggedEnum({
   Picked: { start: Schema.DateTimeUtc, end: Schema.DateTimeUtc },
@@ -22,7 +22,7 @@ const Demo = Html.component({
   message: Message
 }).make({
   init: () => {
-    const today = DateTime.startOf(DateTime.nowUnsafe(), "day")
+    const today = DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))
     return { range: null, month: DateTime.startOf(today, "month"), today }
   },
   update: {
@@ -38,11 +38,10 @@ const Demo = Html.component({
       },
       view: (rangeCalendar) =>
         RangeCalendarRoot(h, rangeCalendar).children(
-          h.div.class("flex justify-end gap-0.5").children(CalendarPrevious(h, rangeCalendar), CalendarNext(h, rangeCalendar)),
-          h.div.class("flex flex-wrap gap-4").children(
-            ...rangeCalendar.months.map((month) =>
-              h.div.class("grid gap-2").children(
-                CalendarHeading(h, rangeCalendar, { month }),
+          h.div.class("flex flex-wrap items-start gap-4").children(
+            ...rangeCalendar.months.map((month, index) =>
+              h.div.class("grid content-start gap-2").children(
+                index === 0 ? RangeCalendarHeader(h, rangeCalendar, { month }) : CalendarHeading(h, rangeCalendar, { month }),
                 RangeCalendarGrid(h, rangeCalendar, { month })
               )
             )

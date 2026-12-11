@@ -41,7 +41,7 @@ Changelog(h, {
     "The version link is underlined only on hover. It sits in the heading, so it reads as a heading, not as a link in running text."
   ],
   motion: "Nothing moves. On a wide screen the version and date stay in view while their release scrolls past, with `position: sticky`; that is scrolling, not animation.",
-  responsive: "From 768px wide the version and date sit in a 10rem column on the left, and stay in view, 6rem from the top, while their release scrolls. Narrower, they sit above the changes. The changes keep a border on their left on every width.",
+  responsive: "From 768px wide the version and date sit in a 10rem column at the start of the line, and stay in view, 6rem from the top, while their release scrolls. Narrower, they sit above the changes. The changes keep a border on their start side (the left, or the right in a right-to-left page) on every width.",
   aiNotes: [
     "`releases` is required. Each needs `version`, `date` as `YYYY-MM-DD`, and `changes`.",
     "Versions must be unique on the page: each is the release's key and anchor.",

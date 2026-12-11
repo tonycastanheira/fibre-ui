@@ -2,7 +2,7 @@ import { DateTime, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Calendar } from "effect/ui/kit"
-import { CalendarGrid, CalendarHeader, CalendarHeading, CalendarNext, CalendarPrevious, CalendarRoot } from "#ui/calendar"
+import { CalendarGrid, CalendarHeader, CalendarHeading, CalendarRoot } from "#ui/calendar"
 import { options, playground } from "../playground.ts"
 
 type CalendarVariant = NonNullable<NonNullable<Parameters<typeof CalendarRoot>[2]>["variant"]>
@@ -28,7 +28,7 @@ const Demo = Html.component({
   message: Message
 }).make({
   init: () => {
-    const today = DateTime.startOf(DateTime.nowUnsafe(), "day")
+    const today = DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))
     return { date: null, month: DateTime.startOf(today, "month"), today }
   },
   update: {
@@ -55,10 +55,12 @@ const Demo = Html.component({
         return calendar.months.length === 1
           ? root.children(CalendarHeader(h, calendar), CalendarGrid(h, calendar))
           : root.children(
-            h.div.class("flex items-center justify-end gap-0.5").children(CalendarPrevious(h, calendar), CalendarNext(h, calendar)),
-            h.div.class("flex flex-wrap gap-4").children(
-              ...calendar.months.map((month) =>
-                h.div.class("grid gap-2").children(CalendarHeading(h, calendar, { month }), CalendarGrid(h, calendar, { month }))
+            h.div.class("flex flex-wrap items-start gap-4").children(
+              ...calendar.months.map((month, index) =>
+                h.div.class("grid content-start gap-2").children(
+                  index === 0 ? CalendarHeader(h, calendar, { month }) : CalendarHeading(h, calendar, { month }),
+                  CalendarGrid(h, calendar, { month })
+                )
               )
             )
           )
@@ -99,10 +101,12 @@ export default playground({
     const extra = props === "" ? "" : `, ${props.slice(2, -2)}`
     const view = values.text("months") === "2"
       ? `CalendarRoot(h, calendar${root === "" ? "" : `, ${root}`}).children(
-      h.div.class("flex justify-end").children(CalendarPrevious(h, calendar), CalendarNext(h, calendar)),
-      h.div.class("flex flex-wrap gap-4").children(
-        ...calendar.months.map((month) =>
-          h.div.class("grid gap-2").children(CalendarHeading(h, calendar, { month }), CalendarGrid(h, calendar, { month }))
+      h.div.class("flex flex-wrap items-start gap-4").children(
+        ...calendar.months.map((month, index) =>
+          h.div.class("grid content-start gap-2").children(
+            index === 0 ? CalendarHeader(h, calendar, { month }) : CalendarHeading(h, calendar, { month }),
+            CalendarGrid(h, calendar, { month })
+          )
         )
       )
     )`

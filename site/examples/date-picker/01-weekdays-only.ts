@@ -26,7 +26,7 @@ const Demo = Html.component({
   message: Message
 }).make({
   init: () => {
-    const today = DateTime.startOf(DateTime.nowUnsafe(), "day")
+    const today = DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))
     return { date: null, month: DateTime.startOf(today, "month"), today, open: false }
   },
   update: {

@@ -16,7 +16,7 @@ export default playground({
     { kind: "text", name: "label", label: "Label", initial: "Importing staff list" }
   ],
   render: (h, controls) =>
-    h.div.class("w-72").children(
+    h.div.class("w-72 max-w-full").children(
       Progress(h, {
         key: "progress-playground",
         props: { value: controls.on("indeterminate") ? null : Number(controls.text("value")) },

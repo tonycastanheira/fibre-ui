@@ -34,7 +34,7 @@ Faq(h, {
     "Whether a question is open is shown by its plus sign turning into a cross, not by colour. The sign is hidden from screen readers; the expanded state is read instead.",
     "Each question has a focus outline drawn inside its row."
   ],
-  motion: "The plus sign turns 45 degrees into a cross over 150ms as a question opens, and back as it closes. With `prefers-reduced-motion: reduce` it turns at once. The answer itself appears without animation.",
+  motion: "The plus sign turns 45 degrees into a cross over the theme's fast duration as a question opens, and back as it closes. With `prefers-reduced-motion: reduce` it turns at once. The answer itself appears without animation.",
   responsive: "Questions fill the width they're given and wrap. Each question's row is the whole width, with 16px of padding above and below, so it is easy to tap.",
   aiNotes: [
     "`items` is required. Each needs an `id` unique on the page, a `question` as text, and an `answer` as text or any view.",

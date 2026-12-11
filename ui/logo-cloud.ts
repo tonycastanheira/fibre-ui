@@ -33,7 +33,7 @@ export const LogoCloud = <Msg>(
           ? h.span.class("text-lg font-semibold tracking-tight").children(each.name)
           : h.span.class("inline-flex h-7 items-center [&_img]:h-full [&_svg]:h-full").attrs({ role: "img", "aria-label": each.name }).children(each.logo)
         return h.li.key(each.name).class("text-muted-foreground transition-colors motion-reduce:transition-none hover:text-foreground").children(
-          each.href === undefined ? mark : h.a.class("rounded-sm text-inherit no-underline").attr("href", each.href).children(mark)
+          each.href === undefined ? mark : h.a.class("inline-flex min-h-6 items-center rounded-sm text-inherit no-underline").attr("href", each.href).children(mark)
         )
       })
     )

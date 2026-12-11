@@ -35,7 +35,7 @@ ScrollArea(h, {
     "The viewport gets `tabindex=\"0\"` while its content overflows, so people who don't use a mouse can scroll it. Pass `label` to `ScrollAreaViewport`: it becomes a `region` with that name, so focusing it announces what it holds.",
     "The custom scrollbars and the corner are `aria-hidden`: they're for the mouse. Screen readers don't need them.",
     "The root and content have `role=\"presentation\"`, so they add nothing to what's read.",
-    "The focused viewport shows the theme's 2px focus outline, drawn inside its edge so the frame doesn't clip it.",
+    "The focused viewport shows the theme's 2px focus outline, drawn inside its edge so the frame doesn't clip it. A viewport with `fade` drops the fade while it has keyboard focus, since the fade would also fade the outline at those edges.",
     "With the default `visibility: \"hover\"`, the scrollbar is hidden until the pointer is over the area or the content scrolls. If people need to see at once that there's more, use `fade` or `visibility: \"always\"`.",
     "Each faded edge is only as deep as the content hidden past it, up to 24px, so the top edge stays sharp until the content has scrolled, and the bottom edge turns sharp once it reaches the end."
   ],

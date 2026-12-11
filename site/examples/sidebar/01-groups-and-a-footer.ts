@@ -33,7 +33,7 @@ const Demo = Html.component({ name: "ExampleSidebarGroups", model: Schema.Struct
             ]
           }
         ],
-        footer: h.a.class("flex h-8 items-center gap-2 rounded-md px-2 text-[13px] no-underline hover:bg-accent").attr("href", "#account").children(
+        footer: h.a.class(`flex h-8 items-center gap-2 rounded-md text-[13px] no-underline hover:bg-accent [&_svg]:size-4 [&_svg]:shrink-0 ${model.collapsed ? "justify-center" : "px-2"}`).attr("href", "#account").children(
           icon(h, "M8 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 13.5c.5-2.5 2.5-4 5-4s4.5 1.5 5 4"),
           model.collapsed ? h.span.class("sr-only").children("Account") : "Account"
         )

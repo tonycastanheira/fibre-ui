@@ -34,8 +34,7 @@ const Preview = Html.component({
     return Pagination(h, { label: "Playground pages" }).children(
       PaginationContent(h).children(
         PaginationItem(h).children(
-          PaginationPrevious(h, { ...look, iconOnly: h.props.iconOnly })
-            .attr("disabled", model.page === 1 ? "" : undefined)
+          PaginationPrevious(h, { ...look, iconOnly: h.props.iconOnly, disabled: model.page === 1 })
             .on("click", Message.Went({ page: model.page - 1 }))
             .children(h.props.iconOnly ? null : "Previous")
         ),
@@ -50,8 +49,7 @@ const Preview = Html.component({
           )
         ),
         PaginationItem(h).children(
-          PaginationNext(h, { ...look, iconOnly: h.props.iconOnly })
-            .attr("disabled", model.page === total ? "" : undefined)
+          PaginationNext(h, { ...look, iconOnly: h.props.iconOnly, disabled: model.page === total })
             .on("click", Message.Went({ page: model.page + 1 }))
             .children(h.props.iconOnly ? null : "Next")
         )
@@ -80,15 +78,15 @@ export default playground({
     }),
   code: (values) => {
     const look = options({ variant: values.text("variant"), size: values.text("size") }, { variant: "ghost", size: "default" })
-    const step = options({ variant: values.text("variant"), size: values.text("size"), iconOnly: values.on("iconOnly") }, { variant: "ghost", size: "default" })
+    const stepLook = options({ variant: values.text("variant"), size: values.text("size"), iconOnly: values.on("iconOnly") }, { variant: "ghost", size: "default" })
+    const step = (edge: string) => `{ ${stepLook === "" ? "" : `${stepLook.slice(2, -2)}, `}disabled: model.page === ${edge} }`
     const lookInner = look === "" ? "" : `${look.slice(2, -2)}, `
     const range = values.text("siblings") === "1" ? "paginationRange(model.page, total)" : `paginationRange(model.page, total, ${values.text("siblings")})`
     const label = (text: string) => (values.on("iconOnly") ? "" : `\n        .children(${JSON.stringify(text)})`)
     return `Pagination(h).children(
   PaginationContent(h).children(
     PaginationItem(h).children(
-      PaginationPrevious(h${step === "" ? "" : `, ${step}`})
-        .attr("disabled", model.page === 1 ? "" : undefined)
+      PaginationPrevious(h, ${step("1")})
         .on("click", Msg.Went({ page: model.page - 1 }))${label("Previous")}
     ),
     ...${range}.map((entry) =>
@@ -102,8 +100,7 @@ export default playground({
       )
     ),
     PaginationItem(h).children(
-      PaginationNext(h${step === "" ? "" : `, ${step}`})
-        .attr("disabled", model.page === total ? "" : undefined)
+      PaginationNext(h, ${step("total")})
         .on("click", Msg.Went({ page: model.page + 1 }))${label("Next")}
     )
   )

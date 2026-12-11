@@ -34,7 +34,7 @@ Hero(h, {
     "It takes no keyboard input of its own."
   ],
   motion: "Nothing moves.",
-  responsive: "The heading is 36px on a phone and 48px from `sm` up, and is balanced across lines. Padding grows from 64px to 96px above and below at `sm`. Actions wrap onto new lines. With `align: \"start\"` and `media`, the words and picture sit side by side from `lg` up and stack below it. Use `size: \"lg\"` buttons, 40px tall, for comfortable tapping.",
+  responsive: "The heading is 36px on a phone and 48px from `sm` up, and is balanced across lines. Padding grows from 64px to 96px above and below at `sm`. Actions wrap onto new lines. With `align: \"start\"` and `media`, the words and picture sit side by side from `lg` up and stack below it; the words are aligned to the start of the line, so they mirror in a right-to-left page. Use `size: \"lg\"` buttons, 40px tall, for comfortable tapping.",
   aiNotes: [
     "`title` is required. Keep it under about ten words; it's the page's main heading.",
     "Pass `level: 2` when the hero isn't the first heading on the page, such as in a demo or lower on the page.",

@@ -90,12 +90,19 @@ export const NavigationMenuTrigger = <Msg>(
     disabled: options.disabled
   })
 
-/** A chevron for the end of a trigger, turning over while its panel is open. Decoration, hidden from screen readers. */
+/**
+ * A chevron for the end of a trigger, pointing the way its panel opens. In a
+ * horizontal menu it points down and turns over while the panel is open; in
+ * a vertical one it points to the inline end, where the panel opens with
+ * `side: "inline-end"`, mirrored in a right-to-left layout. Decoration,
+ * hidden from screen readers.
+ */
 export const NavigationMenuChevron = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
   h.svg
     .class(cn(
       "size-3 shrink-0 opacity-60 transition-transform duration-(--duration-fast) motion-reduce:transition-none " +
-        "group-data-[popup-open]/navigation-trigger:rotate-180",
+        "group-data-[orientation=horizontal]/navigation-menu:group-data-[popup-open]/navigation-trigger:rotate-180 " +
+        "group-data-[orientation=vertical]/navigation-menu:-rotate-90 group-data-[orientation=vertical]/navigation-menu:rtl:rotate-90",
       options.class
     ))
     .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
@@ -211,7 +218,8 @@ export const NavigationMenuViewport = <Msg>(
   )))
 
 /**
- * A small square turned 45° that points from the panel to its trigger.
+ * A small square turned 45° that points from the panel to its trigger, on
+ * whichever side the panel opens, `inline-start` and `inline-end` included.
  * Decoration, hidden from screen readers. Leave room for it with a
  * `sideOffset` of 10.
  */
@@ -225,6 +233,12 @@ export const NavigationMenuArrow = <Msg>(
       "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0 " +
       "data-[side=top]:-bottom-[5px] data-[side=top]:border-t-0 data-[side=top]:border-l-0 " +
       "data-[side=left]:-right-[5px] data-[side=left]:border-b-0 data-[side=left]:border-l-0 " +
-      "data-[side=right]:-left-[5px] data-[side=right]:border-t-0 data-[side=right]:border-r-0",
+      "data-[side=right]:-left-[5px] data-[side=right]:border-t-0 data-[side=right]:border-r-0 " +
+      // The logical sides point the same ways as `right` and `left`, swapped in a right-to-left layout.
+      "data-[side=inline-end]:-start-[5px] data-[side=inline-start]:-end-[5px] " +
+      "data-[side=inline-end]:ltr:border-t-0 data-[side=inline-end]:ltr:border-r-0 " +
+      "data-[side=inline-end]:rtl:border-b-0 data-[side=inline-end]:rtl:border-l-0 " +
+      "data-[side=inline-start]:ltr:border-b-0 data-[side=inline-start]:ltr:border-l-0 " +
+      "data-[side=inline-start]:rtl:border-t-0 data-[side=inline-start]:rtl:border-r-0",
     options.class
   )))

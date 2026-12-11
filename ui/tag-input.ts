@@ -68,13 +68,13 @@ export const TagInput = <Msg>(
     .children(
       options.tags.length === 0 ? "" : h.ul.class("contents").attr("aria-label", options.label).children(
         ...options.tags.map((each) =>
-          h.li.class("inline-flex items-center gap-1 rounded-sm bg-secondary py-0.5 pr-0.5 pl-2 text-secondary-foreground").children(
+          h.li.class("inline-flex items-center gap-1 rounded-sm bg-secondary py-0.5 pe-0.5 ps-2 text-secondary-foreground").children(
             h.span.children(each),
             h.button
               // 20px to look at, with a 28px area to hit (WCAG 2.5.8).
               .class(
                 "relative grid size-5 place-items-center rounded-xs text-muted-foreground after:absolute after:-inset-1 " +
-                  "hover:bg-background hover:text-foreground"
+                  "hover:bg-background hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
               )
               .attrs({ type: "button", "aria-label": removeLabel(each), ...(disabled ? { disabled: "" } : {}) })
               .on("click", () => options.onRemove(each))

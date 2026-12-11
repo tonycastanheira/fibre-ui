@@ -35,7 +35,7 @@ export const ActivityFeed = <Msg>(
       h.li.key(item.id).class("relative grid grid-cols-[2rem_1fr] gap-3 pb-5 last:pb-0").children(
         index === options.items.length - 1
           ? ""
-          : h.span.class("absolute top-9 bottom-1 left-4 w-px -translate-x-1/2 bg-border").attr("aria-hidden", "true"),
+          : h.span.class("absolute top-9 bottom-1 start-4 w-px -translate-x-1/2 bg-border rtl:translate-x-1/2").attr("aria-hidden", "true"),
         item.image === undefined
           ? h.span.class("grid size-8 place-items-center rounded-full bg-muted text-[11px] font-medium").attr("aria-hidden", "true")
             .children(initials(item.actor))
@@ -46,7 +46,8 @@ export const ActivityFeed = <Msg>(
             " ",
             item.action,
             " ",
-            h.time.class("text-muted-foreground").attrs(item.datetime === undefined ? {} : { datetime: item.datetime }).children(`· ${item.time}`)
+            h.span.class("text-muted-foreground").attr("aria-hidden", "true").children("· "),
+            h.time.class("text-muted-foreground").attrs(item.datetime === undefined ? {} : { datetime: item.datetime }).children(item.time)
           ),
           item.content === undefined ? "" : h.div.class("rounded-md border bg-card p-3").children(item.content)
         )

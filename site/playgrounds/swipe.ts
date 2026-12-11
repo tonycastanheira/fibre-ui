@@ -1,6 +1,6 @@
 import { Schema } from "effect"
-import { Mount, UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Command, Mount, UiSchema } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { Swipe } from "effect/ui/kit"
 import { Button } from "#ui/button"
 import { swipeActionVariants, swipeCollapseVariants, swipeTrackVariants, swipeUnderlayVariants, type SwipeVariant, swipeVariants } from "#ui/swipe"
@@ -14,6 +14,11 @@ const surfaces: Record<SwipeVariant, string> = {
   row: "rounded-md border",
   card: ""
 }
+
+// The button pressed leaves with the item, so focus moves to "Bring it back", and back again.
+const Restore = Html.ref("PlaygroundSwipeRestore", "button").at("playground-swipe")
+const Action = Html.ref("PlaygroundSwipeAction", "button").at("playground-swipe")
+const Second = Html.ref("PlaygroundSwipeSecond", "button").at("playground-swipe")
 
 const Message = UiSchema.TaggedEnum({
   Swiped: { event: Swipe.Event },
@@ -35,8 +40,8 @@ const Preview = Html.component({
         : event._tag === "Cancelled"
         ? $.evolve({ swiping: false })
         : { swiping: false, leaving: event.direction },
-    Pressed: ($, { direction }) => $.evolve({ leaving: direction }),
-    Restored: () => ({ leaving: null, swiping: false })
+    Pressed: ($, { direction }) => $.evolve({ leaving: direction }).run(HtmlCommand.Focus.make({ ref: Restore }).pipe(Command.asNoop)),
+    Restored: ($) => $.set({ leaving: null, swiping: false }).run(HtmlCommand.Focus.make({ ref: Action }).pipe(Command.asNoop))
   },
   view: (h, model) => {
     const directions: ReadonlyArray<Swipe.Direction> = h.props.ways === "both" ? ["left", "right"] : [h.props.ways]
@@ -55,16 +60,18 @@ const Preview = Html.component({
               h.span.class("min-w-0 flex-1 truncate font-medium").children(h.props.title),
               h.div.class("flex gap-1").children(
                 directions.includes("right")
-                  ? Button(h, { variant: "ghost", size: "sm", onPress: Message.Pressed({ direction: "right" }) }).children("Archive")
+                  ? Button(h, { variant: "ghost", size: "sm", onPress: Message.Pressed({ direction: "right" }) })
+                    .ref(Action).attr("aria-label", `Archive: ${h.props.title}`).children("Archive")
                   : "",
                 directions.includes("left")
-                  ? Button(h, { variant: "ghost", size: "sm", onPress: Message.Pressed({ direction: "left" }) }).children("Delete")
+                  ? Button(h, { variant: "ghost", size: "sm", onPress: Message.Pressed({ direction: "left" }) })
+                    .ref(directions.includes("right") ? Second : Action).attr("aria-label", `Delete: ${h.props.title}`).children("Delete")
                   : ""
               )
             )
         )
       ),
-      model.leaving === null ? "" : Button(h, { variant: "outline", size: "sm", class: "justify-self-center", onPress: Message.Restored() }).children("Bring it back")
+      model.leaving === null ? "" : Button(h, { variant: "outline", size: "sm", class: "justify-self-center", onPress: Message.Restored() }).ref(Restore).children("Bring it back")
     )
   }
 })

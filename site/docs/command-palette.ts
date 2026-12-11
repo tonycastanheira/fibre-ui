@@ -32,10 +32,10 @@ CommandPalette(h, {
   onRun: (value) => Msg.CommandRan({ value })
 })`,
   keyboard: [
-    { keys: ["ArrowDown"], action: "Highlights the next command. Past the last, the highlight leaves the list; the next press goes back to the first." },
-    { keys: ["ArrowUp"], action: "Highlights the previous command, going round the same way." },
-    { keys: ["Enter"], action: "Runs the highlighted command. The first match is highlighted as soon as the list shows, so typing then Enter runs it." },
-    { keys: ["Space"], action: "Runs the highlighted command while the search field is empty. Once there is text, it types a space." },
+    { keys: ["ArrowDown"], action: "Highlights the next command. From the last, it goes round to the first." },
+    { keys: ["ArrowUp"], action: "Highlights the previous command. From the first, it goes round to the last." },
+    { keys: ["Enter"], action: "Runs the highlighted command, unless it is disabled. The first match is highlighted as soon as the list shows, so typing then Enter runs it." },
+    { keys: ["Space"], action: "Types a space in the search field. It never runs a command." },
     { keys: ["Escape"], action: "Closes the palette and puts focus back where it was. The search text is cleared once it has closed." },
     { keys: ["Tab"], action: "Stays inside the palette: the page behind can't be reached until it closes." }
   ],
@@ -45,7 +45,7 @@ CommandPalette(h, {
     "The search field is named by `title` too, as its placeholder is not a label.",
     "Groups are announced by their name. Each command's keys are shown but hidden from screen readers, so make sure the label says what the command does on its own.",
     "As the list changes, a polite live region says how many commands match, such as \"2 results\"; with none, the empty message says `emptyLabel`, \"No commands found.\" by default, which is a live region too. Change the count's words with `resultsLabel`.",
-    "The highlighted command is marked by its background. Disabled commands are drawn at half opacity.",
+    "The highlighted command is marked by its background. Disabled commands are drawn at half opacity and have `aria-disabled`: the arrow keys still highlight them, so a screen reader hears that they exist and are unavailable, but Enter and a press don't run them.",
     "When it closes, focus goes back to what had it before, such as the button that opened it.",
     "The palette doesn't open itself. Give people a visible way to open it, such as a button, as well as the shortcut."
   ],

@@ -55,7 +55,7 @@ export const Heatmap = <Msg>(
         h.tbody.children(
           ...options.rows.map((row, r) =>
             h.tr.children(
-              h.th.attr("scope", "row").class("pr-2 text-left font-normal whitespace-nowrap text-muted-foreground").children(row),
+              h.th.attr("scope", "row").class("pe-2 text-start font-normal whitespace-nowrap text-muted-foreground").children(row),
               ...options.columns.map((_, c) => {
                 const value = options.values[r]?.[c] ?? 0
                 // The number sits on a card-coloured chip, so it reads in every theme whatever the shade.

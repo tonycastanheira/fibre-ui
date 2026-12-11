@@ -44,7 +44,7 @@ export const RadioGroupRadio = <Msg>(
   group.radio({
     element: h.button.class(cn(
       "relative my-0.5 inline-grid size-4 shrink-0 place-items-center rounded-full border border-input bg-background shadow-sm " +
-        "transition-colors after:absolute after:-inset-1 motion-reduce:transition-none hover:border-muted-foreground " +
+        "transition-colors after:absolute after:-inset-[5px] motion-reduce:transition-none hover:border-muted-foreground " +
         "data-checked:border-brand in-[[aria-invalid=true]]:border-destructive disabled:opacity-50 data-readonly:cursor-default",
       options.class
     )),

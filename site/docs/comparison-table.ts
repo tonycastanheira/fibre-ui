@@ -44,7 +44,7 @@ ComparisonTable(h, {
     "The box it scrolls in is a `region` named by `caption`, and a Tab stop, so keyboard users can focus it and scroll sideways with the arrow keys. It is a Tab stop even when everything fits."
   ],
   motion: "Nothing moves.",
-  responsive: "The table is at least 576px wide. On a narrower screen it scrolls sideways inside its border, and the feature column stays fixed on the left so each row keeps its name.",
+  responsive: "The table is at least 8rem wide for the features plus 6rem for each plan: 320px for two plans, 608px for five. On a narrower screen it scrolls sideways inside its border, and the feature column stays fixed at the inline start (the left, or the right on a right-to-left page) so each row keeps its name. Section titles stay in view at the start too.",
   aiNotes: [
     "`caption`, `plans` and `sections` are required.",
     "Each row's `values` follows the order of `plans`. `true` and `false` draw a tick and a dash; a string is shown as it is. A missing value counts as `false`.",

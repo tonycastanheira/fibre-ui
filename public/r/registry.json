@@ -150,6 +150,7 @@
       "registryDependencies": [
         "@fibre/agent-status",
         "@fibre/button",
+        "@fibre/input",
         "@fibre/tool-call",
         "@fibre/utils"
       ],

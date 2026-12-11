@@ -28,11 +28,11 @@ StatsBand(h, {
     "It takes no keyboard input and has nothing to focus."
   ],
   motion: "Nothing moves.",
-  responsive: "Two columns below the `lg` breakpoint, so four stats make two rows. From `lg` up all stats sit in one row of equal widths. Numbers are 30px; keep them short so they fit a half-width column on a phone.",
+  responsive: "Two columns below the `lg` breakpoint, so four stats make two rows; an odd last stat spans the whole second row rather than leaving a gap. From `lg` up all stats sit in one row of equal widths. Numbers are 30px; keep them short so they fit a half-width column on a phone.",
   aiNotes: [
     "`stats` is required. Each `label` must be unique: it keys the item.",
     "`value` is a string. Format the number yourself, with its unit.",
-    "Use two or four stats: with three, the third sits alone on the second row on a phone.",
+    "Two or four stats read best: with three, the third spans the second row on its own below `lg`.",
     "Don't put links or buttons in it."
   ],
   related: ["stat-card", "feature-grid", "hero", "logo-cloud", "description-list"]

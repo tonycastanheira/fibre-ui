@@ -248,9 +248,12 @@ export const Chat = Html.component({
       const next = begin($.model, $.model.draft)
       return next === undefined ? $.model : $.set(next).run(Next.make({ epoch: next.epoch, index: 0 }))
     },
+    // The suggestions go away with the pick, so focus goes to the message field.
     Picked: ($, { value }) => {
       const next = begin($.model, value)
-      return next === undefined ? $.model : $.set(next).run(Next.make({ epoch: next.epoch, index: 0 }))
+      return next === undefined ? $.model : $.set(next)
+        .run(Next.make({ epoch: next.epoch, index: 0 }))
+        .run(HtmlCommand.Focus.make({ ref: chatComposerRef() }).pipe(Command.asNoop))
     },
     Retried: ($) => {
       const next = begin($.model, $.model.asked)
@@ -363,7 +366,7 @@ export const Chat = Html.component({
           jump: model.jump,
           onScrolled: (atEnd) => Msg.Scrolled({ atEnd }),
           onJump: Msg.Jumped(),
-          class: "flex-1 rounded-lg border bg-card",
+          class: "min-h-48 flex-1 rounded-lg border bg-card",
           item: (index) => {
             const item = items[index]!
             return item._tag === "Message"

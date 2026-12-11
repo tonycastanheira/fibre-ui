@@ -134,7 +134,7 @@ const sizeAt = (options: {
 export const ResizablePanels = <Msg>(
   h: Html.H<Msg>,
   options: {
-    /** Unique on the page: the split is mounted with it. */
+    /** Unique on the page: the split is mounted with it, and the first panel's id is made from it. */
     readonly key: string
     /** Names the bar, such as "Resize the sidebar". */
     readonly label: string
@@ -160,6 +160,8 @@ export const ResizablePanels = <Msg>(
   }
 ) => {
   const vertical = options.orientation === "vertical"
+  // The bar names the panel it sizes with `aria-controls`, as the window splitter pattern asks.
+  const firstId = `resizable-${options.key}-first`
   return ResizableSplit(h, {
     key: options.key,
     props: {
@@ -177,8 +179,8 @@ export const ResizablePanels = <Msg>(
         .class(cn("flex h-full w-full overflow-hidden", vertical && "flex-col", options.class))
         .attrs({ "data-resizable-panels": options.key, ...(options.dir === "rtl" ? { dir: "rtl" } : {}) })
         .children(
-          split.first(h.div.class("min-h-0 min-w-0 overflow-auto")).children(options.first),
-          split.handle(h.div).class(cn(
+          split.first(h.div.class("min-h-0 min-w-0 overflow-auto")).attr("id", firstId).children(options.first),
+          split.handle(h.div).attr("aria-controls", firstId).class(cn(
             "relative z-10 flex shrink-0 items-center justify-center bg-border select-none",
             "hover:bg-ring/60 data-[dragging]:bg-ring",
             // Focused, the line takes the ring colour and a 2px outline goes round it.

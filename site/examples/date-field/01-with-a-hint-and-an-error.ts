@@ -17,7 +17,9 @@ const Demo = Html.component({
   init: () => ({ date: null }),
   update: { Committed: ($, { date }) => $.evolve({ date }) },
   view: (h, model) => {
-    const future = model.date !== null && DateTime.isFutureUnsafe(model.date)
+    // The field gives a midnight-UTC day, so compare it with today's local day, not the time now.
+    const today = DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))
+    const future = model.date !== null && DateTime.isGreaterThan(model.date, today)
     return Field(h, {
       props: { invalid: future, described: true },
       view: (field) =>

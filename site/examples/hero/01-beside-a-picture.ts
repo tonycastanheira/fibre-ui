@@ -2,7 +2,7 @@ import type { Html } from "effect/ui/html"
 import { buttonVariants } from "#ui/button"
 import { Hero } from "#ui/hero"
 
-export const meta = { title: "Beside a picture", about: "`align: \"start\"` puts the words on the left and the `media` on the right from `lg` up." }
+export const meta = { title: "Beside a picture", about: "`align: \"start\"` puts the words at the start and the `media` beside them from `lg` up; right to left, they swap sides." }
 
 export default <Msg>(h: Html.H<Msg>) =>
   Hero(h, {

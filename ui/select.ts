@@ -42,7 +42,8 @@ export const SelectLabel = <Msg>(
 
 /**
  * The button that opens the list and shows the picked option: a flat,
- * bordered field. Put `SelectValue` and `SelectIcon` in it.
+ * bordered field. Put `SelectValue` and `SelectIcon` in it. With the kit's
+ * `readOnly` it has the muted background of a read-only input.
  */
 export const SelectTrigger = <Msg>(
   h: Html.H<Msg>,
@@ -56,7 +57,9 @@ export const SelectTrigger = <Msg>(
   parts.trigger(h.button.class(cn(
     "inline-flex max-w-full items-center justify-between rounded-md border border-input bg-background text-foreground " +
       "transition-colors motion-reduce:transition-none hover:bg-muted/60 " +
-      "data-[popup-open]:border-ring data-[disabled]:opacity-50 data-[disabled]:hover:bg-background",
+      "data-[popup-open]:border-ring data-[disabled]:opacity-50 data-[disabled]:hover:bg-background " +
+      // Read-only, as a read-only input: muted, and the list opens only to look.
+      "data-[readonly]:bg-muted data-[readonly]:hover:bg-muted",
     triggerSizes[options.size ?? "default"],
     options.class
   )))
@@ -87,9 +90,10 @@ export const SelectPositioner = <Msg>(
 ) => parts.positioner(h.div.class(cn("z-50 my-2.5 overflow-visible bg-transparent text-inherit outline-none", options.class)))
 
 /**
- * The list's surface: at least as wide as the trigger and up to 320px tall,
- * scrolling inside. It fades in; placed under the trigger, it also grows
- * from it.
+ * The list's surface: at least as wide as the trigger, scrolling inside.
+ * Over the trigger it can grow to the screen's height, less 10px at each
+ * end; placed under the trigger it is up to 320px tall. It fades in;
+ * placed under the trigger, it also grows from it.
  */
 export const SelectPopup = <Msg>(
   h: Html.H<Msg>,
@@ -104,7 +108,10 @@ export const SelectPopup = <Msg>(
     class: cn(
       "min-w-(--anchor-width) max-h-[min(20rem,var(--available-height))] scroll-py-1 gap-0 p-1 " +
         // Over the trigger it only fades: growing from it would shift the picked option.
-        "data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[ending-style]:scale-100",
+        "data-[side=none]:data-[starting-style]:scale-100 data-[side=none]:data-[ending-style]:scale-100 " +
+        // Over the trigger the kit sizes the positioner to the screen, and the
+        // popup has to fill it, or the list and the scroll arrows part ways.
+        "data-[side=none]:max-h-none",
       popupSizes[options.size ?? "default"],
       options.class
     )
@@ -214,7 +221,7 @@ export const SelectGroupLabel = <Msg>(
     group: options.group
   })
 
-/** A hairline between options or groups. */
+/** A hairline between options or groups. It is only drawn, hidden from screen readers: the groups' labels already set them apart. */
 export const SelectSeparator = <Msg>(
   h: Html.H<Msg>,
   parts: SelectParts,
@@ -225,7 +232,9 @@ export const SelectSeparator = <Msg>(
   } = {}
 ) => {
   const line = h.div.class(cn("-mx-1 my-1 h-px shrink-0 bg-border", options.class))
-  return parts.separator(options.key === undefined ? line : line.key(options.key))
+  // A listbox may hold only options and groups, so the line is hidden from
+  // screen readers rather than announced as a separator.
+  return parts.separator(options.key === undefined ? line : line.key(options.key)).attr("aria-hidden", "true")
 }
 
 const scrollArrow = "inset-x-0 z-10 flex h-6 cursor-default items-center justify-center bg-popover text-muted-foreground"

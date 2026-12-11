@@ -33,7 +33,7 @@ h.div.class("grid gap-1.5").children(
     "An input with `aria-invalid=\"true\"`, which a `Field` sets, gets a red border twice as thick. Show the reason in words too, with `FieldError`, so it doesn't rely on colour.",
     "`InputIcon` is hidden from screen readers. The label must say what the field is for, not the icon.",
     "`InputAddon` text, such as `https://`, sits outside the input and isn't read with it. Put it in the label or point `aria-describedby` at it if it matters. It works at either end of the group and follows the reading direction, so it stays at the start in a right-to-left layout.",
-    "`InputAction` is a native `type=\"button\"` with only an icon, 24px square. Chain an `aria-label`, such as \"Show password\".",
+    "`InputAction` is a native `type=\"button\"` with only an icon, 24px square. Chain an `aria-label`, such as \"Show password\". A button that removes itself, such as Clear once the text is gone, must move focus back to the input, as the example does.",
     "A disabled input is dimmed to 50%, skipped by Tab and left out of the form's submission. A `readonly` one gets a muted background and stays focusable.",
     "Focus shows as the theme's 2px ring outline and a border in the ring colour. In an `InputGroup`, the ring goes round the whole group, and a button inside keeps its own ring."
   ],

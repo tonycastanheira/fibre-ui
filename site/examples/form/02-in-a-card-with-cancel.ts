@@ -28,7 +28,7 @@ const Rename = Html.component({
     Form(h, {
       onEmit: () => Message.Submitted(),
       view: (form) =>
-        FormRoot(h, form, { class: "rounded-lg border bg-card p-5" }).children(
+        FormRoot(h, form, { class: "rounded-md border bg-card p-5" }).children(
           Field(h, {
             view: (field) =>
               FieldRoot(h, field).children(

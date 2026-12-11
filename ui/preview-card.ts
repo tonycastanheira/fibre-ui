@@ -18,14 +18,14 @@ const widths: Record<PreviewCardSize, string> = {
 // See `PopoverArrow`: the arrow escapes the popup's box through the
 // positioner, and lines up with the popup's edge facing the link.
 const arrowPlacement: Record<Positioning.Side, string> = {
-  top: "top-auto bottom-auto self-end -mb-[5px]",
-  bottom: "top-auto bottom-auto self-start -mt-[5px]",
-  left: "left-auto right-auto [justify-self:right] -mr-[5px]",
-  right: "left-auto right-auto [justify-self:left] -ml-[5px]",
+  top: "top-auto bottom-auto self-end -mb-[calc(var(--popup-py,0px)_+_5px)]",
+  bottom: "top-auto bottom-auto self-start -mt-[calc(var(--popup-py,0px)_+_5px)]",
+  left: "left-auto right-auto [justify-self:right] -mr-[calc(var(--popup-px,0px)_+_5px)]",
+  right: "left-auto right-auto [justify-self:left] -ml-[calc(var(--popup-px,0px)_+_5px)]",
   "inline-start":
-    "left-auto right-auto justify-self-end -me-[5px] rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
+    "left-auto right-auto justify-self-end -me-[calc(var(--popup-px,0px)_+_5px)] rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
   "inline-end":
-    "left-auto right-auto justify-self-start -ms-[5px] rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r"
+    "left-auto right-auto justify-self-start -ms-[calc(var(--popup-px,0px)_+_5px)] rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r"
 }
 
 /**
@@ -85,7 +85,9 @@ export const PreviewCardPopup = <Msg>(
 ) =>
   parts.popup(PositionerPopup(h, {
     class: cn(
-      "max-w-(--available-width) leading-normal text-muted-foreground data-[instant]:transition-none " +
+      // The padding is set through variables so the arrow can find the edge.
+      "[--popup-px:calc(var(--spacing)*3)] [--popup-py:calc(var(--spacing)*3)] px-(--popup-px) py-(--popup-py) " +
+        "max-w-(--available-width) leading-normal text-muted-foreground data-[instant]:transition-none " +
         "[&_h2,&_h3,&_h4,&_strong]:text-foreground",
       // Focus goes back to the link as the card closes, but a script can focus the card itself.
       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -97,7 +99,9 @@ export const PreviewCardPopup = <Msg>(
 /**
  * A small square that points from the card to the link. Draw it first in
  * `PreviewCardPopup`, and give the kit's `sideOffset` room for it, such as
- * `10`. It is hidden from screen readers.
+ * `10`. It is hidden from screen readers. It finds the card's edge through
+ * the card's `--popup-px` and `--popup-py`, so to change the card's padding,
+ * set those (`[--popup-py:1rem]`) rather than a `p-*` class.
  */
 export const PreviewCardArrow = <Msg>(
   h: Html.H<Msg>,

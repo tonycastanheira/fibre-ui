@@ -72,14 +72,14 @@ NavigationMenu(h, {
     "The panel holds ordinary links, not menu items, so screen reader users move through it as they would any links. Focus stays on the trigger when a panel opens.",
     "A link with `active: true` gets `aria-current=\"page\"`, so a screen reader says \"current page\". In the list it is drawn bolder with a brand bar under it; in a panel, with the brand wash and a brand bar at its start. Neither rests on colour alone.",
     "Triggers, top-level links and panel links all show the base 2px focus outline; on a panel link it is drawn just inside the link, so the panel doesn't clip it.",
-    "Disabled triggers dim to 50% opacity and don't open. The open trigger keeps the accent fill, and its chevron turns over."
+    "Disabled triggers dim to 50% opacity and don't open. The open trigger keeps the accent fill. In a horizontal menu its chevron turns over; in a vertical one it points to the panel beside it, mirrored in a right-to-left layout."
   ],
-  motion: "The panel fades in and grows from 97% over the theme's fast duration (150ms by default), and leaves the same way. Moving between triggers, the panel eases to the new content's size, and the old content fades out as the new fades in, over the same duration. Trigger and link colours change, and the chevron turns. With `prefers-reduced-motion: reduce`, nothing moves.",
+  motion: "The panel fades in and grows from 97% over the theme's fast duration (150ms by default), and leaves the same way. Moving between triggers, the panel eases to the new content's size, and the old content fades out as the new fades in, over the same duration. Trigger and link colours change, and in a horizontal menu the chevron turns. With `prefers-reduced-motion: reduce`, nothing moves.",
   responsive: "The horizontal list wraps onto another line when it is wider than its container, so it never runs past it. On phones, a vertical list, `orientation: \"vertical\"`, in a drawer or sidebar often reads better. Hover never opens a panel on touch; a tap on a trigger does. Triggers and links are 34px tall. The panel's width is set by its content but never wider than the screen less 1rem, and it scrolls when taller than the room below the trigger; give the panel's content a width that fits a phone.",
   aiNotes: [
     "`props.value` is required and controlled: the open trigger's `value`, or `null`. Set it from `RequestedOpen` and clear it from `RequestedClose`. `onEmit` also needs `Settled`.",
     "`label` on `NavigationMenuRoot` is required: it names the landmark.",
-    "For a vertical menu, pass `orientation: \"vertical\"` both to the kit's props, for the arrow keys, and to `NavigationMenuRoot`, for the layout.",
+    "For a vertical menu, pass `orientation: \"vertical\"` both to the kit's props, for the arrow keys, and to `NavigationMenuRoot`, for the layout, and `side: \"inline-end\"` to the kit's props, so the panel opens beside the list where `NavigationMenuChevron` and `NavigationMenuArrow` point.",
     "`NavigationMenuPortal` returns `undefined` while no panel shows: chain with `?.children(...)`. Draw it inside the root, after the list.",
     "Draw only the open panel's content inside `NavigationMenuViewport`, chosen by `nav.value`, and key it by that value so the change animates.",
     "Every `NavigationMenuItem` needs a `key`.",

@@ -25,14 +25,15 @@ JsonViewer(h, {
     { keys: ["Enter"], action: "Opens or closes the focused object or array. `Space` does the same." }
   ],
   accessibility: [
-    "Each object and array is a native `<details>`, so a screen reader says whether it is expanded or collapsed. Its line says its key and how many entries it holds, such as \"user: {3 keys}\" or \"tags: [2 items]\".",
+    "Each object and array is a native `<details>`, so a screen reader says whether it is expanded or collapsed. Its line says its key and how many entries it holds, such as \"user: {3 keys}\" or \"tags: [2 items]\". An empty object or array is plain text, `{}` or `[]`, with nothing to open.",
     "The tree is nested lists, so a screen reader says how many entries each level holds and how deep it is.",
     "Strings are quoted, so `\"1\"` and `1` read and look different. Numbers and booleans are in the brand colour, and `null` is muted, but the text itself always says the type.",
     "The arrow before each object or array is `aria-hidden`; its open or closed state comes from `<details>`.",
+    "The tree is set `dir=\"ltr\"`, like code, so keys, quotes and the arrows stay in order on a right-to-left page.",
     "With `label`, the tree is a `group` with that name. Without it, it has no name: give it one, or a visible heading just before it."
   ],
   motion: "The arrow before an object or array turns 90° over 150ms as it opens or closes. With `prefers-reduced-motion: reduce`, it turns instantly.",
-  responsive: "It scrolls inside its own border when the tree is wider or taller than its container. Long strings break at any character rather than widening it. Each level is indented, so deep trees on a phone are best opened a level or two at a time. The lines are 24px tall.",
+  responsive: "It fills the width it's given, and scrolls inside its own border when the tree is wider or taller than its container. Long strings break at any character rather than widening it. Each level is indented, so deep trees on a phone are best opened a level or two at a time. The lines are 24px tall.",
   aiNotes: [
     "`value` is required. Pass the parsed value: a JSON string is shown as one quoted string.",
     "`open` is how many levels start open, counting the outermost: 1 opens only the top, and 0 starts it all closed.",

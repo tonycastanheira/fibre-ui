@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html"
-import { chartColors, ChartFigure, marker, niceMax } from "#ui/chart"
+import { axisTicks, chartColors, ChartFigure, marker, niceMax } from "#ui/chart"
 
 /** One dot: its name, where it sits, and which group it belongs to (the first group by default). */
 export interface ScatterPoint {
@@ -45,22 +45,22 @@ export const ScatterChart = <Msg>(
   const top = niceMax(Math.max(0, ...options.points.map((point) => point.y)))
   const x = (value: number) => pad.left + (Math.max(0, value) / right) * (width - pad.left - pad.right)
   const y = (value: number) => height - pad.bottom - (Math.max(0, value) / top) * (height - pad.top - pad.bottom)
-  const ticks = [0, 0.25, 0.5, 0.75, 1]
   const axes = [
-    ...ticks.map((share) =>
+    ...axisTicks(top).map((tick) =>
       h.g.children(
-        h.line.attrs({ x1: String(pad.left), x2: String(width - pad.right), y1: String(y(share * top)), y2: String(y(share * top)), stroke: "var(--border)" }),
-        h.svgText.attrs({ x: String(pad.left - 8), y: String(y(share * top) + 4), "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": "11" })
-          .children(format(share * top))
+        h.line.attrs({ x1: String(pad.left), x2: String(width - pad.right), y1: String(y(tick)), y2: String(y(tick)), stroke: "var(--border)" }),
+        h.svgText.attrs({ x: String(pad.left - 8), y: String(y(tick) + 4), "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": "11" })
+          .children(format(tick))
       )
     ),
-    ...ticks.map((share) =>
-      h.svgText.attrs({ x: String(x(share * right)), y: String(height - pad.bottom + 16), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
-        .children(format(share * right))
+    ...axisTicks(right).map((tick) =>
+      h.svgText.attrs({ x: String(x(tick)), y: String(height - pad.bottom + 16), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
+        .children(format(tick))
     ),
     h.svgText.attrs({ x: String((pad.left + width - pad.right) / 2), y: String(height - 4), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
       .children(options.xLabel),
-    h.svgText.attrs({ x: String(pad.left), y: "12", "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" }).children(options.yLabel)
+    // From the drawing's left edge, so a long name runs right over the plot's top margin, not out of the figure.
+    h.svgText.attrs({ x: "0", y: "12", "text-anchor": "start", fill: "var(--muted-foreground)", "font-size": "11" }).children(options.yLabel)
   ]
   const dots = options.points.map((point) => {
     const at = Math.max(0, groups.indexOf(point.group ?? ""))
@@ -76,6 +76,7 @@ export const ScatterChart = <Msg>(
       group === "" ? [] : [{ label: group, swatch: marker(h, { at, x: 6, y: 6.5, color: chartColors[at]! }) }]
     ),
     viewBox: `0 0 ${width} ${height}`,
+    growText: true,
     drawing: [...axes, ...dots],
     table: {
       columns: ["", ...(groups.some((group) => group !== "") ? ["Group"] : []), options.xLabel, options.yLabel],

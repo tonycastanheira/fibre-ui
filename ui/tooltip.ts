@@ -11,21 +11,22 @@ export type TooltipParts = Component.Headless.Parts<typeof Tooltip>
 export type TooltipVariant = "default" | "rich"
 
 const variants: Record<TooltipVariant, string> = {
-  default: "grid-flow-col items-center gap-2 border-primary bg-primary px-2 py-1 text-xs text-primary-foreground",
-  rich: "gap-1 p-3 text-[13px] leading-normal"
+  default:
+    "grid-flow-col items-center gap-2 border-primary bg-primary [--popup-px:calc(var(--spacing)*2)] [--popup-py:calc(var(--spacing)*1)] text-xs text-primary-foreground",
+  rich: "gap-1 [--popup-px:calc(var(--spacing)*3)] [--popup-py:calc(var(--spacing)*3)] text-[13px] leading-normal"
 }
 
 // See `PopoverArrow`: the arrow escapes the popup's box through the
 // positioner, and lines up with the popup's edge facing the trigger.
 const arrowPlacement: Record<Positioning.Side, string> = {
-  top: "top-auto bottom-auto self-end -mb-[5px]",
-  bottom: "top-auto bottom-auto self-start -mt-[5px]",
-  left: "left-auto right-auto [justify-self:right] -mr-[5px]",
-  right: "left-auto right-auto [justify-self:left] -ml-[5px]",
+  top: "top-auto bottom-auto self-end -mb-[calc(var(--popup-py,0px)_+_5px)]",
+  bottom: "top-auto bottom-auto self-start -mt-[calc(var(--popup-py,0px)_+_5px)]",
+  left: "left-auto right-auto [justify-self:right] -mr-[calc(var(--popup-px,0px)_+_5px)]",
+  right: "left-auto right-auto [justify-self:left] -ml-[calc(var(--popup-px,0px)_+_5px)]",
   "inline-start":
-    "left-auto right-auto justify-self-end -me-[5px] rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
+    "left-auto right-auto justify-self-end -me-[calc(var(--popup-px,0px)_+_5px)] rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
   "inline-end":
-    "left-auto right-auto justify-self-start -ms-[5px] rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r"
+    "left-auto right-auto justify-self-start -ms-[calc(var(--popup-px,0px)_+_5px)] rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r"
 }
 
 /**
@@ -58,6 +59,8 @@ export const TooltipPopup = <Msg>(
     PositionerPopup(h, {
       class: cn(
         "max-w-[min(16rem,var(--available-width))] text-pretty",
+        // The padding is set through variables so the arrow can find the edge.
+        "px-(--popup-px) py-(--popup-py)",
         // The kit shows the tooltip as a popover with no transition states of its own.
         "starting:scale-[0.97] starting:opacity-0 data-[instant]:transition-none",
         variants[variant],
@@ -71,6 +74,8 @@ export const TooltipPopup = <Msg>(
  * A small square that points from the tooltip to its trigger, in the
  * tooltip's own colours. Draw it first in `TooltipPopup`, and give the kit's
  * `sideOffset` room for it, such as `8`. It is hidden from screen readers.
+ * It finds the tooltip's edge through the popup's `--popup-px` and
+ * `--popup-py`, so to change the padding, set those rather than a `p-*` class.
  */
 export const TooltipArrow = <Msg>(
   h: Html.H<Msg>,

@@ -22,8 +22,7 @@ const Demo = Html.component({ name: "ExamplePaginationTableFooter", model: Schem
       Pagination(h, { label: "Invoice pages", class: "w-auto" }).children(
         PaginationContent(h).children(
           PaginationItem(h).children(
-            PaginationPrevious(h, { variant: "outline", size: "sm", iconOnly: true })
-              .attr("disabled", model.page === 1 ? "" : undefined)
+            PaginationPrevious(h, { variant: "outline", size: "sm", iconOnly: true, disabled: model.page === 1 })
               .on("click", Message.Went({ page: model.page - 1 }))
           ),
           ...Array.from({ length: pages }, (_, index) => index + 1).map((page) =>
@@ -35,8 +34,7 @@ const Demo = Html.component({ name: "ExamplePaginationTableFooter", model: Schem
             )
           ),
           PaginationItem(h).children(
-            PaginationNext(h, { variant: "outline", size: "sm", iconOnly: true })
-              .attr("disabled", model.page === pages ? "" : undefined)
+            PaginationNext(h, { variant: "outline", size: "sm", iconOnly: true, disabled: model.page === pages })
               .on("click", Message.Went({ page: model.page + 1 }))
           )
         )

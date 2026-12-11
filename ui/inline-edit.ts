@@ -25,8 +25,9 @@ export const inlineEditRefs = (key: string) => ({ field: Field.at(key), trigger:
  * what it edits, so it can be reached and used with the keyboard.
  *
  * It holds no state: pass `editing` and the `draft`. Move focus with
- * `inlineEditRefs(key)` when editing starts and ends. Ignore `onSave` when
- * not editing: the field can send its blur as it goes away after Escape.
+ * `inlineEditRefs(key)` when editing starts and ends, but not on `onLeave`:
+ * that is sent when focus has already moved on. Ignore `onSave` and
+ * `onLeave` when not editing: the field can send its blur as it goes away.
  */
 export const InlineEdit = <Msg>(
   h: Html.H<Msg>,
@@ -45,11 +46,18 @@ export const InlineEdit = <Msg>(
     readonly onEdit: Msg
     /** Sent with the field's text on each keystroke. */
     readonly onDraft: (value: string) => Msg
-    /** Sent on Enter and when the field loses focus. Copy `draft` into `value` then. */
+    /** Sent on Enter, and when the field loses focus unless `onLeave` is given. Copy `draft` into `value` then. */
     readonly onSave: Msg
+    /**
+     * Sent instead of `onSave` when the field loses focus, such as to Tab or a
+     * click elsewhere. Save as on `onSave`, but don't move focus: it has already
+     * gone where the person sent it. Without it, `onSave` is sent, and an app
+     * that focuses the text on `onSave` pulls focus back from where Tab took it.
+     */
+    readonly onLeave?: Msg | undefined
     /** Sent on Escape. Keep `value` as it was. */
     readonly onCancel: Msg
-    /** Shown at rest when `value` is empty. "Empty" by default. */
+    /** Shown at rest when `value` is empty, "Empty" by default, and in the empty field while editing. */
     readonly placeholder?: string | undefined
     /** Words for the button's name, given `label`. "Edit" and the label by default. */
     readonly editLabel?: ((label: string) => string) | undefined
@@ -57,17 +65,18 @@ export const InlineEdit = <Msg>(
   }
 ) => {
   const refs = inlineEditRefs(options.key)
+  const shown = options.value === "" ? options.placeholder ?? "Empty" : options.value
   return options.editing
     ? h.input
       .ref(refs.field)
       .class(cn(
-        "-mx-1.5 h-8 w-full rounded-sm border border-input bg-background px-1.5 text-inherit outline-none ring-2 ring-ring/40",
+        "-mx-1.5 h-8 w-full rounded-sm border border-input bg-background px-1.5 text-inherit outline-none ring-2 ring-ring",
         options.class
       ))
-      .attrs({ "aria-label": options.label, "data-inline-edit": options.key })
+      .attrs({ "aria-label": options.label, "data-inline-edit": options.key, ...(options.placeholder === undefined ? {} : { placeholder: options.placeholder }) })
       .value(options.draft)
       .on("input", ({ value }) => options.onDraft(value))
-      .on("blur", () => options.onSave)
+      .on("blur", () => options.onLeave ?? options.onSave)
       .on(
         "keydown",
         ({ composing, key }) => composing ? undefined : key === "Enter" ? options.onSave : key === "Escape" ? options.onCancel : undefined,
@@ -76,15 +85,16 @@ export const InlineEdit = <Msg>(
     : h.button
       .ref(refs.trigger)
       .class(cn(
-        "-mx-1.5 min-h-8 w-full cursor-text rounded-sm px-1.5 text-left hover:bg-accent",
+        "-mx-1.5 min-h-8 w-full cursor-text rounded-sm px-1.5 text-start hover:bg-accent",
         options.value === "" && "text-muted-foreground",
         options.class
       ))
       .attrs({
         type: "button",
-        "aria-label": `${(options.editLabel ?? ((label: string) => `Edit ${label}`))(options.label)}: ${options.value}`,
+        // The words shown, placeholder included, end the name, so a voice user can say what they see.
+        "aria-label": `${(options.editLabel ?? ((label: string) => `Edit ${label}`))(options.label)}: ${shown}`,
         "data-inline-edit": options.key
       })
       .on("click", () => options.onEdit)
-      .children(options.value === "" ? options.placeholder ?? "Empty" : options.value)
+      .children(shown)
 }

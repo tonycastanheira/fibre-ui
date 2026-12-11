@@ -38,7 +38,7 @@ h.div.attr("aria-busy", "true").children(
   responsive: "It has no size of its own, except `shape: \"text\"`, which is 12px tall and full width. Size it with classes, in the same units as the content it stands for, so it reflows with the layout on a narrow screen.",
   aiNotes: [
     "Always size it with `class`, such as `h-4 w-32` or `size-10`. A default or circle skeleton with no size has no height, so it doesn't show.",
-    "Match the shape and size of the real content, so nothing jumps when it loads.",
+    "Match the shape and size of the real content, so nothing jumps when it loads. A `text` skeleton is 12px tall, less than a line of text: add `my-[calc((1lh-0.75rem)/2)]` to make it take a whole line.",
     "Mark the loading region with `aria-busy` and announce it with a `role=\"status\"`: the skeleton itself is hidden from screen readers.",
     "Don't show skeletons forever: once loading fails, show an error, and once it finds nothing, show an empty state.",
     "Use `skeletonVariants` to make another element pulse like one."

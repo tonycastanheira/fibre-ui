@@ -35,8 +35,12 @@ export const MembersList = <Msg>(
     readonly onRemove: (id: string) => Msg
     /** The signed-in person's `id`. Their row shows "(you)" and their role as text, with no picker or Remove. */
     readonly you?: string | undefined
-    /** Words to replace "Invited", "(you)" and "Remove", such as for another language. */
-    readonly labels?: { readonly invited?: string; readonly you?: string; readonly remove?: string } | undefined
+    /**
+     * Words to replace "Invited", "(you)", "Remove" and "Role for", such as for
+     * another language. `remove` and `role` come before the person's name in
+     * the buttons' and pickers' names: "Remove Ada Lee", "Role for Ada Lee".
+     */
+    readonly labels?: { readonly invited?: string; readonly you?: string; readonly remove?: string; readonly role?: string } | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -63,7 +67,7 @@ export const MembersList = <Msg>(
           ? h.span.class("px-2 text-muted-foreground").children(roleLabel)
           : h.select
             .class(inputVariants({ class: "w-36" }))
-            .attrs({ "aria-label": `Role for ${member.name}`, name: `role-${member.id}` })
+            .attrs({ "aria-label": `${options.labels?.role ?? "Role for"} ${member.name}`, name: `role-${member.id}` })
             .on("change", ({ value }) => options.onRole({ id: member.id, role: value }))
             .children(
               ...options.roles.map((role) =>

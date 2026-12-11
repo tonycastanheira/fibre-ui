@@ -54,8 +54,8 @@ export const AccordionItemRoot = <Msg>(
       "group-data-[variant=default]/accordion:border-b group-data-[variant=default]/accordion:last:border-b-0 " +
       "group-data-[variant=card]/accordion:border-b group-data-[variant=card]/accordion:last:border-b-0 " +
       "group-data-[variant=separated]/accordion:rounded-md group-data-[variant=separated]/accordion:border " +
-      "group-data-[variant=separated]/accordion:bg-card group-data-[variant=separated]/accordion:transition-colors " +
-      "motion-reduce:transition-none group-data-[variant=separated]/accordion:data-[open]:border-foreground/25 " +
+      "group-data-[variant=separated]/accordion:bg-card group-data-[variant=separated]/accordion:motion-safe:transition-colors " +
+      "group-data-[variant=separated]/accordion:data-[open]:border-foreground/25 " +
       "group-data-[variant=separated]/accordion:data-[open]:bg-muted/50",
     options.class
   )))

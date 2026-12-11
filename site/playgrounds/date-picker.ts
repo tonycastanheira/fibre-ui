@@ -33,7 +33,7 @@ const Demo = Html.component({
   message: Message
 }).make({
   init: () => {
-    const today = DateTime.startOf(DateTime.nowUnsafe(), "day")
+    const today = DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))
     return { date: null, month: DateTime.startOf(today, "month"), today, open: false }
   },
   update: {
@@ -64,7 +64,7 @@ const Demo = Html.component({
         view: (datePicker) =>
           DatePickerControl(h).children(
             DatePickerInput(h, datePicker, { size: h.props.size, element: h.input.attr("id", "playground-date-picker-input") }),
-            DatePickerTrigger(h, datePicker),
+            DatePickerTrigger(h, datePicker).attr("aria-label", `Choose a date: ${h.props.label}`),
             DatePickerPopup(h, datePicker).attr("aria-label", h.props.label).children(DatePickerCalendar(h, datePicker))
           )
       })
@@ -111,7 +111,7 @@ DatePicker(h, {
   view: (datePicker) =>
     DatePickerControl(h).children(
       DatePickerInput(h, datePicker, { ${size}element: h.input.attr("id", "appointment") }),
-      DatePickerTrigger(h, datePicker),
+      DatePickerTrigger(h, datePicker).attr("aria-label", ${JSON.stringify(`Choose a date: ${values.text("label")}`)}),
       DatePickerPopup(h, datePicker).attr("aria-label", ${label}).children(DatePickerCalendar(h, datePicker))
     )
 })`

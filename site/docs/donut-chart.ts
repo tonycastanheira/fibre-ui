@@ -25,7 +25,7 @@ DonutChart(h, {
   ]
 })`,
   keyboard: [
-    { keys: ["Tab"], action: "Moves focus to \"Show data\". The ring itself is not a Tab stop." },
+    { keys: ["Tab"], action: "Moves focus to \"Show data\". The ring itself is not a Tab stop. With the table open, the next Tab stop is the box the table scrolls in, a `region` named \"<title>, data\", where the arrow keys scroll a long or wide table." },
     { keys: ["Enter"], action: "Opens or closes the table under \"Show data\". `Space` does the same." }
   ],
   accessibility: [

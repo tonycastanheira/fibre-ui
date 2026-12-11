@@ -89,7 +89,7 @@ export const DonutChart = <Msg>(
           h.span.class("size-2.5 shrink-0 rounded-sm").style({ background: chartColors[index]! }),
           h.span.class("flex-1").children(slice.label),
           h.span.class("tabular-nums").children(format(slice.value)),
-          h.span.class("w-10 text-right text-muted-foreground tabular-nums").children(percent(slice.value))
+          h.span.class("w-10 text-end text-muted-foreground tabular-nums").children(percent(slice.value))
         )
       )
     ),

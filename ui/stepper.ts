@@ -24,7 +24,7 @@ export const Stepper = <Msg>(
     // A list without bullets keeps its list role in Safari only with an explicit one.
     .attrs({ role: "list", "data-orientation": options.orientation ?? "horizontal" })
     .class(cn(
-      "group/stepper m-0 flex w-full list-none gap-2 p-0 data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-0",
+      "group/stepper @container/stepper m-0 flex w-full list-none gap-2 p-0 data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-0",
       options.class
     ))
 
@@ -45,6 +45,9 @@ export const StepperItem = <Msg>(
     .attrs({ "data-status": options.status, "aria-current": options.status === "current" ? "step" : undefined })
     .class(cn(
       "group/step flex min-w-0 flex-1 items-center gap-2 last:flex-none " +
+        // Horizontal and under 448px wide, steps whose text is hidden (see `StepperText`) give their room to the rest.
+        "@max-md/stepper:group-data-[orientation=horizontal]/stepper:data-[status=complete]:flex-none " +
+        "@max-md/stepper:group-data-[orientation=horizontal]/stepper:data-[status=upcoming]:flex-none " +
         // Vertical: the header across the top, then the line beside the content.
         "group-data-[orientation=vertical]/stepper:grid group-data-[orientation=vertical]/stepper:grid-cols-[2rem_1fr] " +
         "group-data-[orientation=vertical]/stepper:items-start group-data-[orientation=vertical]/stepper:gap-x-3 " +
@@ -129,9 +132,19 @@ export const StepperIndicator = <Msg>(
       )
     )
 
-/** Holds a step's title and description, beside the indicator. */
+/**
+ * Holds a step's title and description, beside the indicator. In a
+ * horizontal stepper under 448px wide, only the current and failed steps
+ * show theirs; the others keep it for screen readers alone, so the row
+ * still fits a phone.
+ */
 export const StepperText = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
-  h.span.class(cn("grid min-w-0 gap-0.5", options.class))
+  h.span.class(cn(
+    "grid min-w-0 gap-0.5 " +
+      "@max-md/stepper:group-data-[orientation=horizontal]/stepper:group-data-[status=complete]/step:sr-only " +
+      "@max-md/stepper:group-data-[orientation=horizontal]/stepper:group-data-[status=upcoming]/step:sr-only",
+    options.class
+  ))
 
 /** A step's name. Muted for a step ahead, destructive for a failed one. */
 export const StepperTitle = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>

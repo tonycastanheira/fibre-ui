@@ -20,9 +20,9 @@ export const StatsBand = <Msg>(
     readonly class?: string | undefined
   }
 ) =>
-  h.dl.class(cn("m-0 grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr", options.class)).children(
+  h.dl.class(cn("m-0 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr", options.class)).children(
     ...options.stats.map((stat) =>
-      h.div.key(stat.label).class("flex flex-col-reverse gap-1 bg-card px-6 py-6 text-center").children(
+      h.div.key(stat.label).class("flex flex-col-reverse gap-1 bg-card px-6 py-6 text-center last:odd:col-span-2 lg:last:odd:col-span-1").children(
         h.dt.class("text-[13px] text-muted-foreground").children(stat.label),
         h.dd.class("m-0 text-3xl font-semibold tracking-tight tabular-nums").children(stat.value)
       )

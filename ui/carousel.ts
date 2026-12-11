@@ -18,7 +18,8 @@ export const carouselLabels: CarouselLabels = {
 }
 
 const arrow = <Msg>(h: Html.H<Msg>, d: string) =>
-  h.svg.class("size-4").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
+  // Right to left the previous button is on the right, so the arrows turn round.
+  h.svg.class("size-4 rtl:-scale-x-100").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
     h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
   )
 

@@ -22,6 +22,7 @@ import { swipeCollapseVariants, swipeTrackVariants, swipeVariants } from "#ui/sw
 // Each notice in the model: \`{ id, title, leaving: Schema.NullOr(Swipe.Direction), swiping: Schema.Boolean }\`.
 // In the messages: \`Swiped: { id, event: Swipe.Event }\`, \`Pressed: { id, direction: Swipe.Direction }\`.
 // On \`Dismissed\` or \`Pressed\`, set \`leaving\`, then remove the notice 340ms later from a Command.
+// On \`Pressed\`, also move focus to the next notice: the pressed button leaves with its row.
 h.ul.attr("aria-label", "Notifications").children(
   model.notices.map((notice) =>
     h.li.key(notice.id).class(swipeCollapseVariants({ class: "pb-2" })).children(
@@ -52,11 +53,11 @@ h.ul.attr("aria-label", "Notifications").children(
     "The swipe itself takes no keyboard input and has no role: it is a pointer gesture only. Put a button in each item for every action a swipe does, as in the example, so keyboard, switch and screen reader users can do the same thing.",
     "When a button dismisses an item, render `data-swipe-direction` on it, so it leaves the same way a swipe sends it.",
     "Give each button a name that says which item it acts on, such as \"Archive: Invoice #2041 was paid\", since many rows have the same buttons.",
-    "Removing an item that holds focus loses it. After removal, move focus to the next item, or to the list, and announce what happened if it isn't obvious.",
-    "The underlay labels (`swipeUnderlayVariants`, `swipeActionVariants`) are hints for sighted pointer users. Hide them with `aria-hidden`, and pair each colour with a word, such as \"Archive\" or \"Delete\".",
+    "Once an item has left, `swipeVariants` makes it `visibility: hidden` as well as transparent, so its buttons leave the Tab order and the accessibility tree even before you remove it. A button that sends its own item away therefore loses focus: in its message, move focus with `HtmlCommand.Focus` to the next item, to an Undo button, or to the list, as the examples do, and announce what happened if it isn't obvious.",
+    "The underlay labels (`swipeUnderlayVariants`, `swipeActionVariants`) are hints for sighted pointer users. Hide them with `aria-hidden`, and pair each colour with a word, such as \"Archive\" or \"Delete\". Swipe directions are physical, so the first label sits at the left, under a swipe to the right, in a right-to-left page too.",
     "A swipe never starts on a button, a link, a form control or anything with `data-swipe-ignore`, so the buttons inside still work."
   ],
-  motion: "While dragged, the item follows the pointer with no delay and lifts with a shadow. Released short of the threshold, it slides back over 200ms. Dismissed, it slides out of its track and fades over 200ms; then, inside `swipeCollapseVariants`, the row's height folds to zero over 200ms after a 120ms delay, so the items below slide up. With `prefers-reduced-motion: reduce`, these transitions are switched off, so the item and its row leave at once; it still follows the pointer while dragged, since that is the person's own movement.",
+  motion: "While dragged, the item follows the pointer with no delay and lifts with a shadow. Released short of the threshold, it slides back over 200ms. Dismissed, it slides out of its track and fades over 200ms, and is then hidden. Inside `swipeCollapseVariants`, its row's height then folds to zero over 200ms after a 120ms delay, so the items below slide up. With `prefers-reduced-motion: reduce`, these transitions are switched off, so the item and its row leave at once; it still follows the pointer while dragged, since that is the person's own movement.",
   responsive: "A drag locks to an axis after 6px. With only left and right allowed, the browser keeps vertical scrolling, so a list of swipeable rows still scrolls on a phone. A release dismisses past 40px or faster than 0.5px per millisecond. The items are as wide as their container, and a `row` is at least 44px tall.",
   aiNotes: [
     "Swipe has no component: use `Swipe.TrackSwipe` from the kit in `.onMount(...)`, and the class helpers from `#ui/swipe` for the look.",

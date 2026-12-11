@@ -2,7 +2,7 @@ import { DateTime, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { RangeCalendar } from "effect/ui/kit"
-import { CalendarHeading, CalendarNext, CalendarPrevious } from "#ui/calendar"
+import { CalendarHeading } from "#ui/calendar"
 import { RangeCalendarGrid, RangeCalendarHeader, RangeCalendarRoot } from "#ui/range-calendar"
 import { options, playground } from "../playground.ts"
 
@@ -29,7 +29,7 @@ const Demo = Html.component({
   message: Message
 }).make({
   init: () => {
-    const today = DateTime.startOf(DateTime.nowUnsafe(), "day")
+    const today = DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))
     return { range: { start: DateTime.add(today, { days: 2 }), end: DateTime.add(today, { days: 6 }) }, month: DateTime.startOf(today, "month"), today }
   },
   update: {
@@ -55,14 +55,10 @@ const Demo = Html.component({
         return rangeCalendar.months.length === 1
           ? root.children(RangeCalendarHeader(h, rangeCalendar), RangeCalendarGrid(h, rangeCalendar))
           : root.children(
-            h.div.class("flex items-center justify-end gap-0.5").children(
-              CalendarPrevious(h, rangeCalendar),
-              CalendarNext(h, rangeCalendar)
-            ),
-            h.div.class("flex flex-wrap gap-4").children(
-              ...rangeCalendar.months.map((month) =>
-                h.div.class("grid gap-2").children(
-                  CalendarHeading(h, rangeCalendar, { month }),
+            h.div.class("flex flex-wrap items-start gap-4").children(
+              ...rangeCalendar.months.map((month, index) =>
+                h.div.class("grid content-start gap-2").children(
+                  index === 0 ? RangeCalendarHeader(h, rangeCalendar, { month }) : CalendarHeading(h, rangeCalendar, { month }),
                   RangeCalendarGrid(h, rangeCalendar, { month })
                 )
               )
@@ -100,11 +96,10 @@ export default playground({
     const rootArgs = `rangeCalendar${root === "" ? "" : `, ${root}`}`
     const view = values.text("months") === "2"
       ? `RangeCalendarRoot(h, ${rootArgs}).children(
-      h.div.class("flex justify-end").children(CalendarPrevious(h, rangeCalendar), CalendarNext(h, rangeCalendar)),
-      h.div.class("flex flex-wrap gap-4").children(
-        ...rangeCalendar.months.map((month) =>
-          h.div.class("grid gap-2").children(
-            CalendarHeading(h, rangeCalendar, { month }),
+      h.div.class("flex flex-wrap items-start gap-4").children(
+        ...rangeCalendar.months.map((month, index) =>
+          h.div.class("grid content-start gap-2").children(
+            index === 0 ? RangeCalendarHeader(h, rangeCalendar, { month }) : CalendarHeading(h, rangeCalendar, { month }),
             RangeCalendarGrid(h, rangeCalendar, { month })
           )
         )

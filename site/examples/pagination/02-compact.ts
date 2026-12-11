@@ -16,16 +16,14 @@ const Demo = Html.component({ name: "ExamplePaginationCompact", model: Schema.St
     Pagination(h, { label: "Messages pages" }).children(
       PaginationContent(h).children(
         PaginationItem(h).children(
-          PaginationPrevious(h, { variant: "outline", size: "sm", iconOnly: true })
-            .attr("disabled", model.page === 1 ? "" : undefined)
+          PaginationPrevious(h, { variant: "outline", size: "sm", iconOnly: true, disabled: model.page === 1 })
             .on("click", Message.Went({ page: model.page - 1 }))
         ),
         PaginationItem(h).children(
           h.span.class("px-2 text-xs text-muted-foreground tabular-nums").attr("aria-live", "polite").children(`Page ${model.page} of ${total}`)
         ),
         PaginationItem(h).children(
-          PaginationNext(h, { variant: "outline", size: "sm", iconOnly: true })
-            .attr("disabled", model.page === total ? "" : undefined)
+          PaginationNext(h, { variant: "outline", size: "sm", iconOnly: true, disabled: model.page === total })
             .on("click", Message.Went({ page: model.page + 1 }))
         )
       )

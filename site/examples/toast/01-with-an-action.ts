@@ -33,7 +33,7 @@ const Demo = Html.component({ name: "ExampleToastWithAnAction", model: Schema.St
         h.div.class("grid justify-items-start gap-3").children(
           ExportButton(h, { key: "toast-with-an-action-button" }),
           h.p.class("m-0 min-h-5 text-[13px] text-muted-foreground").attr("role", "status").children(model.opened),
-          ToastViewport(h, toastProvider, { label: "Report notifications" }).children(
+          ToastViewport(h, toastProvider, { label: "Report notifications", position: "bottom-left" }).children(
             ...toastProvider.toasts.map((toast) =>
               Toast(h, toastProvider, toast).children(
                 ToastContent(h, toastProvider, toast).children(

@@ -5,7 +5,7 @@ import { cn } from "#lib/cn"
 import { CopyButton } from "#ui/copy-button"
 
 /**
- * One message of the conversation. The person's sit on the right in a wash of
+ * One message of the conversation. The person's sit at the end of the line (the right, in left-to-right text) in a wash of
  * the brand colour; the agent's run the width of the column. While a reply
  * streams, a caret ends it and `aria-busy` is set; once it has finished, a
  * copy button appears.
@@ -40,7 +40,7 @@ export const ChatMessage = <Msg>(
   return h.div
     .class(cn(
       "group/message grid gap-1 text-[14px]",
-      mine ? "ml-auto w-fit max-w-[80%] justify-items-end" : "max-w-full",
+      mine ? "ms-auto w-fit max-w-[80%] justify-items-end" : "max-w-full",
       options.class
     ))
     .attrs({ "data-message": message.id, "data-role": message.role, ...(message.streaming ? { "aria-busy": "true" } : {}) })

@@ -125,7 +125,7 @@ export const playground = (spec: {
         )
       }
       return h.div.class("mt-4 grid gap-3").children(
-        h.div.class("grid overflow-hidden rounded-xl border lg:grid-cols-[minmax(0,1fr)_16rem]").children(
+        h.div.class("grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-lg border lg:grid-cols-[minmax(0,1fr)_16rem]").children(
           h.div.attr("id", `playground-${spec.name}`).class(cn(
             "flex min-h-56 items-center justify-center bg-background p-8",
             "bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[16px_16px]"

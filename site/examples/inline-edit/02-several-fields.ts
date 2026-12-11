@@ -7,7 +7,7 @@ export const meta = { title: "Several fields", about: "Facts that each edit in p
 
 const fields = [{ id: "ward", label: "Ward" }, { id: "room", label: "Room" }, { id: "contact", label: "Contact" }] as const
 
-const Message = UiSchema.TaggedEnum({ Edit: { id: Schema.String }, Drafted: { value: Schema.String }, Save: {}, Cancel: {} })
+const Message = UiSchema.TaggedEnum({ Edit: { id: Schema.String }, Drafted: { value: Schema.String }, Save: {}, Leave: {}, Cancel: {} })
 
 const Demo = Html.component({
   name: "ExampleInlineEditSeveral",
@@ -18,12 +18,18 @@ const Demo = Html.component({
   update: {
     Edit: ($, { id }) =>
       $.set({ ...$.model, editing: id, draft: $.model.values[id] ?? "" })
-        .run(HtmlCommand.Focus.make({ ref: inlineEditRefs(`inline-edit-${id}`).field }).pipe(Command.asNoop)),
+        .run(HtmlCommand.Focus.make({ ref: inlineEditRefs(`inline-edit-${id}`).field }).pipe(Command.asNoop))
+        .run(HtmlCommand.Select.make({ ref: inlineEditRefs(`inline-edit-${id}`).field }).pipe(Command.asNoop)),
     Drafted: ($, { value }) => ({ ...$.model, draft: value }),
     Save: ($) => {
       const id = $.model.editing
       return id === null ? $.model : $.set({ values: { ...$.model.values, [id]: $.model.draft.trim() }, editing: null, draft: "" })
         .run(HtmlCommand.Focus.make({ ref: inlineEditRefs(`inline-edit-${id}`).trigger }).pipe(Command.asNoop))
+    },
+    // Tab or a click elsewhere: save, and leave focus where it went, such as on the next field.
+    Leave: ($) => {
+      const id = $.model.editing
+      return id === null ? $.model : { values: { ...$.model.values, [id]: $.model.draft.trim() }, editing: null, draft: "" }
     },
     Cancel: ($) => {
       const id = $.model.editing
@@ -45,6 +51,7 @@ const Demo = Html.component({
             onEdit: Message.Edit({ id: field.id }),
             onDraft: (value) => Message.Drafted({ value }),
             onSave: Message.Save(),
+            onLeave: Message.Leave(),
             onCancel: Message.Cancel()
           })
         )

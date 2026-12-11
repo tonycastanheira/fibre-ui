@@ -23,6 +23,10 @@ const sizes = {
   "icon-sm": "size-7 text-xs"
 } as const
 
+// A square button has room for one glyph: while loading, its spinner, the
+// first child, stands in for the icon.
+const loadingIcon = "[&[data-loading]>:not(:first-child)]:hidden"
+
 /** The look: `default` (primary ink), `secondary`, `outline`, `ghost`, `brand`, `destructive` or `link`. */
 export type ButtonVariant = keyof typeof variants
 
@@ -48,6 +52,7 @@ export const buttonVariants = (
     "disabled:opacity-50 [&[aria-disabled=true]:not([data-loading])]:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     sizes[options.size ?? "default"],
+    (options.size === "icon" || options.size === "icon-sm") && loadingIcon,
     variants[options.variant ?? "default"],
     options.class
   )
@@ -69,7 +74,8 @@ export const Button = <Msg, R = never>(
     /**
      * Draws a spinner before the label and disables the button while it
      * stays focusable, with `aria-disabled="true"`. No `onPress` is sent
-     * until it is `false` again.
+     * until it is `false` again. On an `icon` or `icon-sm` button the
+     * spinner takes the icon's place.
      */
     readonly loading?: boolean | undefined
     /** The `<button>` builder to use, from another part such as a tooltip trigger, so both share one element. `h.button` when left out. */

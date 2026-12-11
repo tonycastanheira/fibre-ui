@@ -39,6 +39,7 @@ h.div.class("h-96").children(
   ],
   accessibility: [
     "The bar is a focusable `separator` named by `label`, with `aria-valuenow` (the first panel's share, rounded), `aria-valuemin` and `aria-valuemax`, as in the WAI-ARIA window splitter pattern. A screen reader says \"Resize the file list, separator, 30\".",
+    "`aria-controls` points at the first panel, the one whose size the value is.",
     "Its `aria-orientation` is the bar's own: `vertical` for panels side by side, `horizontal` for one above the other.",
     "When focused, the bar takes the ring colour and a 2px outline in the ring colour goes round it, 2px out. Hovered or dragged, the 1px bar takes the ring colour too.",
     "With `dir: \"rtl\"` side-by-side panels run right to left, the first on the right, and the arrow keys and a drag move the bar the way they point: `ArrowLeft` makes the first panel larger. It doesn't read the page's direction itself.",
@@ -48,7 +49,7 @@ h.div.class("h-96").children(
   motion: "Nothing animates. While dragging, the panels follow the pointer.",
   responsive: "The panels fill their parent; give the parent a height. The bar draws a 1px line but takes presses 12px either side, a 25px wide area, which covers the edge of each panel next to it. It handles touch and pen as well as a mouse, and stops the page scrolling while dragged. On a phone, stacking the two areas may suit better than a split.",
   aiNotes: [
-    "`key`, `label`, `size`, `onResize`, `first` and `second` are all required. `key` must be unique on the page.",
+    "`key`, `label`, `size`, `onResize`, `first` and `second` are all required. `key` must be unique on the page: the first panel's id is made from it.",
     "`size` is the first panel's share in percent, 0 to 100. It is controlled: store what `onResize` sends, or the bar won't move.",
     "Sizes from a drag are rounded to 0.1%. A `size` outside `min` and `max` is drawn at the nearest limit.",
     "Give the parent a height: the panels are `h-full`, and in a vertical split they share it.",

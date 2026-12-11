@@ -12,12 +12,14 @@ export interface NotificationTopic {
  * Which notifications go where: a table with a row per topic and a column
  * per channel (email, push, in the app), a native checkbox in each cell. The
  * checkbox's name is the topic and channel together ("Comments by email"),
- * so it makes sense on its own. The app keeps `value` as topic → channels.
+ * so it makes sense on its own. The table scrolls sideways in a named box
+ * that takes focus, when it is wider than its space. The app keeps `value`
+ * as topic → channels.
  */
 export const NotificationSettings = <Msg>(
   h: Html.H<Msg>,
   options: {
-    /** Names the table for a screen reader, such as "Notifications by channel". Not shown. */
+    /** Names the table, and the box it scrolls in, for a screen reader, such as "Notifications by channel". Not shown. */
     readonly caption: string
     /** The rows: one per kind of notification. */
     readonly topics: ReadonlyArray<NotificationTopic>
@@ -35,19 +37,20 @@ export const NotificationSettings = <Msg>(
     readonly class?: string | undefined
   }
 ) =>
-  h.div.class(cn("overflow-x-auto", options.class)).children(
+  // On a narrow screen the table scrolls sideways in this box, so it's a named Tab stop a keyboard can scroll.
+  h.div.class(cn("overflow-x-auto rounded-sm", options.class)).attrs({ role: "region", "aria-label": options.caption, tabindex: "0" }).children(
     h.table.class("w-full border-collapse text-[13px]").children(
       h.caption.class("sr-only").children(options.caption),
       h.thead.children(
         h.tr.class("border-b").children(
-          h.th.attr("scope", "col").class("py-2 pr-4 text-left font-medium text-muted-foreground").children(options.topicsLabel ?? "Notify me about"),
+          h.th.attr("scope", "col").class("py-2 pe-4 text-start font-medium text-muted-foreground").children(options.topicsLabel ?? "Notify me about"),
           ...options.channels.map((channel) => h.th.attr("scope", "col").class("w-20 px-2 py-2 text-center font-medium text-muted-foreground").children(channel.label))
         )
       ),
       h.tbody.children(
         ...options.topics.map((topic) =>
           h.tr.key(topic.id).class("border-b last:border-b-0").children(
-            h.th.attr("scope", "row").class("py-3 pr-4 text-left font-normal").children(
+            h.th.attr("scope", "row").class("py-3 pe-4 text-start font-normal").children(
               h.span.class("grid gap-0.5").children(
                 h.span.class("font-medium").children(topic.label),
                 topic.description === undefined ? "" : h.span.class("text-muted-foreground").children(topic.description)

@@ -31,8 +31,8 @@ LogoCloud(h, {
     "A logo with `href` is a link named by the company's name. Links have no underline; keyboard focus shows the theme's focus ring.",
     "Logos are in the muted text colour until hovered. A picture only takes that colour if it draws with `currentColor`, such as an inline SVG; an image file keeps its own colours."
   ],
-  motion: "A logo's colour changes over 150ms on hover. With `prefers-reduced-motion: reduce`, the change is instant.",
-  responsive: "Logos wrap onto as many centred rows as they need, 40px apart side by side and 24px between rows. Pictures are 28px tall. On a touch screen a linked logo is about 28px tall, so keep linked logos few.",
+  motion: "A logo's colour changes over the theme's fast duration on hover. With `prefers-reduced-motion: reduce`, the change is instant.",
+  responsive: "Logos wrap onto as many centred rows as they need, 40px apart side by side and 24px between rows. Pictures are 28px tall. A linked logo is a target at least 24px tall (28px with a picture or a name), with 40px between logos.",
   aiNotes: [
     "`label` and `logos` are required, and each logo needs a `name`.",
     "Names must be unique: they key the list.",

@@ -73,8 +73,8 @@ export const Citation = <Msg>(
  * The sources an answer used, folded under "Used 3 sources". Each is a
  * numbered card with its title, where it's from and a snippet. The numbers
  * match the citations in the text. External links open in a new tab. A
- * screen reader hears each card as its number, title and site; the snippet
- * is for the eye.
+ * screen reader hears each card's link as its number, title and site, and
+ * the snippet after it as plain text.
  */
 export const Sources = <Msg>(
   h: Html.H<Msg>,
@@ -102,39 +102,50 @@ export const Sources = <Msg>(
             "hover:bg-accent hover:text-accent-foreground [&::-webkit-details-marker]:hidden"
         )
         .children(
-          h.svg.class("size-3.5 transition-transform motion-reduce:transition-none group-open/sources:rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
+          h.svg.class("size-3.5 transition-transform motion-reduce:transition-none rtl:-scale-x-100 group-open/sources:rotate-90 rtl:group-open/sources:-rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
             h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
           ),
           label(count)
         ),
       h.ol.attr("role", "list").class("m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2").children(
         ...options.sources.map((source, index) =>
-          h.li.class("min-w-0").children(
-            sourceLink(h, source)
-              .class(
-                "grid h-full gap-1 rounded-md border bg-card p-3 text-foreground no-underline hover:bg-accent/60 " +
-                  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              )
-              .attrs(
-                Markdown.isAllowedUrl(source.url)
-                  ? {
-                    "aria-label": `${index + 1}. ${source.title}, ${source.site ?? host(source.url)}` +
-                      (external(source.url) ? ` (${options.newTabLabel ?? "opens in a new tab"})` : "")
-                  }
-                  : {}
-              )
-              .children(
-                h.span.class("flex min-w-0 items-center gap-2 text-xs text-muted-foreground").children(
+          // The card is the list item; the link inside it is stretched over
+          // the whole card, so the card is one target. The snippet sits
+          // outside the link, so the link's visible words are all in its
+          // name, in the same order: the number, the title, the site.
+          h.li
+            .class(
+              "relative grid min-w-0 content-start gap-1 rounded-md border bg-card p-3 has-[a:hover]:bg-accent/60 " +
+                "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring"
+            )
+            .children(
+              sourceLink(h, source)
+                .class(
+                  "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 text-foreground no-underline " +
+                    "focus-visible:outline-none after:absolute after:inset-0 after:rounded-md"
+                )
+                .attrs(
+                  Markdown.isAllowedUrl(source.url)
+                    ? {
+                      "aria-label": `${index + 1}. ${source.title}, ${source.site ?? host(source.url)}` +
+                        (external(source.url) ? ` (${options.newTabLabel ?? "opens in a new tab"})` : "")
+                    }
+                    : {}
+                )
+                .children(
                   h.span
-                    .class("grid size-5 shrink-0 place-items-center rounded-full bg-muted font-medium")
+                    .class("col-start-1 row-start-1 grid size-5 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium text-muted-foreground")
                     .attr("aria-hidden", "true")
                     .children(String(index + 1)),
-                  h.span.class("truncate").children(source.site ?? host(source.url))
+                  // Grid items run together as text; the spaces keep the words apart.
+                  " ",
+                  // Drawn under the site, but first in the source after the number.
+                  h.span.class("col-span-2 row-start-2 line-clamp-2 font-medium").children(source.title),
+                  " ",
+                  h.span.class("col-start-2 row-start-1 truncate text-xs text-muted-foreground").children(source.site ?? host(source.url))
                 ),
-                h.span.class("line-clamp-2 font-medium").children(source.title),
-                source.snippet === undefined ? "" : h.span.class("line-clamp-2 text-muted-foreground").children(source.snippet)
-              )
-          )
+              source.snippet === undefined ? "" : h.span.class("line-clamp-2 text-muted-foreground").children(source.snippet)
+            )
         )
       )
     )

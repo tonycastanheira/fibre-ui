@@ -30,7 +30,7 @@ DiffViewer(h, {
     "The box the lines scroll in is a `region` named by `title`, else \"Changes\" (`labels.region` changes it), and a Tab stop, so keyboard users can focus it and scroll long lines with the arrow keys. Its focus outline is drawn just inside its edge. It is a Tab stop even when every line fits."
   ],
   motion: "Nothing moves.",
-  responsive: "Lines keep their own whitespace and don't wrap. When a line is wider than the box, the table scrolls sideways inside its border. Nothing in it is touched.",
+  responsive: "It fills the width it's given. Lines keep their own whitespace and don't wrap. When a line is wider than the box, the table scrolls sideways inside its border. Nothing in it is touched.",
   aiNotes: [
     "`before` and `after` are required: the two whole texts, split on line breaks.",
     "The diff is worked out on every render, in time and memory that grow with the product of the two lengths. Keep the texts to a file or a reply; for long texts, work it out on a server.",

@@ -19,8 +19,8 @@ import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "#ui/button-g
 
 h.div.children(
   ButtonGroup(h, { label: "Message actions" }).children(
-    Button(h, { variant: "outline" }).on("click", Msg.Archived()).children("Archive"),
-    Button(h, { variant: "outline" }).on("click", Msg.Reported()).children("Report")
+    Button(h, { variant: "outline", onPress: Msg.Archived() }).children("Archive"),
+    Button(h, { variant: "outline", onPress: Msg.Reported() }).children("Report")
   ),
   ButtonGroup(h, { label: "Pages" }).children(
     Button(h, { variant: "outline", size: "icon" }).attr("aria-label", "Previous page").children(icons.chevronLeft),

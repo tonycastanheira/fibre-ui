@@ -70,13 +70,13 @@ export const Plan = <Msg>(
     .attrs({ "data-plan": "", ...(options.open === false ? {} : { open: "" }) })
     .children(
       h.summary
-        .class("flex cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden")
+        .class("flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 [&::-webkit-details-marker]:hidden")
         .children(
-          h.svg.class("size-3.5 text-muted-foreground transition-transform motion-reduce:transition-none group-open/plan:rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
+          h.svg.class("size-3.5 text-muted-foreground transition-transform motion-reduce:transition-none rtl:-scale-x-100 group-open/plan:rotate-90 rtl:group-open/plan:-rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
             h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
           ),
           h.span.class("font-medium").children(options.title),
-          h.span.class("ml-auto text-muted-foreground").children(progress(done, total))
+          h.span.class("ms-auto text-muted-foreground tabular-nums").children(progress(done, total))
         ),
       h.ol.attr("role", "list").class("m-0 grid list-none gap-0.5 border-t p-0 px-3 py-2").children(
         ...options.tasks.map((task) =>

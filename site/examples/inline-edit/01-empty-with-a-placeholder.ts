@@ -7,7 +7,7 @@ export const meta = { title: "Empty, with a placeholder", about: "With no `value
 
 const refs = inlineEditRefs("inline-edit-description")
 
-const Message = UiSchema.TaggedEnum({ Edit: {}, Drafted: { value: Schema.String }, Save: {}, Cancel: {} })
+const Message = UiSchema.TaggedEnum({ Edit: {}, Drafted: { value: Schema.String }, Save: {}, Leave: {}, Cancel: {} })
 
 const Demo = Html.component({
   name: "ExampleInlineEditEmpty",
@@ -20,6 +20,8 @@ const Demo = Html.component({
     Drafted: ($, { value }) => ({ ...$.model, draft: value }),
     Save: ($) =>
       !$.model.editing ? $.model : $.set({ ...$.model, editing: false, value: $.model.draft.trim() }).run(HtmlCommand.Focus.make({ ref: refs.trigger }).pipe(Command.asNoop)),
+    // Tab or a click elsewhere: save, and leave focus where it went.
+    Leave: ($) => (!$.model.editing ? $.model : { ...$.model, editing: false, value: $.model.draft.trim() }),
     Cancel: ($) => $.set({ ...$.model, editing: false }).run(HtmlCommand.Focus.make({ ref: refs.trigger }).pipe(Command.asNoop))
   },
   view: (h, model) =>
@@ -34,6 +36,7 @@ const Demo = Html.component({
         onEdit: Message.Edit(),
         onDraft: (value) => Message.Drafted({ value }),
         onSave: Message.Save(),
+        onLeave: Message.Leave(),
         onCancel: Message.Cancel()
       })
     )

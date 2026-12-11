@@ -35,7 +35,7 @@ Leaderboard(h, {
     "`label` is not shown. Put a visible heading above the list with the same words."
   ],
   motion: "Nothing moves.",
-  responsive: "Each entry is one row: rank, picture, name and number. On a narrow screen the name and detail shorten with an ellipsis rather than wrap, and the number keeps its full width. The bars scale with the width.",
+  responsive: "Each entry is one row: rank, picture, name and number. On a narrow screen the name and detail shorten with an ellipsis rather than wrap, and the number keeps its full width. The bars scale with the width, and grow from the inline start, so from the right on a right-to-left page.",
   aiNotes: [
     "`label` and `entries` are required. Each entry needs a unique `id`, a `name` and a `value`.",
     "Entries are sorted highest first for you, then cut to `limit`. Don't use it for a list where lower is better.",

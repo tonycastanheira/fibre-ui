@@ -61,11 +61,11 @@ h.div.class("grid gap-1.5").children(
     "The picker doesn't write `aria-invalid`. Use a `Field` to mark the input invalid and point it at the error message; the input then gets a red border, and the message says what's wrong in words."
   ],
   motion: "The calendar fades in and grows from 97% to full size as it opens, over the theme's fast duration. It closes without a transition. The trigger's background changes on hover. With `prefers-reduced-motion: reduce`, the calendar just appears and the colour change is instant.",
-  responsive: "The input and its trigger are 176px wide by default; set the width on `DatePickerControl` with `class`. The calendar opens below the input, lined up with its start edge, and is about 250px wide, so it fits a 320px screen. The trigger is 26px square, and the days 32px, which work by touch. On a phone, many people find typing quicker than paging through months, so the input stays usable on its own.",
+  responsive: "The input and its trigger are 176px wide by default; set the width on `DatePickerControl` with `class`. The calendar opens 4px below the input, lined up with its start edge, or above it when there's no room below, and is about 250px wide, so it fits a 320px screen. The trigger is 26px square, and the days 32px, which work by touch. On a phone, many people find typing quicker than paging through months, so the input stays usable on its own.",
   aiNotes: [
     "`value`, `open`, `month` and `today` are required and all live in your model. Handle `Picked`, `RequestedOpen`, `RequestedClose` and `RequestedMonth`, or the picker can't open, close or change month.",
     "`Picked` carries `date: null` when the input is cleared, so store a nullable date.",
-    "Take `today` from `DateTime.nowInCurrentZone`, not a UTC now.",
+    "Take `today` from the local day, such as `DateTime.removeTime(DateTime.setZone(DateTime.nowUnsafe(), DateTime.zoneMakeLocal()))` in `init`, or `DateTime.nowInCurrentZone` in an Effect. A UTC \"now\" gives the wrong day for people west or east of UTC near midnight.",
     "Label the input yourself. The trigger and the popup each need an `aria-label` too.",
     "Inside a `Field`, wrap the control with `field.focusWithin(DatePickerControl(h))` and pass `element: field.member(h.input)` to `DatePickerInput`, so moving between the input and the calendar doesn't mark the field as touched.",
     "Use `min` and `max` on the kit's props for the dates that exist, and `unavailable` on `DatePickerCalendar` for days that are shown but can't be picked."

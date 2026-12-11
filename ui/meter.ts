@@ -52,7 +52,7 @@ export const MeterValue = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: { re
 /** The track, across the meter's full width. Put `MeterIndicator` inside it. */
 export const MeterTrack = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: { readonly class?: string | undefined } = {}) =>
   meter.track(h.div.class(cn(
-    "col-span-2 h-2 w-full overflow-hidden rounded-full bg-muted group-data-[size=lg]/meter:h-3 group-data-[size=sm]/meter:h-1",
+    "col-span-2 h-2 w-full overflow-hidden rounded-full bg-input group-data-[size=lg]/meter:h-3 group-data-[size=sm]/meter:h-1",
     options.class
   )))
 
@@ -83,7 +83,7 @@ export const MeterRing = <Msg>(
   return meter.root(h.div.class(cn("relative inline-grid size-28 shrink-0 place-content-center justify-items-center gap-0.5 text-center", options.class)))
     .children(
       h.svg.class("absolute inset-0 size-full -rotate-90").attrs({ viewBox: "0 0 100 100", fill: "none", "aria-hidden": "true" }).children(
-        h.circle.class("stroke-muted").attrs({ cx: "50", cy: "50", r: String(radius), "stroke-width": "8" }),
+        h.circle.class("stroke-input").attrs({ cx: "50", cy: "50", r: String(radius), "stroke-width": "8" }),
         h.circle.class(ringStroke[options.level ?? "none"]).attrs({
           cx: "50",
           cy: "50",

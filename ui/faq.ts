@@ -35,7 +35,7 @@ export const Faq = <Msg>(
   }
 ) => {
   const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]
-  return h.div.class(cn("divide-y rounded-xl border bg-card", options.class)).children(
+  return h.div.class(cn("divide-y overflow-hidden rounded-lg border bg-card", options.class)).children(
     ...options.items.map((item) =>
       h.details
         .key(item.id)

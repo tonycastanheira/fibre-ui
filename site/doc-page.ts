@@ -80,7 +80,7 @@ const Section = <Msg>(h: Html.H<Msg>, options: { readonly id: string; readonly t
   )
 
 const List = <Msg>(h: Html.H<Msg>, items: ReadonlyArray<View.Children<Msg, never>>) =>
-  h.ul.class("m-0 mt-3 grid max-w-3xl list-disc gap-1.5 pl-5 text-[15px] leading-relaxed text-pretty marker:text-muted-foreground").children(
+  h.ul.class("m-0 mt-3 grid max-w-3xl list-disc gap-1.5 ps-5 text-[15px] [&>li]:min-w-0 [&>li]:[overflow-wrap:anywhere] leading-relaxed text-pretty marker:text-muted-foreground").children(
     ...items.map((item, index) => h.li.key(String(index)).children(...item))
   )
 

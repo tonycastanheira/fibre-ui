@@ -36,7 +36,7 @@ export const TeamGrid = <Msg>(
         person.image === undefined
           ? h.span.class("grid size-16 place-items-center rounded-full bg-brand-wash text-lg font-semibold text-brand").attr("aria-hidden", "true")
             .children(initials(person.name))
-          : h.img.class("aspect-square w-full rounded-xl object-cover").attrs({ src: person.image, alt: "" }),
+          : h.img.class("aspect-square w-full rounded-lg object-cover").attrs({ src: person.image, alt: "" }),
         h.div.class("grid gap-0.5").children(
           heading.class("m-0 text-sm font-semibold").children(person.name),
           h.p.class("m-0 text-muted-foreground").children(person.role)
@@ -46,7 +46,7 @@ export const TeamGrid = <Msg>(
           ? ""
           : h.div.class("flex flex-wrap gap-3").children(
             ...person.links.map((link) =>
-              h.a.class("text-brand underline-offset-4 hover:underline").attrs({ href: link.href, "aria-label": `${person.name} on ${link.label}` })
+              h.a.class("inline-flex min-h-6 items-center text-brand underline-offset-4 hover:underline").attrs({ href: link.href, "aria-label": `${person.name} on ${link.label}` })
                 .children(link.label)
             )
           )

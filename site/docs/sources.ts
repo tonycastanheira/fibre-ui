@@ -26,14 +26,14 @@ Sources(h, { sources })`,
   ],
   accessibility: [
     "The list is folded in a native `details`, so a screen reader says \"Used 3 sources, collapsed\" and then \"expanded\".",
-    "Each source is one link named by its number, title and site, such as \"1. Annual report, example.com (opens in a new tab)\". The number badge and the snippet are for the eye; the snippet is not in the link's name.",
+    "Each source is one link named by its number, title and site, such as \"1. Annual report, example.com (opens in a new tab)\". The link's words are in its name in the order they're read, so people who follow a link by speaking its name can say what they see. The snippet sits outside the link, as plain text after it, and the number badge is for the eye.",
     "A citation is a link named \"Source 1:\" and the title, and shows the title as a tooltip on hover.",
     "Links that are `http` or `https` open in a new tab, without giving the page access to this one (`noopener noreferrer`), and say so in their name. `newTabLabel` translates those words.",
     "A `url` that isn't relative, `http(s):`, `mailto:` or `tel:`, such as `javascript:`, is not made a link: the source shows as plain text. A citation for one is plain text too: the number is hidden from screen readers and visually hidden text says \"Source 1:\" and the title instead, so the title is heard, not only the number.",
     "Sources and citations show the theme's 2px focus ring."
   ],
   motion: "The arrow before \"Used 3 sources\" turns a quarter when the list opens, over 150ms. With `prefers-reduced-motion: reduce`, it turns at once. The list itself appears without animation.",
-  responsive: "Sources are one column, and two from 640px wide. Titles and snippets are cut after two lines and the site after one. Each source is one link the size of its card, so it's easy to tap; a citation is small, so the list is the better target on touch screens.",
+  responsive: "Sources are one column, and two from 640px wide. Titles and snippets are cut after two lines and the site after one. Each source's link covers its whole card, so it's easy to tap; a citation is small, so the list is the better target on touch screens.",
   aiNotes: [
     "`sources` is required. Each source needs `id`, `title` and `url`; `site` defaults to the URL's host.",
     "Number citations from 1, in the order of `sources`, so they match the cards.",

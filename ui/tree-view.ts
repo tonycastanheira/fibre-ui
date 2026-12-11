@@ -25,7 +25,7 @@ export const TreeViewEvents = UiSchema.TaggedEnum({
   Selected: { id: Schema.String }
 })
 
-const Item = Html.ref("TreeViewItem", "li")
+const Item = Html.ref("TreeViewItem", "div")
 
 const childrenOf = (nodes: ReadonlyArray<TreeNode>, parent: string | undefined) =>
   nodes.filter((node) => node.parent === parent)
@@ -118,64 +118,74 @@ export const TreeView = Html.component({
     const visible = visibleNodes(nodes, expanded)
     // One stop in the tab order: the focused node, else the selected one, else the first.
     const stop = [model.focused, selected, visible[0]?.id].find((each) => visible.some((node) => node.id === each))
-    const branch = (parent: string | undefined, level: number): ReadonlyArray<View.Content<typeof Message.Type>> =>
-      childrenOf(nodes, parent).map((node) => {
+    // Each node is an `li` with no role holding its row, the `treeitem`, and,
+    // when open, its children's `group` beside the row rather than inside it,
+    // which the row takes with `aria-owns`. The treeitem's own content is then
+    // only its label, so its name and its visible text agree (WCAG 2.5.3);
+    // `aria-level`, `aria-setsize` and `aria-posinset` state the structure
+    // for a browser that doesn't follow `aria-owns`.
+    const branch = (parent: string | undefined, level: number): ReadonlyArray<View.Content<typeof Message.Type>> => {
+      const siblings = childrenOf(nodes, parent)
+      return siblings.map((node, position) => {
         const kids = childrenOf(nodes, node.id).length > 0
         const open = expanded.includes(node.id)
-        return h.li
-          .ref(Item.at(`${treeId}:${node.id}`))
-          // The row inside draws the focus outline, so it doesn't go round the open children too.
-          .class(
-            "outline-none [&:focus-visible>div]:outline-2 [&:focus-visible>div]:-outline-offset-2 [&:focus-visible>div]:outline-ring"
-          )
-          .attrs({
-            role: "treeitem",
-            "aria-level": String(level),
-            "aria-selected": node.id === selected ? "true" : "false",
-            ...(kids ? { "aria-expanded": open ? "true" : "false" } : {}),
-            tabindex: node.id === stop ? "0" : "-1",
-            // Named by its own label, not by its children's text too.
-            "aria-labelledby": `${treeId}-${node.id}-label`,
-            "data-node": node.id
-          })
-          .on("focus", () => Message.Focused({ id: node.id }))
-          .on("keydown", ({ key }) =>
-            ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End", "Enter", " "].includes(key)
-              ? Message.Pressed({ id: node.id, key })
-              : undefined, { preventDefault: true })
-          .children(
-            h.div
-              .class(cn(
-                "flex h-7 cursor-default items-center gap-1 rounded-sm pr-2 select-none hover:bg-accent",
-                node.id === selected && "bg-accent font-medium text-accent-foreground"
-              ))
-              .style({ paddingInlineStart: `${(level - 1) * 16 + 4}px` })
-              .on("click", Message.Clicked({ id: node.id }))
-              .children(
-                kids
-                  ? h.span
-                    // 20px to look at, with a 28px area to hit (WCAG 2.5.8).
-                    .class(
-                      "relative grid size-5 place-items-center rounded-xs text-muted-foreground after:absolute after:-inset-1 " +
-                        "hover:text-foreground"
+        return h.li.attr("role", "none").children(
+          h.div
+            .ref(Item.at(`${treeId}:${node.id}`))
+            .class(cn(
+              "flex h-7 cursor-default items-center gap-1 rounded-sm pe-2 select-none hover:bg-accent",
+              // The outline is drawn just inside the row.
+              "focus-visible:-outline-offset-2",
+              node.id === selected && "bg-accent font-medium text-accent-foreground"
+            ))
+            .style({ paddingInlineStart: `${(level - 1) * 16 + 4}px` })
+            .attrs({
+              role: "treeitem",
+              "aria-level": String(level),
+              "aria-setsize": String(siblings.length),
+              "aria-posinset": String(position + 1),
+              "aria-selected": node.id === selected ? "true" : "false",
+              ...(kids ? { "aria-expanded": open ? "true" : "false" } : {}),
+              ...(kids && open ? { "aria-owns": `${treeId}-${node.id}-group` } : {}),
+              tabindex: node.id === stop ? "0" : "-1",
+              // Named by its own label: the group it owns isn't part of its name.
+              "aria-labelledby": `${treeId}-${node.id}-label`,
+              "data-node": node.id
+            })
+            .on("focus", () => Message.Focused({ id: node.id }))
+            .on("keydown", ({ key }) =>
+              ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End", "Enter", " "].includes(key)
+                ? Message.Pressed({ id: node.id, key })
+                : undefined, { preventDefault: true })
+            .on("click", Message.Clicked({ id: node.id }))
+            .children(
+              kids
+                ? h.span
+                  // 20px to look at, with a 28px area to hit (WCAG 2.5.8).
+                  .class(
+                    "relative grid size-5 place-items-center rounded-xs text-muted-foreground after:absolute after:-inset-1 " +
+                      "hover:text-foreground"
+                  )
+                  .attr("aria-hidden", "true")
+                  .on("click", Message.ClickedToggle({ id: node.id }))
+                  .children(
+                    h.svg.class(cn(
+                      "size-3 transition-transform motion-reduce:transition-none",
+                      rtl && "-scale-x-100",
+                      open && (rtl ? "-rotate-90" : "rotate-90")
+                    )).attrs({ viewBox: "0 0 16 16" }).children(
+                      h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
                     )
-                    .attr("aria-hidden", "true")
-                    .on("click", Message.ClickedToggle({ id: node.id }))
-                    .children(
-                      h.svg.class(cn(
-                        "size-3 transition-transform motion-reduce:transition-none",
-                        rtl && "-scale-x-100",
-                        open && (rtl ? "-rotate-90" : "rotate-90")
-                      )).attrs({ viewBox: "0 0 16 16" }).children(
-                        h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
-                      )
-                    )
-                  : h.span.class("size-5"),
-                h.span.class("truncate").attr("id", `${treeId}-${node.id}-label`).children(node.label)
-              ),
-            kids && open ? h.ul.class("m-0 list-none p-0").attr("role", "group").children(...branch(node.id, level + 1)) : ""
-          )
+                  )
+                : h.span.class("size-5"),
+              h.span.class("truncate").attr("id", `${treeId}-${node.id}-label`).children(node.label)
+            ),
+          kids && open
+            ? h.ul.class("m-0 list-none p-0").attrs({ role: "group", id: `${treeId}-${node.id}-group` }).children(...branch(node.id, level + 1))
+            : ""
+        )
       })
+    }
     return h.ul
       .class(cn("m-0 list-none p-0 text-[13px]", h.props.class))
       .attrs({ role: "tree", "aria-label": h.props.label, ...(rtl ? { dir: "rtl" } : {}) })

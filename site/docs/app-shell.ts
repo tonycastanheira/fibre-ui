@@ -24,7 +24,7 @@ h.div.class("h-dvh").children(
   })
 )`,
   keyboard: [
-    { keys: ["Tab"], action: "The first Tab into the shell shows the \"Skip to content\" link in the top left corner. The next Tab hides it and goes on into the sidebar." },
+    { keys: ["Tab"], action: "The first Tab into the shell shows the \"Skip to content\" link in the top corner on the start side, the left in a left-to-right page. The next Tab hides it and goes on into the sidebar." },
     { keys: ["Enter"], action: "On the skip link, moves focus to the page, past the sidebar and the bar." }
   ],
   accessibility: [
@@ -35,7 +35,7 @@ h.div.class("h-dvh").children(
     "The sidebar comes before the page in the reading order on every width, including when it stacks above the page."
   ],
   motion: "Nothing moves.",
-  responsive: "It responds to its own width, not the window's. From 42rem wide the sidebar sits on the left with a border on its right; narrower, it sits above the page with a border under it, and takes the height it needs. The bar is 56px tall. The page has 16px of padding, 24px from 42rem. On a phone, a long sidebar pushes the page down: put it in a `drawer` there instead.",
+  responsive: "It responds to its own width, not the window's. From 42rem wide the sidebar sits on the start side, the left in a left-to-right page and the right in a right-to-left one, with a border between it and the page; narrower, it sits above the page with a border under it, and takes the height it needs. The bar is 56px tall. The page has 16px of padding, 24px from 42rem. On a phone, a long sidebar pushes the page down: put it in a `drawer` there instead.",
   aiNotes: [
     "`children` is required; `sidebar` and `header` are optional and leave no space when left out.",
     "The shell fills its parent's height (`h-full`). Put it in an element with a height, such as `h-dvh`, or the page won't scroll on its own.",

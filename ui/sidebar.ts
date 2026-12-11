@@ -51,7 +51,10 @@ export const Sidebar = <Msg>(
   const links = `${id}-links`
   return h.nav
     .class(cn(
-      "flex h-full flex-col gap-2 border-r bg-card p-2 text-[13px] text-card-foreground transition-[width] motion-reduce:transition-none",
+      // Layout containment makes the nav the containing block of the fixed focus
+      // labels below, so they move with it as the page scrolls.
+      "flex h-full flex-col gap-2 border-e bg-card p-2 text-[13px] text-card-foreground contain-layout",
+      "transition-[width] motion-reduce:transition-none",
       collapsed ? "w-14" : "w-60",
       options.class
     ))
@@ -88,6 +91,8 @@ export const Sidebar = <Msg>(
                   h.a
                     .class(cn(
                       "group/link relative flex h-8 items-center gap-2.5 rounded-md px-2 no-underline hover:bg-accent hover:text-accent-foreground",
+                      // Drawn inside the link, as the scrolling list would clip it outside.
+                      "focus-visible:-outline-offset-2",
                       "[&_svg]:size-4 [&_svg]:shrink-0",
                       current && "bg-accent font-medium text-accent-foreground",
                       collapsed && "justify-center px-0"
@@ -107,18 +112,19 @@ export const Sidebar = <Msg>(
                         ? h.span.class("contents").children(
                           h.span.class("sr-only").children(` ${item.badge}`),
                           h.span
-                            .class("absolute top-1.5 right-2.5 size-1.5 rounded-full bg-brand ring-2 ring-card")
+                            .class("absolute end-2.5 top-1.5 size-1.5 rounded-full bg-brand ring-2 ring-card")
                             .attrs({ "aria-hidden": "true", "data-badge-dot": "" })
                         )
                         : h.span.class("rounded-sm bg-muted px-1.5 text-xs text-muted-foreground tabular-nums").children(item.badge),
                       // Collapsed, the name shows beside the link while it has keyboard focus, as
                       // `title` shows it on hover. `fixed` with no insets keeps the label where the
-                      // link lays it out, centred on it, but out of the scrolling list's clip;
-                      // the translate moves it past the link's right edge.
+                      // link lays it out, centred on it, but out of the scrolling list's clip, as
+                      // the nav is its containing block; the translate moves it past the link's
+                      // end edge, which is its left edge right to left.
                       collapsed
                         ? h.span
                           .class(
-                            "pointer-events-none fixed z-50 hidden translate-x-[calc(50%+28px)] rounded-sm bg-primary px-2.5 py-1.5 " +
+                            "pointer-events-none fixed z-50 hidden translate-x-[calc(50%+28px)] rtl:-translate-x-[calc(50%+28px)] rounded-sm bg-primary px-2.5 py-1.5 " +
                               "text-xs font-medium whitespace-nowrap text-primary-foreground group-focus-visible/link:block"
                           )
                           .attrs({ "aria-hidden": "true", "data-focus-label": "" })

@@ -29,7 +29,7 @@ AreaChart(h, {
   ]
 })`,
   keyboard: [
-    { keys: ["Tab"], action: "Moves focus to \"Show data\". The drawing itself is not a Tab stop." },
+    { keys: ["Tab"], action: "Moves focus to \"Show data\". The drawing itself is not a Tab stop. With the table open, the next Tab stop is the box the table scrolls in, a `region` named \"<title>, data\", where the arrow keys scroll a long or wide table." },
     { keys: ["Enter"], action: "Opens or closes the table under \"Show data\". `Space` does the same." }
   ],
   accessibility: [
@@ -40,7 +40,7 @@ AreaChart(h, {
     "Write `summary` as the point of the chart, in words. It's the only part of the drawing a screen reader hears."
   ],
   motion: "Nothing moves.",
-  responsive: "The drawing scales to the width of its card and keeps its 640-by-`height` proportions, so on a phone its 11px axis labels draw at roughly half size. Keep point labels short, such as month names, and keep to a dozen points or so. The legend wraps. The only thing to touch is \"Show data\".",
+  responsive: "The drawing scales to the width of its card and keeps its 640-by-`height` proportions, so on a phone the drawing is about half size; there its axis labels are drawn 1.8 times larger, so they stay about 9px. Keep point labels short, such as month names, and keep to a dozen points or so. The legend wraps. The only thing to touch is \"Show data\".",
   aiNotes: [
     "`title`, `summary`, `series` and `data` are required.",
     "Each `series.key` must be a key in the points' `values`. A missing value counts as zero.",

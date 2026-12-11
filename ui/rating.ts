@@ -109,7 +109,7 @@ export const RatingDisplay = <Msg>(
   const icon = (fill: string) =>
     h.svg
       .class(cn("stroke-current", star, fill))
-      .attrs({ viewBox: "0 0 24 24", "stroke-width": "1.5", "stroke-linejoin": "round" })
+      .attrs({ viewBox: "0 0 24 24", "stroke-width": "1.5", "stroke-linejoin": "round", "aria-hidden": "true" })
       .children(h.path.attrs({ d: starPath }))
   return h.div
     .class(cn("inline-flex items-center gap-0.5", options.class))

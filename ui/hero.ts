@@ -6,7 +6,8 @@ import { cn } from "#lib/cn"
  * The top of a landing page: an optional eyebrow (a short label or a link to
  * news), the page's `h1`, a sentence under it, actions, and an optional
  * picture beside or under the words. Centred by default; `align: "start"`
- * puts the words on the left with the picture on the right from `lg` up.
+ * puts the words at the start of the line (the left, or the right in a
+ * right-to-left page) with the picture beside them from `lg` up.
  */
 export const Hero = <Msg>(
   h: Html.H<Msg>,
@@ -21,7 +22,7 @@ export const Hero = <Msg>(
     readonly actions?: View.Input<Msg> | undefined
     /** A picture or demo: under the words, or beside them from `lg` up with `align: "start"`. Give an image its `alt`. */
     readonly media?: View.Input<Msg> | undefined
-    /** `center` (the default) centres the words; `start` puts them on the left. */
+    /** `center` (the default) centres the words; `start` puts them at the start of the line, mirrored right to left. */
     readonly align?: "center" | "start" | undefined
     /** `h1` by default; `h2` for a hero that isn't the page's first heading. */
     readonly level?: 1 | 2 | undefined
@@ -30,7 +31,7 @@ export const Hero = <Msg>(
 ) => {
   const start = options.align === "start"
   const heading = options.level === 2 ? h.h2 : h.h1
-  const words = h.div.class(cn("grid gap-5", start ? "justify-items-start text-left" : "mx-auto max-w-3xl justify-items-center text-center")).children(
+  const words = h.div.class(cn("grid gap-5", start ? "justify-items-start text-start" : "mx-auto max-w-3xl justify-items-center text-center")).children(
     options.eyebrow === undefined ? "" : h.div.class("inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium").children(options.eyebrow),
     heading.class("m-0 text-4xl font-semibold tracking-tight text-balance sm:text-5xl").children(options.title),
     options.description === undefined

@@ -83,7 +83,7 @@ export const DiffViewer = <Msg>(
   const lines = diffLines(options)
   const added = lines.filter((line) => line.kind === "added").length
   const removed = lines.filter((line) => line.kind === "removed").length
-  return h.figure.class(cn("m-0 overflow-hidden rounded-lg border bg-card text-xs", options.class)).children(
+  return h.figure.class(cn("m-0 w-full overflow-hidden rounded-lg border bg-card text-xs", options.class)).children(
     h.figcaption.class("flex items-center justify-between gap-3 border-b px-3 py-2 font-mono").children(
       h.span.children(options.title ?? ""),
       h.span.class("tabular-nums").children(
@@ -114,10 +114,10 @@ export const DiffViewer = <Msg>(
             h.tr.key(String(index)).class(
               line.kind === "added" ? "bg-success/10" : line.kind === "removed" ? "bg-destructive/10" : ""
             ).attr("data-kind", line.kind).children(
-              h.td.class("w-10 px-2 text-right text-muted-foreground select-none").children(line.before === undefined ? "" : String(line.before)),
-              h.td.class("w-10 px-2 text-right text-muted-foreground select-none").children(line.after === undefined ? "" : String(line.after)),
+              h.td.class("w-10 px-2 text-end text-muted-foreground select-none").children(line.before === undefined ? "" : String(line.before)),
+              h.td.class("w-10 px-2 text-end text-muted-foreground select-none").children(line.after === undefined ? "" : String(line.after)),
               h.td.class("w-4 text-center select-none").attr("aria-hidden", "true").children(marks[line.kind]),
-              h.td.class("pr-3 whitespace-pre").children(
+              h.td.class("w-full pe-3 whitespace-pre").children(
                 line.kind === "same"
                   ? ""
                   : h.span.class("sr-only").children(

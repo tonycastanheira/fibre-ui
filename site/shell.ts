@@ -96,11 +96,12 @@ const Header = Html.component({
   },
   view: (h, model) =>
     h.header.class("sticky top-0 z-40 border-b bg-background/85 backdrop-blur").children(
-      h.div.class("flex h-16 items-center gap-2 px-4 sm:px-6").children(
+      h.div.class("flex min-h-16 flex-wrap items-center gap-x-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0").children(
         h.a.attr("href", `${root}index.html`).class(
           "mr-4 flex items-center gap-2 text-[17px] font-semibold tracking-tight whitespace-nowrap text-foreground no-underline"
         ).children(Logo(h), "Fibre UI"),
-        h.nav.attr("aria-label", "Site").children(
+        // On a phone the links take a row of their own, under the logo.
+        h.nav.attr("aria-label", "Site").class("order-last -mx-2 w-full overflow-x-auto sm:order-none sm:mx-0 sm:w-auto").children(
           h.ul.class("m-0 flex list-none items-center gap-1 p-0").children(
             ...links.map((link) =>
               h.li.key(link.page).children(

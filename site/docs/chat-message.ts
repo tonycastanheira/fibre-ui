@@ -35,7 +35,7 @@ ChatMessage(h, {
     "The copy button sits at 70% opacity until the message is hovered or the button is focused. People's own messages are told apart by their position and their tinted bubble, and by the hidden words."
   ],
   motion: "While a reply streams, a caret at its end pulses; with `prefers-reduced-motion: reduce` it stays still. The copy button fades from 70% to full opacity over 150ms on hover or focus, and changes at once with reduced motion.",
-  responsive: "People's messages sit on the right and take at most 80% of the column; the agent's take its whole width. Long words and links break rather than widening the column. On a touch screen there is no hover, so the copy button stays at 70% opacity until tapped. It is 28px square.",
+  responsive: "People's messages sit at the end of the line, on the right in left-to-right text and on the left in right-to-left, and take at most 80% of the column; the agent's take its whole width. Long words and links break rather than widening the column. On a touch screen there is no hover, so the copy button stays at 70% opacity until tapped. It is 28px square.",
   aiNotes: [
     "`key` and `message` are required. `key` must be unique on the page, such as the message's `id`: the copy button is mounted with it.",
     "Without `content` it shows `message.text` as plain text, keeping line breaks. Pass `Markdown` as `content` for an agent's replies, with its own unique `key`.",
