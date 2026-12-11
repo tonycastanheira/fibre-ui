@@ -5,6 +5,22 @@
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "activity-feed",
+      "type": "registry:ui",
+      "title": "Activity Feed",
+      "description": "What people have done, newest first, with times and an optional block such as the comment itself.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/activity-feed.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "activity-log",
       "type": "registry:ui",
       "title": "Activity Log",
@@ -81,6 +97,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "area-chart",
+      "type": "registry:ui",
+      "title": "Area Chart",
+      "description": "Series as filled lines, side by side or stacked to a total, with a legend and the numbers in a table.",
+      "registryDependencies": [
+        "@fibre/chart"
+      ],
+      "files": [
+        {
+          "path": "ui/area-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "attachments",
       "type": "registry:ui",
       "title": "Attachments",
@@ -115,6 +147,38 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "bullet-chart",
+      "type": "registry:ui",
+      "title": "Bullet Chart",
+      "description": "A number against its target with ranges behind it, a meter whose value text names the target.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/bullet-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "calendar-heatmap",
+      "type": "registry:ui",
+      "title": "Calendar Heatmap",
+      "description": "A run of days as squares shaded by count, like a contributions graph, with month totals in a table.",
+      "registryDependencies": [
+        "@fibre/chart"
+      ],
+      "files": [
+        {
+          "path": "ui/calendar-heatmap.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
@@ -134,7 +198,7 @@
       "name": "chart",
       "type": "registry:ui",
       "title": "Chart",
-      "description": "A bar or line chart in SVG from the theme's chart colours, with a legend, shaped markers and the same numbers as a table.",
+      "description": "A bar or line chart in SVG from the theme's chart colours, with a legend, shaped markers and the same numbers as a table; also ChartFigure, the frame every Fibre UI chart shares.",
       "registryDependencies": [
         "@effectcn/base"
       ],
@@ -299,6 +363,39 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "diff-viewer",
+      "type": "registry:ui",
+      "title": "Diff Viewer",
+      "description": "Two versions of a text with added and removed lines marked by colour, symbol and words, and diffLines to work it out.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/diff-viewer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "donut-chart",
+      "type": "registry:ui",
+      "title": "Donut Chart",
+      "description": "Parts of a whole as a ring or pie, the total in the middle, and a legend with each part's number and share.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/chart"
+      ],
+      "files": [
+        {
+          "path": "ui/donut-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "feature-grid",
       "type": "registry:ui",
       "title": "Feature Grid",
@@ -315,6 +412,54 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "funnel-chart",
+      "type": "registry:ui",
+      "title": "Funnel Chart",
+      "description": "How many make it through each step, with the number and the conversion from the step before in words.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/funnel-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "gauge",
+      "type": "registry:ui",
+      "title": "Gauge",
+      "description": "One number on a half-circle scale with named bands, a meter that says which band it is in.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/gauge.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "heatmap",
+      "type": "registry:ui",
+      "title": "Heatmap",
+      "description": "A grid of numbers shaded by size, built as a real table with each number shown.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/heatmap.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "inline-edit",
       "type": "registry:ui",
       "title": "Inline Edit",
@@ -325,6 +470,54 @@
       "files": [
         {
           "path": "ui/inline-edit.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "json-viewer",
+      "type": "registry:ui",
+      "title": "JSON Viewer",
+      "description": "A JSON value as a tree of native details elements that open and close, with counts when closed.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/json-viewer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "leaderboard",
+      "type": "registry:ui",
+      "title": "Leaderboard",
+      "description": "A ranked list with ranks read out, each number written, and a bar against the top entry.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/leaderboard.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "log-viewer",
+      "type": "registry:ui",
+      "title": "Log Viewer",
+      "description": "Log lines in a scrolling, focusable box: time, level in words, and the message; filter by level.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/log-viewer.ts",
           "type": "registry:ui"
         }
       ]
@@ -466,6 +659,23 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "radar-chart",
+      "type": "registry:ui",
+      "title": "Radar Chart",
+      "description": "Several scores on axes round a centre, to compare profiles, with a shape per series.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@fibre/chart"
+      ],
+      "files": [
+        {
+          "path": "ui/radar-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "reasoning",
       "type": "registry:ui",
       "title": "Reasoning",
@@ -516,6 +726,22 @@
       "files": [
         {
           "path": "ui/run-notice.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "scatter-chart",
+      "type": "registry:ui",
+      "title": "Scatter Chart",
+      "description": "Points on two axes, a colour and shape per group, every point a row in the data table.",
+      "registryDependencies": [
+        "@fibre/chart"
+      ],
+      "files": [
+        {
+          "path": "ui/scatter-chart.ts",
           "type": "registry:ui"
         }
       ]
@@ -763,6 +989,22 @@
       "files": [
         {
           "path": "ui/tree-view.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "user-card",
+      "type": "registry:ui",
+      "title": "User Card",
+      "description": "A person at a glance: picture or initials, name, role, status, facts and actions.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/user-card.ts",
           "type": "registry:ui"
         }
       ]

@@ -1,0 +1,101 @@
+import type { Html } from "effect/ui/html"
+import { cn } from "#lib/cn"
+
+/** One line of a diff: kept, added or removed, with its line numbers before and after. */
+export interface DiffLine {
+  readonly kind: "same" | "added" | "removed"
+  readonly text: string
+  readonly before?: number | undefined
+  readonly after?: number | undefined
+}
+
+/**
+ * The lines that changed between two texts, by the longest common run of
+ * lines (the usual way a diff is worked out), removals before additions. Fine for a file or a reply;
+ * for texts of thousands of lines, work the diff out on a server.
+ */
+export const diffLines = (options: { readonly before: string; readonly after: string }): ReadonlyArray<DiffLine> => {
+  const a = options.before.split("\n")
+  const b = options.after.split("\n")
+  // lengths[i][j]: the longest common run of lines from a[i] and b[j] on.
+  const lengths = Array.from({ length: a.length + 1 }, () => Array.from({ length: b.length + 1 }, () => 0))
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      lengths[i]![j] = a[i] === b[j] ? lengths[i + 1]![j + 1]! + 1 : Math.max(lengths[i + 1]![j]!, lengths[i]![j + 1]!)
+    }
+  }
+  const walk = (i: number, j: number, out: Array<DiffLine>): ReadonlyArray<DiffLine> => {
+    // A loop rather than recursion: a long file would overflow the stack.
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && a[i] === b[j]) {
+        out.push({ kind: "same", text: a[i]!, before: i + 1, after: j + 1 })
+        i++
+        j++
+      } else if (j < b.length && (i >= a.length || lengths[i]![j + 1]! > lengths[i + 1]![j]!)) {
+        out.push({ kind: "added", text: b[j]!, after: j + 1 })
+        j++
+      } else {
+        out.push({ kind: "removed", text: a[i]!, before: i + 1 })
+        i++
+      }
+    }
+    return out
+  }
+  return walk(0, 0, [])
+}
+
+const marks = { same: " ", added: "+", removed: "−" } as const
+
+/**
+ * Two versions of a text with the changes marked, one under the other: a
+ * removed line in red with "−", an added one in green with "+", and both
+ * line numbers. Each changed line also says "Added" or "Removed" to a screen
+ * reader, so colour and symbol are never the only signs.
+ */
+export const DiffViewer = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    readonly before: string
+    readonly after: string
+    readonly title?: string | undefined
+    readonly labels?: { readonly added?: string; readonly removed?: string } | undefined
+    readonly class?: string | undefined
+  }
+) => {
+  const lines = diffLines(options)
+  const added = lines.filter((line) => line.kind === "added").length
+  const removed = lines.filter((line) => line.kind === "removed").length
+  return h.figure.class(cn("m-0 overflow-hidden rounded-lg border bg-card text-xs", options.class)).children(
+    h.figcaption.class("flex items-center justify-between gap-3 border-b px-3 py-2 font-mono").children(
+      h.span.children(options.title ?? ""),
+      h.span.class("tabular-nums").children(
+        h.span.class("text-success").children(`+${added}`),
+        " ",
+        h.span.class("text-destructive").children(`−${removed}`)
+      )
+    ),
+    h.div.class("overflow-x-auto").children(
+      h.table.class("w-full border-collapse font-mono leading-5").children(
+        h.tbody.children(
+          ...lines.map((line, index) =>
+            h.tr.key(String(index)).class(
+              line.kind === "added" ? "bg-success/10" : line.kind === "removed" ? "bg-destructive/10" : ""
+            ).attr("data-kind", line.kind).children(
+              h.td.class("w-10 px-2 text-right text-muted-foreground select-none").children(line.before === undefined ? "" : String(line.before)),
+              h.td.class("w-10 px-2 text-right text-muted-foreground select-none").children(line.after === undefined ? "" : String(line.after)),
+              h.td.class("w-4 text-center select-none").attr("aria-hidden", "true").children(marks[line.kind]),
+              h.td.class("pr-3 whitespace-pre").children(
+                line.kind === "same"
+                  ? ""
+                  : h.span.class("sr-only").children(
+                    `${line.kind === "added" ? options.labels?.added ?? "Added" : options.labels?.removed ?? "Removed"}: `
+                  ),
+                line.text
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+}

@@ -48,13 +48,15 @@ doesn't have. Ticked ones are built.
 **Data display**
 - [x] description-list, status-dot, progress-ring, sparkline
 - [ ] data-table (with effect-table), tree-table, kanban-board, calendar (month, week, agenda), gantt
-- [ ] stat-group, metric with target, leaderboard, user-card, contact-card, profile-header
-- [ ] activity-feed, comment-thread, diff-viewer, json-viewer, log-viewer, file-tree with icons
+- [x] bullet-chart (metric with target), leaderboard, user-card
+- [x] activity-feed, diff-viewer, json-viewer, log-viewer
+- [ ] stat-group, contact-card, profile-header, comment-thread, file-tree with icons
 - [ ] tag-group, chip filters, key-value editor, number-ticker, relative-time, countdown
 - [ ] image-gallery, lightbox, video-player, audio-player, qr-code, map placeholder
 
 **Charts**
-- [ ] area, stacked bar, pie and donut, scatter, radar, funnel, heatmap, treemap, gauge, calendar heatmap
+- [x] area (and stacked), pie and donut, scatter, radar, funnel, heatmap, gauge, calendar heatmap; ChartFigure for charts of your own
+- [ ] stacked and horizontal bar, treemap, sankey, histogram, box plot, candlestick
 
 **Navigation**
 - [x] table-of-contents

@@ -183,6 +183,21 @@ bunx shadcn@latest add @fibre/code-block
 | `table-of-contents` | Links to a page's headings, the current one marked |
 | `pricing-table` | Plans side by side, one featured |
 | `feature-grid` | What a product does, as short cards |
+| `area-chart` | Filled lines, side by side or stacked to a total |
+| `donut-chart` | Parts of a whole as a ring or pie, each share written out |
+| `scatter-chart` | Points on two axes, a colour and shape per group |
+| `radar-chart` | Profiles compared on the same measures |
+| `funnel-chart` | Each step's number and the conversion from the step before |
+| `heatmap` | A table of numbers shaded by size |
+| `gauge` | One number on a scale with named bands |
+| `calendar-heatmap` | A day per square, shaded by count, with month totals |
+| `bullet-chart` | A number against its target |
+| `leaderboard` | A ranked list with bars against the top entry |
+| `json-viewer` | A JSON value as a tree that opens and closes |
+| `diff-viewer` | Added and removed lines between two texts, plus `diffLines` |
+| `log-viewer` | Log lines with levels in words, filterable |
+| `activity-feed` | What people have done, newest first |
+| `user-card` | A person at a glance, with facts and actions |
 
 ## Works with effectcn
 

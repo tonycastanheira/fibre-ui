@@ -4,6 +4,21 @@ import { Effect, Layer, Schema } from "effect"
 import { Command, UiSchema, type View } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
 import { AgentStatus } from "#ui/agent-status"
+import { ActivityFeed } from "#ui/activity-feed"
+import { AreaChart } from "#ui/area-chart"
+import { BulletChart } from "#ui/bullet-chart"
+import { CalendarHeatmap } from "#ui/calendar-heatmap"
+import { DiffViewer } from "#ui/diff-viewer"
+import { DonutChart } from "#ui/donut-chart"
+import { FunnelChart } from "#ui/funnel-chart"
+import { Gauge } from "#ui/gauge"
+import { Heatmap } from "#ui/heatmap"
+import { JsonViewer } from "#ui/json-viewer"
+import { Leaderboard } from "#ui/leaderboard"
+import { LogViewer } from "#ui/log-viewer"
+import { RadarChart } from "#ui/radar-chart"
+import { ScatterChart } from "#ui/scatter-chart"
+import { UserCard } from "#ui/user-card"
 import { AppShell } from "#ui/app-shell"
 import { Banner } from "#ui/banner"
 import { ChoiceCards } from "#ui/choice-cards"
@@ -52,6 +67,7 @@ import { Eyebrow, page, sectionTitle } from "./shell.ts"
 const groups = [
   { id: "editing", title: "Forms and editing" },
   { id: "data", title: "Data display" },
+  { id: "charts", title: "Charts" },
   { id: "navigation", title: "Navigation" },
   { id: "layout", title: "Layout and feedback" },
   { id: "blocks", title: "Page blocks" },
@@ -497,6 +513,109 @@ const Page = Html.component({
               ]
             }),
             demo({
+              name: "bullet-chart",
+              title: "Bullet chart",
+              about: "A number against its target, with ranges behind it.",
+              children: [
+                BulletChart(h, { label: "Sales this quarter", value: 72, target: 80, max: 100, ranges: [50, 75], format: (v) => `€${v}k` }),
+                BulletChart(h, { label: "Tickets closed", value: 312, target: 280, max: 400, ranges: [200, 300] })
+              ]
+            }),
+            demo({
+              name: "leaderboard",
+              title: "Leaderboard",
+              about: "A ranked list; ties share a rank, and each bar is against the top.",
+              children: [
+                Leaderboard(h, {
+                  label: "Top customers this month",
+                  format: (v) => `€${v.toLocaleString()}`,
+                  entries: [
+                    { id: "a", name: "Harbour & Co.", value: 12400, detail: "Lisbon" },
+                    { id: "b", name: "North Mill", value: 9800, detail: "Porto" },
+                    { id: "c", name: "Blue Finch", value: 7300, detail: "Faro" },
+                    { id: "d", name: "Oak Studio", value: 7300, detail: "Braga" }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "user-card",
+              title: "User card",
+              about: "A person at a glance, headed by their name.",
+              children: [
+                UserCard(h, {
+                  name: "Ines Duarte",
+                  role: "Design lead",
+                  status: StatusDot(h, { tone: "online", label: "Online" }),
+                  facts: [{ label: "Team", value: "Product" }, { label: "Local time", value: "14:20 in Lisbon" }],
+                  actions: [
+                    h.a.class(buttonVariants({ size: "sm" })).attr("href", "#user-card").children("Message"),
+                    h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", "#user-card").children("Profile")
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "activity-feed",
+              title: "Activity feed",
+              about: "What people have done, newest first, with the comment itself.",
+              children: [
+                ActivityFeed(h, {
+                  label: "Recent activity",
+                  items: [
+                    { id: "1", actor: "Ines Duarte", action: "commented on Invoice #10294", time: "10 minutes ago", content: "Sent the reminder; they'll pay on Friday." },
+                    { id: "2", actor: "Rui Costa", action: "marked Invoice #10288 paid", time: "2 hours ago" },
+                    { id: "3", actor: "Ines Duarte", action: "created Invoice #10294", time: "yesterday" }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "json-viewer",
+              title: "JSON viewer",
+              about: "A response as a tree; Enter or Space opens and closes each level.",
+              children: [
+                JsonViewer(h, {
+                  label: "The order, as the API returned it",
+                  value: { id: 10294, status: "shipped", paid: true, total: 129.5, customer: { name: "Harbour & Co.", city: "Lisbon" }, lines: [{ sku: "FB-01", qty: 2 }, { sku: "FB-07", qty: 1 }], note: null }
+                })
+              ]
+            }),
+            demo({
+              name: "diff-viewer",
+              title: "Diff viewer",
+              about: "What changed, by line: colour, symbol and words.",
+              children: [
+                DiffViewer(h, {
+                  title: "theme.ts",
+                  before: 'export const theme = {\n  radius: "0.5rem",\n  brand: "teal"\n}',
+                  after: 'export const theme = {\n  radius: "0.75rem",\n  brand: "teal",\n  font: "Inter"\n}'
+                })
+              ]
+            }),
+            demo({
+              name: "log-viewer",
+              title: "Log viewer",
+              about: "A scrolling, focusable log; the level is a word, not just a colour.",
+              wide: true,
+              children: [
+                LogViewer(h, {
+                  label: "Deploy log",
+                  lines: [
+                    { time: "14:02:11", level: "info", message: "Building site with Vite 7" },
+                    { time: "14:02:14", level: "debug", message: "45 entries in public/r/registry.json" },
+                    { time: "14:02:19", level: "warn", message: "Chunk index.js is larger than 500 kB after minification" },
+                    { time: "14:02:20", level: "error", message: "Upload failed: 503 from the Pages API; retrying in 5 s" },
+                    { time: "14:02:26", level: "info", message: "Deployed to https://example.github.io/fibre-ui/" }
+                  ]
+                })
+              ]
+            })
+          ),
+          group(
+            "charts",
+            "Every chart is a figure with a title and a summary in words, draws series with shapes as well as colours, and opens its numbers as a table.",
+            demo({
               name: "chart",
               title: "Bar chart",
               about: "Series in the theme's chart colours, with a legend and the numbers behind it.",
@@ -530,7 +649,141 @@ const Page = Html.component({
                   ]
                 })
               )
-            )
+            ),
+            demo({
+              name: "area-chart",
+              title: "Area chart",
+              about: "Stacked, so the top edge is the total; the table adds it up.",
+              children: [
+                AreaChart(h, {
+                  title: "Sessions by device",
+                  summary: "Phones passed desktops in April.",
+                  stacked: true,
+                  series: [{ key: "desktop", label: "Desktop" }, { key: "phone", label: "Phone" }, { key: "tablet", label: "Tablet" }],
+                  data: [
+                    { label: "Jan", values: { desktop: 420, phone: 310, tablet: 60 } },
+                    { label: "Feb", values: { desktop: 430, phone: 360, tablet: 62 } },
+                    { label: "Mar", values: { desktop: 410, phone: 400, tablet: 58 } },
+                    { label: "Apr", values: { desktop: 400, phone: 470, tablet: 64 } },
+                    { label: "May", values: { desktop: 395, phone: 520, tablet: 70 } },
+                    { label: "Jun", values: { desktop: 380, phone: 560, tablet: 66 } }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "donut-chart",
+              title: "Donut chart",
+              about: "Parts of a whole, each with its number and share written out.",
+              children: [
+                DonutChart(h, {
+                  title: "Customers by plan",
+                  summary: "Over half are on Team.",
+                  totalLabel: "Customers",
+                  slices: [{ label: "Team", value: 540 }, { label: "Hobby", value: 310 }, { label: "Company", value: 120 }, { label: "Trial", value: 70 }]
+                })
+              ]
+            }),
+            demo({
+              name: "scatter-chart",
+              title: "Scatter chart",
+              about: "Two numbers per point, a shape per group.",
+              children: [
+                ScatterChart(h, {
+                  title: "Page weight and load time",
+                  summary: "Heavier pages load slower; the docs are lightest.",
+                  xLabel: "Weight (kB)",
+                  yLabel: "Load (ms)",
+                  points: [
+                    { label: "Home", x: 180, y: 900, group: "Marketing" },
+                    { label: "Pricing", x: 140, y: 760, group: "Marketing" },
+                    { label: "Blog", x: 260, y: 1250, group: "Marketing" },
+                    { label: "Install", x: 60, y: 380, group: "Docs" },
+                    { label: "Theming", x: 75, y: 420, group: "Docs" },
+                    { label: "API", x: 95, y: 510, group: "Docs" },
+                    { label: "Dashboard", x: 320, y: 1600, group: "App" },
+                    { label: "Settings", x: 210, y: 980, group: "App" }
+                  ]
+                })
+              ]
+            }),
+            demo({
+              name: "radar-chart",
+              title: "Radar chart",
+              about: "Two profiles compared on the same measures.",
+              children: [
+                RadarChart(h, {
+                  title: "Plan ratings",
+                  summary: "Team leads on support; Hobby on price.",
+                  max: 5,
+                  axes: ["Price", "Speed", "Support", "Features", "Security"],
+                  series: [{ key: "hobby", label: "Hobby", values: [5, 3, 2, 2, 3] }, { key: "team", label: "Team", values: [3, 4, 5, 4, 4] }]
+                })
+              ]
+            }),
+            demo({
+              name: "funnel-chart",
+              title: "Funnel chart",
+              about: "Each step's number, and how many made it from the one before.",
+              children: [
+                FunnelChart(h, {
+                  title: "From visit to paid",
+                  summary: "Most drop off before signing up.",
+                  steps: [{ label: "Visited", value: 12000 }, { label: "Signed up", value: 1800 }, { label: "Started a trial", value: 900 }, { label: "Paid", value: 240 }]
+                })
+              ]
+            }),
+            demo({
+              name: "gauge",
+              title: "Gauge",
+              about: "One number on a scale, with the band named in words.",
+              children: [
+                h.div.class("flex flex-wrap justify-around gap-4").children(
+                  Gauge(h, {
+                    label: "Response time",
+                    value: 180,
+                    max: 600,
+                    format: (v) => `${v} ms`,
+                    bands: [{ to: 200, label: "Good", color: "var(--chart-2)" }, { to: 400, label: "Fair", color: "var(--chart-3)" }, { to: 600, label: "Slow", color: "var(--chart-5)" }]
+                  }),
+                  Gauge(h, { label: "Disk used", value: 64, max: 100, format: (v) => `${v}%` })
+                )
+              ]
+            }),
+            demo({
+              name: "heatmap",
+              title: "Heatmap",
+              about: "A real table, shaded: every cell keeps its number.",
+              children: [
+                Heatmap(h, {
+                  title: "Sign-ups by day and time",
+                  summary: "Busiest on weekday mornings.",
+                  rows: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                  columns: ["6", "9", "12", "15", "18", "21"],
+                  values: [[2, 14, 9, 8, 6, 3], [3, 16, 11, 9, 7, 2], [2, 15, 10, 9, 6, 3], [3, 13, 12, 8, 7, 4], [2, 11, 9, 6, 5, 5], [1, 4, 6, 6, 5, 6], [1, 3, 5, 5, 6, 5]]
+                })
+              ]
+            }),
+            demo({
+              name: "calendar-heatmap",
+              title: "Calendar heatmap",
+              about: "A day per square; the table gives each month's total.",
+              wide: true,
+              children: [
+                CalendarHeatmap(h, {
+                  title: "Commits",
+                  summary: "Steady through the spring, quiet in August.",
+                  from: "2026-01-05",
+                  to: "2026-12-06",
+                  days: Array.from({ length: 336 }, (_, index) => {
+                    const date = new Date(Date.UTC(2026, 0, 5 + index))
+                    const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6
+                    const august = date.getUTCMonth() === 7
+                    return { date: date.toISOString().slice(0, 10), value: weekend || august ? (index * 7) % 3 === 0 ? 1 : 0 : (index * 13) % 9 }
+                  })
+                })
+              ]
+            })
           ),
           group(
             "navigation",

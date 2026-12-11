@@ -1,5 +1,20 @@
 // The title and description of each Fibre UI component in the registry.
 export const items = {
+  "area-chart": { title: "Area Chart", description: "Series as filled lines, side by side or stacked to a total, with a legend and the numbers in a table." },
+  "donut-chart": { title: "Donut Chart", description: "Parts of a whole as a ring or pie, the total in the middle, and a legend with each part's number and share." },
+  "scatter-chart": { title: "Scatter Chart", description: "Points on two axes, a colour and shape per group, every point a row in the data table." },
+  "radar-chart": { title: "Radar Chart", description: "Several scores on axes round a centre, to compare profiles, with a shape per series." },
+  "funnel-chart": { title: "Funnel Chart", description: "How many make it through each step, with the number and the conversion from the step before in words." },
+  "heatmap": { title: "Heatmap", description: "A grid of numbers shaded by size, built as a real table with each number shown." },
+  "gauge": { title: "Gauge", description: "One number on a half-circle scale with named bands, a meter that says which band it is in." },
+  "calendar-heatmap": { title: "Calendar Heatmap", description: "A run of days as squares shaded by count, like a contributions graph, with month totals in a table." },
+  "json-viewer": { title: "JSON Viewer", description: "A JSON value as a tree of native details elements that open and close, with counts when closed." },
+  "diff-viewer": { title: "Diff Viewer", description: "Two versions of a text with added and removed lines marked by colour, symbol and words, and diffLines to work it out." },
+  "log-viewer": { title: "Log Viewer", description: "Log lines in a scrolling, focusable box: time, level in words, and the message; filter by level." },
+  "leaderboard": { title: "Leaderboard", description: "A ranked list with ranks read out, each number written, and a bar against the top entry." },
+  "bullet-chart": { title: "Bullet Chart", description: "A number against its target with ranges behind it, a meter whose value text names the target." },
+  "activity-feed": { title: "Activity Feed", description: "What people have done, newest first, with times and an optional block such as the comment itself." },
+  "user-card": { title: "User Card", description: "A person at a glance: picture or initials, name, role, status, facts and actions." },
   "password-input": {
     title: "Password Input",
     description: "A password field with a show/hide toggle button, the right autocomplete, and spellcheck off."
@@ -194,6 +209,6 @@ export const items = {
   "chart": {
     title: "Chart",
     description:
-      "A bar or line chart in SVG from the theme's chart colours, with a legend, shaped markers and the same numbers as a table."
+      "A bar or line chart in SVG from the theme's chart colours, with a legend, shaped markers and the same numbers as a table; also ChartFigure, the frame every Fibre UI chart shares."
   }
 }

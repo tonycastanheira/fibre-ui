@@ -1,0 +1,53 @@
+import type { Html } from "effect/ui/html"
+import { cn } from "#lib/cn"
+
+/** One entry: who or what, their number, and optionally a line under the name and a picture. */
+export interface LeaderboardEntry {
+  readonly id: string
+  readonly name: string
+  readonly value: number
+  readonly detail?: string | undefined
+  readonly image?: string | undefined
+}
+
+/**
+ * A ranked list, highest first, such as top customers or pages: an ordered
+ * list, so the rank is read out, with each number written and a bar showing
+ * it against the top one. Ties share a rank.
+ */
+export const Leaderboard = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    readonly label: string
+    readonly entries: ReadonlyArray<LeaderboardEntry>
+    readonly format?: ((value: number) => string) | undefined
+    readonly limit?: number | undefined
+    readonly class?: string | undefined
+  }
+) => {
+  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const sorted = [...options.entries].sort((a, b) => b.value - a.value).slice(0, options.limit ?? options.entries.length)
+  const top = Math.max(1, sorted[0]?.value ?? 1)
+  const rankOf = (value: number) => sorted.findIndex((entry) => entry.value === value) + 1
+  const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
+  return h.ol.class(cn("m-0 grid list-none gap-1 p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
+    ...sorted.map((entry) =>
+      h.li.key(entry.id).class("relative grid grid-cols-[1.5rem_auto_1fr_auto] items-center gap-3 rounded-md px-2 py-2").children(
+        h.span.class("absolute inset-y-0 left-0 rounded-md bg-brand-wash").style({ width: `${(entry.value / top) * 100}%` }).attr("aria-hidden", "true"),
+        h.span.class("relative text-center font-semibold text-muted-foreground tabular-nums").children(
+          h.span.class("sr-only").children("Rank "),
+          String(rankOf(entry.value))
+        ),
+        entry.image === undefined
+          ? h.span.class("relative grid size-7 place-items-center rounded-full bg-muted text-[11px] font-medium").attr("aria-hidden", "true")
+            .children(initials(entry.name))
+          : h.img.class("relative size-7 rounded-full object-cover").attrs({ src: entry.image, alt: "" }),
+        h.span.class("relative grid min-w-0").children(
+          h.span.class("truncate font-medium").children(entry.name),
+          entry.detail === undefined ? "" : h.span.class("truncate text-xs text-muted-foreground").children(entry.detail)
+        ),
+        h.span.class("relative font-semibold tabular-nums").children(format(entry.value))
+      )
+    )
+  )
+}

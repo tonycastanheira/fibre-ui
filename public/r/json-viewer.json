@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "json-viewer",
+  "type": "registry:ui",
+  "title": "JSON Viewer",
+  "description": "A JSON value as a tree of native details elements that open and close, with counts when closed.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/json-viewer.ts",
+      "type": "registry:ui",
+      "content": "import type { View } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n\nconst isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>\n  typeof value === \"object\" && value !== null && !Array.isArray(value)\n\n/**\n * A JSON value as a tree that opens and closes, such as an API response or a\n * tool's result. Objects and arrays are native `<details>`, so they open with\n * Enter or Space and a screen reader says whether each is open; they say how\n * many entries they hold when closed. Levels deeper than `open` start\n * closed. Strings are quoted, so `\"1\"` and `1` look different.\n */\nexport const JsonViewer = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly value: unknown\n    /** How many levels start open; 1 by default. */\n    readonly open?: number | undefined\n    readonly label?: string | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const openDepth = options.open ?? 1\n  const scalar = (value: unknown) =>\n    typeof value === \"string\"\n      ? h.span.class(\"text-chart-2 break-all\").children(JSON.stringify(value))\n      : typeof value === \"number\"\n      ? h.span.class(\"text-chart-1\").children(String(value))\n      : typeof value === \"boolean\"\n      ? h.span.class(\"text-chart-4\").children(String(value))\n      : h.span.class(\"text-muted-foreground\").children(value === null ? \"null\" : String(value))\n  const count = (value: ReadonlyArray<unknown> | object) =>\n    Array.isArray(value) ? `[${value.length} ${value.length === 1 ? \"item\" : \"items\"}]` : `{${Object.keys(value).length} keys}`\n  const node = (key: string | undefined, value: unknown, depth: number): View.Content<Msg> => {\n    const name = key === undefined ? \"\" : h.span.class(\"text-foreground\").children(`${key}: `)\n    if (!Array.isArray(value) && !isObject(value)) return h.li.class(\"pl-4\").children(name, scalar(value))\n    const entries: ReadonlyArray<readonly [string, unknown]> = Array.isArray(value)\n      ? value.map((item, index) => [String(index), item] as const)\n      : Object.entries(value)\n    return h.li.children(\n      h.details.attrs(depth < openDepth ? { open: \"\" } : {}).children(\n        h.summary.class(\"cursor-pointer list-none pl-4 marker:hidden hover:bg-accent [&::-webkit-details-marker]:hidden\").children(\n          h.span.class(\"-ml-4 inline-block w-4 text-muted-foreground transition-transform [details[open]>summary>&]:rotate-90\").attr(\"aria-hidden\", \"true\").children(\"›\"),\n          name,\n          h.span.class(\"text-muted-foreground\").children(count(value))\n        ),\n        h.ul.class(\"m-0 ml-1.5 list-none border-l pl-2\").children(...entries.map(([k, v]) => node(k, v, depth + 1)))\n      )\n    )\n  }\n  return h.div\n    .class(cn(\"overflow-auto rounded-lg border bg-card p-3 font-mono text-xs leading-6\", options.class))\n    .attrs(options.label === undefined ? {} : { role: \"group\", \"aria-label\": options.label })\n    .children(h.ul.class(\"m-0 list-none p-0\").children(node(undefined, options.value, 0)))\n}\n"
+    }
+  ]
+}

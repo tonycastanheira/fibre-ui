@@ -1,0 +1,58 @@
+import type { Html } from "effect/ui/html"
+import { cn } from "#lib/cn"
+
+/** How serious a line is. */
+export type LogLevel = "debug" | "info" | "warn" | "error"
+
+/** One line of a log: when, how serious, and what it says. */
+export interface LogLine {
+  readonly time: string
+  readonly level: LogLevel
+  readonly message: string
+}
+
+const levelClass = {
+  debug: "text-muted-foreground",
+  info: "text-brand",
+  warn: "text-warning",
+  error: "text-destructive"
+} as const
+
+/**
+ * Lines of a log in a scrolling, focusable box: the time, the level as a
+ * word (never only a colour), and the message, which wraps unless `wrap` is
+ * off. Pass `levels` to show only some. It's a list, not a live region: a
+ * log that streams would talk over everything else on the page.
+ */
+export const LogViewer = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    readonly label: string
+    readonly lines: ReadonlyArray<LogLine>
+    readonly levels?: ReadonlyArray<LogLevel> | undefined
+    readonly wrap?: boolean | undefined
+    readonly emptyLabel?: string | undefined
+    readonly class?: string | undefined
+  }
+) => {
+  const shown = options.levels === undefined ? options.lines : options.lines.filter((line) => options.levels!.includes(line.level))
+  return h.div
+    .class(cn("max-h-72 overflow-auto rounded-lg border bg-card font-mono text-xs leading-5 focus-visible:outline-2 focus-visible:outline-ring", options.class))
+    .attrs({ role: "region", "aria-label": options.label, tabindex: "0" })
+    .children(
+      shown.length === 0
+        ? h.p.class("m-0 p-3 text-muted-foreground").children(options.emptyLabel ?? "Nothing to show")
+        : h.ol.class("m-0 list-none py-2 pl-0").children(
+          ...shown.map((line, index) =>
+            h.li.key(String(index)).class(cn(
+              "grid grid-cols-[auto_3.5rem_1fr] gap-3 px-3 hover:bg-accent",
+              line.level === "error" ? "bg-destructive/5" : ""
+            )).attr("data-level", line.level).children(
+              h.span.class("text-muted-foreground tabular-nums").children(line.time),
+              h.span.class(cn("font-semibold uppercase", levelClass[line.level])).children(line.level),
+              h.span.class(options.wrap === false ? "whitespace-pre" : "break-words whitespace-pre-wrap").children(line.message)
+            )
+          )
+        )
+    )
+}

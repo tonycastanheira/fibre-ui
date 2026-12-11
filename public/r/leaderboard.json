@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "leaderboard",
+  "type": "registry:ui",
+  "title": "Leaderboard",
+  "description": "A ranked list with ranks read out, each number written, and a bar against the top entry.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/leaderboard.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** One entry: who or what, their number, and optionally a line under the name and a picture. */\nexport interface LeaderboardEntry {\n  readonly id: string\n  readonly name: string\n  readonly value: number\n  readonly detail?: string | undefined\n  readonly image?: string | undefined\n}\n\n/**\n * A ranked list, highest first, such as top customers or pages: an ordered\n * list, so the rank is read out, with each number written and a bar showing\n * it against the top one. Ties share a rank.\n */\nexport const Leaderboard = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly label: string\n    readonly entries: ReadonlyArray<LeaderboardEntry>\n    readonly format?: ((value: number) => string) | undefined\n    readonly limit?: number | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const format = options.format ?? ((value: number) => value.toLocaleString())\n  const sorted = [...options.entries].sort((a, b) => b.value - a.value).slice(0, options.limit ?? options.entries.length)\n  const top = Math.max(1, sorted[0]?.value ?? 1)\n  const rankOf = (value: number) => sorted.findIndex((entry) => entry.value === value) + 1\n  const initials = (name: string) => name.split(/\\s+/).map((part) => part[0] ?? \"\").join(\"\").slice(0, 2).toUpperCase()\n  return h.ol.class(cn(\"m-0 grid list-none gap-1 p-0 text-[13px]\", options.class)).attr(\"aria-label\", options.label).children(\n    ...sorted.map((entry) =>\n      h.li.key(entry.id).class(\"relative grid grid-cols-[1.5rem_auto_1fr_auto] items-center gap-3 rounded-md px-2 py-2\").children(\n        h.span.class(\"absolute inset-y-0 left-0 rounded-md bg-brand-wash\").style({ width: `${(entry.value / top) * 100}%` }).attr(\"aria-hidden\", \"true\"),\n        h.span.class(\"relative text-center font-semibold text-muted-foreground tabular-nums\").children(\n          h.span.class(\"sr-only\").children(\"Rank \"),\n          String(rankOf(entry.value))\n        ),\n        entry.image === undefined\n          ? h.span.class(\"relative grid size-7 place-items-center rounded-full bg-muted text-[11px] font-medium\").attr(\"aria-hidden\", \"true\")\n            .children(initials(entry.name))\n          : h.img.class(\"relative size-7 rounded-full object-cover\").attrs({ src: entry.image, alt: \"\" }),\n        h.span.class(\"relative grid min-w-0\").children(\n          h.span.class(\"truncate font-medium\").children(entry.name),\n          entry.detail === undefined ? \"\" : h.span.class(\"truncate text-xs text-muted-foreground\").children(entry.detail)\n        ),\n        h.span.class(\"relative font-semibold tabular-nums\").children(format(entry.value))\n      )\n    )\n  )\n}\n"
+    }
+  ]
+}
