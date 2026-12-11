@@ -12,5 +12,5 @@ release of Fibre UI, because Effect UI's APIs are still marked unstable.
 
 - **Themes and tokens.** `Theme`, a Schema for a whole theme: every colour role, agent state colours, chart colours, shape, density and motion. `Theme.toCss` writes one as CSS variables, and the starter themes, `fibre` and `effect`, are tested for WCAG contrast.
 - **Run.** An agent's run as a Schema value, folded from the AG-UI events `effect/ai` streams by `Run.apply`: messages, reasoning, tool calls, steps, approvals and the run's state.
-- **30 components** in a shadcn registry, built on effectcn's: the agent and chat blocks, and the general components effectcn doesn't have.
+- **45 components** in a shadcn registry, built on effectcn's: forms and pickers (password, search, segmented control, choice cards, colour picker), data display (description list, status dot, progress ring, sparkline, charts, stat cards), navigation, layout (app shell, page header, banner), page blocks (pricing table, feature grid), and the agent and chat blocks.
 - **A showcase site** with a mock agent to try, the theme's colours and every component live.

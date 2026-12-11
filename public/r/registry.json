@@ -43,6 +43,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "app-shell",
+      "type": "registry:ui",
+      "title": "App Shell",
+      "description": "An app's frame: a sidebar, a top bar and a scrolling page, with a skip link; the sidebar goes on top on a phone.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/app-shell.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "approval-request",
       "type": "registry:ui",
       "title": "Approval Request",
@@ -76,6 +92,23 @@
       "files": [
         {
           "path": "ui/attachments.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "A page or section message in four tones, with an optional action and dismiss button; a labelled region, not a live one.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/button"
+      ],
+      "files": [
+        {
+          "path": "ui/banner.ts",
           "type": "registry:ui"
         }
       ]
@@ -166,6 +199,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "choice-cards",
+      "type": "registry:ui",
+      "title": "Choice Cards",
+      "description": "Radio buttons drawn as cards with a title, a description and a price or detail, on the kit's RadioGroup.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/choice-cards.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
@@ -177,6 +226,22 @@
       "files": [
         {
           "path": "ui/code-block.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "Swatches named in words, picked with the arrow keys, and any other colour from the browser's own picker.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/color-picker.ts",
           "type": "registry:ui"
         }
       ]
@@ -212,6 +277,38 @@
       "files": [
         {
           "path": "ui/copy-button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Facts about one thing as a <dl>: each term beside its details on a wide screen, under it on a narrow one.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/description-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "feature-grid",
+      "type": "registry:ui",
+      "title": "Feature Grid",
+      "description": "What a product does, as a grid of cards with an icon, a title, a sentence and an optional link.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/feature-grid.ts",
           "type": "registry:ui"
         }
       ]
@@ -287,6 +384,39 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "page-header",
+      "type": "registry:ui",
+      "title": "Page Header",
+      "description": "The top of a page: breadcrumbs, the title, a description, facts such as a status, and the page's actions.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/page-header.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "Password Input",
+      "description": "A password field with a show/hide toggle button, the right autocomplete, and spellcheck off.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/input"
+      ],
+      "files": [
+        {
+          "path": "ui/password-input.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "plan",
       "type": "registry:ui",
       "title": "Plan",
@@ -298,6 +428,38 @@
       "files": [
         {
           "path": "ui/plan.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "pricing-table",
+      "type": "registry:ui",
+      "title": "Pricing Table",
+      "description": "Plans side by side with price, features and a button; one can be featured with a badge in words.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/pricing-table.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "progress-ring",
+      "type": "registry:ui",
+      "title": "Progress Ring",
+      "description": "Progress as a ring with the number inside, a named progressbar a screen reader can read.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/progress-ring.ts",
           "type": "registry:ui"
         }
       ]
@@ -354,6 +516,40 @@
       "files": [
         {
           "path": "ui/run-notice.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "A search field with a magnifier, a clear button that hands focus back, and an optional shortcut hint.",
+      "registryDependencies": [
+        "@effectcn/base",
+        "@effectcn/input",
+        "@effectcn/kbd"
+      ],
+      "files": [
+        {
+          "path": "ui/search-input.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "A row of options where exactly one is on, such as a view switcher, on the kit's RadioGroup.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/segmented-control.ts",
           "type": "registry:ui"
         }
       ]
@@ -441,6 +637,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "sparkline",
+      "type": "registry:ui",
+      "title": "Sparkline",
+      "description": "A tiny line or bar chart beside a number, named with a summary of the series in words.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/sparkline.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "stat-card",
       "type": "registry:ui",
       "title": "Stat Card",
@@ -457,6 +669,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "status-dot",
+      "type": "registry:ui",
+      "title": "Status Dot",
+      "description": "A coloured dot that always has its word, such as Online or Deploying, with an optional pulse.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/status-dot.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "suggestions",
       "type": "registry:ui",
       "title": "Suggestions",
@@ -467,6 +695,22 @@
       "files": [
         {
           "path": "ui/suggestions.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table of Contents",
+      "description": "On this page: links to a page's headings, the one being read marked as the current location.",
+      "registryDependencies": [
+        "@effectcn/base"
+      ],
+      "files": [
+        {
+          "path": "ui/table-of-contents.ts",
           "type": "registry:ui"
         }
       ]

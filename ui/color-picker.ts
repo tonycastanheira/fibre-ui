@@ -1,0 +1,59 @@
+import type { Html } from "effect/ui/html"
+import { RadioGroup } from "effect/ui/kit"
+import { cn } from "#lib/cn"
+
+/** A colour to offer: a hex value such as `#7c3aed`, and the name a screen reader says. */
+export interface Swatch {
+  readonly value: string
+  readonly name: string
+}
+
+/**
+ * Pick a colour from swatches, or any colour with the browser's own picker.
+ * The swatches are the kit's `RadioGroup`, so the arrow keys move and pick,
+ * and each is named in words ("Violet"), never by its colour alone. The
+ * custom colour is a native `<input type="color">`, which every browser
+ * makes keyboard and screen reader friendly. Values are lowercase hex.
+ */
+export const ColorPicker = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    readonly key?: string | undefined
+    readonly label: string
+    readonly value: string
+    readonly swatches: ReadonlyArray<Swatch>
+    readonly onPick: (value: string) => Msg
+    readonly customLabel?: string | undefined
+    readonly class?: string | undefined
+  }
+) => {
+  const value = options.value.toLowerCase()
+  const swatches = options.swatches.map((swatch) => ({ ...swatch, value: swatch.value.toLowerCase() }))
+  const named = swatches.find((swatch) => swatch.value === value)
+  return h.div.class(cn("grid gap-3", options.class)).children(
+    RadioGroup(h, {
+      ...(options.key === undefined ? {} : { key: options.key }),
+      props: { value: named === undefined ? null : value, items: swatches.map((swatch) => ({ value: swatch.value })) },
+      onEmit: { Picked: ({ value: picked }) => options.onPick(picked) },
+      view: (group) =>
+        group.root(h.div.class("flex flex-wrap gap-2").attr("aria-label", options.label)).children(
+          ...swatches.map((swatch) =>
+            group.radio({
+              element: h.button.key(swatch.value).class(
+                "size-7 rounded-full border border-black/10 shadow-sm ring-offset-2 ring-offset-background transition-shadow " +
+                  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring " +
+                  "data-[checked]:ring-2 data-[checked]:ring-foreground dark:border-white/15"
+              ).attrs({ "aria-label": swatch.name, title: swatch.name }).style({ background: swatch.value }),
+              value: swatch.value
+            })
+          )
+        )
+    }),
+    h.label.class("flex items-center gap-2 text-[13px]").children(
+      h.input.class("size-7 cursor-pointer rounded-md border bg-background p-0.5").attrs({ type: "color", value })
+        .on("change", ({ value: picked }) => options.onPick(picked.toLowerCase())),
+      h.span.class("text-muted-foreground").children(options.customLabel ?? "Custom colour"),
+      h.code.class("ml-auto font-mono text-xs").children(named === undefined ? value : `${named.name} · ${value}`)
+    )
+  )
+}

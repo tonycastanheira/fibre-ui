@@ -26,10 +26,57 @@ effectcn lacks, as a shadcn registry (`@fibre/<name>`).
 - [x] `sortable-list` (the kit's `SortableList`, with a landing line), `tag-input`, `inline-edit`, `stat-card`, `shortcut-list`
 - [x] `command-palette` (the kit's `Dialog` and an inline `Autocomplete`), `sidebar`, `tree-view`, `resizable-panels` (a headless `ResizableSplit` with parts), `carousel`, `chart`
 - [x] Chart colours: `chart1`–`chart5` roles, 3:1 against the background in every starter theme
-- [ ] Next, from a survey of shadcn, Mantine, Ark, React Aria, Chakra, Kibo, Park and Base UI: colour picker (6 of them), standalone listbox, tag group, password input, checkbox and radio cards, action bar, data list, status dot, date range picker, table of contents
+- [x] Batch 3, general: `password-input`, `search-input`, `segmented-control`, `choice-cards`, `color-picker`, `description-list`, `status-dot`, `banner`, `page-header`, `app-shell`, `progress-ring`, `sparkline`, `table-of-contents`, `pricing-table`, `feature-grid`
 - [ ] `tree-view`: type-ahead to a node by its first letters, and `*` to open every sibling
 - [ ] `chart`: tooltips on hover and focus, negative values, stacked bars
 - effectcn already has, so not built here: input group (`input`), avatar group (`avatar`), hover card (`preview-card`), segmented control (`toggle-group`), banner (`alert`), sheet (`drawer`, any side), typeahead (`autocomplete`, `combobox`)
+
+## 1c. The catalogue: 200+ components
+
+Fibre UI is a design system for whole products, not a chat kit. The target is
+over 200 components with effectcn's 66: everything below that effectcn
+doesn't have. Ticked ones are built.
+
+**Forms and input**
+- [x] password-input, search-input, segmented-control, choice-cards, color-picker
+- [ ] listbox, multi-select, mention-input, phone-input, currency-input, range-slider with two thumbs
+- [ ] date-range-picker, month-picker, time-picker, duration-input
+- [ ] file-list (uploads with progress), image-upload, avatar-upload, signature-pad
+- [ ] emoji-picker, icon-picker, rich-text-editor, code-editor, json-editor
+- [ ] form-wizard (steps with validation), inline-form row, editable-table cell
+
+**Data display**
+- [x] description-list, status-dot, progress-ring, sparkline
+- [ ] data-table (with effect-table), tree-table, kanban-board, calendar (month, week, agenda), gantt
+- [ ] stat-group, metric with target, leaderboard, user-card, contact-card, profile-header
+- [ ] activity-feed, comment-thread, diff-viewer, json-viewer, log-viewer, file-tree with icons
+- [ ] tag-group, chip filters, key-value editor, number-ticker, relative-time, countdown
+- [ ] image-gallery, lightbox, video-player, audio-player, qr-code, map placeholder
+
+**Charts**
+- [ ] area, stacked bar, pie and donut, scatter, radar, funnel, heatmap, treemap, gauge, calendar heatmap
+
+**Navigation**
+- [x] table-of-contents
+- [ ] top-bar, bottom-nav, mega-menu, scrollspy, back-to-top, link, anchor-heading, tab-nav, step-nav, filter-bar, sort-menu, view-switcher
+
+**Overlays and feedback**
+- [x] banner
+- [ ] notification-center, inbox list, confirm-popover, tour and coachmarks, spotlight, loading-overlay, progress-tracker, upload-toast, cookie-consent, session-timeout
+
+**Layout**
+- [x] app-shell, page-header
+- [ ] section, stack, cluster, grid, container, split-view, masonry, aspect-ratio, sticky action-bar, dock, floating-panel, bento-grid
+
+**Page blocks**
+- [x] pricing-table, feature-grid
+- [ ] hero, logo-cloud, logo-marquee, testimonials, faq, cta-band, stats-band, team-grid, comparison-table, changelog, blog-card, newsletter, footer, 404 and error pages
+
+**App blocks**
+- [ ] sign-in, sign-up, reset-password, two-factor, settings page, profile, billing and plans, team members and invites, notification settings, onboarding, dashboard, file manager, inbox, calendar app, kanban app, empty states
+
+**Agent apps** (see 4)
+- [ ] question, thread-list, launcher, context-meter, branch-picker, checkpoints, model-selector, artifact canvas, voice input, agent team and handoffs, trace viewer, decision inbox
 
 ## 2. Theme builder
 

@@ -1,0 +1,82 @@
+import type { Html } from "effect/ui/html"
+import { RadioGroup } from "effect/ui/kit"
+import type { View } from "effect/ui"
+import { cn } from "#lib/cn"
+
+/** One card: its `value`, a title, and optional detail, such as a price, under it. */
+export interface Choice<Msg> {
+  readonly value: string
+  readonly title: string
+  readonly description?: string | undefined
+  readonly meta?: View.Input<Msg> | undefined
+  readonly disabled?: boolean | undefined
+}
+
+/**
+ * Radio buttons drawn as cards, for a choice that needs a sentence each, such
+ * as a plan or a shipping speed. The whole card is the radio: the arrow keys
+ * move between cards and pick. The title is its name and the rest its
+ * description, so a screen reader says "Team, radio button, €8 a month".
+ */
+export const ChoiceCards = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    readonly key?: string | undefined
+    readonly label: string
+    readonly value: string | null
+    readonly items: ReadonlyArray<Choice<Msg>>
+    readonly onPick: (value: string) => Msg
+    /** Makes the cards' ids unique on the page; the label's words by default. */
+    readonly id?: string | undefined
+    readonly columns?: 1 | 2 | 3 | undefined
+    readonly name?: string | undefined
+    readonly class?: string | undefined
+  }
+) => {
+  const base = options.id ?? options.key ?? options.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+  const idOf = (value: string, part: string) => `${base}-${value}-${part}`
+  return RadioGroup(h, {
+    ...(options.key === undefined ? {} : { key: options.key }),
+    props: {
+      value: options.value,
+      items: options.items.map((item) => ({ value: item.value, ...(item.disabled === true ? { disabled: true } : {}) })),
+      ...(options.name === undefined ? {} : { name: options.name })
+    },
+    onEmit: { Picked: ({ value }) => options.onPick(value) },
+    view: (group) =>
+      group.root(
+        h.div.class(cn(
+          "grid gap-3",
+          { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" }[options.columns ?? 2],
+          options.class
+        )).attr("aria-label", options.label)
+      ).children(
+        ...options.items.map((item) =>
+          group.radio({
+            element: h.button.key(item.value).class(
+              "group/choice relative grid gap-1 rounded-lg border bg-card p-4 pr-10 text-left text-[13px] transition-colors " +
+                "hover:border-muted-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
+                "data-[checked]:border-brand data-[checked]:bg-brand-wash data-[checked]:ring-1 data-[checked]:ring-brand " +
+                "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+            ),
+            value: item.value
+          }).attrs({
+            "aria-labelledby": idOf(item.value, "title"),
+            ...(item.description === undefined && item.meta === undefined ? {} : { "aria-describedby": idOf(item.value, "description") })
+          }).children(
+            h.span.class(
+              "absolute top-4 right-4 grid size-4 place-items-center rounded-full border border-input bg-background " +
+                "group-data-[checked]/choice:border-brand"
+            ).attr("aria-hidden", "true").children(
+              h.span.class("size-2 scale-0 rounded-full bg-brand transition-[scale] group-data-[checked]/choice:scale-100")
+            ),
+            h.span.attr("id", idOf(item.value, "title")).class("font-medium").children(item.title),
+            item.description === undefined && item.meta === undefined ? "" : h.span.attr("id", idOf(item.value, "description")).class("grid gap-1").children(
+              item.description === undefined ? "" : h.span.class("text-muted-foreground").children(item.description),
+              item.meta === undefined ? "" : h.span.class("mt-1 font-medium").children(item.meta)
+            )
+          )
+        )
+      )
+  })
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sparkline",
+  "type": "registry:ui",
+  "title": "Sparkline",
+  "description": "A tiny line or bar chart beside a number, named with a summary of the series in words.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/sparkline.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/**\n * A tiny chart of a series, to sit beside a number: a line, or bars. It is\n * an image with a name that says what it shows in words, worked out from the\n * series (\"Signups: from 12 to 30, highest 34\") unless `summary` says it.\n */\nexport const Sparkline = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly label: string\n    readonly values: ReadonlyArray<number>\n    readonly kind?: \"line\" | \"bars\" | undefined\n    readonly summary?: string | undefined\n    readonly width?: number | undefined\n    readonly height?: number | undefined\n    readonly color?: string | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const width = options.width ?? 96\n  const height = options.height ?? 28\n  const values = options.values\n  const low = Math.min(0, ...values)\n  const high = Math.max(...values, low + 1)\n  const y = (value: number) => height - 2 - ((value - low) / (high - low)) * (height - 4)\n  const step = values.length > 1 ? width / (values.length - 1) : 0\n  const first = values[0]\n  const last = values[values.length - 1]\n  const summary = options.summary ??\n    (first === undefined || last === undefined ? \"No data\" : `from ${first} to ${last}, highest ${Math.max(...values)}`)\n  const color = options.color ?? \"var(--chart-1)\"\n  return h.svg\n    .class(cn(\"inline-block shrink-0 overflow-visible\", options.class))\n    .attrs({ viewBox: `0 0 ${width} ${height}`, width: String(width), height: String(height), role: \"img\", \"aria-label\": `${options.label}: ${summary}` })\n    .children(\n      options.kind === \"bars\"\n        ? h.g.children(\n          ...values.map((value, index) => {\n            const barWidth = Math.max(1, width / values.length - 2)\n            const top = y(Math.max(value, 0))\n            return h.rect.key(String(index)).attrs({\n              x: String(index * (width / values.length) + 1),\n              y: String(top),\n              width: String(barWidth),\n              height: String(Math.max(1, y(Math.min(value, 0)) - top)),\n              rx: \"1\",\n              fill: color\n            })\n          })\n        )\n        : h.g.children(\n          h.polyline.attrs({\n            points: values.map((value, index) => `${index * step},${y(value)}`).join(\" \"),\n            fill: \"none\",\n            stroke: color,\n            \"stroke-width\": \"1.75\",\n            \"stroke-linecap\": \"round\",\n            \"stroke-linejoin\": \"round\"\n          }),\n          last === undefined ? h.g : h.circle.attrs({ cx: String((values.length - 1) * step), cy: String(y(last)), r: \"2.25\", fill: color })\n        )\n    )\n}\n"
+    }
+  ]
+}

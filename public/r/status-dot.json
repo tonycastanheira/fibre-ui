@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-dot",
+  "type": "registry:ui",
+  "title": "Status Dot",
+  "description": "A coloured dot that always has its word, such as Online or Deploying, with an optional pulse.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/status-dot.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\nconst tones = {\n  online: \"bg-success\",\n  busy: \"bg-destructive\",\n  away: \"bg-warning\",\n  offline: \"bg-muted-foreground/60\",\n  brand: \"bg-brand\"\n} as const\n\nexport type StatusTone = keyof typeof tones\n\n/**\n * A small coloured dot with its word beside it: \"Online\", \"Deploying\".\n * The word is always there, for a screen reader if `hideLabel` hides it on\n * screen, so the dot is never the only sign. `pulse` animates it, except\n * for people who ask for reduced motion.\n */\nexport const StatusDot = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly tone: StatusTone\n    readonly label: string\n    readonly pulse?: boolean | undefined\n    readonly hideLabel?: boolean | undefined\n    readonly class?: string | undefined\n  }\n) =>\n  h.span.class(cn(\"inline-flex items-center gap-1.5 text-[13px]\", options.class)).attr(\"data-tone\", options.tone).children(\n    h.span.class(\"relative inline-flex size-2 shrink-0\").attr(\"aria-hidden\", \"true\").children(\n      options.pulse === true\n        ? h.span.class(cn(\"absolute inset-0 rounded-full opacity-60 motion-safe:animate-ping\", tones[options.tone]))\n        : \"\",\n      h.span.class(cn(\"relative size-2 rounded-full\", tones[options.tone]))\n    ),\n    h.span.class(options.hideLabel === true ? \"sr-only\" : \"\").children(options.label)\n  )\n"
+    }
+  ]
+}

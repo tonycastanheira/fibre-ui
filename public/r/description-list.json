@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "description-list",
+  "type": "registry:ui",
+  "title": "Description List",
+  "description": "Facts about one thing as a <dl>: each term beside its details on a wide screen, under it on a narrow one.",
+  "registryDependencies": [
+    "@effectcn/base"
+  ],
+  "files": [
+    {
+      "path": "ui/description-list.ts",
+      "type": "registry:ui",
+      "content": "import type { View } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** One term and what it says about it: plain text, or anything, such as a badge or a link. */\nexport interface Description<Msg> {\n  readonly term: string\n  readonly details: View.Input<Msg>\n}\n\n/**\n * Facts about one thing, such as an order or a profile, as a `<dl>`: each\n * term with its details beside it on a wide screen and under it on a narrow\n * one (`layout: \"columns\"`), or always under it (`\"stacked\"`).\n */\nexport const DescriptionList = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly items: ReadonlyArray<Description<Msg>>\n    readonly layout?: \"columns\" | \"stacked\" | undefined\n    readonly class?: string | undefined\n  }\n) =>\n  h.dl.class(cn(\"m-0 grid text-[13px]\", options.class)).children(\n    ...options.items.map((item, index) =>\n      h.div.key(`${index}-${item.term}`).class(cn(\n        \"grid gap-1 border-b py-3 first:pt-0 last:border-b-0 last:pb-0\",\n        options.layout === \"stacked\" ? \"\" : \"sm:grid-cols-[minmax(8rem,1fr)_2fr] sm:gap-4\"\n      )).children(\n        h.dt.class(\"font-medium text-muted-foreground\").children(item.term),\n        h.dd.class(\"m-0 min-w-0 text-foreground\").children(item.details)\n      )\n    )\n  )\n"
+    }
+  ]
+}

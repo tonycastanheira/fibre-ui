@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "banner",
+  "type": "registry:ui",
+  "title": "Banner",
+  "description": "A page or section message in four tones, with an optional action and dismiss button; a labelled region, not a live one.",
+  "registryDependencies": [
+    "@effectcn/base",
+    "@effectcn/button"
+  ],
+  "files": [
+    {
+      "path": "ui/banner.ts",
+      "type": "registry:ui",
+      "content": "import type { View } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport { buttonVariants } from \"#ui/button\"\nimport { cn } from \"#lib/cn\"\n\nconst tones = {\n  info: \"border-brand/30 bg-brand-wash\",\n  success: \"border-success/30 bg-success/10\",\n  warning: \"border-warning/40 bg-warning/10\",\n  danger: \"border-destructive/30 bg-destructive/10\"\n} as const\n\nconst icons = {\n  info: \"M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 7.5v3.5M8 5h.01\",\n  success: \"M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM5.5 8.2l1.8 1.8 3.2-3.5\",\n  warning: \"M8 2 1.5 13.5h13zM8 6.5v3M8 11.5h.01\",\n  danger: \"M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4\"\n} as const\n\nconst iconTone = { info: \"text-brand\", success: \"text-success\", warning: \"text-warning\", danger: \"text-destructive\" } as const\n\nexport type BannerTone = keyof typeof tones\n\n/**\n * A message across the top of a page or a section: maintenance tonight, a\n * trial ending, a failed payment. It is a labelled region, not a live one:\n * it is there when the page loads, so nothing has to announce it. For\n * something that just happened use a toast. `onDismiss` adds a close button.\n */\nexport const Banner = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly tone?: BannerTone | undefined\n    readonly title: string\n    readonly children?: View.Input<Msg> | undefined\n    readonly action?: View.Input<Msg> | undefined\n    readonly onDismiss?: (() => Msg) | undefined\n    readonly dismissLabel?: string | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const tone = options.tone ?? \"info\"\n  return h.section\n    .class(cn(\"flex flex-wrap items-start gap-3 rounded-lg border px-4 py-3 text-[13px]\", tones[tone], options.class))\n    .attrs({ \"aria-label\": options.title, \"data-tone\": tone })\n    .children(\n      h.svg.class(cn(\"mt-0.5 size-4 shrink-0\", iconTone[tone])).attrs({ viewBox: \"0 0 16 16\", \"aria-hidden\": \"true\" }).children(\n        h.path.attrs({ d: icons[tone], fill: \"none\", stroke: \"currentColor\", \"stroke-width\": \"1.5\", \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\" })\n      ),\n      h.div.class(\"grid min-w-0 flex-1 gap-0.5\").children(\n        h.p.class(\"m-0 font-medium\").children(options.title),\n        options.children === undefined ? \"\" : h.div.class(\"text-foreground/80\").children(options.children)\n      ),\n      options.action === undefined ? \"\" : h.div.class(\"flex shrink-0 items-center gap-2\").children(options.action),\n      options.onDismiss === undefined\n        ? \"\"\n        : h.button.class(buttonVariants({ variant: \"ghost\", size: \"icon-sm\", class: \"-my-1 -mr-2 shrink-0\" }))\n          .attrs({ type: \"button\", \"aria-label\": options.dismissLabel ?? `Dismiss: ${options.title}` })\n          .on(\"click\", options.onDismiss)\n          .children(\n            h.svg.class(\"size-3.5\").attrs({ viewBox: \"0 0 16 16\", \"aria-hidden\": \"true\" }).children(\n              h.path.attrs({ d: \"M4 4l8 8M12 4l-8 8\", fill: \"none\", stroke: \"currentColor\", \"stroke-width\": \"1.5\", \"stroke-linecap\": \"round\" })\n            )\n          )\n    )\n}\n"
+    }
+  ]
+}

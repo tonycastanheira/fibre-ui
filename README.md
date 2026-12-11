@@ -1,11 +1,13 @@
 # Fibre UI
 
-The centre of your [Effect UI](https://effect.website) design system.
+The design system for [Effect UI](https://effect.website) apps.
 
 Fibre UI is where a design system for Effect UI starts: a theme as a Schema,
-written out as CSS variables, that your own tokens and components grow from.
-It also holds components for agent interfaces, built on `effect/ai`, and
-others effectcn doesn't have.
+written out as CSS variables, and a growing library of components you install
+as source: forms, data display, navigation, layout, page blocks, and the
+pieces agent apps need, built on `effect/ai`. Together with
+[effectcn](https://www.effectcn.com)'s components, which Fibre UI builds on,
+it covers a whole product, not just a chat box.
 
 See them all live on the [showcase site](https://tonycastanheira.github.io/fibre-ui/),
 or run it yourself with `bun run dev` (port 5200).
@@ -166,6 +168,21 @@ bunx shadcn@latest add @fibre/code-block
 | `resizable-panels` | Two panels with a bar to drag or move with the arrow keys |
 | `carousel` | Slides one at a time; never moves by itself |
 | `chart` | A bar or line chart with a legend and its numbers as a table |
+| `password-input` | A password field with a show/hide toggle and the right autocomplete |
+| `search-input` | A search field with a clear button and an optional shortcut hint |
+| `segmented-control` | One option on at a time, such as a view switcher |
+| `choice-cards` | Radio buttons as cards with a description and a price |
+| `color-picker` | Swatches named in words, and any colour from the browser's picker |
+| `description-list` | Facts about one thing, terms beside their details |
+| `status-dot` | A coloured dot that always comes with its word |
+| `banner` | A page or section message in four tones, dismissible |
+| `page-header` | Breadcrumbs, title, description, facts and actions at the top of a page |
+| `app-shell` | Sidebar, top bar and a scrolling page, responsive to its own width |
+| `progress-ring` | Progress as a ring, read out as a number |
+| `sparkline` | A tiny line or bar chart, named with a summary in words |
+| `table-of-contents` | Links to a page's headings, the current one marked |
+| `pricing-table` | Plans side by side, one featured |
+| `feature-grid` | What a product does, as short cards |
 
 ## Works with effectcn
 

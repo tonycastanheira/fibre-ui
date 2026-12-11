@@ -1,5 +1,65 @@
 // The title and description of each Fibre UI component in the registry.
 export const items = {
+  "password-input": {
+    title: "Password Input",
+    description: "A password field with a show/hide toggle button, the right autocomplete, and spellcheck off."
+  },
+  "search-input": {
+    title: "Search Input",
+    description: "A search field with a magnifier, a clear button that hands focus back, and an optional shortcut hint."
+  },
+  "segmented-control": {
+    title: "Segmented Control",
+    description: "A row of options where exactly one is on, such as a view switcher, on the kit's RadioGroup."
+  },
+  "choice-cards": {
+    title: "Choice Cards",
+    description: "Radio buttons drawn as cards with a title, a description and a price or detail, on the kit's RadioGroup."
+  },
+  "color-picker": {
+    title: "Color Picker",
+    description: "Swatches named in words, picked with the arrow keys, and any other colour from the browser's own picker."
+  },
+  "description-list": {
+    title: "Description List",
+    description: "Facts about one thing as a <dl>: each term beside its details on a wide screen, under it on a narrow one."
+  },
+  "status-dot": {
+    title: "Status Dot",
+    description: "A coloured dot that always has its word, such as Online or Deploying, with an optional pulse."
+  },
+  "banner": {
+    title: "Banner",
+    description: "A page or section message in four tones, with an optional action and dismiss button; a labelled region, not a live one."
+  },
+  "page-header": {
+    title: "Page Header",
+    description: "The top of a page: breadcrumbs, the title, a description, facts such as a status, and the page's actions."
+  },
+  "app-shell": {
+    title: "App Shell",
+    description: "An app's frame: a sidebar, a top bar and a scrolling page, with a skip link; the sidebar goes on top on a phone."
+  },
+  "progress-ring": {
+    title: "Progress Ring",
+    description: "Progress as a ring with the number inside, a named progressbar a screen reader can read."
+  },
+  "sparkline": {
+    title: "Sparkline",
+    description: "A tiny line or bar chart beside a number, named with a summary of the series in words."
+  },
+  "table-of-contents": {
+    title: "Table of Contents",
+    description: "On this page: links to a page's headings, the one being read marked as the current location."
+  },
+  "pricing-table": {
+    title: "Pricing Table",
+    description: "Plans side by side with price, features and a button; one can be featured with a badge in words."
+  },
+  "feature-grid": {
+    title: "Feature Grid",
+    description: "What a product does, as a grid of cards with an icon, a title, a sentence and an optional link."
+  },
   "markdown": {
     title: "Markdown",
     description:

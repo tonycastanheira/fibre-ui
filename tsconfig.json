@@ -23,7 +23,8 @@
       "fibre-ui": [
         "./src/index.ts"
       ]
-    }
+    },
+    "resolveJsonModule": true
   },
   "include": [
     "src",

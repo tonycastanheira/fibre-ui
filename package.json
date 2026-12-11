@@ -1,7 +1,7 @@
 {
   "name": "fibre-ui",
   "version": "0.0.0",
-  "description": "The centre of your Effect UI design system: themes as Schemas, tokens as CSS variables, and components for agent interfaces",
+  "description": "The design system for Effect UI apps: themes as Schemas, tokens as CSS variables, and components for forms, data, navigation, layout, page blocks and agent interfaces",
   "type": "module",
   "license": "MIT",
   "author": "Fibre UI contributors",
@@ -12,12 +12,16 @@
   "homepage": "https://tonycastanheira.github.io/fibre-ui/",
   "bugs": "https://github.com/tonycastanheira/fibre-ui/issues",
   "keywords": [
-    "effect",
-    "effect-ui",
+    "agent-ui",
+    "components",
     "design-system",
     "design-tokens",
+    "effect",
+    "effect-ui",
+    "shadcn",
+    "tailwindcss",
     "theme",
-    "agent-ui"
+    "ui"
   ],
   "sideEffects": false,
   "files": [

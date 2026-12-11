@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search-input",
+  "type": "registry:ui",
+  "title": "Search Input",
+  "description": "A search field with a magnifier, a clear button that hands focus back, and an optional shortcut hint.",
+  "registryDependencies": [
+    "@effectcn/base",
+    "@effectcn/input",
+    "@effectcn/kbd"
+  ],
+  "files": [
+    {
+      "path": "ui/search-input.ts",
+      "type": "registry:ui",
+      "content": "import { Html } from \"effect/ui/html\"\nimport { Input, InputAction, InputGroup, InputIcon } from \"#ui/input\"\nimport { KbdGroup } from \"#ui/kbd\"\nimport { cn } from \"#lib/cn\"\n\nconst Field = Html.ref(\"SearchInputField\", \"input\")\n\n/**\n * The field's ref, for the app to give it focus. The clear button goes away\n * once the query is empty, so on `onClear` focus the field again:\n * `.run(HtmlCommand.Focus.make({ ref: searchInputRef(\"search\") }).pipe(Command.asNoop))`.\n */\nexport const searchInputRef = (key: string) => Field.at(key)\n\n/**\n * A search field: a magnifier, the query, a button that clears it once there\n * is one, and an optional shortcut hint such as `[\"⌘\", \"K\"]` while it's\n * empty. It is `type=\"search\"` with a label, so Escape clears it in most\n * browsers too. The app keeps the query, and gives the field focus back on\n * `onClear` with `searchInputRef(key)`.\n */\nexport const SearchInput = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    readonly key: string\n    readonly label: string\n    readonly value: string\n    readonly onUpdate: (value: string) => Msg\n    readonly onClear: () => Msg\n    readonly placeholder?: string | undefined\n    readonly shortcut?: ReadonlyArray<string> | undefined\n    readonly id?: string | undefined\n    readonly name?: string | undefined\n    readonly clearLabel?: string | undefined\n    readonly class?: string | undefined\n  }\n) =>\n  InputGroup(h, { class: cn(\"pr-1\", options.class) }).attr(\"role\", \"search\").children(\n    InputIcon(h).children(\n      h.svg.attrs({ viewBox: \"0 0 16 16\" }).children(\n        h.path.attrs({ d: \"M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM14.5 14.5l-3.6-3.6\", fill: \"none\", stroke: \"currentColor\", \"stroke-width\": \"1.5\", \"stroke-linecap\": \"round\" })\n      )\n    ),\n    Input(h, { props: { value: options.value }, onUpdate: ({ value }) => options.onUpdate(value) }).ref(searchInputRef(options.key)).attrs({\n      type: \"search\",\n      \"aria-label\": options.label,\n      autocomplete: \"off\",\n      ...(options.placeholder === undefined ? {} : { placeholder: options.placeholder }),\n      ...(options.id === undefined ? {} : { id: options.id }),\n      ...(options.name === undefined ? {} : { name: options.name })\n    }).class(\"[&::-webkit-search-cancel-button]:appearance-none\"),\n    options.value === \"\"\n      ? options.shortcut === undefined ? \"\" : KbdGroup(h, options.shortcut, { class: \"mr-1.5 shrink-0\" })\n      : InputAction(h).attrs({ \"aria-label\": options.clearLabel ?? \"Clear the search\" }).on(\"click\", options.onClear).children(\n        h.svg.attrs({ viewBox: \"0 0 16 16\", \"aria-hidden\": \"true\" }).children(\n          h.path.attrs({ d: \"M4 4l8 8M12 4l-8 8\", fill: \"none\", stroke: \"currentColor\", \"stroke-width\": \"1.5\", \"stroke-linecap\": \"round\" })\n        )\n      )\n  )\n"
+    }
+  ]
+}

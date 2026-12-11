@@ -7,6 +7,7 @@ import { CodeBlock } from "#ui/code-block"
 import { CopyButton } from "#ui/copy-button"
 import { cn } from "#lib/cn"
 import { Chat } from "./chat.ts"
+import { componentCount } from "./count.ts"
 import { Icon, type IconName } from "./icons.ts"
 import { buttonLink, Eyebrow, page, sectionTitle } from "./shell.ts"
 
@@ -52,18 +53,6 @@ const solves: ReadonlyArray<{
     points: ["Every colour role, the shape, motion and density", "Starter themes tested for WCAG contrast", "Written out as CSS variables"]
   },
   {
-    problem: "An agent's event stream pieced together by hand.",
-    icon: "sparkles",
-    title: "Run, from AG-UI",
-    points: ["Messages, reasoning and tool calls in one model", "Steps, plans and approvals", "Folds the events effect/ai streams"]
-  },
-  {
-    problem: "A screen reader that reads every token as it arrives.",
-    icon: "speaker",
-    title: "Said once",
-    points: ["Status announced when it changes", "Errors and approvals announced", "Never word by word"]
-  },
-  {
     problem: "A component library you can't change without forking it.",
     icon: "code",
     title: "Source you own",
@@ -73,13 +62,25 @@ const solves: ReadonlyArray<{
     problem: "Keyboard support left for later, then never done.",
     icon: "keyboard",
     title: "Keyboard first",
-    points: ["Every control works from the keyboard", "Focus goes back where it was", "Tree, palette and panels with arrow keys"]
+    points: ["Every control works from the keyboard", "Focus goes back where it was", "Scanned for accessibility in every theme"]
   },
   {
-    problem: "Chat pieces that each want their own state and styles.",
+    problem: "A screen that's a pile of parts with no frame around them.",
+    icon: "layers",
+    title: "Whole screens",
+    points: ["App shell, page header and sidebar", "Pricing tables and page blocks", "Layouts that fold up on a phone"]
+  },
+  {
+    problem: "Numbers that only make sense to someone who can see the colours.",
+    icon: "sparkles",
+    title: "Data you can read",
+    points: ["Charts with their numbers as a table", "Sparklines and progress rings with words", "Trends with an arrow and a word, not just a colour"]
+  },
+  {
+    problem: "An agent's event stream pieced together by hand.",
     icon: "chat",
-    title: "Agent blocks",
-    points: ["Plans, sources, citations and attachments", "Approval before a tool runs", "Markdown with no raw HTML"]
+    title: "Agent apps too",
+    points: ["Run folds the AG-UI events effect/ai streams", "Plans, sources, approvals and attachments", "Announced once, never word by word"]
   }
 ]
 
@@ -87,7 +88,7 @@ const steps = [
   ["Name both registries", "Add effectcn's and Fibre UI's to components.json, as on the right."],
   ["Add a component", "The shadcn CLI copies it into your project, with the effectcn pieces it builds on."],
   ["Pick a theme", "Start from Fibre or Effect, or make your own from either and write it out as CSS."],
-  ["Wire Run to your agent", "The agent blocks also add the fibre-ui package, which folds AG-UI events into Run."]
+  ["Build the screens", "Forms, data, navigation and layout come as source; an agent app adds the fibre-ui package for Run."]
 ] as const
 
 const check = "mt-0.5 size-4 shrink-0 text-agent-done"
@@ -113,10 +114,11 @@ const Home = Html.component({
                 "no-underline hover:text-foreground"
             ).children("// The design system for Effect UI", Icon(h, { name: "arrowRight", class: "size-3.5" })),
             h.h1.class("mx-auto mt-5 mb-0 max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-[54px] sm:leading-[1.1]")
-              .children("Effect UI, with the agent built in"),
+              .children("The design system for Effect UI apps"),
             h.p.class("mx-auto mt-5 mb-0 max-w-xl text-lg text-pretty text-muted-foreground").children(
-              "Themes you own, checked by Schema. Agent blocks that read the AG-UI events effect/ai streams. ",
-              "And 30 components that install as source, on top of effectcn's."
+              "Themes you own, checked by Schema, and ",
+              `${componentCount} components that install as source: forms, data, navigation, layout, page blocks and agent UI, `,
+              "on top of effectcn's."
             ),
             h.div.class("mx-auto mt-8 flex max-w-2xl items-center rounded-lg border bg-card text-left").children(
               h.span.class("border-r px-3 py-3 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase").children("sh"),
@@ -168,7 +170,7 @@ const Home = Html.component({
         // What it solves
         h.section.attr("aria-labelledby", "solves").class(section).children(
           Eyebrow(h).children("// What it solves"),
-          h.h2.attr("id", "solves").class(cn(sectionTitle, "max-w-md")).children("The parts every agent UI gets wrong"),
+          h.h2.attr("id", "solves").class(cn(sectionTitle, "max-w-md")).children("The parts every product needs, done properly"),
           h.ul.class("m-0 mt-12 grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3").children(
             ...solves.map((item) =>
               h.li.key(item.title).class("border bg-background p-5").children(
@@ -236,7 +238,7 @@ const Home = Html.component({
           h.div.class("grid-lines pointer-events-none absolute inset-0 rotate-180").attr("aria-hidden", "true"),
           h.div.class("relative").children(
             h.h2.attr("id", "start").class("mx-auto my-0 max-w-xl text-3xl font-bold tracking-tight text-balance sm:text-[44px] sm:leading-[1.1]")
-              .children("Build your agent's UI from parts you own"),
+              .children("Build the whole product from parts you own"),
             h.div.class("mt-8 flex flex-wrap justify-center gap-2").children(
               h.a.attr("href", "./components.html").class(buttonLink("primary")).children(
                 Icon(h, { name: "arrowRight" }),
