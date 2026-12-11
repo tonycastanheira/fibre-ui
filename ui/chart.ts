@@ -12,6 +12,20 @@ export type ChartPoint = { readonly label: string; readonly values: Readonly<Rec
 export const chartColors: ReadonlyArray<string> = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
 const colors = chartColors
 
+/** Every piece of text a chart's frame shows or says to a screen reader. Pass any of them as `labels` to translate it. */
+export type ChartLabels = {
+  /** The control that opens the table. */
+  readonly showData: string
+  /** Names the scrolling box the table sits in. */
+  readonly dataRegion: (options: { readonly title: string }) => string
+}
+
+/** The English defaults. */
+export const chartLabels: ChartLabels = {
+  showData: "Show data",
+  dataRegion: ({ title }) => `${title}, data`
+}
+
 /** The numbers behind a chart: a header for each column, and a row for each label. */
 export interface ChartTable {
   readonly columns: ReadonlyArray<string>
@@ -47,12 +61,15 @@ export const ChartFigure = <Msg>(
     readonly table: ChartTable
     /** Drawn under the picture, such as a legend with numbers. */
     readonly below?: View.Content<Msg> | undefined
-    /** The text of the control that opens the table. "Show data" by default. */
+    /** The text of the control that opens the table. "Show data" by default. Wins over `labels.showData`. */
     readonly dataLabel?: string | undefined
+    /** Your own wording for the frame's text, such as a translation. See `ChartLabels`. */
+    readonly labels?: Partial<ChartLabels> | undefined
     readonly class?: string | undefined
   }
-) =>
-  h.figure
+) => {
+  const labels = { ...chartLabels, ...options.labels }
+  return h.figure
     .class(cn("m-0 grid gap-3 rounded-lg border bg-card p-4 text-[13px]", options.growText === true && "@container", options.class))
     .attr("data-chart", options.kind)
     .children(
@@ -78,9 +95,9 @@ export const ChartFigure = <Msg>(
       options.below ?? "",
       h.details.class("text-xs").children(
         // `py-1` keeps the control at least 24px tall, a comfortable target on touch screens.
-        h.summary.class("w-fit cursor-pointer py-1 text-muted-foreground hover:text-foreground").children(options.dataLabel ?? "Show data"),
+        h.summary.class("w-fit cursor-pointer py-1 text-muted-foreground hover:text-foreground").children(options.dataLabel ?? labels.showData),
         // A named, focusable region, so keyboard users can scroll a long or wide table.
-        h.div.class("mt-1 max-h-72 overflow-auto").attrs({ role: "region", "aria-label": `${options.title}, data`, tabindex: "0" }).children(
+        h.div.class("mt-1 max-h-72 overflow-auto").attrs({ role: "region", "aria-label": labels.dataRegion({ title: options.title }), tabindex: "0" }).children(
           h.table.class("w-full border-collapse tabular-nums").children(
             h.caption.class("sr-only").children(options.title),
             h.thead.children(
@@ -107,6 +124,7 @@ export const ChartFigure = <Msg>(
         )
       )
     )
+}
 
 /**
  * Where an axis from zero to `top` gets its gridlines and labels: at quarters of `top`
@@ -194,16 +212,21 @@ export const Chart = <Msg>(
     readonly series: ReadonlyArray<ChartSeries>
     /** The points along the x axis, in order. A missing value counts as zero. */
     readonly data: ReadonlyArray<ChartPoint>
-    /** Writes a value for the axis and the table, such as a currency. `toLocaleString` by default. */
+    /** Writes a value for the axis and the table, such as a currency. `Intl.NumberFormat` for `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
-    /** The text of the control that opens the table. "Show data" by default. */
+    /** The text of the control that opens the table. "Show data" by default. Wins over `labels.showData`. */
     readonly dataLabel?: string | undefined
+    /** Your own wording for the chart's text, such as a translation. See `ChartLabels`. */
+    readonly labels?: Partial<ChartLabels> | undefined
+    /** A BCP 47 tag such as "pt-BR", for writing numbers. The browser's when left out. */
+    readonly locale?: string | undefined
     /** The drawing's height in viewBox units, against a width of 640; 240 by default. */
     readonly height?: number | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
   const series = options.series.slice(0, colors.length)
   const height = options.height ?? 240
   const top = niceMax(Math.max(0, ...options.data.flatMap((point) => series.map((each) => point.values[each.key] ?? 0))))
@@ -267,6 +290,7 @@ export const Chart = <Msg>(
       rows: options.data.map((point) => ({ label: point.label, cells: series.map((each) => format(point.values[each.key] ?? 0)) }))
     },
     dataLabel: options.dataLabel,
+    labels: options.labels,
     class: options.class
   })
 }

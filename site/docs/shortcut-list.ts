@@ -31,6 +31,7 @@ ShortcutList(h, {
   motion: "Nothing moves.",
   responsive: "Each row puts the action on the left and its keys on the right, and fills its container. A long action wraps; the keys stay on one line. There is nothing to touch.",
   aiNotes: [
+    "For another language pass `labels`: `shown` and `spoken` give `Mod`, `Alt` and `Shift` for a Mac and elsewhere, and `keys({ keys })` reads a shortcut's keys as one. `shortcutListLabels` holds the English.",
     "`groups` is the only required option.",
     "Write each key as its own string: `[\"Mod\", \"K\"]`, not `[\"⌘K\"]` or `[\"Ctrl+K\"]`.",
     "Use `Mod` for the key that is ⌘ on a Mac and Ctrl elsewhere. Don't write both, and don't write `Cmd` or `Ctrl` yourself.",

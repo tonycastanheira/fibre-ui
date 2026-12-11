@@ -38,7 +38,8 @@ TableOfContents(h, {
     "`items` is required. Each `id` must be the id of a heading on the page, and unique.",
     "`active` is controlled: the app works out which heading is in view and passes its id. Without it, no entry is current.",
     "`level` is 2, the default, or 3. Don't list deeper headings.",
-    "Make it `sticky` in its column with `class`, such as `\"sticky top-24\"`, so it stays in view."
+    "Make it `sticky` in its column with `class`, such as `\"sticky top-24\"`, so it stays in view.",
+    "Pass `label` in the page's language: the title \"On this page\" shows when it is left out."
   ],
   related: ["sidebar", "breadcrumb", "navigation-links", "scroll-area"]
 } satisfies Doc

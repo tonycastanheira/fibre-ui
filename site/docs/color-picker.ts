@@ -42,6 +42,7 @@ ColorPicker(h, {
   motion: "The ring around the picked swatch changes over 150ms. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "Swatches are 28px circles, 8px apart, and wrap onto new lines on a narrow screen.",
   aiNotes: [
+    "Translate its one fixed piece of text, \"Custom colour\", with `customLabel`. The swatches' names are yours.",
     "`label`, `value`, `swatches` and `onPick` are all required. Keep `value` in the model and update it from `onPick`.",
     "Use six-digit hex values such as `#7c3aed`. The native colour input only takes that form, and a value that matches no swatch leaves them all unpicked.",
     "`onPick` always gets lowercase hex, and the swatches are compared in lowercase.",

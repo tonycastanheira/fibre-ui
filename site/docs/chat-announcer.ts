@@ -31,6 +31,7 @@ ChatAnnouncer(h, { text: model.announced })`,
   motion: "Nothing moves. It draws nothing on screen.",
   responsive: "Not shown at any size.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: it says only the `text` you give it.",
     "`text` is the only option. Always render the component; don't add it only when there's something to say.",
     "Set `text` from `Run.announcement`, and only when it returns a string, so a quiet event doesn't clear the last news.",
     "Don't feed it streamed tokens. It would read every word, over and over.",

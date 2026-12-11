@@ -7,6 +7,15 @@ import { Icon } from "#ui/icon"
 
 const Field = Html.ref("SearchInputField", "input")
 
+/** The words the search field says. English by default. */
+export type SearchInputLabels = {
+  /** Names the button that clears the query. */
+  readonly clear: string
+}
+
+/** The English words of `SearchInput`. */
+export const searchInputLabels: SearchInputLabels = { clear: "Clear the search" }
+
 /**
  * The field's ref, for the app to give it focus. The clear button goes away
  * once the query is empty, so on `onClear` focus the field again:
@@ -42,8 +51,10 @@ export const SearchInput = <Msg>(
     readonly id?: string | undefined
     /** A form field name: set it to submit the query with a form. */
     readonly name?: string | undefined
-    /** Names the clear button; "Clear the search" by default. */
+    /** Names the clear button; `labels.clear` by default. */
     readonly clearLabel?: string | undefined
+    /** Its words, for another language. Any left out stay English; see `searchInputLabels`. */
+    readonly labels?: Partial<SearchInputLabels> | undefined
     readonly class?: string | undefined
   }
 ) =>
@@ -61,7 +72,7 @@ export const SearchInput = <Msg>(
     }).class("[&::-webkit-search-cancel-button]:appearance-none"),
     options.value === ""
       ? options.shortcut === undefined ? "" : KbdGroup(h, options.shortcut, { class: "me-1.5 shrink-0" })
-      : InputAction(h).attrs({ "aria-label": options.clearLabel ?? "Clear the search" }).on("click", options.onClear).children(
+      : InputAction(h).attrs({ "aria-label": options.clearLabel ?? { ...searchInputLabels, ...options.labels }.clear }).on("click", options.onClear).children(
         Icon(h, { icon: X })
       )
   )

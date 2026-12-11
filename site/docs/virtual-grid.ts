@@ -72,6 +72,7 @@ VirtualGrid(h, {
     "`rows` and `columns` each need `size`, the exact height of a row or width of a column in pixels, and `count`. Use `sizes` for a different size per index.",
     "Draw a `VirtualGridRow` only for each index in `virtualGrid.rows`, and a `VirtualGridCell` only for each index in `virtualGrid.columns`, in order. Never map over the whole data set.",
     "The viewport needs a bounded height. It is 320px by default; set another with `class`, such as `h-[60vh]`.",
+    "Pass `label` to `VirtualGridViewport` in the page's language, such as \"Invoices\": the English \"Scrolling table\" is read out when it is left out.",
     "With `VirtualGridHeader`, pass `firstPosition: 2` on `rows`, and draw a `VirtualGridHeaderCell` for each index in `virtualGrid.columns` so the headings line up.",
     "Pass `key` to rows and cells when the data has stable ids; the index is used otherwise.",
     "Pass `label` to `VirtualGridViewport` rather than chaining `role` and `aria-label`.",

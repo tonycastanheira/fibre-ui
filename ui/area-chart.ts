@@ -1,5 +1,19 @@
 import type { Html } from "effect/ui/html"
-import { type ChartPoint, type ChartSeries, chartColors, ChartFigure, gridLines, niceMax } from "#ui/chart"
+import { type ChartLabels, type ChartPoint, type ChartSeries, chartColors, ChartFigure, gridLines, niceMax } from "#ui/chart"
+
+/** Every piece of text the area chart shows. Pass your own to translate it. */
+export type AreaChartLabels = {
+  /** The control that opens the table. */
+  readonly showData: string
+  /** The table's last column when `stacked`. */
+  readonly total: string
+}
+
+/** The English defaults. */
+export const areaChartLabels: AreaChartLabels = {
+  showData: "Show data",
+  total: "Total"
+}
 
 /**
  * An area chart: each series as a filled line, side by side or `stacked`
@@ -21,16 +35,22 @@ export const AreaChart = <Msg>(
     readonly data: ReadonlyArray<ChartPoint>
     /** Stacks each series on the ones before it, so the top edge is the total, and adds a Total column to the table. */
     readonly stacked?: boolean | undefined
-    /** Writes a number for the axis and the table. `toLocaleString()` by default. */
+    /** Writes a number for the axis and the table. `Intl.NumberFormat` in `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The language for numbers, a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
     /** The drawing's height in SVG units against a width of 640. 240 by default. */
     readonly height?: number | undefined
-    /** The words that open the table. "Show data" by default. */
+    /** The words that open the table. `labels.showData` ("Show data") when left out. */
     readonly dataLabel?: string | undefined
+    /** Your own wording for the text it shows, such as a translation. `dataLabel` wins over `labels.showData`. */
+    readonly labels?: (Partial<AreaChartLabels> & Partial<Pick<ChartLabels, "dataRegion">>) | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const labels = { ...areaChartLabels, ...options.labels }
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
   const series = options.series.slice(0, chartColors.length)
   const width = 640
   const height = options.height ?? 240
@@ -64,7 +84,7 @@ export const AreaChart = <Msg>(
       })
     ]
   })
-  const labels = options.data.map((point, index) =>
+  const xLabels = options.data.map((point, index) =>
     h.svgText.attrs({ x: String(x(index)), y: String(height - 8), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
       .children(point.label)
   )
@@ -78,9 +98,9 @@ export const AreaChart = <Msg>(
     })),
     viewBox: `0 0 ${width} ${height}`,
     growText: true,
-    drawing: [...gridLines(h, { top, left: pad.left, right: width - pad.right, y, format }), ...areas, ...labels],
+    drawing: [...gridLines(h, { top, left: pad.left, right: width - pad.right, y, format }), ...areas, ...xLabels],
     table: {
-      columns: ["", ...series.map((each) => each.label), ...(options.stacked === true ? ["Total"] : [])],
+      columns: ["", ...series.map((each) => each.label), ...(options.stacked === true ? [labels.total] : [])],
       rows: options.data.map((point) => ({
         label: point.label,
         cells: [
@@ -89,7 +109,8 @@ export const AreaChart = <Msg>(
         ]
       }))
     },
-    dataLabel: options.dataLabel,
+    dataLabel: options.dataLabel ?? labels.showData,
+    labels: options.labels?.dataRegion === undefined ? {} : { dataRegion: options.labels.dataRegion },
     class: options.class
   })
 }

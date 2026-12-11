@@ -37,7 +37,8 @@ FeatureGrid(h, {
     "`items` is required. Each `title` must be unique: it keys the card.",
     "Pass an SVG as `icon`; it is sized to 18px in a 36px tile. Don't pass text or an image with meaning, since it's hidden from screen readers.",
     "Keep `description` to one or two sentences.",
-    "Don't make the whole card a link or put buttons in it: use `href` for the link at the end."
+    "Don't make the whole card a link or put buttons in it: use `href` for the link at the end.",
+    "Pass `labels` to translate the default link text, `more`, a function of `{ title }`. `featureGridLabels` is the English default; a card's own `linkLabel` wins over it."
   ],
   related: ["hero", "stats-band", "cta-band", "card", "testimonials"]
 } satisfies Doc

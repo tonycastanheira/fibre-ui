@@ -43,6 +43,7 @@ Avatar(h, {
   motion: "Nothing moves. The picture replaces the fallback at once when it loads.",
   responsive: "It has a fixed size from `size`: 24px at `xs`, 32px at `sm`, 40px by default, 48px at `lg` and 64px at `xl`. It never shrinks in a flex row. In `AvatarGroup` each avatar overlaps the one before by 10px.",
   aiNotes: [
+    "Pass `labels` to `AvatarCount` and `AvatarStatus` to translate what they say, starting from `avatarLabels`; `more` is a function given `{ count }`. `AvatarCount` also takes `locale` for the number.",
     "Wrap the parts in the kit's `Avatar` and pass the picture as `props.src` there, not as an attribute on `AvatarImage`.",
     "`AvatarImage` needs `alt`. `AvatarFallback` returns `undefined` while the picture is shown: chain with `?.children(...)`.",
     "Without a `src`, the fallback shows at once. Set `fallbackDelay` in `props` to stop it flashing before a fast picture loads.",

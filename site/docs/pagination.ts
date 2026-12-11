@@ -34,10 +34,8 @@ Pagination(h).children(
     ...paginationRange(model.page, total).map((entry) =>
       PaginationItem(h).key(String(entry)).children(
         typeof entry === "number"
-          ? PaginationButton(h, { active: entry === model.page })
-            .attr("aria-label", \`Page \${entry}\`)
+          ? PaginationButton(h, { active: entry === model.page, page: entry })
             .on("click", Msg.Went({ page: entry }))
-            .children(String(entry))
           : PaginationEllipsis(h)
       )
     ),
@@ -51,15 +49,16 @@ Pagination(h).children(
     "It's a `<nav>` landmark named by `label`, \"Pagination\" by default, holding a list. A screen reader says \"Pagination, navigation, list\" and reads each page in turn.",
     "It takes no keys of its own. Every page is a native button or link, so Tab moves between them and Enter presses them; a button also takes Space.",
     "The current page has `aria-current=\"page\"`, so it's announced as the current page. It is also filled with the brand colour and drawn bolder, a change of shape and weight as well as colour.",
-    "A bare number is a poor name. Chain an `aria-label` such as \"Page 4\" on each page, so a screen reader says \"Page 4, current page\".",
+    "A bare number is a poor name. Give each page its `page` number, which names it \"Page 4\" (`labels.page`), or chain an `aria-label` of your own, so a screen reader says \"Page 4, current page\".",
     "`PaginationEllipsis` is `aria-hidden=\"true\"`, so the gap isn't read. Say how many pages there are elsewhere, such as \"Page 4 of 12\".",
     "Turn Previous off on the first page and Next on the last with `disabled: true`. It is marked `aria-disabled=\"true\"`, fades and ignores the pointer, but keeps focus, so pressing Next onto the last page doesn't drop keyboard users on the page's body, as the `disabled` attribute would. A disabled `PaginationLink` loses its `href` instead, so it leaves the Tab order, and is marked `aria-disabled=\"true\"`.",
-    "With `iconOnly`, Previous and Next are named \"Previous page\" and \"Next page\". Those names are in English; for another language, chain your own `aria-label`.",
+    "With `iconOnly`, Previous and Next are named \"Previous page\" and \"Next page\". Pass `labels` with `previous` and `next` for another language.",
     "After a page change, move focus to the top of the results or announce the new page, or keyboard users are left at the bottom of new content."
   ],
   motion: "Each page's background and colour change over the theme's fast duration (150ms by default) on hover and when it becomes current. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "The row wraps onto another line rather than run past a narrow container. Pages are at least 34px square, 28px at `size: \"sm\"`. With the default range, up to seven pages between text Previous and Next buttons, it is about 400px wide, more than many phones. On narrow screens, pass `iconOnly: true` to Previous and Next, or `paginationRange(page, total, 0)` to show fewer pages, so it stays on one line. On touch screens, prefer the default size.",
   aiNotes: [
+    "Pass `labels` (a `Partial<PaginationLabels>`) to translate the landmark's name, the icon-only Previous and Next names and `page`, a function that names a page. Give `PaginationButton` or `PaginationLink` a `page` number and a `locale` to have it write and name the page itself.",
     "Use `PaginationButton` when the page lives in the model, and `PaginationLink` with `href` when each page has its own URL. Don't mix them in one pagination.",
     "Mark exactly one page `active`.",
     "Use `paginationRange(page, total)` for the entries: it returns page numbers, 1-based, and `\"ellipsis-start\"` or `\"ellipsis-end\"` for the gaps. Key each item by its entry.",

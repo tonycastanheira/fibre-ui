@@ -43,9 +43,10 @@ Changelog(h, {
   motion: "Nothing moves. On a wide screen the version and date stay in view while their release scrolls past, with `position: sticky`; that is scrolling, not animation.",
   responsive: "From 768px wide the version and date sit in a 10rem column at the start of the line, and stay in view, 6rem from the top, while their release scrolls. Narrower, they sit above the changes. The changes keep a border on their start side (the left, or the right in a right-to-left page) on every width.",
   aiNotes: [
+    "Pass `labels` to translate the kinds of change (\"Added\", \"Changed\", \"Fixed\", \"Removed\"), starting from `changelogLabels`, and `locale` to write each date in that language where a release has no `dateLabel`.",
     "`releases` is required. Each needs `version`, `date` as `YYYY-MM-DD`, and `changes`.",
     "Versions must be unique on the page: each is the release's key and anchor.",
-    "Pass `dateLabel` to show the date in words; without it the `YYYY-MM-DD` date is shown.",
+    "Pass `dateLabel` to show the date in words; without it, or `locale`, the `YYYY-MM-DD` date is shown.",
     "`kind` is one of `added`, `changed`, `fixed` or `removed`. Anything else breaks the tag.",
     "Use `headingLevel: 3` when the page already has a level 2 heading above the changelog.",
     "Sort the releases yourself, newest first; it shows them in the order given."

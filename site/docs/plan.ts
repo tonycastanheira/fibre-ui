@@ -36,11 +36,12 @@ Plan(h, {
   motion: "The arrow in the summary turns 90° over 150ms as it opens or closes, and the task in progress has an arc that turns once a second. With `prefers-reduced-motion: reduce`, the arrow turns instantly and the arc stays still.",
   responsive: "It fills its container's width. Long labels and details wrap under their icon. The summary line is the touch target, across the full width.",
   aiNotes: [
+    "Pass `labels` (a `Partial<PlanLabels>`) to translate the words a screen reader hears for each state and `progress`, a function that writes the count from numbers already written for `locale`. Each falls back to `planLabels`.",
     "`title` and `tasks` are required. Each task needs a unique `id`, a `label` and a `state`.",
     "It starts open. Pass `open: false` to start folded, such as once the run is done.",
     "Keep the tasks in the order the agent will do them; it is an ordered list.",
     "Use `detail` for one short line, such as what a step found or why it failed. Don't put long output there.",
-    "Pass `labels` and `progress` to translate the state words and \"2 of 5 done\"."
+    "Pass `labels` to translate the state words and the count, \"2 of 5 done\"."
   ],
   related: ["agent-status", "tool-call", "stepper", "timeline", "reasoning"]
 } satisfies Doc

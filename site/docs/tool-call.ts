@@ -40,6 +40,7 @@ ToolCall(h, { call, title: "Search the docs" })`,
     "`calling` and `running` both show a spinning arc; `waiting` reads \"Needs your approval\". Show the approval itself with `approval-request`.",
     "Pass `label` when a run ended with the call still `running`, to say what it is waiting for.",
     "Use `labels` to translate the states; it replaces `toolCallLabels` key by key.",
+    "Translate the headings with `argumentsLabel` and `resultLabel`; the call's `title` and the state's words are the only other text it shows.",
     "Don't open every call by default with `open`; results can be long."
   ],
   related: ["approval-request", "agent-status", "chat-message", "activity-log", "json-viewer", "reasoning"]

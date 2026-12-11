@@ -86,6 +86,7 @@ Combobox(h, {
   motion: "The list fades and grows from 97% of its size over the theme's fast duration (150ms by default), from the input's side. The buttons' and options' colours change over the same duration on hover. `ComboboxSpinner` turns once a second. With `prefers-reduced-motion: reduce`, every change is instant and the spinner stands still.",
   responsive: "The input group is 240px wide and 34px tall unless `class` says otherwise; give it `w-full` in a narrow form. The list is as wide as the input group, at least 192px, and up to 320px tall, or less when the screen has less room. The trigger and clear buttons are 24px square, and a chip's remove button is 20px with a 24px area to hit: on touch screens people tap the input itself, which opens the list.",
   aiNotes: [
+    "Translate the icon buttons' names with `labels` on `ComboboxClear`, `ComboboxTrigger` and `ComboboxChipRemove` (`comboboxLabels` holds the English). The kit's own `dismissLabel` and `removedLabel` props translate the rest.",
     "The kit's `open`, `inputValue` and `items` props are required. Store what `RequestedOpen`, `RequestedClose`, `Picked` and `RequestedInputValue` ask for; the combobox changes nothing on its own.",
     "Draw `combobox.items`, the filtered options, not your own `items`.",
     "`ComboboxClear` is `undefined` while there's nothing to clear, so chain on it with `?.`.",

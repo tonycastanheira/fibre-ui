@@ -70,6 +70,7 @@ h.div.children(
   motion: "A checkbox's colours fade over 150ms when it's ticked or unticked, and a chip's fill and border do the same. The tick appears at once. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "The default layout is a column. `orientation: \"horizontal\"` puts the members in a row that wraps onto more lines on a narrow screen. Each checkbox is 16px square with a 24px press area, and its label is part of the target, so tapping the text works on touch screens. Members under a parent are indented by 24px. Chips are 30px tall pills.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: the legend and every row's text are yours, in whatever language the page is.",
     "`props.value` is required and controlled: keep the ticked values in the model and replace them with the list `Updated` reports.",
     "A parent checkbox needs `allValues` on the group. Without it, the parent follows its own `checked` instead of the members.",
     "Members are `Checkbox` with `props: { value }`; the parent is a `Checkbox` with `props: { parent: true }`. Give each a unique `key`.",

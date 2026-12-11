@@ -44,6 +44,7 @@ Checkbox(h, {
   motion: "The box's border and fill change colour over 150ms. The tick appears at once. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "The box is 16px square, and its press area reaches 24px square around it. Inside `CheckboxLabel`, the label text is part of the click target, so tapping the words ticks it too. On touch screens, always use a label around it, and leave space between rows.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: the text beside the box is yours, in whatever language the page is.",
     "`checked` is controlled: store `checked` from `Toggled` and pass it back, or the box won't change.",
     "Always put `CheckboxIndicator` inside `CheckboxRoot`; it hides itself while unticked.",
     "Always give it a name, with `CheckboxLabel` around it or a `Field`. Don't use a bare `CheckboxRoot`.",

@@ -19,6 +19,8 @@ export const ProgressRing = <Msg>(
     readonly max?: number | undefined
     /** Says the value another way, such as "7 of 10", inside the ring and to a screen reader. The percentage by default. */
     readonly valueText?: string | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing the percentage. The browser's when left out. */
+    readonly locale?: string | undefined
     /** `sm` is 32px with no number inside, `md` 48px (the default), `lg` 72px. */
     readonly size?: keyof typeof sizes | undefined
     /** The ring's colour; `brand` by default. */
@@ -28,7 +30,7 @@ export const ProgressRing = <Msg>(
 ) => {
   const max = options.max ?? 100
   const share = max <= 0 ? 0 : Math.min(1, Math.max(0, options.value / max))
-  const percent = `${Math.round(share * 100)}%`
+  const percent = new Intl.NumberFormat(options.locale, { style: "percent", maximumFractionDigits: 0 }).format(share)
   const size = sizes[options.size ?? "md"]
   const stroke = size >= 48 ? 5 : 4
   const radius = (size - stroke) / 2

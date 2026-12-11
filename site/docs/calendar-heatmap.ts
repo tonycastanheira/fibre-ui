@@ -36,6 +36,7 @@ CalendarHeatmap(h, {
   motion: "Nothing moves.",
   responsive: "The grid scales to the width of its card. A year is about 53 columns, so on a phone each square is under 5px and the labels are tiny. On a narrow screen, show fewer months with `from` and `to`, or rely on the table. The only thing to touch is \"Show data\".",
   aiNotes: [
+    "Pass `labels` to translate \"Less\", \"More\", \"Show data\" and the table's headings, starting from `calendarHeatmapLabels`, and `locale` for the month and weekday names and the numbers.",
     "`title`, `summary` and `days` are required.",
     "Dates are `YYYY-MM-DD` strings, read as UTC so a date is the same day wherever it's viewed. Don't pass times or `Date` objects.",
     "Without `from` and `to` the grid covers only the days given, from the first to the last. Pass both for a fixed range, such as a whole year.",

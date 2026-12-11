@@ -63,6 +63,7 @@ Popover(h, {
   motion: "The popup fades in and grows from 97% to full size over the theme's fast duration (150ms by default), from the trigger, and the reverse as it closes. When a keyboard press, `Escape` or focus leaving opens or closes it, the change is instant. With several triggers, the content inside `PopoverViewport` cross-fades over 200ms. With `prefers-reduced-motion: reduce`, every change is instant.",
   responsive: "The popup is 18rem wide by default, 14rem at `size: \"sm\"`, or as wide as its content at `size: \"auto\"`, and never wider or taller than the room the screen has: past that it scrolls inside. When it doesn't fit on its side, it flips to the other side and shifts along the edge to stay on screen. On a phone, prefer a `drawer` for anything longer than a few lines. The trigger is a normal button, so its touch target is the button's size.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option: the title, text and buttons are yours.",
     "`props.open` is required and controlled: set it from `RequestedOpen` and `RequestedClose`. `onEmit` also needs `Settled`, which can return `undefined`.",
     "Use `popover.trigger({ element: ... })`, which takes an options object, unlike the other parts.",
     "`popover.portal(h.div)` is `undefined` while closed: chain with `?.children(...)`.",

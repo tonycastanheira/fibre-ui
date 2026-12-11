@@ -11,6 +11,20 @@ export type ToastProviderParts = Component.Headless.Parts<typeof ToastProvider>
 /** The corner or edge of the screen the stack sits at. */
 export type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
 
+/** Every piece of text the toasts say to a screen reader. */
+export type ToastLabels = {
+  /** Names the stack when no `label` is given. */
+  readonly notifications: string
+  /** Names each toast's close button. */
+  readonly close: string
+}
+
+/** The English defaults. */
+export const toastLabels: ToastLabels = {
+  notifications: "Notifications",
+  close: "Close"
+}
+
 // The viewport is a popover: `inset-auto`, `m-0`, `border-0`, `p-1` and
 // `bg-transparent` undo the box the browser gives one.
 const positions: Record<ToastPosition, string> = {
@@ -23,7 +37,8 @@ const positions: Record<ToastPosition, string> = {
 }
 
 /**
- * The stack the toasts sit in: a landmark region named "Notifications" and a
+ * The stack the toasts sit in: a landmark region named by `label`, or
+ * "Notifications" by default, and a
  * polite live region. It is 356px wide, never wider than the screen less
  * 2rem, and scrolls when the toasts are taller than the screen. The newest
  * toast is nearest the edge.
@@ -39,17 +54,20 @@ export const ToastViewport = <Msg>(
      * `"bottom-right"` when left out.
      */
     readonly position?: ToastPosition | undefined
-    /** Names the stack for a screen reader. "Notifications" when left out; give each stack on a page its own. */
+    /** Names the stack for a screen reader. `labels.notifications` when left out; give each stack on a page its own. */
     readonly label?: string | undefined
+    /** Replaces the text it says to a screen reader, key by key, such as for another language. `toastLabels` when left out. */
+    readonly labels?: Partial<ToastLabels> | undefined
   } = {}
 ) => {
   const position = options.position ?? "bottom-right"
+  const labels = { ...toastLabels, ...options.labels }
   return toastProvider.viewport(h.div.class(cn(
     "group/toasts fixed inset-auto m-0 flex max-h-[calc(100dvh-2rem)] w-[356px] max-w-[calc(100vw-2rem)] gap-2",
     "overflow-y-auto overscroll-contain border-0 bg-transparent p-1 text-foreground",
     positions[position],
     options.class
-  )).attrs({ "data-position": position, ...(options.label === undefined ? {} : { "aria-label": options.label }) }))
+  )).attrs({ "data-position": position, "aria-label": options.label ?? labels.notifications }))
 }
 
 /**
@@ -103,7 +121,15 @@ export const ToastAction = <Msg>(h: Html.H<Msg>, toastProvider: ToastProviderPar
  * A close button with a cross, named "Close", in the toast's top end corner.
  * The cross is 14px; the button is 24px square, the minimum target size.
  */
-export const ToastClose = <Msg>(h: Html.H<Msg>, toastProvider: ToastProviderParts, toast: ToastItem) =>
+export const ToastClose = <Msg>(
+  h: Html.H<Msg>,
+  toastProvider: ToastProviderParts,
+  toast: ToastItem,
+  options: {
+    /** Replaces the button's name, such as for another language. `toastLabels` when left out. */
+    readonly labels?: Partial<ToastLabels> | undefined
+  } = {}
+) =>
   toastProvider.close({
     element: h.button.class(
       "absolute end-2 top-2 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground " +
@@ -111,7 +137,7 @@ export const ToastClose = <Msg>(h: Html.H<Msg>, toastProvider: ToastProviderPart
     ),
     toast
   })
-    .attr("aria-label", "Close")
+    .attr("aria-label", options.labels?.close ?? toastLabels.close)
     .children(
       Icon(h, { icon: X, class: "size-3.5" })
     )
@@ -158,8 +184,10 @@ export const Toaster = <Msg>(
     readonly class?: string | undefined
     /** The corner or edge the stack sits at. `"bottom-right"` when left out. */
     readonly position?: ToastPosition | undefined
-    /** Names the stack for a screen reader. "Notifications" when left out; give each stack on a page its own. */
+    /** Names the stack for a screen reader. `labels.notifications` when left out; give each stack on a page its own. */
     readonly label?: string | undefined
+    /** Replaces the text it says to a screen reader, key by key, such as for another language. `toastLabels` when left out. */
+    readonly labels?: Partial<ToastLabels> | undefined
   } = {}
 ) =>
   ToastViewport(h, toastProvider, options).children(
@@ -172,7 +200,7 @@ export const Toaster = <Msg>(
             toast.description === undefined ? "" : ToastDescription(h, toastProvider, toast)
           )
         ),
-        toast.type === "loading" ? "" : ToastClose(h, toastProvider, toast)
+        toast.type === "loading" ? "" : ToastClose(h, toastProvider, toast, { labels: options.labels })
       )
     )
   )

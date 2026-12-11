@@ -41,7 +41,8 @@ Leaderboard(h, {
     "Entries are sorted highest first for you, then cut to `limit`. Don't use it for a list where lower is better.",
     "Bars are drawn against the top value, so they assume values of 0 or more.",
     "Pass `format` for units or currency; it writes the numbers shown and read out.",
-    "Names that are cut off with an ellipsis can't be read on screen in full: keep them short, or put the rest in `detail`."
+    "Names that are cut off with an ellipsis can't be read on screen in full: keep them short, or put the rest in `detail`.",
+    "Pass `labels` to translate `rank`, a function of `{ rank }` that a screen reader hears, and `locale` so numbers and ranks are written for the reader's language. `leaderboardLabels` is the English default."
   ],
   related: ["table", "stat-card", "bullet-chart", "user-card"]
 } satisfies Doc

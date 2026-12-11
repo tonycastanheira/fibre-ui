@@ -40,6 +40,7 @@ Card(h).children(
   motion: "Nothing moves.",
   responsive: "It's as wide as its container and as tall as its content. Its inline padding is 20px, or 16px at `size: \"sm\"`, which suits narrow screens. A `CardAction` keeps the top end corner and the title wraps beside it. Put cards in a grid that drops to one column on a narrow screen. `CardFooter` wraps its buttons onto more lines when they don't fit.",
   aiNotes: [
+    "It has no text of its own: every word in it is yours, so translate those.",
     "No option is required. Set `size` on `Card` only: every part inside reads it.",
     "Set `CardTitle`'s `headingLevel` to fit the page: 3 by default, 2 when the cards sit straight under the page title.",
     "Put `CardAction` inside `CardHeader`, after the title and description. It takes the top end corner only there.",

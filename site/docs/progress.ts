@@ -40,6 +40,7 @@ Progress(h, {
   motion: "The fill's width changes over 300ms as the value moves. While indeterminate, a bar 40% of the track's width slides across it every 1.4 seconds, without end, from the start side to the end side in either direction. With `prefers-reduced-motion: reduce`, the width change is instant and the indeterminate bar stands still at the start of the track. Keep a visible label that says the task is under way.",
   responsive: "The bar fills its container's width, with the label at the start and the value at the end above the track. The label takes the spare width, so a long label wraps before the value does. The track is 4px tall at `size: \"sm\"`, 8px by default and 12px at `lg`.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option. Pass `locale` (a BCP 47 tag such as \"pt-BR\") to `ProgressRoot` and `ProgressValue` to write the percentage for that language; a `valueText` of your own is kept.",
     "`props.value` is required: a number, or `null` while the amount is unknown. `min` and `max` default to 0 and 100.",
     "Leave `ProgressValue` empty to show `valueText` or the percentage.",
     "Put `ProgressIndicator` inside `ProgressTrack`.",

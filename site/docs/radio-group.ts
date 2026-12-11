@@ -57,6 +57,7 @@ h.div.children(
   motion: "The dot scales in when a radio is picked and out when it's unpicked, over 150ms; the border colour changes over 150ms. With `prefers-reduced-motion: reduce`, both are instant.",
   responsive: "The radio itself is 16px, with a press area that reaches 24px. Wrap it in `RadioGroupLabel`: then the whole label is the target, which helps on touch screens. `orientation: \"vertical\"`, the default, stacks the options 10px apart; `horizontal` puts them in a row that wraps onto more lines when it runs out of room.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option: the legend and every radio's text are yours.",
     "The kit's `value` and `items` props are required. `value` is `null` when nothing is picked; store the `value` from `Picked` and pass it back.",
     "Every `value` passed to `RadioGroupRadio` and `RadioGroupIndicator` must be in `items`, or the render fails.",
     "`items` hold only `value`, `disabled` and `readOnly`. Keep the labels in your own list and draw them inside `RadioGroupLabel`.",

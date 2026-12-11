@@ -34,6 +34,7 @@ StatCard(h, {
   motion: "Nothing moves.",
   responsive: "The card fills the width it's given; put several in a grid that wraps. The change and the period wrap under each other on a narrow card. The value is large, so keep it short, or it wraps.",
   aiNotes: [
+    "For another language pass `labels: { up, down, flat }`, the words read before the change. `statCardLabels` holds the English; `trendLabels` still works and wins over it.",
     "`label` and `value` are required, and both are text: format the number yourself.",
     "`trend` sets the arrow and the colour; it doesn't read `change`. Pass both, and keep them in agreement.",
     "Without `change` there is no trend line, whatever `trend` says.",

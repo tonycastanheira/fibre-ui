@@ -43,6 +43,7 @@ Breadcrumb(h).children(
   motion: "A link's colour changes over the theme's fast duration (150ms by default) on hover. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "The list wraps onto more lines on a narrow screen, and long titles break rather than overflow. Links are at least 24px tall to hit; on touch screens keep the trail short or leave out middle levels with `BreadcrumbEllipsis` in a menu. The chevron separator points the other way in a right-to-left layout.",
   aiNotes: [
+    "Its only text of its own is the landmark's name, \"Breadcrumb\". Pass `label` to `Breadcrumb` to translate it.",
     "`BreadcrumbLink` needs `href`. Use a real URL, so the link opens in a new tab and works without script.",
     "The last item is always `BreadcrumbPage`, never a link.",
     "Put a `BreadcrumbSeparator` between items, not inside them. It's an `<li>` of its own.",

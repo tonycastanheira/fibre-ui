@@ -13,6 +13,17 @@ export type SidebarItem<Msg = never> = {
   readonly badge?: string | undefined
 }
 
+/** The words the sidebar says. English by default. */
+export type SidebarLabels = {
+  /** Names the collapse button while the sidebar is expanded. */
+  readonly collapse: string
+  /** Names the collapse button while the sidebar is collapsed. */
+  readonly expand: string
+}
+
+/** The English words of `Sidebar`. */
+export const sidebarLabels: SidebarLabels = { collapse: "Collapse sidebar", expand: "Expand sidebar" }
+
 /**
  * An app's main navigation down the side: titled groups of links, the
  * current page marked with `aria-current`, a header and a footer, and a
@@ -41,14 +52,17 @@ export const Sidebar = <Msg>(
     readonly header?: View.Input<Msg> | undefined
     /** Shown at the bottom, under a rule, such as the account. Still shown when collapsed. */
     readonly footer?: View.Input<Msg> | undefined
-    /** Names the button while expanded; "Collapse sidebar" by default. */
+    /** Names the button while expanded; `labels.collapse` by default. */
     readonly collapseLabel?: string | undefined
-    /** Names the button while collapsed; "Expand sidebar" by default. */
+    /** Names the button while collapsed; `labels.expand` by default. */
     readonly expandLabel?: string | undefined
+    /** Its words, for another language. Any left out stay English; see `sidebarLabels`. */
+    readonly labels?: Partial<SidebarLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
   const collapsed = options.collapsed
+  const labels = { ...sidebarLabels, ...options.labels }
   const id = `sidebar-${options.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
   const links = `${id}-links`
   return h.nav
@@ -68,7 +82,7 @@ export const Sidebar = <Msg>(
           .class("grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground")
           .attrs({
             type: "button",
-            "aria-label": collapsed ? options.expandLabel ?? "Expand sidebar" : options.collapseLabel ?? "Collapse sidebar",
+            "aria-label": collapsed ? options.expandLabel ?? labels.expand : options.collapseLabel ?? labels.collapse,
             "aria-expanded": collapsed ? "false" : "true",
             "aria-controls": links
           })

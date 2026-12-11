@@ -45,6 +45,29 @@ export const diffLines = (options: { readonly before: string; readonly after: st
   return walk(0, 0, [])
 }
 
+/** Every piece of text the viewer says to a screen reader. Pass any of them as `labels` to translate it. */
+export type DiffViewerLabels = {
+  /** Said before an added line. */
+  readonly added: string
+  /** Said before a removed line. */
+  readonly removed: string
+  /** The header of the old line numbers' column. */
+  readonly before: string
+  /** The header of the new line numbers' column. */
+  readonly after: string
+  /** Names the box the lines scroll in. Without it, the `title` names the box, else "Changes". */
+  readonly region: string
+}
+
+/** The English defaults. `region` here is the name used when there's no `title`. */
+export const diffViewerLabels: DiffViewerLabels = {
+  added: "Added",
+  removed: "Removed",
+  before: "Old line",
+  after: "New line",
+  region: "Changes"
+}
+
 const marks = { same: " ", added: "+", removed: "−" } as const
 
 /**
@@ -70,16 +93,11 @@ export const DiffViewer = <Msg>(
      * "New line"; and the name of the box the lines scroll in, the `title`,
      * else "Changes".
      */
-    readonly labels?: {
-      readonly added?: string
-      readonly removed?: string
-      readonly before?: string
-      readonly after?: string
-      readonly region?: string
-    } | undefined
+    readonly labels?: Partial<DiffViewerLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
+  const labels = { ...diffViewerLabels, ...options.labels }
   const lines = diffLines(options)
   const added = lines.filter((line) => line.kind === "added").length
   const removed = lines.filter((line) => line.kind === "removed").length
@@ -96,15 +114,15 @@ export const DiffViewer = <Msg>(
     // The outline is drawn inside, as the figure clips what is outside.
     h.div.class("overflow-x-auto focus-visible:-outline-offset-2").attrs({
       role: "region",
-      "aria-label": options.labels?.region ?? (options.title === undefined || options.title === "" ? "Changes" : options.title),
+      "aria-label": options.labels?.region ?? (options.title === undefined || options.title === "" ? labels.region : options.title),
       tabindex: "0"
     }).children(
       h.table.class("w-full border-collapse font-mono leading-5").children(
         // Headers for a screen reader only: the row takes no height.
         h.thead.children(
           h.tr.children(
-            h.th.attr("scope", "col").class("p-0").children(h.span.class("sr-only").children(options.labels?.before ?? "Old line")),
-            h.th.attr("scope", "col").class("p-0").children(h.span.class("sr-only").children(options.labels?.after ?? "New line")),
+            h.th.attr("scope", "col").class("p-0").children(h.span.class("sr-only").children(labels.before)),
+            h.th.attr("scope", "col").class("p-0").children(h.span.class("sr-only").children(labels.after)),
             h.td.class("p-0"),
             h.td.class("p-0")
           )
@@ -121,7 +139,7 @@ export const DiffViewer = <Msg>(
                 line.kind === "same"
                   ? ""
                   : h.span.class("sr-only").children(
-                    `${line.kind === "added" ? options.labels?.added ?? "Added" : options.labels?.removed ?? "Removed"}: `
+                    `${line.kind === "added" ? labels.added : labels.removed}: `
                   ),
                 line.text
               )

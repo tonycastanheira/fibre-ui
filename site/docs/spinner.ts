@@ -31,6 +31,7 @@ h.span.children(Spinner(h, { size: "xs", decorative: true }), "Saving")`,
   motion: "The ring turns once a second, for as long as it's shown. With `prefers-reduced-motion: reduce`, it stands still: a ring with a gap, which with its name still says something is loading. Remove it as soon as the wait ends.",
   responsive: "It's an inline box that sits on the text's middle. It is 12px at `size: \"xs\"`, 14px at `sm`, 16px by default, 24px at `lg` and 32px at `xl`. It doesn't change with the screen size.",
   aiNotes: [
+    "For another language pass `labels: { loading }`, the name used when `label` is left out. `spinnerLabels` holds the English.",
     "No option is required. Pass `label` with what is loading, or `decorative: true` when text beside it says so. Never both.",
     "Don't leave a spinner in the page when loading is done: take it out of the view.",
     "Don't put one inside a `Button` by hand. Use `Button`'s `loading` option.",

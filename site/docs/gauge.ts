@@ -40,7 +40,8 @@ Gauge(h, {
     "Give `bands` in order, each `to` larger than the last, and end the last at `max`. A value above every band is named by the last one.",
     "Put the unit in `format`, not in `label`: \"Response time\" with `(value) => value + \" ms\"`.",
     "The needle stops at the ends of the scale, but `aria-valuenow` is the value as given. Keep `value` between `min` and `max`.",
-    "Don't use a gauge for a value with no meaningful range; a number alone, or a `stat-card`, says more."
+    "Don't use a gauge for a value with no meaningful range; a number alone, or a `stat-card`, says more.",
+    "Pass `labels` to translate how the value and a band are joined: `valueInBand`, given `{ value, band }`, and `labelInBand`, given `{ label, band }`. `gaugeLabels` is the English default. Pass `locale` so the default number is written for the reader's language."
   ],
   related: ["meter", "progress-ring", "bullet-chart", "stat-card", "sparkline"]
 } satisfies Doc

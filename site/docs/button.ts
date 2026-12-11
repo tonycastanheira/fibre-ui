@@ -40,6 +40,7 @@ Button(h, {
   motion: "Its background, border and text colour change over 150ms on hover, and it drops by 1px while pressed. While `loading`, the spinner turns continuously. With `prefers-reduced-motion: reduce`, colours change at once, the button doesn't drop, and the spinner stands still as a ring with a gap.",
   responsive: "It never wraps its label, so keep labels short. It is 34px tall by default, 28px at `size: \"sm\"` and 40px at `\"lg\"`; icon buttons are square at 34px or 28px. On touch screens, prefer the default or `lg` size, and leave space between buttons.",
   aiNotes: [
+    "It has no text of its own, even while `loading`: the spinner is silent, and the label is yours.",
     "Pass the press as `onPress`, a message value. Don't chain `.on(\"click\", ...)`: with `onPress` or a focusable disabled state, the kit throws at render.",
     "Chain the label with `.children(...)`. Set `type` through `props`, as `props: { type: \"submit\" }`; a `type` attribute chained on the button is overwritten.",
     "Use `loading` for a pending action rather than `props.disabled`, so focus stays on the button. In `update`, still ignore a second submit while saving.",

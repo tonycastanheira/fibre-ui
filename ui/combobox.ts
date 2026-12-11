@@ -9,6 +9,26 @@ import { PositionerPopup } from "#ui/positioning"
 /** What the kit's `Combobox` hands its `view`: the parts these functions style. */
 export type ComboboxParts = Component.Headless.Parts<typeof Combobox>
 
+/**
+ * The names of the combobox's icon buttons, which a screen reader says.
+ * Pass any of them as `labels` to the part that draws the button.
+ */
+export type ComboboxLabels = {
+  /** `ComboboxClear`: clears the text and the value. */
+  readonly clear: string
+  /** `ComboboxTrigger`: opens and closes the list. */
+  readonly open: string
+  /** `ComboboxChipRemove`: removes its chip's value. */
+  readonly remove: string
+}
+
+/** The English defaults, the same names the kit gives the buttons. */
+export const comboboxLabels: ComboboxLabels = {
+  clear: "Clear",
+  open: "Open popup",
+  remove: "Remove"
+}
+
 // A 24px square icon button inside the input group. It never takes focus:
 // the kit keeps focus in the input.
 const iconButton =
@@ -65,23 +85,35 @@ export const ComboboxInput = <Msg>(
 /**
  * A cross that clears the text and the value. It is drawn only while there
  * is something to clear, so chain on it with `?.`. Name it for what it
- * clears with `aria-label`; it is "Clear" otherwise.
+ * clears with `aria-label`; it is `labels.clear`, "Clear", otherwise.
  */
 export const ComboboxClear = <Msg>(
   h: Html.H<Msg>,
   parts: ComboboxParts,
-  options: { readonly class?: string | undefined } = {}
-) => parts.clear({ element: h.button.class(cn(iconButton, options.class)) })?.children(Icon(h, { icon: X, class: "size-3.5" }))
+  options: {
+    /** Your own wording for the button's name, such as a translation. See `ComboboxLabels`. */
+    readonly labels?: Partial<ComboboxLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
+  parts.clear({
+    element: h.button.class(cn(iconButton, options.class)).attr("aria-label", options.labels?.clear ?? comboboxLabels.clear)
+  })?.children(Icon(h, { icon: X, class: "size-3.5" }))
 
 /**
  * A chevron that opens and closes the list. Name it with `aria-label`, such
- * as "Show all wards"; it is "Open popup" otherwise.
+ * as "Show all wards"; it is `labels.open`, "Open popup", otherwise.
  */
 export const ComboboxTrigger = <Msg>(
   h: Html.H<Msg>,
   parts: ComboboxParts,
-  options: { readonly class?: string | undefined } = {}
-) => parts.trigger(h.button.class(cn(iconButton, options.class))).children(parts.icon(h.span.class("flex")).children(Icon(h, { icon: ChevronDown, class: "size-3.5" })))
+  options: {
+    /** Your own wording for the button's name, such as a translation. See `ComboboxLabels`. */
+    readonly labels?: Partial<ComboboxLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
+  parts.trigger(h.button.class(cn(iconButton, options.class)).attr("aria-label", options.labels?.open ?? comboboxLabels.open)).children(parts.icon(h.span.class("flex")).children(Icon(h, { icon: ChevronDown, class: "size-3.5" })))
 
 /**
  * With `inputInPopup`, the control itself: a button that shows the picked
@@ -145,8 +177,10 @@ export const ComboboxChipRemove = <Msg>(
   options: {
     /** The value its chip shows, which the button removes. */
     readonly value: string
-    /** The button's name for a screen reader, such as "Remove Cardiology". "Remove" when left out. */
+    /** The button's name for a screen reader, such as "Remove Cardiology". `labels.remove`, "Remove", when left out. */
     readonly label?: string | undefined
+    /** Your own wording for the button's name, such as a translation. See `ComboboxLabels`. */
+    readonly labels?: Partial<ComboboxLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -156,7 +190,7 @@ export const ComboboxChipRemove = <Msg>(
     options.class
   ))
   return parts.chipRemove({
-    element: options.label === undefined ? button : button.attr("aria-label", options.label),
+    element: button.attr("aria-label", options.label ?? options.labels?.remove ?? comboboxLabels.remove),
     value: options.value
   }).children(Icon(h, { icon: X, class: "size-3.5" }))
 }

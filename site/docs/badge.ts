@@ -41,6 +41,7 @@ Badge(h, { variant: "secondary" }).children(
   motion: "A badge drawn as a link changes its background over 150ms on hover. `BadgeRemove` changes its background and opacity over 150ms. With `prefers-reduced-motion: reduce`, both changes are instant.",
   responsive: "A badge never wraps: its text stays on one line, so keep labels to a word or two. It is 18px tall at `size: \"sm\"`, 20px by default and 24px at `lg`. `BadgeRemove` is drawn as a 14px circle but takes presses over a 24px square around it; on touch screens, still leave room between badges.",
   aiNotes: [
+    "It has no text of its own: the words and `BadgeRemove`'s `label` are yours, so translate those.",
     "`BadgeRemove` needs `label`, and you chain the message on it with `.on(\"click\", ...)`. It sends nothing otherwise.",
     "For a link or a count that should look like a badge, use `badgeVariants({ variant })` as the element's class, such as `h.a.class(badgeVariants({ variant: \"outline\" }))`. Only links get a hover colour.",
     "Don't use a badge as a button. If it needs pressing, use a `toggle` or a `button` instead.",

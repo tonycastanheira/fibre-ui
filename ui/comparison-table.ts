@@ -9,6 +9,23 @@ export interface ComparisonRow {
   readonly values: ReadonlyArray<boolean | string>
 }
 
+/** Every piece of text the table says to a screen reader. Pass any of them as `labels` to translate it. */
+export type ComparisonTableLabels = {
+  /** Said for a tick. */
+  readonly yes: string
+  /** Said for a dash. */
+  readonly no: string
+  /** Said after the `highlight`ed plan's name. */
+  readonly recommended: string
+}
+
+/** The English defaults. */
+export const comparisonTableLabels: ComparisonTableLabels = {
+  yes: "Included",
+  no: "Not included",
+  recommended: "Recommended"
+}
+
 /**
  * Plans compared feature by feature: a real table with the plans as column
  * headers and the features as row headers, grouped under section rows. A
@@ -29,15 +46,14 @@ export const ComparisonTable = <Msg>(
     readonly sections: ReadonlyArray<{ readonly title: string; readonly rows: ReadonlyArray<ComparisonRow> }>
     /** The index in `plans` of the column to tint, such as the one most people pick. Its header also says `highlightLabel` to a screen reader. */
     readonly highlight?: number | undefined
-    /** What a screen reader hears after the `highlight`ed plan's name. "Recommended" by default. Not shown. */
+    /** What a screen reader hears after the `highlight`ed plan's name. "Recommended" by default. Not shown. Wins over `labels.recommended`. */
     readonly highlightLabel?: string | undefined
-    /** What a screen reader hears for a tick and a dash. "Included" and "Not included" by default. */
-    readonly labels?: { readonly yes?: string; readonly no?: string } | undefined
+    /** Your own wording for what a screen reader hears, such as a translation: for a tick, a dash and the recommended plan. See `ComparisonTableLabels`. */
+    readonly labels?: Partial<ComparisonTableLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const yes = options.labels?.yes ?? "Included"
-  const no = options.labels?.no ?? "Not included"
+  const { no, recommended, yes } = { ...comparisonTableLabels, ...options.labels }
   const tint = (index: number) => (index === options.highlight ? "bg-brand-wash/60" : "")
   const cell = (value: boolean | string) =>
     typeof value === "string"
@@ -63,7 +79,7 @@ export const ComparisonTable = <Msg>(
           ...options.plans.map((plan, index) =>
             h.th.attr("scope", "col").class(cn("px-4 py-3 text-center font-semibold", tint(index))).children(
               plan,
-              index === options.highlight ? h.span.class("sr-only").children(`, ${options.highlightLabel ?? "Recommended"}`) : ""
+              index === options.highlight ? h.span.class("sr-only").children(`, ${options.highlightLabel ?? recommended}`) : ""
             )
           )
         )

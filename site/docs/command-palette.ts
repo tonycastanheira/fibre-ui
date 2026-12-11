@@ -52,6 +52,7 @@ CommandPalette(h, {
   motion: "The palette fades and grows from 95% to full size over 150ms as it opens, and back as it closes; with `prefers-reduced-motion: reduce` it appears and goes at once. The backdrop fades over 200ms, from `dialog`'s classes; when the app imports `fibre-ui/tailwind.css`, reduced motion cuts that fade too, so it appears and goes at once.",
   responsive: "The palette is at most 36rem wide and sits 12vh from the top, with 16px around it on a narrow screen. The list scrolls inside it, which is at most 28rem or 80% of the screen's height. Rows are at least 32px tall. Opened by touch, the dialog focuses itself rather than the field, so the on-screen keyboard doesn't cover the list until the person taps the field.",
   aiNotes: [
+    "Translate its text with its own options: `title`, `placeholder`, `emptyLabel` and `resultsLabel`, which takes the count so a translation can choose its plural.",
     "`key`, `open`, `query`, `commands`, `onOpenChange`, `onQuery` and `onRun` are all required. It keeps no state: store `open` and `query` and update them from the messages.",
     "Picking a command doesn't close the palette: set `open` to false in the update for `onRun`'s message.",
     "Each command's `label` must be unique; picking is matched by label, then `onRun` sends its `value`.",

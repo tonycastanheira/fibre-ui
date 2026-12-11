@@ -39,7 +39,8 @@ JsonViewer(h, {
     "`open` is how many levels start open, counting the outermost: 1 opens only the top, and 0 starts it all closed.",
     "Every node is drawn, even inside closed ones. For very large values, show a part, or let people load more.",
     "Don't show secrets such as tokens: opening and closing is not hiding.",
-    "The open and closed state is the browser's own; it isn't kept in the model."
+    "The open and closed state is the browser's own; it isn't kept in the model.",
+    "Pass `labels` to translate the entry counts, `arrayCount` and `objectCount`, each a function of `{ count }` that picks its own plural. `jsonViewerLabels` is the English default."
   ],
   related: ["code-block", "tree-view", "description-list", "tool-call", "log-viewer"]
 } satisfies Doc

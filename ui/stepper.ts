@@ -91,12 +91,23 @@ export const StepperTrigger = <Msg>(
 const mark = <Msg>(h: Html.H<Msg>, icon: IconNode, className: string) =>
   Icon(h, { icon, class: cn("hidden size-4", className) })
 
+/** The words a step's indicator says to a screen reader, before the step's title. English by default. */
+export type StepperLabels = {
+  /** Read before a complete step's title. */
+  readonly completed: string
+  /** Read before a failed step's title. */
+  readonly failed: string
+}
+
+/** The English words of `StepperIndicator`. */
+export const stepperLabels: StepperLabels = { completed: "Completed:", failed: "Failed:" }
+
 /**
  * The circle with the step's number. A complete step shows a tick on the
  * brand fill, the current one a heavier brand ring, a failed one a mark on
  * the destructive fill: each differs in shape, not colour alone. It also
- * tells screen readers whether the step is complete or failed, in English;
- * for another language, say so in the step's title.
+ * tells screen readers whether the step is complete or failed, in the words
+ * of `labels`.
  */
 export const StepperIndicator = <Msg>(
   h: Html.H<Msg>,
@@ -104,9 +115,14 @@ export const StepperIndicator = <Msg>(
     readonly class?: string | undefined
     /** The number shown, counting from 1. */
     readonly step: number
+    /** Its words, for another language. Any left out stay English; see `stepperLabels`. */
+    readonly labels?: Partial<StepperLabels> | undefined
+    /** The language and region the number is written for, such as "ar-EG". The browser's own by default. */
+    readonly locale?: string | undefined
   }
-) =>
-  h.span
+) => {
+  const labels = { ...stepperLabels, ...options.labels }
+  return h.span
     .class(cn(
       "grid size-8 shrink-0 place-items-center rounded-full border bg-background text-xs font-medium text-muted-foreground tabular-nums " +
         "transition-colors duration-(--duration-fast) motion-reduce:transition-none " +
@@ -122,15 +138,18 @@ export const StepperIndicator = <Msg>(
       h.span
         .class("group-data-[status=complete]/step:hidden group-data-[status=error]/step:hidden")
         .attr("aria-hidden", "true")
-        .children(String(options.step)),
+        .children(new Intl.NumberFormat(options.locale).format(options.step)),
       mark(h, Check, "group-data-[status=complete]/step:block"),
       mark(h, ExclamationMark, "group-data-[status=error]/step:block"),
-      // Read with the step's name; CSS gives the word, so it follows `status` with no option.
-      h.span.class(
-        "sr-only group-data-[status=complete]/step:after:content-['Completed:'] " +
-          "group-data-[status=error]/step:after:content-['Failed:']"
-      )
+      // Read with the step's name. CSS gives the word, from the item's `status`, so it needs no option of its own.
+      h.span
+        .class(
+          "sr-only group-data-[status=complete]/step:after:content-(--stepper-completed) " +
+            "group-data-[status=error]/step:after:content-(--stepper-failed)"
+        )
+        .style({ "--stepper-completed": JSON.stringify(labels.completed), "--stepper-failed": JSON.stringify(labels.failed) })
     )
+}
 
 /**
  * Holds a step's title and description, beside the indicator. In a

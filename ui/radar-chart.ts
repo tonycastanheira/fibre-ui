@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
-import { type ChartSeries, chartColors, ChartFigure, marker } from "#ui/chart"
+import { type ChartLabels, type ChartSeries, chartColors, ChartFigure, marker } from "#ui/chart"
 
 /**
  * Several scores on axes round a centre, to compare profiles, such as two
@@ -20,14 +20,19 @@ export const RadarChart = <Msg>(
     readonly series: ReadonlyArray<ChartSeries & { readonly values: ReadonlyArray<number> }>
     /** The value at the outer ring. Values are drawn from zero to it; ones outside are kept to the edge. */
     readonly max: number
-    /** Writes a number for the table. `toLocaleString()` by default. */
+    /** Writes a number for the table. Written for `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing the table's numbers when `format` is left out. The browser's when left out. */
+    readonly locale?: string | undefined
     /** The words that open the table. "Show data" by default. */
     readonly dataLabel?: string | undefined
+    /** Your own wording for the chart's text, such as a translation. `dataRegion` names the table of the numbers. */
+    readonly labels?: Partial<Pick<ChartLabels, "dataRegion">> | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const number = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => number.format(value))
   const series = options.series.slice(0, chartColors.length)
   const size = 320
   const center = size / 2
@@ -76,6 +81,7 @@ export const RadarChart = <Msg>(
       rows: options.axes.map((axis, index) => ({ label: axis, cells: series.map((each) => format(each.values[index] ?? 0)) }))
     },
     dataLabel: options.dataLabel,
+    labels: options.labels?.dataRegion === undefined ? {} : { dataRegion: options.labels.dataRegion },
     class: cn("[&>svg]:mx-auto [&>svg]:max-w-md", options.class)
   })
 }

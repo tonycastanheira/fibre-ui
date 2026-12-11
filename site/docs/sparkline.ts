@@ -37,6 +37,7 @@ Sparkline(h, {
   motion: "Nothing moves.",
   responsive: "It is a fixed size, 96 by 28px unless you set `width` and `height`, and doesn't shrink with its container. The line may draw slightly past its edges, so leave a little room around it.",
   aiNotes: [
+    "For another language pass `labels` (`noData`, and `summary` and `name`, functions taking an object) and `locale`, which writes the summary's numbers. `sparklineLabels` holds the English.",
     "`label` and `values` are required. Give `values` oldest first.",
     "The scale always starts at 0, or lower for negative values, so small changes in large numbers look flat. That is on purpose: it doesn't exaggerate.",
     "Set `width` and `height` in pixels, not with classes: they set the drawing's own size.",

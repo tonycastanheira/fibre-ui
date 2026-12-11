@@ -6,17 +6,28 @@ import { Icon } from "#ui/icon"
 
 /** The words the carousel uses. Pass your own to translate them. */
 export type CarouselLabels = {
+  /** The previous button's name. */
   readonly previous: string
+  /** The next button's name. */
   readonly next: string
+  /** Names the shown slide and each dot, and is said as the slide changes. */
   readonly slide: (options: { position: number; count: number }) => string
+  /** Names the group of dots. */
   readonly picker: string
+  /** What a screen reader calls the whole carousel, in place of "region". */
+  readonly carousel: string
+  /** What a screen reader calls the shown slide, in place of "group". */
+  readonly slideRole: string
 }
 
+/** The English defaults. */
 export const carouselLabels: CarouselLabels = {
   previous: "Previous slide",
   next: "Next slide",
   slide: ({ count, position }) => `Slide ${position} of ${count}`,
-  picker: "Choose a slide"
+  picker: "Choose a slide",
+  carousel: "carousel",
+  slideRole: "slide"
 }
 
 const arrow = <Msg>(h: Html.H<Msg>, icon: IconNode) =>
@@ -70,11 +81,11 @@ export const Carousel = <Msg>(
       .children(arrow(h, icon))
   return h.section
     .class(cn("grid gap-3", options.class))
-    .attrs({ "aria-roledescription": "carousel", "aria-label": options.label })
+    .attrs({ "aria-roledescription": labels.carousel, "aria-label": options.label })
     .children(
       h.div
         .class("overflow-hidden rounded-lg")
-        .attrs({ role: "group", "aria-roledescription": "slide", "aria-label": position, "data-slide": String(index) })
+        .attrs({ role: "group", "aria-roledescription": labels.slideRole, "aria-label": position, "data-slide": String(index) })
         .children(count === 0 ? "" : options.slide(index)),
       h.div.class("flex items-center justify-between gap-3").children(
         control(labels.previous, previous, ChevronLeft),

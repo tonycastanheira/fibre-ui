@@ -8,6 +8,20 @@ export interface GaugeBand {
   readonly color: string
 }
 
+/** Every piece of text the gauge shows or says to a screen reader. */
+export type GaugeLabels = {
+  /** What a screen reader hears when the value is in a named band, given the written value and the band's label: "180 ms, Good". */
+  readonly valueInBand: (options: { readonly value: string; readonly band: string }) => string
+  /** The line under the number when the value is in a named band, given the gauge's `label` and the band's: "Response time · Good". */
+  readonly labelInBand: (options: { readonly label: string; readonly band: string }) => string
+}
+
+/** The English defaults. */
+export const gaugeLabels: GaugeLabels = {
+  valueInBand: ({ band, value }) => `${value}, ${band}`,
+  labelInBand: ({ band, label }) => `${label} · ${band}`
+}
+
 /**
  * One number on a half-circle scale, such as a response time or a score.
  * It is a `meter`, so a screen reader hears the value, the range and, with
@@ -24,14 +38,20 @@ export const Gauge = <Msg>(
     readonly min?: number | undefined
     /** The end of the scale. */
     readonly max: number
-    /** Writes the value, such as with its unit: `(v) => v + " ms"`. The value as a local number by default. */
+    /** Writes the value, such as with its unit: `(v) => v + " ms"`. The value as a number in the `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** Replaces the gauge's own words, such as for another language. English by default. */
+    readonly labels?: Partial<GaugeLabels> | undefined
+    /** The language the value is written in, as a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
     /** Coloured bands, in order, each ending at `to`. The value's band is shown and read out by name. Without them, the arc fills up to the value. */
     readonly bands?: ReadonlyArray<GaugeBand> | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
+  const labels = { ...gaugeLabels, ...options.labels }
   const min = options.min ?? 0
   const span = Math.max(1, options.max - min)
   const share = (value: number) => Math.min(1, Math.max(0, (value - min) / span))
@@ -53,7 +73,7 @@ export const Gauge = <Msg>(
     color: each.color
   }))
   const needle = point(share(options.value), radius - 18)
-  const text = band === undefined || band.label === "" ? format(options.value) : `${format(options.value)}, ${band.label}`
+  const text = band === undefined || band.label === "" ? format(options.value) : labels.valueInBand({ value: format(options.value), band: band.label })
   return h.div
     .class(cn("inline-grid justify-items-center gap-1 text-[13px]", options.class))
     .attrs({
@@ -76,7 +96,7 @@ export const Gauge = <Msg>(
       ),
       h.div.class("text-xl font-semibold tabular-nums").attr("aria-hidden", "true").children(format(options.value)),
       h.div.class("text-muted-foreground").attr("aria-hidden", "true").children(
-        band === undefined || band.label === "" ? options.label : `${options.label} · ${band.label}`
+        band === undefined || band.label === "" ? options.label : labels.labelInBand({ label: options.label, band: band.label })
       )
     )
 }

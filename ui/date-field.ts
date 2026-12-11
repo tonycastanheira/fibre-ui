@@ -16,6 +16,43 @@ const sizes: Record<DateFieldSize, string> = {
 }
 
 /**
+ * The letters that stand for each part of a date in the placeholder, such as
+ * `dd/mm/yyyy`. Pass any of them as `labels` to translate them: Portuguese
+ * writes the year `aaaa`.
+ */
+export type DateFieldLabels = {
+  readonly day: string
+  readonly month: string
+  readonly year: string
+}
+
+/** The English defaults. */
+export const dateFieldLabels: DateFieldLabels = {
+  day: "dd",
+  month: "mm",
+  year: "yyyy"
+}
+
+const parts: Readonly<Record<string, keyof DateFieldLabels>> = { dd: "day", mm: "month", yyyy: "year" }
+
+/**
+ * The kit's pattern, such as `dd/mm/yyyy`, with each part's letters taken
+ * from `labels`. The order and separators stay the locale's.
+ */
+export const datePattern = (options: {
+  /** The kit's `pattern`, from a `DateField` or `DatePicker`. */
+  readonly pattern: string
+  /** The letters for each part. English when left out. */
+  readonly labels?: Partial<DateFieldLabels> | undefined
+}): string => {
+  const labels = { ...dateFieldLabels, ...options.labels }
+  return options.pattern.replace(/yyyy|mm|dd/g, (part) => {
+    const key = parts[part]
+    return key === undefined ? part : labels[key]
+  })
+}
+
+/**
  * The classes of a flat text input sized for dates: a hairline border on
  * the background, a red border when a `Field` marks it invalid, and a muted
  * fill when read-only or disabled. `#ui/date-picker` and `#ui/time-field`
@@ -49,10 +86,12 @@ export const DateFieldInput = <Msg>(
     readonly class?: string | undefined
     /** The `<input>` to draw on, such as `field.control(h.input)` inside a `Field`. `h.input` when left out. */
     readonly element?: Html.H<Msg>["input"] | undefined
+    /** The letters for each part of the placeholder, such as a translation. See `DateFieldLabels`. Set the kit's `locale` for the order. */
+    readonly labels?: Partial<DateFieldLabels> | undefined
   } = {}
 ) =>
   dateField.input(
     (options.element ?? h.input)
       .class(dateFieldVariants({ size: options.size, class: options.class }))
-      .attrs({ placeholder: dateField.pattern })
+      .attrs({ placeholder: datePattern({ pattern: dateField.pattern, labels: options.labels }) })
   )

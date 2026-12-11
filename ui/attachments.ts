@@ -23,12 +23,18 @@ export const Attachment = Schema.Struct({
 
 export type Attachment = typeof Attachment.Type
 
-/** `1536` → `"1.5 KB"`, in the base the operating systems show files in. */
-export const formatBytes = (bytes: number): string => {
+/**
+ * `1536` → `"1.5 KB"`, in the base the operating systems show files in. The
+ * number is written for `locale` (`"1,5 KB"` in `pt-BR`), the browser's when
+ * left out.
+ */
+export const formatBytes = (bytes: number, options: { readonly locale?: string | undefined } = {}): string => {
   const units = ["B", "KB", "MB", "GB", "TB"]
   const power = bytes <= 0 ? 0 : Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
   const value = bytes / 1024 ** power
-  return `${power === 0 ? value : value.toFixed(value < 10 ? 1 : 0)} ${units[power]}`
+  const digits = power === 0 ? 0 : value < 10 ? 1 : 0
+  const number = new Intl.NumberFormat(options.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })
+  return `${number.format(value)} ${units[power]}`
 }
 
 /** An attachment's facts from a `File`, ready to upload. */
@@ -39,6 +45,26 @@ export const attachmentOf = (file: { readonly name: string; readonly size: numbe
   ...(file.type === "" ? {} : { type: file.type }),
   state: "uploading"
 })
+
+/** Every piece of text the attachments show or say to a screen reader. Pass your own to translate it. */
+export type AttachmentsLabels = {
+  /** Names the list. Not shown. */
+  readonly list: string
+  /** A file's remove button, named for the file. */
+  readonly remove: (name: string) => string
+  /** A file's upload bar, named for the file. */
+  readonly uploading: (name: string) => string
+  /** Shown in place of the size when an upload failed. */
+  readonly failed: string
+}
+
+/** The English defaults. */
+export const attachmentsLabels: AttachmentsLabels = {
+  list: "Attachments",
+  remove: (name) => `Remove ${name}`,
+  uploading: (name) => `Uploading ${name}`,
+  failed: "Upload failed"
+}
 
 const iconOf = (type: string | undefined) => (type?.startsWith("image/") === true ? Image : File)
 
@@ -53,27 +79,24 @@ export const Attachments = <Msg>(
   options: {
     /** The files, in order. With none, it renders an empty, hidden element. */
     readonly items: ReadonlyArray<Attachment>
-    /** Names the list for a screen reader; "Attachments" by default. Not shown. */
+    /** Names the list for a screen reader; `labels.list` ("Attachments") by default. Not shown. */
     readonly label?: string | undefined
     /** The message to send when a file's remove button is pressed. Without it, there are no remove buttons. */
     readonly onRemove?: ((id: string) => Msg) | undefined
-    /** The words it uses, to translate them: the remove button's name, the upload bar's name, and the text shown for a failed upload. */
-    readonly labels?: {
-      readonly remove?: (name: string) => string
-      readonly uploading?: (name: string) => string
-      readonly failed?: string
-    } | undefined
+    /** The words it uses, to translate them: the list's name, the remove button's name, the upload bar's name, and the text shown for a failed upload. */
+    readonly labels?: Partial<AttachmentsLabels> | undefined
+    /** The language for file sizes, a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const remove = options.labels?.remove ?? ((name: string) => `Remove ${name}`)
-  const uploading = options.labels?.uploading ?? ((name: string) => `Uploading ${name}`)
+  const labels = { ...attachmentsLabels, ...options.labels }
   const onRemove = options.onRemove
   return options.items.length === 0
     ? h.div.attr("hidden", "")
     : h.ul.attr("role", "list")
       .class(cn("m-0 flex list-none flex-wrap gap-2 p-0", options.class))
-      .attrs({ "aria-label": options.label ?? "Attachments", "data-attachments": "" })
+      .attrs({ "aria-label": options.label ?? labels.list, "data-attachments": "" })
       .children(
         ...options.items.map((item) =>
           h.li
@@ -91,14 +114,14 @@ export const Attachments = <Msg>(
               h.span.class("grid min-w-0").children(
                 h.span.class("truncate font-medium").attr("title", item.name).children(item.name),
                 h.span.class(item.state === "failed" ? "text-foreground/80" : "text-muted-foreground").children(
-                  item.state === "failed" ? (options.labels?.failed ?? "Upload failed") : formatBytes(item.size)
+                  item.state === "failed" ? labels.failed : formatBytes(item.size, { locale: options.locale })
                 )
               ),
               onRemove === undefined
                 ? ""
                 : h.button
                   .class(buttonVariants({ variant: "ghost", size: "icon-sm", class: "ms-auto size-6 shrink-0" }))
-                  .attrs({ type: "button", "aria-label": remove(item.name), title: remove(item.name) })
+                  .attrs({ type: "button", "aria-label": labels.remove(item.name), title: labels.remove(item.name) })
                   .on("click", () => onRemove(item.id))
                   .children(
                     Icon(h, { icon: X, class: "size-3.5" })
@@ -108,7 +131,7 @@ export const Attachments = <Msg>(
                   .class("absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-muted")
                   .attrs({
                     role: "progressbar",
-                    "aria-label": uploading(item.name),
+                    "aria-label": labels.uploading(item.name),
                     ...(item.progress === undefined ? {} : { "aria-valuenow": String(Math.round(item.progress * 100)), "aria-valuemin": "0", "aria-valuemax": "100" })
                   })
                   .children(

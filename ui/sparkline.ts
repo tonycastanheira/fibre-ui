@@ -1,6 +1,23 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 
+/** The words a sparkline's name is made of. English by default. */
+export type SparklineLabels = {
+  /** The summary when there are no values. */
+  readonly noData: string
+  /** The worked-out summary, from the first, last and highest values, already formatted. */
+  readonly summary: (values: { readonly first: string; readonly last: string; readonly highest: string }) => string
+  /** The whole name: the series' `label`, then the summary. */
+  readonly name: (parts: { readonly label: string; readonly summary: string }) => string
+}
+
+/** The English words of `Sparkline`. */
+export const sparklineLabels: SparklineLabels = {
+  noData: "No data",
+  summary: ({ first, highest, last }) => `from ${first} to ${last}, highest ${highest}`,
+  name: ({ label, summary }) => `${label}: ${summary}`
+}
+
 /**
  * A tiny chart of a series, to sit beside a number: a line, or bars. It is
  * an image with a name that says what it shows in words, worked out from the
@@ -23,9 +40,15 @@ export const Sparkline = <Msg>(
     readonly height?: number | undefined
     /** Any CSS colour; `var(--chart-1)` by default. */
     readonly color?: string | undefined
+    /** Its words, for another language. Any left out stay English; see `sparklineLabels`. */
+    readonly labels?: Partial<SparklineLabels> | undefined
+    /** The language and region the summary's numbers are written for, such as "pt-BR". The browser's own by default. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
+  const labels = { ...sparklineLabels, ...options.labels }
+  const number = new Intl.NumberFormat(options.locale)
   const width = options.width ?? 96
   const height = options.height ?? 28
   const values = options.values
@@ -36,11 +59,13 @@ export const Sparkline = <Msg>(
   const first = values[0]
   const last = values[values.length - 1]
   const summary = options.summary ??
-    (first === undefined || last === undefined ? "No data" : `from ${first} to ${last}, highest ${Math.max(...values)}`)
+    (first === undefined || last === undefined
+      ? labels.noData
+      : labels.summary({ first: number.format(first), last: number.format(last), highest: number.format(Math.max(...values)) }))
   const color = options.color ?? "var(--chart-1)"
   return h.svg
     .class(cn("inline-block shrink-0 overflow-visible", options.class))
-    .attrs({ viewBox: `0 0 ${width} ${height}`, width: String(width), height: String(height), role: "img", "aria-label": `${options.label}: ${summary}` })
+    .attrs({ viewBox: `0 0 ${width} ${height}`, width: String(width), height: String(height), role: "img", "aria-label": labels.name({ label: options.label, summary }) })
     .children(
       options.kind === "bars"
         ? h.g.children(

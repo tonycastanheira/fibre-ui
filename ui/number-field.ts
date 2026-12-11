@@ -11,6 +11,22 @@ export type NumberFieldParts = Component.Headless.Parts<typeof NumberField>
 /** Where the step buttons sit: either side of the input, or stacked after it. */
 export type NumberFieldVariant = "default" | "stacked"
 
+/**
+ * Every piece of text the field says to a screen reader: the step buttons'
+ * names. The number itself is written by the kit for its `locale` prop.
+ */
+export type NumberFieldLabels = {
+  /** Names the minus button. */
+  readonly decrease: string
+  /** Names the plus button. */
+  readonly increase: string
+}
+
+/** The English defaults, the names the kit gives the buttons. */
+export const numberFieldLabels: NumberFieldLabels = {
+  decrease: "Decrease",
+  increase: "Increase"
+}
 
 const stepButton =
   "inline-flex shrink-0 items-center justify-center text-muted-foreground " +
@@ -101,30 +117,44 @@ export const NumberFieldInput = <Msg>(
 
 /**
  * The minus button, before the input. It isn't a Tab stop: `ArrowDown` does
- * its job. The kit names it "Decrease"; chain an `aria-label` to translate it.
- * At the lowest value it fades but stays in place.
+ * its job. It is named "Decrease"; pass `labels` to translate it. At the
+ * lowest value it fades but stays in place.
  */
 export const NumberFieldDecrement = <Msg>(
   h: Html.H<Msg>,
   numberField: NumberFieldParts,
-  options: { readonly class?: string | undefined } = {}
+  options: {
+    /** The button's name in another language. Falls back to the English default in `numberFieldLabels`. */
+    readonly labels?: Partial<NumberFieldLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
 ) =>
   numberField.decrement({
-    element: h.button.class(cn(stepButton, "w-8 border-e", options.class)).children(Icon(h, { icon: Minus }))
+    element: h.button
+      .class(cn(stepButton, "w-8 border-e", options.class))
+      .attr("aria-label", options.labels?.decrease ?? numberFieldLabels.decrease)
+      .children(Icon(h, { icon: Minus }))
   })
 
 /**
  * The plus button, after the input. It isn't a Tab stop: `ArrowUp` does its
- * job. The kit names it "Increase"; chain an `aria-label` to translate it. At
- * the highest value it fades but stays in place.
+ * job. It is named "Increase"; pass `labels` to translate it. At the highest
+ * value it fades but stays in place.
  */
 export const NumberFieldIncrement = <Msg>(
   h: Html.H<Msg>,
   numberField: NumberFieldParts,
-  options: { readonly class?: string | undefined } = {}
+  options: {
+    /** The button's name in another language. Falls back to the English default in `numberFieldLabels`. */
+    readonly labels?: Partial<NumberFieldLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
 ) =>
   numberField.increment({
-    element: h.button.class(cn(stepButton, "w-8 border-s", options.class)).children(Icon(h, { icon: Plus }))
+    element: h.button
+      .class(cn(stepButton, "w-8 border-s", options.class))
+      .attr("aria-label", options.labels?.increase ?? numberFieldLabels.increase)
+      .children(Icon(h, { icon: Plus }))
   })
 
 /**
@@ -135,12 +165,22 @@ export const NumberFieldIncrement = <Msg>(
 export const NumberFieldSteppers = <Msg>(
   h: Html.H<Msg>,
   numberField: NumberFieldParts,
-  options: { readonly class?: string | undefined } = {}
-) =>
-  h.div.class(cn("flex w-6 shrink-0 flex-col border-s", options.class)).children(
-    numberField.increment({ element: h.button.class(cn(stepButton, "flex-1")).children(Icon(h, { icon: ChevronUp })) }),
-    numberField.decrement({ element: h.button.class(cn(stepButton, "flex-1 border-t")).children(Icon(h, { icon: ChevronDown })) })
+  options: {
+    /** The buttons' names in another language. Each falls back to its English default in `numberFieldLabels`. */
+    readonly labels?: Partial<NumberFieldLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
+) => {
+  const labels = { ...numberFieldLabels, ...options.labels }
+  return h.div.class(cn("flex w-6 shrink-0 flex-col border-s", options.class)).children(
+    numberField.increment({
+      element: h.button.class(cn(stepButton, "flex-1")).attr("aria-label", labels.increase).children(Icon(h, { icon: ChevronUp }))
+    }),
+    numberField.decrement({
+      element: h.button.class(cn(stepButton, "flex-1 border-t")).attr("aria-label", labels.decrease).children(Icon(h, { icon: ChevronDown }))
+    })
   )
+}
 
 /** A small two-headed arrow for a scrub area or its cursor, hidden from screen readers. */
 export const NumberFieldScrubIcon = <Msg>(

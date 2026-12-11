@@ -38,7 +38,8 @@ TeamGrid(h, {
     "Names must be unique: they key the list.",
     "Set `headingLevel` to fit the page: one level below the section's heading. It's 3 by default.",
     "A link's `label` is the site's name, such as \"GitHub\" or \"Website\", not a sentence: the person's name is added for screen readers.",
-    "Photos are drawn square, cropped to fit. Use square photos of similar framing."
+    "Photos are drawn square, cropped to fit. Use square photos of similar framing.",
+    "Use `labels` to translate what it says to a screen reader, such as for another language; it replaces `teamGridLabels` key by key. `link` is a function of the person's `name` and the link's `site`, so a translation can put the words in its own order."
   ],
   related: ["user-card", "members-list", "testimonials", "avatar"]
 } satisfies Doc

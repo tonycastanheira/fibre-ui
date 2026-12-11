@@ -46,6 +46,7 @@ Field(h, {
   motion: "The border colour changes on hover over the theme's fast duration. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "It has a fixed width: 176px by default, 144px at `size: \"sm\"` and 208px at `\"lg\"`. Pass `class: \"w-full\"` to fill a narrow column. It is 34px tall by default, 28px at `sm` and 40px at `lg`. It is a `type=\"text\"` input, so a phone shows its full text keyboard and people type the separators too.",
   aiNotes: [
+    "Pass the kit's `locale`, such as \"pt-BR\", for the order of the parts. Translate the placeholder's letters with `DateFieldInput`'s `labels` (`dateFieldLabels` holds the English `dd`, `mm` and `yyyy`); Portuguese writes the year `aaaa`.",
     "`value` is required and controlled: a `DateTime` or `null`. Store the `date` from `Committed`, a `DateTime.Utc` at midnight, or `null` when cleared.",
     "It commits on blur or `Enter`, not on each key. There is no message while typing.",
     "Pass `locale` when rendering on a server, or the server's locale may format the date differently from the browser's.",

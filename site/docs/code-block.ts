@@ -40,6 +40,7 @@ CodeBlock(h, {
   motion: "The copy button's colours change over 150ms when hovered, and it nudges down 1px while pressed. With `prefers-reduced-motion: reduce`, the colour change is instant. The icon swaps to a tick for two seconds after a copy; that's a swap, not an animation.",
   responsive: "The block is as wide as its container. Long lines scroll sideways inside it by default; `wrap: true` wraps them, which reads better on a phone for long commands. The title is cut with an ellipsis when there's no room. The copy button is 28px square, small for a finger, so leave space around the block's header.",
   aiNotes: [
+    "Translate its text with `labels` (`codeBlockLabels` holds the English): the copy button's names, the region's name and what is said after a copy. `copyLabel` and `label` still win over them.",
     "`key` and `code` are required. `key` must be unique on the page: it mounts the copy button as `<key>-copy`.",
     "It doesn't colour code. For colours, pass elements as `highlighted`, such as Shiki's output turned into elements, never an HTML string.",
     "With `highlighted`, still pass `code`: the button copies `code`, not what's shown.",

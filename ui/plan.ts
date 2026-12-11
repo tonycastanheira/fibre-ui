@@ -19,14 +19,28 @@ export const Task = Schema.Struct({
 
 export type Task = typeof Task.Type
 
+/** The words a screen reader hears for each state of a task. */
 export type TaskLabels = Record<TaskState, string>
 
+/** The English words for each state. */
 export const taskLabels: TaskLabels = {
   pending: "To do",
   working: "In progress",
   done: "Done",
   failed: "Failed",
   skipped: "Skipped"
+}
+
+/** Every piece of text the plan shows or says to a screen reader: the words for each state, and the count. */
+export type PlanLabels = TaskLabels & {
+  /** The count in the summary, from numbers already written for the locale, such as "2 of 5 done". */
+  readonly progress: (options: { readonly done: string; readonly total: string }) => string
+}
+
+/** The English defaults. */
+export const planLabels: PlanLabels = {
+  ...taskLabels,
+  progress: ({ done, total }) => `${done} of ${total} done`
 }
 
 const colour: Record<TaskState, string> = {
@@ -56,17 +70,20 @@ export const Plan = <Msg>(
     readonly tasks: ReadonlyArray<Task>
     /** Whether it starts open; true by default. Pass `false` to start folded. */
     readonly open?: boolean | undefined
-    /** Replaces some of the words a screen reader hears for each state, to translate them. */
-    readonly labels?: Partial<TaskLabels> | undefined
-    /** Writes the count in the summary; "2 of 5 done" by default. */
+    /** Replaces some of the plan's words, to translate them: those a screen reader hears for each state, and `progress`, the count. Each falls back to its English default in `planLabels`. */
+    readonly labels?: Partial<PlanLabels> | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing the count's numbers. The browser's when left out. */
+    readonly locale?: string | undefined
+    /** Writes the count in the summary, and wins over `labels.progress`. Kept so existing callers still compile. */
     readonly progress?: ((done: number, total: number) => string) | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const labels = { ...taskLabels, ...options.labels }
+  const labels = { ...planLabels, ...options.labels }
   const total = options.tasks.length
   const done = options.tasks.filter((task) => task.state === "done").length
-  const progress = options.progress ?? ((d: number, t: number) => `${d} of ${t} done`)
+  const number = new Intl.NumberFormat(options.locale)
+  const progress = options.progress ?? ((d: number, t: number) => labels.progress({ done: number.format(d), total: number.format(t) }))
   return h.details
     .class(cn("group/plan rounded-lg border bg-card text-[13px]", options.class))
     .attrs({ "data-plan": "", ...(options.open === false ? {} : { open: "" }) })

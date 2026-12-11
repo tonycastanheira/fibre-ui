@@ -33,7 +33,7 @@ Reasoning(h, { reasoning: item })`,
   aiNotes: [
     "`reasoning` is required: pass the `Run.Reasoning` item as it is. The line comes from `streaming`, the content from `text`.",
     "Providers often send only a summary, or no text at all. An empty `text` is normal; don't hide the component for it.",
-    "Pass `thinkingLabel` and `thoughtLabel` to translate the words.",
+    "For another language pass `labels`, such as `labels: { thinking: \"A pensar\", thought: \"Pensou\" }`. Words left out stay English; `reasoningLabels` holds them. `thinkingLabel` and `thoughtLabel` still work and win over `labels`.",
     "Don't open it for people by default: reasoning is long and is rarely what they came for."
   ],
   related: ["shimmer", "tool-call", "chat-message", "agent-status", "collapsible"]

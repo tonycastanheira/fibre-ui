@@ -48,6 +48,7 @@ VirtualList(h, {
     "Give every `VirtualListItem` its `index` and a `key` from the item's own id, never the index.",
     "The viewport needs a bounded height. It is 320px by default; set another with `class`. Without one it grows to fit every row and nothing is virtual.",
     "Pass `label` to `VirtualListViewport`, such as \"Invoices\".",
+    "`label` is its only text: pass it in the page's language, or the English \"Scrolling list\" is read out.",
     "Space rows with `gap` or padding inside them, not margins, and don't pad `VirtualListItems`: the kit writes its padding to stand in for the rows left out.",
     "`VirtualListItems` carries the kit's mount, so don't chain an `onMount` of your own on it.",
     "For a table, use `VirtualListTable`, `VirtualListTableHeader` with `VirtualListTableHead` cells, `VirtualListTableBody`, `VirtualListTableRow` and `VirtualListTableCell`, and pass `firstPosition: 2` and count the header row in `setSize`, so the row numbers are right. The header stays at the top while the rows scroll."

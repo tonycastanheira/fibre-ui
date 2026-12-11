@@ -42,6 +42,7 @@ AreaChart(h, {
   motion: "Nothing moves.",
   responsive: "The drawing scales to the width of its card and keeps its 640-by-`height` proportions, so on a phone the drawing is about half size; there its axis labels are drawn 1.8 times larger, so they stay about 9px. Keep point labels short, such as month names, and keep to a dozen points or so. The legend wraps. The only thing to touch is \"Show data\".",
   aiNotes: [
+    "Pass `labels` to translate \"Show data\" and \"Total\", starting from `areaChartLabels`, and `locale` (such as `\"pt-BR\"`) to write the numbers for that language. A `format` of your own replaces the number formatting.",
     "`title`, `summary`, `series` and `data` are required.",
     "Each `series.key` must be a key in the points' `values`. A missing value counts as zero.",
     "Only the first five series are drawn; any more are dropped without a warning.",

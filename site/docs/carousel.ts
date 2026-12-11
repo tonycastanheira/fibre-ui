@@ -40,6 +40,7 @@ Carousel(h, {
   motion: "The slides change without sliding. The current dot widens and darkens over 150ms. With `prefers-reduced-motion: reduce`, that change is instant.",
   responsive: "It fills its container's width. The previous and next buttons are 32px round. Each dot is drawn 8px tall but sits in a 24px button, so every target is at least 24px across, and the dots wrap onto new lines if there are many. It doesn't respond to swiping.",
   aiNotes: [
+    "Pass `labels` to translate every word it shows or says, starting from `carouselLabels`, including `carousel` and `slideRole`, what a screen reader calls the carousel and its slide.",
     "`label`, `count`, `slide`, `index` and `onIndex` are all required. It holds no state: keep `index` in the model and set it from `onIndex`.",
     "`index` starts at 0. `slide` is called only for the current index.",
     "Keep `count` in step with the content `slide` draws.",

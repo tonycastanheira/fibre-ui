@@ -9,6 +9,22 @@ export type OTPFieldParts = Component.Headless.Parts<typeof OTPField>
 /** How big each slot is: 36 by 40px, or 44 by 48px. */
 export type OTPFieldSize = "default" | "lg"
 
+/** Every piece of text the field says to a screen reader. */
+export type OTPFieldLabels = {
+  /**
+   * Names a slot from its place, already written for the locale, such as
+   * "Code 2 of 6". Given in `labels`, it is the slot's whole name, so put the
+   * field's name in it. Left out, the kit names the slot by the field's name
+   * and the English place, as this default does.
+   */
+  readonly slot: (options: { readonly position: string; readonly count: string }) => string
+}
+
+/** The English default: the place the kit adds after the field's name. */
+export const otpFieldLabels: OTPFieldLabels = {
+  slot: ({ count, position }) => `${position} of ${count}`
+}
+
 const sizes: Record<OTPFieldSize, string> = {
   default: "h-10 w-9 text-base",
   lg: "h-12 w-11 text-lg"
@@ -51,20 +67,31 @@ export const OTPFieldInput = <Msg>(
     readonly size?: OTPFieldSize | undefined
     /** The `<input>` to draw the slot on, such as `field.member(h.input)` inside a `Field`. `h.input` when left out. */
     readonly element?: InputElement<Msg> | undefined
+    /** The slot's name in another language, as `slot`, which then names it on its own: put the field's name in it. Left out, the kit names the slot in English. */
+    readonly labels?: Partial<OTPFieldLabels> | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing the place's numbers in `labels.slot`. The browser's when left out. */
+    readonly locale?: string | undefined
   }
-) =>
-  otpField.input({
-    element: (options.element ?? h.input).class(cn(
-      "min-w-0 rounded-md border border-input bg-background p-0 text-center font-medium text-foreground tabular-nums caret-brand " +
-        "transition-colors duration-(--duration-fast) motion-reduce:transition-none " +
-        "focus-visible:border-ring " +
-        "aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-destructive " +
-        "data-[readonly]:bg-muted disabled:cursor-not-allowed disabled:opacity-50",
-      sizes[options.size ?? "default"],
-      options.class
-    )),
+) => {
+  const slot = options.labels?.slot
+  const number = new Intl.NumberFormat(options.locale)
+  const element = options.element ?? h.input
+  return otpField.input({
+    element: (slot === undefined
+      ? element
+      : element.attr("aria-label", slot({ position: number.format(options.index + 1), count: number.format(otpField.length) })))
+      .class(cn(
+        "min-w-0 rounded-md border border-input bg-background p-0 text-center font-medium text-foreground tabular-nums caret-brand " +
+          "transition-colors duration-(--duration-fast) motion-reduce:transition-none " +
+          "focus-visible:border-ring " +
+          "aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-destructive " +
+          "data-[readonly]:bg-muted disabled:cursor-not-allowed disabled:opacity-50",
+        sizes[options.size ?? "default"],
+        options.class
+      )),
     index: options.index
   })
+}
 
 /** A short dash between two groups of slots. Decoration, hidden from screen readers. */
 export const OTPFieldSeparator = <Msg>(

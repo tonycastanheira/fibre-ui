@@ -51,15 +51,49 @@ export const markdownTableLabel = (
   return named.length === 0 ? table : `${table}: ${named.join(", ")}`
 }
 
+/** Every piece of text the Markdown view adds to the document's own. */
+export type MarkdownLabels = {
+  /** An image shown as a link: its text, given the image's alt text, or its address when it has none. */
+  readonly image: (options: { readonly text: string }) => string
+  /** What a screen reader hears after an external link. */
+  readonly newTab: string
+  /** Names each table's scrolling region. As `markdownTableLabel`. */
+  readonly table: (table: { readonly position: number; readonly count: number; readonly columns: ReadonlyArray<string> }) => string
+  /** A task list's ticked box. */
+  readonly done: string
+  /** A task list's empty box. */
+  readonly todo: string
+  /** Names a code block's copy button, given the block's language when it has one. */
+  readonly copyCode: (options: { readonly language: string | undefined }) => string
+  /** Names the scrolling region of a code block with no language. */
+  readonly code: string
+}
+
+/** The English defaults. */
+export const markdownLabels: MarkdownLabels = {
+  image: ({ text }) => `Image: ${text}`,
+  newTab: "opens in a new tab",
+  table: markdownTableLabel,
+  done: "Done",
+  todo: "To do",
+  copyCode: ({ language }) => language === undefined ? "Copy code" : `Copy ${language}`,
+  code: "Code"
+}
+
 /**
  * Splits `[1]`-style markers in a run of text into citations, when the
- * number names one of `sources`. Others stay as text.
+ * number names one of `sources`. Others stay as text. `key` names each
+ * citation apart: one with a passage keeps its preview's state under it, and
+ * an answer may cite the same source more than once.
  */
-const cite = <Msg>(h: Html.H<Msg>, text: string, sources: ReadonlyArray<Source>) =>
-  text.split(/(\[\d+\])/).map((part) => {
+const cite = <Msg>(
+  h: Html.H<Msg>,
+  options: { readonly text: string; readonly sources: ReadonlyArray<Source>; readonly key: () => string }
+) =>
+  options.text.split(/(\[\d+\])/).map((part) => {
     const index = /^\[(\d+)\]$/.exec(part)?.[1]
-    const source = index === undefined ? undefined : sources[Number(index) - 1]
-    return source === undefined ? part : Citation(h, { index: Number(index), source })
+    const source = index === undefined ? undefined : options.sources[Number(index) - 1]
+    return source === undefined ? part : Citation(h, { key: options.key(), index: Number(index), source })
   })
 
 /**
@@ -112,19 +146,31 @@ export const Markdown = <Msg>(
     readonly headingOffset?: number | undefined
     /** What a task list's boxes are called, done and not done. "Done" and "To do" by default. */
     readonly taskLabels?: { readonly done: string; readonly todo: string } | undefined
+    /**
+     * Replaces every word the view adds, such as for another language:
+     * image links, the new-tab note, table names, task boxes and code
+     * blocks' copy buttons. English by default. `imageLabel`, `newTabLabel`,
+     * `tableLabel` and `taskLabels`, when given, still win.
+     */
+    readonly labels?: Partial<MarkdownLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
   const { document } = MarkdownParser.parseMarkdownLenient(options.source, { islands: {}, inlineIslands: {} })
   const sources = options.sources ?? []
-  const newTab = options.newTabLabel ?? "opens in a new tab"
+  const labels = { ...markdownLabels, ...options.labels }
+  const newTab = options.newTabLabel ?? labels.newTab
   const tables = tablesOf(document.blocks)
-  const tableLabel = options.tableLabel ?? markdownTableLabel
-  const taskLabels = options.taskLabels ?? { done: "Done", todo: "To do" }
+  const tableLabel = options.tableLabel ?? labels.table
+  const taskLabels = options.taskLabels ?? { done: labels.done, todo: labels.todo }
+  const imageText = (text: string) => options.imageLabel === undefined ? labels.image({ text }) : `${options.imageLabel}: ${text}`
   const offset = Math.max(0, Math.floor(options.headingOffset ?? 0))
+  // Citations are numbered in the order they are drawn, so each has its own key.
+  let cited = 0
+  const citationKey = () => `${options.key}-cite-${cited++}`
   return Md.view(h, document, {
     views: {
-      Text: (h, text) => (sources.length === 0 ? text.value : h.span.children(...cite(h, text.value, sources))),
+      Text: (h, text) => (sources.length === 0 ? text.value : h.span.children(...cite(h, { text: text.value, sources, key: citationKey }))),
       Paragraph: (h, _, content) => h.p.class("my-0").children(...content),
       Heading: (h, heading, content) =>
         h[`h${Math.min(6, heading.level + offset) as Md.HeadingLevel}`]
@@ -148,13 +194,15 @@ export const Markdown = <Msg>(
             .class("font-medium text-brand underline underline-offset-2")
             .attrs({ href: image.url, ...(external(image.url) ? { target: "_blank", rel: "noopener noreferrer" } : {}) })
             .children(
-              `${options.imageLabel ?? "Image"}: ${image.alt === "" ? image.url : image.alt}`,
+              imageText(image.alt === "" ? image.url : image.alt),
               external(image.url) ? h.span.class("sr-only").children(` (${newTab})`) : ""
             ),
       CodeBlock: (h, block, index) =>
         CodeBlock(h, {
           key: `${options.key}-code-${index}`,
           code: block.value,
+          copyLabel: labels.copyCode({ language: Option.getOrUndefined(block.language) }),
+          label: labels.code,
           ...(Option.isSome(block.language) ? { language: block.language.value } : {})
         }),
       List: (h, list, items) =>

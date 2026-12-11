@@ -49,6 +49,7 @@ Sidebar(h, {
   motion: "It widens or narrows over 150ms as it expands or collapses. With `prefers-reduced-motion: reduce`, it changes size instantly.",
   responsive: "It is 240px wide, or 56px collapsed, and as tall as its container; the links scroll when they don't fit. Each link is 32px tall. It doesn't adapt to a phone by itself: put it in a `drawer` on small screens.",
   aiNotes: [
+    "For another language pass `labels: { collapse, expand }`, the collapse button's names. `sidebarLabels` holds the English; `collapseLabel` and `expandLabel` still work and win over it.",
     "`label`, `groups`, `collapsed` and `onToggle` are required. It holds no state: keep `collapsed` in the model and flip it on `onToggle`.",
     "`current` is an item's `id`, not its `href`.",
     "`label` must be unique on the page: the element's id is made from it.",

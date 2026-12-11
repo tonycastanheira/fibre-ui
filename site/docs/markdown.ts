@@ -43,7 +43,7 @@ Markdown(h, {
     "Keep `images` at its default for a model's output. A model's image URL could carry data out of the page, or track who read it.",
     "`sources[0]` is `[1]`. A marker with no source, such as `[7]` with five sources, stays as text.",
     "Pass the text as it streams in; half-written Markdown renders as far as it goes. Don't wait for the end.",
-    "Pass `newTabLabel` and `imageLabel` to translate the words it adds, and `tableLabel`, a function of `{ position, count, columns }`, to translate the tables' names. `markdownTableLabel` is the English default.",
+    "Pass `labels` to translate every word it adds: `image` (a function of `{ text }`), `newTab`, `table` (a function of `{ position, count, columns }`), `done` and `todo` for task boxes, and `copyCode` and `code` for code blocks. `markdownLabels` is the English default. The older `newTabLabel`, `imageLabel`, `tableLabel` and `taskLabels` still win when given.",
     "`headingOffset` is 0 by default. Set it so the reply's top heading comes one level under the heading it sits beneath, such as 2 under the page's `h2`."
   ],
   related: ["code-block", "sources", "chat-message", "message-list", "chat-announcer"]

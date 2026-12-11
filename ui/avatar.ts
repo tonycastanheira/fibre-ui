@@ -18,6 +18,24 @@ export type AvatarVariant = "default" | "brand"
 /** What `AvatarStatus` shows: `online`, `away` or `offline`. */
 export type AvatarStatusValue = "online" | "away" | "offline"
 
+/** What the avatar parts say to a screen reader. Pass your own to translate them. */
+export type AvatarLabels = {
+  /** What `AvatarCount` says in place of "+3". */
+  readonly more: (options: { readonly count: number }) => string
+  /** What `AvatarStatus` says for each status. */
+  readonly online: string
+  readonly away: string
+  readonly offline: string
+}
+
+/** The English defaults. */
+export const avatarLabels: AvatarLabels = {
+  more: ({ count }) => `${count} more`,
+  online: "online",
+  away: "away",
+  offline: "offline"
+}
+
 const sizes: Record<AvatarSize, string> = {
   xs: "size-6 text-[10px]",
   sm: "size-8 text-xs",
@@ -111,15 +129,19 @@ export const AvatarFallback = <Msg>(
 /**
  * A "+3" that sits in a group as one more avatar. It shows the number, as
  * "+3" in a right-to-left page too, and reads out words, "3 more" unless
- * `label` says otherwise.
+ * `label` or `labels.more` says otherwise.
  */
 export const AvatarCount = <Msg>(
   h: Html.H<Msg>,
   options: {
     /** How many more people there are. */
     readonly count: number
-    /** What a screen reader hears in place of "+3", such as "3 more members". `"<count> more"` when left out. */
+    /** What a screen reader hears in place of "+3", such as "3 more members". `labels.more` when left out. */
     readonly label?: string | undefined
+    /** Your own wording, such as a translation. Only `more` is used here. */
+    readonly labels?: Partial<AvatarLabels> | undefined
+    /** The language for the number, a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
     /** The size of the avatars beside it. `md` when left out. */
     readonly size?: AvatarSize | undefined
     /** The shape of the avatars beside it. `circle` when left out. */
@@ -131,8 +153,8 @@ export const AvatarCount = <Msg>(
 ) =>
   h.span.class(avatarVariants({ ...options, class: cn("border tabular-nums", options.class) })).children(
     // Left to right always, or a right-to-left page shows "3+".
-    h.span.attrs({ "aria-hidden": "true", dir: "ltr" }).children(`+${options.count}`),
-    h.span.class("sr-only").children(options.label ?? `${options.count} more`)
+    h.span.attrs({ "aria-hidden": "true", dir: "ltr" }).children(`+${new Intl.NumberFormat(options.locale).format(options.count)}`),
+    h.span.class("sr-only").children(options.label ?? (options.labels?.more ?? avatarLabels.more)({ count: options.count }))
   )
 
 // Each status has its own shape as well as its colour: a full disc, a half
@@ -154,8 +176,10 @@ export const AvatarStatus = <Msg>(
   options: {
     /** `online`, `away` or `offline`. */
     readonly status: AvatarStatusValue
-    /** What a screen reader hears, such as "Away since 10:00". The status itself when left out. */
+    /** What a screen reader hears, such as "Away since 10:00". The status's word from `labels` when left out. */
     readonly label?: string | undefined
+    /** Your own wording for each status, such as a translation. Only `online`, `away` and `offline` are used here. */
+    readonly labels?: Partial<AvatarLabels> | undefined
     readonly class?: string | undefined
   }
 ) =>
@@ -165,7 +189,7 @@ export const AvatarStatus = <Msg>(
       statuses[options.status],
       options.class
     ))
-    .attrs({ role: "img", "aria-label": options.label ?? options.status, "data-status": options.status })
+    .attrs({ role: "img", "aria-label": options.label ?? { ...avatarLabels, ...options.labels }[options.status], "data-status": options.status })
 
 /**
  * A row of avatars, each overlapping the one before by 10px, with a ring in

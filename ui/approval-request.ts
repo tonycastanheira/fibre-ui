@@ -6,6 +6,32 @@ import { buttonVariants } from "#ui/button"
 import { inputVariants } from "#ui/input"
 import { formatJson } from "#ui/tool-call"
 
+/** Every piece of text the approval request shows or says to a screen reader. Pass your own to translate it. */
+export type ApprovalRequestLabels = {
+  /** The heading when there is no `call`. */
+  readonly approvalNeeded: string
+  /** The heading when there is a `call`, naming its tool. */
+  readonly allow: (options: { readonly tool: string }) => string
+  /** The name of the box that shows the call's arguments. */
+  readonly arguments: (options: { readonly tool: string }) => string
+  /** The label of the reason field. */
+  readonly reason: string
+  /** The approve button's text. */
+  readonly approve: string
+  /** The deny button's text. */
+  readonly deny: string
+}
+
+/** The English defaults. */
+export const approvalRequestLabels: ApprovalRequestLabels = {
+  approvalNeeded: "Approval needed",
+  allow: ({ tool }) => `Allow ${tool}?`,
+  arguments: ({ tool }) => `${tool} arguments`,
+  reason: "Reason (optional)",
+  approve: "Approve",
+  deny: "Deny"
+}
+
 /**
  * A run paused for the person: the agent's question, what the tool would do,
  * and buttons to approve or deny it. Answer with `Run.answer`, which gives the
@@ -41,6 +67,8 @@ export const ApprovalRequest = <Msg>(
     readonly denyLabel?: string | undefined
     /** The reason field's label. "Reason (optional)" by default. */
     readonly reasonLabel?: string | undefined
+    /** Your own wording for every piece of text, such as a translation. `title`, `approveLabel`, `denyLabel` and `reasonLabel` still win where given. */
+    readonly labels?: Partial<ApprovalRequestLabels> | undefined
     /** True while the answer is being sent: the buttons stop taking presses. */
     readonly busy?: boolean | undefined
     /** The level of the title's heading, to fit the page's outline. 3 when left out. */
@@ -48,10 +76,11 @@ export const ApprovalRequest = <Msg>(
     readonly class?: string | undefined
   }
 ) => {
+  const labels = { ...approvalRequestLabels, ...options.labels }
   const heading = { 2: h.h2, 3: h.h3, 4: h.h4, 5: h.h5, 6: h.h6 }[options.headingLevel ?? 3]
   const { call, interrupt } = options
   const titleId = `approval-${interrupt.id}`
-  const title = options.title ?? (call === undefined ? "Approval needed" : `Allow ${call.name}?`)
+  const title = options.title ?? (call === undefined ? labels.approvalNeeded : labels.allow({ tool: call.name }))
   const busy = options.busy === true
   return h.section
     .class(cn("grid gap-3 rounded-lg border border-agent-waiting/40 bg-agent-waiting-wash p-4 text-[13px]", options.class))
@@ -70,14 +99,14 @@ export const ApprovalRequest = <Msg>(
         // what it holds; a `pre` can't take a name.
         : h.div
           .class("max-h-48 overflow-auto rounded-md border bg-background")
-          .attrs({ role: "group", tabindex: "0", "aria-label": `${call.name} arguments` })
+          .attrs({ role: "group", tabindex: "0", "aria-label": labels.arguments({ tool: call.name }) })
           .children(
             h.pre.class("m-0 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap break-words").attr("dir", "ltr").children(formatJson(call.args))
           ),
       options.onReason === undefined ? "" : (() => {
         const onReason = options.onReason
         return h.label.class("grid gap-1.5").children(
-          h.span.class("text-xs font-medium text-muted-foreground").children(options.reasonLabel ?? "Reason (optional)"),
+          h.span.class("text-xs font-medium text-muted-foreground").children(options.reasonLabel ?? labels.reason),
           h.input
             .class(inputVariants())
             .value(options.reason ?? "")
@@ -89,12 +118,12 @@ export const ApprovalRequest = <Msg>(
           .class(buttonVariants({ size: "sm" }))
           .attrs({ type: "button", "data-answer": "approve", ...(busy ? { "aria-disabled": "true" } : {}) })
           .on("click", () => busy ? undefined : options.onApprove)
-          .children(options.approveLabel ?? "Approve"),
+          .children(options.approveLabel ?? labels.approve),
         h.button
           .class(buttonVariants({ size: "sm", variant: "outline" }))
           .attrs({ type: "button", "data-answer": "deny", ...(busy ? { "aria-disabled": "true" } : {}) })
           .on("click", () => busy ? undefined : options.onDeny)
-          .children(options.denyLabel ?? "Deny")
+          .children(options.denyLabel ?? labels.deny)
       )
     )
 }

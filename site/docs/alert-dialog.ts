@@ -76,6 +76,7 @@ AlertDialog(h, {
   motion: "The backdrop fades in and out, and the popup fades and grows from 95% to full size, over the theme's fast duration (150ms by default), and shrinks back as it closes. With `prefers-reduced-motion: reduce`, both have `motion-reduce:transition-none`, so the change is instant.",
   responsive: "The popup is at most 448px wide, or 384px with `size: \"sm\"`, and fills the screen less a 16px margin on a narrow phone. The footer's buttons wrap to a new line when there isn't room. The popup can't grow taller than the screen: on a short screen or at 400% zoom its content scrolls inside it, so the answers can always be reached. Keep the text short all the same.",
   aiNotes: [
+    "It has no text of its own: the title, description and buttons are yours, so translate those.",
     "`open` lives in your model. Update it from `RequestedOpen` and `RequestedClose`; the alert dialog never opens or closes on its own.",
     "Handle every event in `onEmit`. Return `undefined` for one you don't need, such as `Settled`.",
     "Draw the popup inside `alertDialog.portal(h.div)`, chained with `?.children(...)`. The portal is `undefined` while it's closed, so keep the `?.`.",

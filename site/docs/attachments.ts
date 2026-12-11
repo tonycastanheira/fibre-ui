@@ -37,6 +37,7 @@ Attachments(h, {
   motion: "While a file uploads with no `progress`, a short bar slides along the bottom edge, once every 1.4s. It slides only with `motion-safe`, so with `prefers-reduced-motion: reduce` it stays still at a third of the width. With `progress`, the bar's width changes without a transition.",
   responsive: "Chips wrap onto new lines and are at most 240px wide each. The remove button is 24px square, the minimum target size WCAG asks for; don't make it smaller.",
   aiNotes: [
+    "Pass `labels` to translate the list's name, the remove and upload names and \"Upload failed\", starting from `attachmentsLabels`, and `locale` to write the sizes' numbers for that language (\"1,5 KB\" in `pt-BR`).",
     "`items` is required. Each item needs `id`, `name`, `size` and `state`; `type` picks the icon and `progress` is from 0 to 1.",
     "Keep `File` objects out of the model. Store the facts from `attachmentOf(file, id)`, and update `state` and `progress` from the upload Command.",
     "Without `onRemove`, there are no remove buttons: leave it out for a message that has been sent.",

@@ -38,6 +38,7 @@ ProgressRing(h, {
   motion: "When the value changes, the ring's arc grows or shrinks over the theme's slow duration, 300ms by default. With `prefers-reduced-motion: reduce`, it changes at once.",
   responsive: "It is a fixed size: 32px at `sm`, 48px at `md` and 72px at `lg`. It doesn't shrink on a narrow screen. Nothing in it is touched.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option: `label` and `valueText` are yours. Pass `locale` (a BCP 47 tag such as \"pt-BR\") to write the percentage for that language.",
     "`label` and `value` are required. `max` is 100 by default, so pass it when `value` is a count.",
     "The drawn share is held between 0 and `max`; `aria-valuenow` is `value` as given, so keep it in range.",
     "Keep `valueText` short at `md` size: it fits inside a 48px ring.",

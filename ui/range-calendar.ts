@@ -2,12 +2,31 @@ import type { DateTime } from "effect"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { RangeCalendar } from "effect/ui/kit"
-import { CalendarGrid, CalendarHeader, CalendarRoot } from "#ui/calendar"
+import { cn } from "#lib/cn"
+import { CalendarGrid, CalendarHeading, CalendarNext, CalendarPrevious, CalendarRoot } from "#ui/calendar"
 
 /** What the kit's `RangeCalendar` hands its `view`: the parts these functions draw. */
 export type RangeCalendarParts = Component.Headless.Parts<typeof RangeCalendar>
 
 type RangeCalendarMonth = RangeCalendarParts["months"][number]
+
+/**
+ * Every piece of text the range calendar says of its own: the month
+ * buttons' names. Month names, weekdays and each day's name come from the
+ * kit, written for its `locale` prop.
+ */
+export type RangeCalendarLabels = {
+  /** Names the button that shows the month before. */
+  readonly previous: string
+  /** Names the button that shows the month after. */
+  readonly next: string
+}
+
+/** The English defaults, the names the kit gives the buttons. */
+export const rangeCalendarLabels: RangeCalendarLabels = {
+  previous: "Previous month",
+  next: "Next month"
+}
 
 /**
  * The box around a range calendar's header and grid. Keep the same element
@@ -25,7 +44,8 @@ export const RangeCalendarRoot = <Msg>(
 
 /**
  * The row above the grid: the month's name, a polite live region, then the
- * previous and next buttons.
+ * previous and next buttons, named "Previous month" and "Next month" unless
+ * `labels` says otherwise. It is drawn as `#ui/calendar`'s header.
  */
 export const RangeCalendarHeader = <Msg>(
   h: Html.H<Msg>,
@@ -33,9 +53,20 @@ export const RangeCalendarHeader = <Msg>(
   options: {
     /** Which of `rangeCalendar.months` the heading names. The first when left out. */
     readonly month?: RangeCalendarMonth | undefined
+    /** The buttons' names in another language. Each falls back to its English default in `rangeCalendarLabels`. */
+    readonly labels?: Partial<RangeCalendarLabels> | undefined
     readonly class?: string | undefined
   } = {}
-) => CalendarHeader(h, rangeCalendar, options)
+) => {
+  const labels = { ...rangeCalendarLabels, ...options.labels }
+  return h.div.class(cn("flex items-center justify-between gap-2", options.class)).children(
+    CalendarHeading(h, rangeCalendar, { month: options.month }),
+    h.div.class("flex items-center gap-0.5").children(
+      CalendarPrevious(h, rangeCalendar).attr("aria-label", labels.previous),
+      CalendarNext(h, rangeCalendar).attr("aria-label", labels.next)
+    )
+  )
+}
 
 // The range as it shows: the first and last days filled with the brand
 // colour in heavier text, and the days between on a soft brand band with a

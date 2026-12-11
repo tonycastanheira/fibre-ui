@@ -67,6 +67,7 @@ PreviewCard(h, {
   motion: "The card fades in and grows from 97% scale over the theme's fast duration (150ms by default), and shrinks and fades out the same way. Opened by keyboard focus, or closed with `Escape`, it appears and disappears with no transition. In a card that moves between several links, inside `PreviewCardViewport`, the old content fades out and the new fades in over 200ms. The link's underline colour changes over the same fast duration. With `prefers-reduced-motion: reduce`, every change is instant.",
   responsive: "The card is 288px wide, or 208px at `size: \"sm\"`, never wider or taller than the screen has room for (it scrolls inside past that), and moves to whichever side of the link has room. A touch on the link opens nothing and simply follows it, so on touch screens the card is never seen: never rely on it there.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option: the link and the card's content are yours.",
     "`open` is required and controlled: open on `RequestedOpen` and close on `RequestedClose`, or the card never shows. Handle `Settled` too, even with `undefined`.",
     "Draw the popup inside `previewCard.portal(h.div)?.children(...)`, soon after the link. The portal returns `undefined` while closed.",
     "Give `sideOffset: 10` in the props when you draw `PreviewCardArrow`, so the arrow has room.",

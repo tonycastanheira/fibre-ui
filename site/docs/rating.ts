@@ -51,6 +51,7 @@ h.div.children(RatingDisplay(h, { value: 4.5 }), RatingLabel(h).children("4.5 fr
   motion: "Stars change colour over 150ms as the pointer moves over them, previewing the rating, and a star shrinks to 90% while pressed. The hover preview fills the stars as well as colouring them. With `prefers-reduced-motion: reduce`, both changes are instant.",
   responsive: "The stars sit in one row and don't wrap. Each star's target is 24px square at `size: \"sm\"` and by default, and 32px at `\"lg\"`; on touch screens, use `lg`. Hover previews don't happen on touch, so the stars change only when tapped.",
   aiNotes: [
+    "Pass `labels` (a `Partial<RatingLabels>`) and `locale` to `RatingStar` and `RatingDisplay` to translate `star`, which names each star and gets a `count` for plurals, and `score`, which names the display. Each falls back to `ratingLabels`; a star's own `label` still wins.",
     "Use the kit's `RadioGroup` with `items: ratingItems(max)`, and draw one `RatingStar` for each item, with the same `max`.",
     "Values are strings, `\"1\"` to `\"5\"`. Pass `value` as a string or `null`, and convert the picked `value` with `Number(value)` before storing it.",
     "Pass the stored number as each star's `rating` so the stars up to it are filled. Forgetting it leaves every star empty.",

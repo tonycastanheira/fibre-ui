@@ -32,6 +32,7 @@ DiffViewer(h, {
   motion: "Nothing moves.",
   responsive: "It fills the width it's given. Lines keep their own whitespace and don't wrap. When a line is wider than the box, the table scrolls sideways inside its border. Nothing in it is touched.",
   aiNotes: [
+    "Translate what a screen reader hears with `labels` (`diffViewerLabels` holds the English).",
     "`before` and `after` are required: the two whole texts, split on line breaks.",
     "The diff is worked out on every render, in time and memory that grow with the product of the two lengths. Keep the texts to a file or a reply; for long texts, work it out on a server.",
     "`diffLines({ before, after })` is exported, for counting changes or drawing them another way.",

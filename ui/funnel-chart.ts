@@ -7,6 +7,17 @@ export interface FunnelStep {
   readonly value: number
 }
 
+/** Every piece of text the funnel chart shows or says to a screen reader. */
+export type FunnelChartLabels = {
+  /** The conversion from the step before, given the percentage already written for the `locale`, such as "40%". */
+  readonly fromPrevious: (options: { readonly percent: string }) => string
+}
+
+/** The English defaults. */
+export const funnelChartLabels: FunnelChartLabels = {
+  fromPrevious: ({ percent }) => `${percent} of the step before`
+}
+
 /**
  * How many make it through each step, such as visit, sign-up, purchase:
  * a bar per step, as wide as its share of the first, with the number and
@@ -23,16 +34,23 @@ export const FunnelChart = <Msg>(
     readonly summary?: string | undefined
     /** The steps, in order. Each bar's width is its share of the first step. */
     readonly steps: ReadonlyArray<FunnelStep>
-    /** Writes each step's number. `toLocaleString()` by default. */
+    /** Writes each step's number. A number in the `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
-    /** Words for the conversion from the step before, given the percentage. "40% of the step before" by default. */
+    /** Words for the conversion from the step before, given the percentage. "40% of the step before" by default. `labels.fromPrevious` does the same. */
     readonly fromPreviousLabel?: ((percent: string) => string) | undefined
+    /** Replaces the chart's own words, such as for another language. English by default. */
+    readonly labels?: Partial<FunnelChartLabels> | undefined
+    /** The language numbers and percentages are written in, as a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const numbers = new Intl.NumberFormat(options.locale)
+  const percents = new Intl.NumberFormat(options.locale, { style: "percent", maximumFractionDigits: 0 })
+  const format = options.format ?? ((value: number) => numbers.format(value))
   const first = options.steps[0]?.value ?? 0
-  const fromPrevious = options.fromPreviousLabel ?? ((percent: string) => `${percent} of the step before`)
+  const labels = { ...funnelChartLabels, ...options.labels }
+  const fromPrevious = options.fromPreviousLabel ?? ((percent: string) => labels.fromPrevious({ percent }))
   return h.figure.class(cn("m-0 grid gap-3 rounded-lg border bg-card p-4 text-[13px]", options.class)).attr("data-chart", "funnel").children(
     h.figcaption.class("grid gap-0.5").children(
       h.div.class("font-semibold").children(options.title),
@@ -42,7 +60,7 @@ export const FunnelChart = <Msg>(
       ...options.steps.map((step, index) => {
         const previous = options.steps[index - 1]?.value
         const share = first === 0 ? 0 : step.value / first
-        const conversion = previous === undefined || previous === 0 ? undefined : `${Math.round((step.value / previous) * 100)}%`
+        const conversion = previous === undefined || previous === 0 ? undefined : percents.format(step.value / previous)
         return h.li.key(step.label).class("grid gap-1").children(
           h.div.class("flex flex-wrap items-baseline justify-between gap-x-3").children(
             h.span.class("font-medium").children(step.label),

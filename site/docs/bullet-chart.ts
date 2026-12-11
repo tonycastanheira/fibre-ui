@@ -37,9 +37,10 @@ BulletChart(h, {
   motion: "Nothing moves. A new value redraws the bar at once.",
   responsive: "It fills the width it's given, so it works at any width. The label and numbers sit on one line and wrap if there isn't room. The bar is 16px tall. Nothing in it is touched.",
   aiNotes: [
+    "Pass `labels` to translate the target's words, starting from `bulletChartLabels`: both are functions given numbers already formatted. Pass `locale` (such as `\"pt-BR\"`) to write the numbers for that language.",
     "`label`, `value`, `target` and `max` are required. Values above `max` or below zero are drawn at the end of the bar but read out as they are.",
     "`ranges` are the ends of each band except the last, which runs to `max`, so `[50, 75]` makes three bands, darkest first. It shades up to four bands.",
-    "Pass `format` with the units, such as a currency. Without it the numbers use `toLocaleString`.",
+    "Pass `format` with the units, such as a currency. Without it the numbers use `Intl.NumberFormat` in `locale`.",
     "Don't use it for progress through a task: use `progress`."
   ],
   related: ["meter", "progress", "gauge", "stat-card", "chart"]

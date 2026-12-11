@@ -9,6 +9,37 @@ export type PaginationSize = "default" | "sm"
 /** `ghost` has no frame until hovered; `outline` has a hairline border and a light shadow. */
 export type PaginationVariant = "ghost" | "outline"
 
+/** Every piece of text the pagination shows or says to a screen reader. */
+export type PaginationLabels = {
+  /** Names the `nav` landmark. */
+  readonly navigation: string
+  /** Names `PaginationPrevious` when it is `iconOnly`. */
+  readonly previous: string
+  /** Names `PaginationNext` when it is `iconOnly`. */
+  readonly next: string
+  /** Names a page given as `page`, from its number already written for the locale. */
+  readonly page: (options: { readonly page: string }) => string
+}
+
+/** The English defaults. */
+export const paginationLabels: PaginationLabels = {
+  navigation: "Pagination",
+  previous: "Previous page",
+  next: "Next page",
+  page: ({ page }) => `Page ${page}`
+}
+
+// A page item's number and name, when it is given as `page`.
+const numbered = (options: {
+  readonly page?: number | undefined
+  readonly locale?: string | undefined
+  readonly labels?: Partial<PaginationLabels> | undefined
+}) => {
+  if (options.page === undefined) return undefined
+  const text = new Intl.NumberFormat(options.locale).format(options.page)
+  return { text, name: { ...paginationLabels, ...options.labels }.page({ page: text }) }
+}
+
 interface ItemOptions {
   readonly size?: PaginationSize | undefined
   readonly variant?: PaginationVariant | undefined
@@ -44,15 +75,21 @@ export const paginationItemVariants = (options: ItemOptions = {}): string =>
     options.class
   )
 
-/** The `nav` landmark around the pages, named "Pagination" unless `label` says otherwise. */
+/** The `nav` landmark around the pages, named "Pagination" unless `label` or `labels` says otherwise. */
 export const Pagination = <Msg>(
   h: Html.H<Msg>,
   options: {
     readonly class?: string | undefined
-    /** The landmark's accessible name. "Pagination" by default. */
+    /** The landmark's accessible name. `labels.navigation`, "Pagination", by default. */
     readonly label?: string | undefined
+    /** The landmark's name in another language, as `navigation`. Falls back to the English default in `paginationLabels`. */
+    readonly labels?: Partial<PaginationLabels> | undefined
   } = {}
-) => h.nav.class(cn("flex w-full justify-center", options.class)).attr("aria-label", options.label ?? "Pagination")
+) =>
+  h.nav.class(cn("flex w-full justify-center", options.class)).attr(
+    "aria-label",
+    options.label ?? options.labels?.navigation ?? paginationLabels.navigation
+  )
 
 /** The list of pages. It wraps onto another line rather than run past a narrow container. */
 export const PaginationContent = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
@@ -66,8 +103,10 @@ export const PaginationItem = <Msg>(h: Html.H<Msg>, options: { readonly class?: 
   h.li.class(cn("flex", options.class))
 
 /**
- * A page as a button, for a page kept in the model. Chain its click and an
- * `aria-label` such as "Page 4": a bare number is a poor name.
+ * A page as a button, for a page kept in the model. Chain its click. Give
+ * it `page` and it shows the number, written for `locale`, and is named
+ * "Page 4"; or chain your own children and an `aria-label`, since a bare
+ * number is a poor name.
  */
 export const PaginationButton = <Msg>(
   h: Html.H<Msg>,
@@ -81,20 +120,30 @@ export const PaginationButton = <Msg>(
     readonly active?: boolean | undefined
     /** Turns the button off but keeps it focusable, as `PaginationPrevious`'s `disabled` does. */
     readonly disabled?: boolean | undefined
+    /** The page's number. Shows it, written for `locale`, and names the button with `labels.page`. Leave it out to give your own children. */
+    readonly page?: number | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing `page`. The browser's when left out. */
+    readonly locale?: string | undefined
+    /** The page's name in another language, as `page`. Falls back to the English default in `paginationLabels`. */
+    readonly labels?: Partial<PaginationLabels> | undefined
   } = {}
-) =>
-  h.button
+) => {
+  const page = numbered(options)
+  const button = h.button
     .attrs({
       type: "button",
       "aria-current": options.active === true ? "page" : undefined,
       "aria-disabled": options.disabled === true ? "true" : undefined
     })
     .class(paginationItemVariants(options))
+  return page === undefined ? button : button.attr("aria-label", page.name).children(page.text)
+}
 
 /**
  * A page as a link, for pages with their own URL. A `disabled` link loses
  * its `href`, so it leaves the Tab order and can't be followed, and is
- * marked `aria-disabled="true"`.
+ * marked `aria-disabled="true"`. Give it `page` and it shows the number,
+ * written for `locale`, and is named "Page 4".
  */
 export const PaginationLink = <Msg>(
   h: Html.H<Msg>,
@@ -110,13 +159,22 @@ export const PaginationLink = <Msg>(
     readonly active?: boolean | undefined
     /** Turns the link off: it stays in place, faded, but goes nowhere. */
     readonly disabled?: boolean | undefined
+    /** The page's number. Shows it, written for `locale`, and names the link with `labels.page`. Leave it out to give your own children. */
+    readonly page?: number | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing `page`. The browser's when left out. */
+    readonly locale?: string | undefined
+    /** The page's name in another language, as `page`. Falls back to the English default in `paginationLabels`. */
+    readonly labels?: Partial<PaginationLabels> | undefined
   }
-) =>
-  (options.disabled === true
+) => {
+  const page = numbered(options)
+  const link = (options.disabled === true
     ? h.a.attrs({ role: "link", "aria-disabled": "true" })
     : h.a.attr("href", options.href))
     .attr("aria-current", options.active === true ? "page" : undefined)
     .class(paginationItemVariants(options))
+  return page === undefined ? link : link.attr("aria-label", page.name).children(page.text)
+}
 
 type StepOptions = {
   readonly class?: string | undefined
@@ -143,7 +201,7 @@ const step = <Msg>(h: Html.H<Msg>, options: StepOptions, edge: string, label: st
 /**
  * The button to the previous page, a chevron before the text you give it,
  * "Previous". With `iconOnly` it is the chevron alone, named "Previous page";
- * chain your own `aria-label` in another language. Turn it off on the first
+ * pass `labels` in another language. Turn it off on the first
  * page with `disabled`, not the `disabled` attribute, which drops focus.
  */
 export const PaginationPrevious = <Msg>(
@@ -154,7 +212,7 @@ export const PaginationPrevious = <Msg>(
     readonly size?: PaginationSize | undefined
     /** `ghost` or `outline`. `ghost` by default. */
     readonly variant?: PaginationVariant | undefined
-    /** Shows only the chevron, named "Previous page". Leave out the children. */
+    /** Shows only the chevron, named "Previous page" (`labels.previous`). Leave out the children. */
     readonly iconOnly?: boolean | undefined
     /**
      * Turns the button off, on the first page. It is marked `aria-disabled="true"`,
@@ -163,13 +221,15 @@ export const PaginationPrevious = <Msg>(
      * click it: clamp the page in `update`.
      */
     readonly disabled?: boolean | undefined
+    /** The chevron's name in another language, as `previous`. Falls back to the English default in `paginationLabels`. */
+    readonly labels?: Partial<PaginationLabels> | undefined
   } = {}
-) => step(h, options, "ps-2 pe-2.5", "Previous page", ChevronLeft)
+) => step(h, options, "ps-2 pe-2.5", options.labels?.previous ?? paginationLabels.previous, ChevronLeft)
 
 /**
  * The button to the next page, the text you give it, "Next", then a
- * chevron. With `iconOnly` it is the chevron alone, named "Next page"; chain
- * your own `aria-label` in another language. Turn it off on the last page
+ * chevron. With `iconOnly` it is the chevron alone, named "Next page"; pass
+ * `labels` in another language. Turn it off on the last page
  * with `disabled`, not the `disabled` attribute, which drops focus.
  */
 export const PaginationNext = <Msg>(
@@ -180,7 +240,7 @@ export const PaginationNext = <Msg>(
     readonly size?: PaginationSize | undefined
     /** `ghost` or `outline`. `ghost` by default. */
     readonly variant?: PaginationVariant | undefined
-    /** Shows only the chevron, named "Next page". Leave out the children. */
+    /** Shows only the chevron, named "Next page" (`labels.next`). Leave out the children. */
     readonly iconOnly?: boolean | undefined
     /**
      * Turns the button off, on the last page. It is marked `aria-disabled="true"`,
@@ -189,10 +249,18 @@ export const PaginationNext = <Msg>(
      * click it: clamp the page in `update`.
      */
     readonly disabled?: boolean | undefined
+    /** The chevron's name in another language, as `next`. Falls back to the English default in `paginationLabels`. */
+    readonly labels?: Partial<PaginationLabels> | undefined
   } = {}
 ) =>
   // The chevron is the first child; `order-last` puts it after the text.
-  step(h, { ...options, class: cn("[&>svg]:order-last", options.class) }, "ps-2.5 pe-2", "Next page", ChevronRight)
+  step(
+    h,
+    { ...options, class: cn("[&>svg]:order-last", options.class) },
+    "ps-2.5 pe-2",
+    options.labels?.next ?? paginationLabels.next,
+    ChevronRight
+  )
 
 /** "…" for pages left out. Hidden from screen readers: say how many pages there are elsewhere. */
 export const PaginationEllipsis = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>

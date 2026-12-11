@@ -1,10 +1,36 @@
 import type { Html } from "effect/ui/html"
-import { ChartFigure } from "#ui/chart"
+import { type ChartLabels, ChartFigure } from "#ui/chart"
 
 /** A day's count: the date as `YYYY-MM-DD`, and how many. */
 export interface DayCount {
   readonly date: string
   readonly value: number
+}
+
+/** Every piece of text the heatmap shows. Pass your own to translate it. */
+export type CalendarHeatmapLabels = {
+  /** Before the key to the shades, under the grid. */
+  readonly less: string
+  /** After the key to the shades, under the grid. */
+  readonly more: string
+  /** The control that opens the table. */
+  readonly showData: string
+  /** The table's column of each month's total. */
+  readonly total: string
+  /** The table's column of each month's busiest day. */
+  readonly busiestDay: string
+  /** A busiest day's cell, such as "14 Mar (9)". `date` and `count` are already formatted. */
+  readonly busiest: (options: { readonly date: string; readonly count: string }) => string
+}
+
+/** The English defaults. */
+export const calendarHeatmapLabels: CalendarHeatmapLabels = {
+  less: "Less",
+  more: "More",
+  showData: "Show data",
+  total: "Total",
+  busiestDay: "Busiest day",
+  busiest: ({ count, date }) => `${date} (${count})`
 }
 
 const day = 24 * 60 * 60 * 1000
@@ -32,20 +58,24 @@ export const CalendarHeatmap = <Msg>(
     readonly to?: string | undefined
     /** `1` starts each column on Monday, `0` on Sunday. 1 by default. */
     readonly weekStartsOn?: 0 | 1 | undefined
-    /** The locale for month and weekday names, such as "en-GB". The browser's by default. */
+    /** The locale for month and weekday names and numbers, such as "en-GB". The browser's by default. */
     readonly locale?: string | undefined
-    /** Writes a count for the table. `toLocaleString()` by default. */
+    /** Writes a count for the table. `Intl.NumberFormat` in `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
-    /** The word before the key to the shades, under the grid. "Less" by default. */
+    /** The word before the key to the shades, under the grid. `labels.less` ("Less") by default. */
     readonly lessLabel?: string | undefined
-    /** The word after the key to the shades, under the grid. "More" by default. */
+    /** The word after the key to the shades, under the grid. `labels.more` ("More") by default. */
     readonly moreLabel?: string | undefined
-    /** The words that open the table. "Show data" by default. */
+    /** The words that open the table. `labels.showData` ("Show data") by default. */
     readonly dataLabel?: string | undefined
+    /** Your own wording for every piece of text, such as a translation. `lessLabel`, `moreLabel` and `dataLabel` win over it. */
+    readonly labels?: (Partial<CalendarHeatmapLabels> & Partial<Pick<ChartLabels, "dataRegion">>) | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const labels = { ...calendarHeatmapLabels, ...options.labels }
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
   const counts = new Map(options.days.map((each) => [each.date, each.value]))
   const sorted = [...counts.keys()].sort()
   const from = parse(options.from ?? sorted[0] ?? iso(Date.now()))
@@ -107,23 +137,27 @@ export const CalendarHeatmap = <Msg>(
     drawing: [...months, ...weekdays, ...squares],
     // The key to the shades, from none to the busiest day. Hidden from screen readers, which get the table.
     below: h.div.class("flex items-center gap-1 text-xs text-muted-foreground").attr("aria-hidden", "true").children(
-      h.span.class("me-1").children(options.lessLabel ?? "Less"),
+      h.span.class("me-1").children(options.lessLabel ?? labels.less),
       ...[0, 1, 2, 3, 4].map((step) => h.span.class("size-2.5 rounded-xs").style({ background: shade(step) })),
-      h.span.class("ms-1").children(options.moreLabel ?? "More")
+      h.span.class("ms-1").children(options.moreLabel ?? labels.more)
     ),
     table: {
-      columns: ["", "Total", "Busiest day"],
+      columns: ["", labels.total, labels.busiestDay],
       rows: byMonth.map((month) => ({
         label: month.label,
         cells: [
           format(month.total),
           month.best === 0
             ? ""
-            : `${new Date(parse(month.bestDay)).toLocaleDateString(options.locale, { day: "numeric", month: "short", timeZone: "UTC" })} (${format(month.best)})`
+            : labels.busiest({
+              date: new Date(parse(month.bestDay)).toLocaleDateString(options.locale, { day: "numeric", month: "short", timeZone: "UTC" }),
+              count: format(month.best)
+            })
         ]
       }))
     },
-    dataLabel: options.dataLabel,
+    dataLabel: options.dataLabel ?? labels.showData,
+    labels: options.labels?.dataRegion === undefined ? {} : { dataRegion: options.labels.dataRegion },
     class: options.class
   })
 }

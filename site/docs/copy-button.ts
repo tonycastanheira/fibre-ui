@@ -36,6 +36,7 @@ CopyButton(h, {
   motion: "Its colours change over 150ms on hover and after a copy, and it nudges down 1px while pressed. With `prefers-reduced-motion: reduce`, the colour change is instant. The icon swap is instant.",
   responsive: "By default it's an icon button 28px square; `size: \"icon\"` makes it 34px, and `showLabel` makes it 28px tall with the label. All are small for a finger, so leave space round it on touch screens.",
   aiNotes: [
+    "Translate it with its props: `label` names it, and `copiedLabel` and `failedLabel` are what it says after a press.",
     "It's a component: call it with `key` and `props`, not with options directly.",
     "`text` and `label` are required. `label` is the button's name even when only the icon shows.",
     "Each copy button needs its own `key`. Two with the same key share one state.",

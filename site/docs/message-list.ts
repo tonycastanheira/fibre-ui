@@ -46,6 +46,7 @@ MessageList(h, {
   motion: "While the reader is at the bottom, the list glides down as messages arrive and as a reply grows, and \"Jump to latest\" glides there too. With `prefers-reduced-motion: reduce`, both jump instead. The jump button's colours change over 150ms on hover, instantly with reduced motion.",
   responsive: "It fills its container, so give it a height, such as `flex-1 min-h-0` in a column that fills the screen. Scrolling it doesn't scroll the page behind it. A touch or a wheel stops it following, so people can read back while a reply streams. Within 48px of the bottom counts as at the bottom. \"Jump to latest\" is 28px tall and centred at the foot.",
   aiNotes: [
+    "Translate the jump button with `jumpLabel`; `label` is yours already. There is no `labels` option.",
     "`key`, `label`, `keys`, `item`, `atEnd`, `jump`, `onScrolled` and `onJump` are required.",
     "Start `atEnd` at `true` and `jump` at `0`, and keep both in the model. Each new `jump` value scrolls to the bottom once; it's not a position.",
     "`keys` are the messages' ids, oldest first, and must be unique and stable. Don't use indexes.",

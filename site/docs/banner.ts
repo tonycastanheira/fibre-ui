@@ -39,6 +39,7 @@ model.trialBannerShown
   motion: "The banner doesn't move. The close button's background changes colour over 150ms when hovered, from `button`'s classes.",
   responsive: "It wraps: on a narrow screen the action and the close button move under the text. The close button is 28px square.",
   aiNotes: [
+    "Its only text of its own is the close button's name, \"Dismiss: <title>\". Pass `dismissLabel` to translate it.",
     "`title` is required and is the banner's name, so keep it short and make it say the message on its own.",
     "`onDismiss` only sends a message; keep whether the banner shows in the model and leave it out when dismissed.",
     "Don't use it for the result of an action: a banner that appears later is not announced. Use `toast` for that.",

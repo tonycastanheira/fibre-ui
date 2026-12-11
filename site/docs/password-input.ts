@@ -39,6 +39,7 @@ PasswordInput(h, {
   motion: "The field's border and focus ring change over 150ms, and the show button's background on hover. With `prefers-reduced-motion: reduce`, both are instant.",
   responsive: "It fills the width of its container and is 34px tall. The show button is 24px square, the smallest target WCAG 2.5.8 allows, inside the field's end edge: small for a finger, so don't crowd anything else against the field.",
   aiNotes: [
+    "Pass `labels: { show }` (a `Partial<PasswordInputLabels>`) to translate the show button's name, \"Show password\". `hide` is ignored.",
     "`value`, `onUpdate`, `visible` and `onToggle` are required. `onToggle` is a function that returns a message, not a message.",
     "Always pass `id` and a `label` that points at it.",
     "Keep `visible` in the model and set it back to `false` after a submit.",

@@ -67,7 +67,8 @@ ClickedSave: ($) =>
     "Keep titles to a few words and descriptions to one sentence. The toast closes after 5 seconds by default.",
     "Use `priority: \"high\"` only for failures. It interrupts the screen reader.",
     "Code outside the component tree, such as an Effect service, posts toasts through the kit's `Toaster` service, not `$.send`.",
-    "Compose `ToastViewport`, `Toast`, `ToastContent` and the other parts yourself only when a toast needs other content, such as a `ToastAction`. `ToastTitle`, `ToastDescription`, `ToastIcon` and `ToastClose` draw their own content from the toast: don't add children to them."
+    "Compose `ToastViewport`, `Toast`, `ToastContent` and the other parts yourself only when a toast needs other content, such as a `ToastAction`. `ToastTitle`, `ToastDescription`, `ToastIcon` and `ToastClose` draw their own content from the toast: don't add children to them.",
+    "Use `labels` on `Toaster` (or `ToastViewport` and `ToastClose`) to translate the stack's name and the close button's; it replaces `toastLabels` key by key. The toasts' own titles and descriptions are yours to translate."
   ],
   related: ["alert", "banner", "tooltip", "alert-dialog", "run-notice"],
   options: {

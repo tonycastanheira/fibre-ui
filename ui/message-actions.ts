@@ -7,6 +7,35 @@ import { Icon } from "#ui/icon"
 
 export type Feedback = "good" | "bad"
 
+/** Every piece of text the actions show or say to a screen reader. */
+export type MessageActionsLabels = {
+  /** Names the group of buttons. */
+  readonly group: string
+  /** Names the copy button. */
+  readonly copy: string
+  /** Said after a copy. */
+  readonly copied: string
+  /** Said when the browser refuses to copy. */
+  readonly copyFailed: string
+  /** Names the "Ask again" button. */
+  readonly regenerate: string
+  /** Names the thumbs-up button. */
+  readonly good: string
+  /** Names the thumbs-down button. */
+  readonly bad: string
+}
+
+/** The English defaults. */
+export const messageActionsLabels: MessageActionsLabels = {
+  group: "Reply actions",
+  copy: "Copy reply",
+  copied: "Copied",
+  copyFailed: "Couldn't copy",
+  regenerate: "Ask again",
+  good: "Good reply",
+  bad: "Bad reply"
+}
+
 /**
  * What can be done with a finished reply: copy it, ask again, and say
  * whether it helped. A group of icon buttons, each with its name for screen
@@ -29,17 +58,11 @@ export const MessageActions = <Msg>(
     /** The message to send when a thumb is pressed: the new rating, or `undefined` when the pressed one is pressed again. Leave it out to hide both thumbs. */
     readonly onFeedback?: ((feedback: Feedback | undefined) => Msg) | undefined
     /** The group's and buttons' names, to translate them. Each falls back to its English default. */
-    readonly labels?: {
-      readonly group?: string
-      readonly copy?: string
-      readonly regenerate?: string
-      readonly good?: string
-      readonly bad?: string
-    } | undefined
+    readonly labels?: Partial<MessageActionsLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const labels = { group: "Reply actions", copy: "Copy reply", regenerate: "Ask again", good: "Good reply", bad: "Bad reply", ...options.labels }
+  const labels = { ...messageActionsLabels, ...options.labels }
   const button = (label: string) =>
     h.button
       .class(buttonVariants({ variant: "ghost", size: "icon-sm", class: "text-muted-foreground aria-pressed:text-foreground" }))
@@ -58,7 +81,18 @@ export const MessageActions = <Msg>(
     .class(cn("flex items-center gap-0.5", options.class))
     .attrs({ role: "group", "aria-label": labels.group, "data-message-actions": "" })
     .children(
-      CopyButton(h, { key: `${options.key}-copy`, props: { text: options.text, label: labels.copy, title: labels.copy, variant: "ghost", size: "icon-sm" } }),
+      CopyButton(h, {
+        key: `${options.key}-copy`,
+        props: {
+          text: options.text,
+          label: labels.copy,
+          title: labels.copy,
+          copiedLabel: labels.copied,
+          failedLabel: labels.copyFailed,
+          variant: "ghost",
+          size: "icon-sm"
+        }
+      }),
       options.onRegenerate === undefined
         ? ""
         : button(labels.regenerate).attr("data-regenerate", "").on("click", options.onRegenerate).children(Icon(h, { icon: RotateCw })),

@@ -43,6 +43,7 @@ NewsletterForm(h, {
   motion: "The field's border and the button's colour change over 150ms, and the button moves down 1px while pressed. Fibre UI's stylesheet cuts every transition to almost nothing with `prefers-reduced-motion: reduce`.",
   responsive: "On a narrow screen the button sits under the field, both full width. From 640px up, they sit side by side, the field taking the space. The field is 34px tall.",
   aiNotes: [
+    "Translate its own words with `submitLabel`, `sendingLabel`, `subscribedLabel` and `placeholder`; `label`, `note` and the failure message are yours already. There is no `labels` option.",
     "`id`, `label`, `value`, `state`, `onUpdate` and `onSubmit` are required. `id` must be unique on the page: the field, note, status and error take their ids from it.",
     "Keep `state` in the model. Set it to `Sending` when `onSubmit` arrives, then to `Subscribed` or `Failed` when the request ends.",
     "`onSubmit` doesn't check the address. Do it in the update, and fail with a message that says what to fix.",

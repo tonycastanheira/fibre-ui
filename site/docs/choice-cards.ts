@@ -47,6 +47,7 @@ ChoiceCards(h, {
   motion: "The border and background change colour over 150ms, and the dot in the corner grows in over 150ms when a card is picked. With `prefers-reduced-motion: reduce`, both changes are instant.",
   responsive: "Below the `sm` breakpoint the cards stack in one column. From `sm` up they sit in `columns` columns, 2 by default. The whole card is the target, so it is easy to tap.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: the group's name and every card's words are yours.",
     "`label`, `value`, `items` and `onPick` are required. `value` is `null` until something is picked.",
     "Keep `value` in the model and update it from `onPick`. It is controlled: it doesn't change on its own.",
     "Pass a `key` when a view has more than one, and `name` to submit the value with a form.",

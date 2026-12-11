@@ -38,6 +38,7 @@ Meter(h, {
   motion: "The fill's width changes over 300ms when the value changes. The ring has no transition. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "The bar fills its container's width, with the label at the start and the value at the end above the track. The label takes the spare width, so a long label wraps before the value does. The track is 4px tall at `size: \"sm\"`, 8px by default and 12px at `lg`. `MeterRing` is a fixed 112px circle with the value and label stacked in the middle; resize it with `class`, and colour it with its own `level`.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option. Pass `locale` (a BCP 47 tag such as \"pt-BR\") to `MeterRoot` or `MeterRing`, and to `MeterValue`, to write the percentage for that language; a `valueText` of your own is kept.",
     "`props.value` is required. `min` and `max` default to 0 and 100.",
     "Work `level` out from the value in your view. The meter has no thresholds of its own.",
     "Leave `MeterValue` empty to show `valueText` or the percentage. Children you give it replace that text on screen only: `aria-valuetext` still comes from `valueText`, so keep the two saying the same.",

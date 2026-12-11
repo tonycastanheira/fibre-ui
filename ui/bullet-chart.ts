@@ -1,6 +1,20 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 
+/** What the bullet chart shows and says about its target. Pass your own to translate it. */
+export type BulletChartLabels = {
+  /** Shown after the value, such as "target €80k". `target` is already formatted. */
+  readonly target: (options: { readonly target: string }) => string
+  /** The meter's value text, such as "€72k, target €80k". Both numbers are already formatted. */
+  readonly valueText: (options: { readonly value: string; readonly target: string }) => string
+}
+
+/** The English defaults. */
+export const bulletChartLabels: BulletChartLabels = {
+  target: ({ target }) => `target ${target}`,
+  valueText: ({ target, value }) => `${value}, target ${target}`
+}
+
 /**
  * A number against its target, such as sales against quota: a bar for the
  * value, a line for the target, and shaded ranges behind (poor, fair, good),
@@ -22,24 +36,37 @@ export const BulletChart = <Msg>(
     readonly max: number
     /** Where the ranges behind the bar end, such as `[50, 75]`; the last runs to `max`. */
     readonly ranges?: ReadonlyArray<number> | undefined
-    /** Writes a number for people, such as in thousands of euros. `toLocaleString` by default. */
+    /** Writes a number for people, such as in thousands of euros. `Intl.NumberFormat` in `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
-    /** The word before the target, shown and read out. "target" by default. */
+    /** The language for numbers, a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
+    /** The word before the target, shown and read out. "target" by default. `labels` wins over it. */
     readonly targetLabel?: string | undefined
+    /** Your own wording for the target and the meter's value text, such as a translation. */
+    readonly labels?: Partial<BulletChartLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
   const percent = (value: number) => (options.max <= 0 ? 0 : Math.min(100, Math.max(0, (value / options.max) * 100)))
   const at = (value: number) => `${percent(value)}%`
   const ranges = [...(options.ranges ?? []), options.max]
-  const targetWord = options.targetLabel ?? "target"
+  const word = options.targetLabel
+  const labels: BulletChartLabels = {
+    ...(word === undefined ? bulletChartLabels : {
+      target: ({ target }) => `${word} ${target}`,
+      valueText: ({ target, value }) => `${value}, ${word} ${target}`
+    }),
+    ...options.labels
+  }
+  const target = format(options.target)
   return h.div.class(cn("grid gap-1.5 text-[13px]", options.class)).children(
     h.div.class("flex flex-wrap items-baseline justify-between gap-x-3").attr("aria-hidden", "true").children(
       h.span.class("font-medium").children(options.label),
       h.span.class("tabular-nums").children(
         h.strong.children(format(options.value)),
-        h.span.class("text-muted-foreground").children(` / ${targetWord} ${format(options.target)}`)
+        h.span.class("text-muted-foreground").children(` / ${labels.target({ target })}`)
       )
     ),
     h.div
@@ -50,7 +77,7 @@ export const BulletChart = <Msg>(
         "aria-valuemin": "0",
         "aria-valuemax": String(options.max),
         "aria-valuenow": String(options.value),
-        "aria-valuetext": `${format(options.value)}, ${targetWord} ${format(options.target)}`
+        "aria-valuetext": labels.valueText({ value: format(options.value), target })
       })
       .children(
         // The first range, nearest zero (poor), is the darkest, each later one lighter.

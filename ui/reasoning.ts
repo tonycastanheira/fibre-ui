@@ -5,6 +5,17 @@ import { cn } from "#lib/cn"
 import { AgentStateIcon } from "#ui/agent-status"
 import { Icon } from "#ui/icon"
 
+/** The words the reasoning line shows. English by default. */
+export type ReasoningLabels = {
+  /** The line while the reasoning streams. */
+  readonly thinking: string
+  /** The line once it is done. */
+  readonly thought: string
+}
+
+/** The English words of `Reasoning`. */
+export const reasoningLabels: ReasoningLabels = { thinking: "Thinking", thought: "Thought" }
+
 /**
  * The agent's reasoning, folded away: a line that says it is thinking, or has
  * thought, which opens to the text. A native `<details>`, so it opens with the
@@ -18,15 +29,18 @@ export const Reasoning = <Msg>(
   options: {
     /** The run's reasoning item: its `id`, its `text` so far, and whether it is still `streaming`. */
     readonly reasoning: Run.Reasoning
-    /** The line while it streams; "Thinking" by default. */
+    /** The line while it streams; `labels.thinking` by default. */
     readonly thinkingLabel?: string | undefined
-    /** The line once it's done; "Thought" by default. */
+    /** The line once it's done; `labels.thought` by default. */
     readonly thoughtLabel?: string | undefined
+    /** Its words, for another language. Any left out stay English; see `reasoningLabels`. */
+    readonly labels?: Partial<ReasoningLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
   const { reasoning } = options
-  const label = reasoning.streaming ? options.thinkingLabel ?? "Thinking" : options.thoughtLabel ?? "Thought"
+  const labels = { ...reasoningLabels, ...options.labels }
+  const label = reasoning.streaming ? options.thinkingLabel ?? labels.thinking : options.thoughtLabel ?? labels.thought
   const line = h.span.class("inline-flex items-center gap-1.5").children(
     reasoning.streaming ? AgentStateIcon(h, { state: "working", class: "size-3" }) : "",
     label

@@ -40,6 +40,7 @@ Alert(h, { variant: "warning" }).children(
   motion: "Only the close button changes: its background and colour shift over the theme's fast duration (150ms by default) on hover. With `prefers-reduced-motion: reduce`, it has `motion-reduce:transition-none`, so the change is instant. The alert itself appears and leaves with no animation.",
   responsive: "It fills the width it's given. The text wraps, and `AlertActions` wraps its buttons onto more lines when they don't fit. A first child `<svg>` sits in the top start corner and the text keeps 44px of room beside it. The close button is 24px square in the top end corner, and the alert keeps 40px of padding on that side for it.",
   aiNotes: [
+    "Its only text of its own is the close button's name, \"Dismiss\". Pass `label` to `AlertClose` to translate it.",
     "No option is required. `variant` is `\"default\"` when left out.",
     "Put the icon first, as a direct child `<svg>`. Only a first child `svg` is placed in the corner beside the text; one put later flows with the text.",
     "Chain the dismiss message on `AlertClose` with `.on(\"click\", ...)`. It does nothing by itself; remove the alert from the model when the message arrives.",

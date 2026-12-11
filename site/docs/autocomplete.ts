@@ -73,6 +73,7 @@ Autocomplete(h, {
   motion: "The suggestions fade in and grow from 97% over the theme's fast duration (150ms by default), from the input, and the reverse as they close. The suggestions' and buttons' colours change over the same duration on hover. With `prefers-reduced-motion: reduce`, every change is instant.",
   responsive: "The input group is 16rem wide by default; pass a `class` such as `w-full` on a narrow screen. The suggestions are as wide as the group, at least 12rem, and at most 20rem tall or the space left on screen, and they flip above the input when there's no room below. Suggestions are 30px tall. On a phone, the software keyboard takes much of the screen, so keep the list short.",
   aiNotes: [
+    "Pass `labels` to `AutocompleteClear` and `AutocompleteTrigger` to translate their names (\"Clear\", \"Open popup\"), starting from `autocompleteLabels`, and the kit's `dismissLabel` prop for the hidden dismiss button.",
     "`props.open`, `props.value` and `props.items` are required. `open` and `value` are controlled: set `open` from `RequestedOpen` and `RequestedClose`, and `value` from `Updated`. `onEmit` also needs `Highlighted` and `Settled`.",
     "The text is the value. Picking an item puts its label in the input; nothing is selected. Use `combobox` when the value must be one of the items.",
     "Draw `autocomplete.items`, the filtered list, not your own `items`.",

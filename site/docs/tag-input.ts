@@ -53,7 +53,8 @@ TagInput(h, {
     "Always pass a `key` and focus `tagInputRef(key)` in the `onRemove` update; without it, removing a tag by its button loses keyboard focus.",
     "In `onAdd`, append the tag and clear `draft`. The tag arrives trimmed, and blank or repeated tags never arrive.",
     "Enter isn't cancelled when there's nothing to add, so inside a `<form>` it submits the form. Handle that if the field is in a form.",
-    "Don't use it to pick from known options: use `combobox`."
+    "Don't use it to pick from known options: use `combobox`.",
+    "It takes its text through `placeholder`, `fullPlaceholder` and `removeLabel` rather than `labels`: pass all three to translate it, or the English defaults show."
   ],
   related: ["combobox", "input", "checkbox-group", "badge"]
 } satisfies Doc

@@ -47,6 +47,7 @@ Chart(h, {
   motion: "Nothing moves. New data redraws the chart at once.",
   responsive: "The drawing scales to the figure's width, keeping its shape: 640 by 240 viewBox units by default. When the figure is under 448px wide, its axis labels are drawn 1.8 times larger so they stay about 9px on a phone; keep point labels short, or use fewer points on a narrow screen, so they don't collide. The table scrolls after 288px of height, and sideways when its columns don't fit. \"Show data\" is a text control 24px tall.",
   aiNotes: [
+    "Translate the frame's text with `labels` (`chartLabels` holds the English: \"Show data\" and the table's region name). Pass `locale`, such as \"pt-BR\", to write the numbers with `Intl.NumberFormat` in that language; `format` still wins. `ChartFigure` takes `labels` too, for a chart of your own.",
     "`title`, `summary`, `kind`, `series` and `data` are required.",
     "Every point's `values` is keyed by each series' `key`. A missing value is drawn as zero, so don't leave gaps you mean as \"no data\".",
     "Values start at zero; negative values are drawn at zero. The axis top is rounded up to 1, 2 or 5 times a power of ten, with gridlines at its quarters when it is 2 times one and at its fifths otherwise, so every label is a round number. `axisTicks` gives those values for a chart of your own.",

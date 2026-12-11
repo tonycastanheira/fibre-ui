@@ -8,9 +8,31 @@ export type Shortcut = { readonly action: string; readonly keys: ReadonlyArray<s
 const isMac = (): boolean =>
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent)
 
-const symbols = { Mod: { mac: "⌘", other: "Ctrl" }, Alt: { mac: "⌥", other: "Alt" }, Shift: { mac: "⇧", other: "Shift" } } as const
+/** One modifier key's word, on a Mac and elsewhere. */
+type ModifierWords = { readonly mac: string; readonly other: string }
 
-const spoken = { Mod: { mac: "Command", other: "Control" }, Alt: { mac: "Option", other: "Alt" }, Shift: { mac: "Shift", other: "Shift" } } as const
+/** The words for `Mod`, `Alt` and `Shift`. */
+type Modifiers = { readonly Mod: ModifierWords; readonly Alt: ModifierWords; readonly Shift: ModifierWords }
+
+/** The words a shortcut list shows and says for the modifier keys. English by default. */
+export type ShortcutListLabels = {
+  /** `Mod`, `Alt` and `Shift` as shown on screen. */
+  readonly shown: Modifiers
+  /** `Mod`, `Alt` and `Shift` as a screen reader says them. */
+  readonly spoken: Modifiers
+  /** A shortcut's keys read as one, from the spoken names of its keys. */
+  readonly keys: (options: { readonly keys: ReadonlyArray<string> }) => string
+}
+
+/** The English words of `ShortcutList`. */
+export const shortcutListLabels: ShortcutListLabels = {
+  shown: { Mod: { mac: "⌘", other: "Ctrl" }, Alt: { mac: "⌥", other: "Alt" }, Shift: { mac: "⇧", other: "Shift" } },
+  spoken: { Mod: { mac: "Command", other: "Control" }, Alt: { mac: "Option", other: "Alt" }, Shift: { mac: "Shift", other: "Shift" } },
+  keys: ({ keys }) => keys.join(" + ")
+}
+
+const modifiers = ["Mod", "Alt", "Shift"] as const
+const modifierOf = (key: string) => modifiers.find((each) => each === key)
 
 /**
  * The keyboard shortcuts of a page or an app, in titled groups, as a
@@ -26,13 +48,18 @@ export const ShortcutList = <Msg>(
     readonly mac?: boolean | undefined
     /** The level of each group's heading: 2, 3 or 4. One below the heading the list sits under; 3 by default. */
     readonly headingLevel?: 2 | 3 | 4 | undefined
+    /** Its words, for another language. Any left out stay English; see `shortcutListLabels`. */
+    readonly labels?: Partial<ShortcutListLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
   const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]
   const platform = (options.mac ?? isMac()) ? "mac" : "other"
-  const show = (key: string) => key in symbols ? symbols[key as keyof typeof symbols][platform] : key
-  const say = (key: string) => key in spoken ? spoken[key as keyof typeof spoken][platform] : key
+  const labels = { ...shortcutListLabels, ...options.labels }
+  const word = (words: Modifiers, key: string) => {
+    const modifier = modifierOf(key)
+    return modifier === undefined ? key : words[modifier][platform]
+  }
   return h.div.class(cn("grid gap-5 text-[13px]", options.class)).children(
     ...options.groups.map((group) =>
       h.section.class("grid gap-2").children(
@@ -42,8 +69,8 @@ export const ShortcutList = <Msg>(
             h.div.class("flex items-center justify-between gap-4").children(
               h.dt.children(shortcut.action),
               h.dd.class("m-0").children(
-                h.span.class("sr-only").children(shortcut.keys.map(say).join(" + ")),
-                KbdGroup(h, shortcut.keys.map(show)).attr("aria-hidden", "true")
+                h.span.class("sr-only").children(labels.keys({ keys: shortcut.keys.map((key) => word(labels.spoken, key)) })),
+                KbdGroup(h, shortcut.keys.map((key) => word(labels.shown, key))).attr("aria-hidden", "true")
               )
             )
           )

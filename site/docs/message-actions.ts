@@ -38,6 +38,7 @@ MessageActions(h, {
   motion: "The buttons' background and text colour change over 150ms on hover. With `prefers-reduced-motion: reduce`, the stylesheet's reduced-motion rule makes the change instant.",
   responsive: "The buttons sit in a row with 2px between them, 28px square each. On touch screens that is below a comfortable size; give the row space round it.",
   aiNotes: [
+    "Pass `labels` (a `Partial<MessageActionsLabels>`) to translate the group's and buttons' names, and the copy button's `copied` and `copyFailed` words. Each falls back to `messageActionsLabels`.",
     "`key` and `text` are required. `key` must be unique on the page, such as from the reply's id: the copy button is mounted with it.",
     "Leave out `onRegenerate` to hide Ask again, and `onFeedback` to hide both thumbs.",
     "`onFeedback` gets `undefined` when the pressed thumb is pressed again. Clear the rating in the model then; don't ignore it.",

@@ -45,7 +45,7 @@ h.div.class("grid gap-1.5").children(
   ],
   accessibility: [
     "The root is a `group`. Name it with a `<label for>` that points at the `id` prop, an `aria-label`, or a `Field` with `FieldLegend`.",
-    "Each slot is then named by the group's name and its place, such as \"Verification code 2 of 6\". The \"2 of 6\" is in English: for another language, give every slot an `aria-label` of its own.",
+    "Each slot is then named by the group's name and its place, such as \"Verification code 2 of 6\". The \"2 of 6\" is in English: for another language, pass `labels.slot` to every slot, which names it on its own.",
     "The first slot has `autocomplete=\"one-time-code\"` and every slot asks for a numeric keyboard by default, so a phone can offer the code from a message.",
     "A pasted code fills the slots from the one it was pasted into, so people don't have to type it one by one.",
     "A visually hidden input holds the whole code under `name`, so a form submits it as one value and `required` blocks an empty code.",
@@ -55,6 +55,7 @@ h.div.class("grid gap-1.5").children(
   motion: "A slot's border colour changes over the theme's fast duration, 150ms by default, as it takes focus; the ring appears at once. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "Each slot is 36px wide and 40px tall, or 44px by 48px at `size: \"lg\"`, which work by touch. The row doesn't wrap. The text is 16px, or 18px at `lg`, so iOS doesn't zoom in. Six slots in two groups with a separator take about 260px, or about 310px at `lg`, which barely fits a 320px screen: keep the default size on phones. Eight slots need narrower slots on a phone, as the letters-and-digits example shows.",
   aiNotes: [
+    "Pass `labels` (a `Partial<OTPFieldLabels>`) to each `OTPFieldInput` in another language: `slot` gets the place and count, written for `locale`, and becomes the slot's whole name, so put the field's name in it. Left out, the kit names slots in English.",
     "`value` and `length` are required. `value` is a `Redacted<string>`: store it as `Schema.Redacted(Schema.String)`, never as a plain string.",
     "Draw exactly `length` slots, each with its own `index` from 0. An index out of range, or drawn twice, fails the render.",
     "Handle every event in `onEmit`, returning `undefined` for one you don't need, such as `Rejected`.",

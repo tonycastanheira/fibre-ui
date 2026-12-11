@@ -39,7 +39,8 @@ Heatmap(h, {
     "The shade runs from the smallest number, or 0 if all are positive, to the largest: 8% of the colour for the lowest, 100% for the highest.",
     "Pass `format` for units, such as `(v) => v + \"%\"`. It writes what is shown and what is read out.",
     "`color` takes any CSS colour, best a theme variable such as `var(--chart-2)`, so it follows the theme.",
-    "Keep labels short: column headings sit above narrow cells."
+    "Keep labels short: column headings sit above narrow cells.",
+    "It adds no words of its own: every word comes from your options. Pass `locale` so the default numbers are written for the reader's language."
   ],
   related: ["calendar-heatmap", "table", "chart", "scatter-chart"]
 } satisfies Doc

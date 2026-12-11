@@ -38,6 +38,7 @@ DonutChart(h, {
   motion: "Nothing moves.",
   responsive: "The ring is centred and at most 224px wide, and shrinks with its card. The legend is one column under it, so it fits a phone. The only thing to touch is \"Show data\".",
   aiNotes: [
+    "Translate its text with `labels` (`donutChartLabels` holds the English: \"Total\", \"Other\", the table's headers and \"Show data\"). Pass `locale`, such as \"pt-BR\", to write the numbers and shares with `Intl.NumberFormat` in that language; `format` still wins for the numbers.",
     "`title`, `summary` and `slices` are required.",
     "Slices are sorted largest first, and ones with a value of zero or less are left out. Don't rely on the order you pass.",
     "With more than five slices, the four largest are kept and the rest are added up as \"Other\" (`otherLabel`).",

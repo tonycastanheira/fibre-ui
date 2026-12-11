@@ -37,6 +37,7 @@ RadarChart(h, {
   motion: "Nothing moves.",
   responsive: "The drawing is centred, at most 448px wide, and shrinks with its card. Axis names shrink with it, so on a phone keep them to a word each. The only thing to touch is \"Show data\".",
   aiNotes: [
+    "Translate the words that open the table with `dataLabel`; the rest is yours. Pass `locale` (a BCP 47 tag such as \"pt-BR\") to write the table's numbers for that language, unless you pass `format`.",
     "`title`, `summary`, `axes`, `series` and `max` are required.",
     "Each series' `values` follow the order of `axes`. A missing value counts as zero.",
     "Values are drawn from zero to `max`; a value outside that is drawn at the centre or the edge, but the table shows it as given.",

@@ -72,6 +72,7 @@ Menubar(h, {
   motion: "A trigger's background changes over the theme's fast duration (150ms by default) on hover. Opened with the pointer, a menu's popup fades and grows from 97% over the same duration, and leaves the same way; opened from the keyboard, it shows at once. With `prefers-reduced-motion: reduce`, nothing moves.",
   responsive: "The bar is as wide as its triggers, framed by a hairline. When that is wider than its container, the triggers wrap onto another line rather than run past it. Each trigger is 28px tall, which is small for touch: on a phone, prefer a single `menu` behind one button. `orientation: \"vertical\"` stacks the triggers in a column at least 160px wide, with a chevron pointing at the menu beside it, mirrored in a right-to-left layout.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option: the bar's `label`, the triggers and the items are all yours, in any language.",
     "Draw every menu as a kit `Menu` inside `MenubarRoot`, with its `MenubarTrigger`, `MenuPositioner` and `MenuPopup` together. The bar finds its triggers in document order.",
     "Keep which menu is open as one nullable value. When a menu reports `RequestedClose`, clear the value only if it still names that menu, because another menu may already have opened.",
     "Set `orientation`, `modal`, `disabled` and `loopFocus` in the `Menubar` props. A `Menu`'s own `modal`, `openOnHover` and `delay` are ignored inside a menubar.",

@@ -10,6 +10,20 @@ const sizes = {
   lg: { group: "[&>button]:size-8 [&_svg]:size-7", star: "size-7" }
 } as const
 
+/** Every piece of text the rating says to a screen reader. */
+export type RatingLabels = {
+  /** Names a star from its value, such as "3 stars". `count` is the value as a number, for choosing a plural; `value` is it written for the locale. */
+  readonly star: (options: { readonly value: string; readonly count: number }) => string
+  /** Names a `RatingDisplay`, such as "4.5 out of 5", from numbers already written for the locale. */
+  readonly score: (options: { readonly value: string; readonly max: string }) => string
+}
+
+/** The English defaults. */
+export const ratingLabels: RatingLabels = {
+  star: ({ count, value }) => (count === 1 ? `${value} star` : `${value} stars`),
+  score: ({ max, value }) => `${value} out of ${max}`
+}
+
 /** The size of the stars: `sm` is 16px, `default` 20px and `lg` 28px. */
 export type RatingSize = keyof typeof sizes
 
@@ -58,11 +72,18 @@ export const RatingStar = <Msg>(
     readonly value: string
     /** The current rating as a number, or `null` for none. Stars up to it are filled. */
     readonly rating: number | null
-    /** The star's name for a screen reader. "1 star", "2 stars" and so on when left out. */
+    /** The star's name for a screen reader. `labels.star`, "1 star", "2 stars" and so on, when left out. */
     readonly label?: string | undefined
+    /** The star's name in another language, as `star`. Falls back to the English default in `ratingLabels`. */
+    readonly labels?: Partial<RatingLabels> | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing the star's number in its name. The browser's when left out. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
+  const count = Number(options.value)
+  const name = options.label ??
+    (options.labels?.star ?? ratingLabels.star)({ value: new Intl.NumberFormat(options.locale).format(count), count })
   const filled = options.rating !== null && Number(options.value) <= options.rating
   return group.radio({
     element: h.button
@@ -73,7 +94,7 @@ export const RatingStar = <Msg>(
         options.class
       ))
       .attrs({
-        "aria-label": options.label ?? (options.value === "1" ? "1 star" : `${options.value} stars`),
+        "aria-label": name,
         ...(filled ? { "data-filled": "" } : {})
       }),
     value: options.value
@@ -96,16 +117,24 @@ export const RatingDisplay = <Msg>(
     readonly max?: number | undefined
     /** The size of the stars: `sm` (16px), `default` (20px) or `lg` (28px). */
     readonly size?: RatingSize | undefined
+    /** The score's name in another language, as `score`. Falls back to the English default in `ratingLabels`. */
+    readonly labels?: Partial<RatingLabels> | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing the score's numbers: 4,5 in Portuguese. The browser's when left out. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
   const max = options.max ?? 5
+  const number = new Intl.NumberFormat(options.locale, { maximumFractionDigits: 1 })
   const value = Math.min(max, Math.max(0, options.value))
   const star = sizes[options.size ?? "default"].star
   const icon = (fill: string) => Icon(h, { icon: Star, class: cn(star, fill) })
   return h.div
     .class(cn("inline-flex items-center gap-0.5", options.class))
-    .attrs({ role: "img", "aria-label": `${Math.round(value * 10) / 10} out of ${max}` })
+    .attrs({
+      role: "img",
+      "aria-label": (options.labels?.score ?? ratingLabels.score)({ value: number.format(value), max: number.format(max) })
+    })
     .children(
       ...Array.from({ length: max }, (_, index) => {
         const share = Math.min(1, Math.max(0, value - index))

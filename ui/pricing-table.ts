@@ -4,11 +4,21 @@ import { Check } from "lucide"
 import { cn } from "#lib/cn"
 import { Icon } from "#ui/icon"
 
-/** One plan. `action` is its button or link, such as the `Button` or an `<a>` with `buttonVariants`. */
+/** A price as an amount and an ISO 4217 currency code, such as `{ amount: 12, currency: "BRL" }`, written for the table's `locale`. */
+export interface PlanPrice {
+  readonly amount: number
+  readonly currency: string
+}
+
+/**
+ * One plan. `action` is its button or link, such as the `Button` or an `<a>`
+ * with `buttonVariants`. `price` is text shown as given, such as "Free", or a
+ * `PlanPrice` the table writes for its `locale`.
+ */
 export interface Plan<Msg> {
   readonly id: string
   readonly name: string
-  readonly price: string
+  readonly price: string | PlanPrice
   readonly period?: string | undefined
   readonly description?: string | undefined
   readonly features: ReadonlyArray<string>
@@ -32,9 +42,18 @@ export const PricingTable = <Msg>(
     readonly plans: ReadonlyArray<Plan<Msg>>
     /** The level of each plan's heading, to fit the page's outline. 3 when left out. */
     readonly headingLevel?: 2 | 3 | 4 | undefined
+    /** A BCP 47 tag, such as "pt-BR", for writing a price given as an amount and currency. The browser's when left out. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
+  // Whole amounts are written without decimals, as prices usually are.
+  const price = (value: string | PlanPrice) =>
+    typeof value === "string" ? value : new Intl.NumberFormat(options.locale, {
+      style: "currency",
+      currency: value.currency,
+      ...(Number.isInteger(value.amount) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {})
+    }).format(value.amount)
   const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]
   return h.ul.attr("role", "list").class(cn(
     "m-0 grid list-none items-stretch gap-4 p-0 sm:grid-cols-2",
@@ -54,7 +73,7 @@ export const PricingTable = <Msg>(
         ),
         plan.description === undefined ? "" : h.p.class("m-0 text-muted-foreground").children(plan.description),
         h.p.class("m-0 flex items-baseline gap-1").children(
-          h.span.class("text-3xl font-semibold tracking-tight tabular-nums").children(plan.price),
+          h.span.class("text-3xl font-semibold tracking-tight tabular-nums").children(price(plan.price)),
           plan.period === undefined ? "" : h.span.class("text-muted-foreground").children(plan.period)
         ),
         h.div.class("grid").children(plan.action),

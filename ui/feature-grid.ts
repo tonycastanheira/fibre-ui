@@ -11,6 +11,17 @@ export interface Feature<Msg> {
   readonly linkLabel?: string | undefined
 }
 
+/** Every piece of text the feature grid shows or says to a screen reader. */
+export type FeatureGridLabels = {
+  /** A card's link text when it has no `linkLabel`, given the feature's title. */
+  readonly more: (options: { readonly title: string }) => string
+}
+
+/** The English defaults. */
+export const featureGridLabels: FeatureGridLabels = {
+  more: ({ title }) => `More about ${title}`
+}
+
 /**
  * What a product does, as a grid of short cards: a list, each item headed
  * at the `headingLevel` that fits the page (3 by default). A card with
@@ -27,10 +38,13 @@ export const FeatureGrid = <Msg>(
     readonly headingLevel?: 2 | 3 | 4 | undefined
     /** Names the list for a screen reader. Leave it out when a visible heading already introduces it. */
     readonly label?: string | undefined
+    /** Replaces the grid's own words, such as for another language. English by default. */
+    readonly labels?: Partial<FeatureGridLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
   const heading = { 2: h.h2, 3: h.h3, 4: h.h4 }[options.headingLevel ?? 3]
+  const labels = { ...featureGridLabels, ...options.labels }
   return h.ul.attr("role", "list").class(cn(
     "m-0 grid list-none gap-4 p-0 sm:grid-cols-2",
     { 2: "", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" }[options.columns ?? 3],
@@ -47,7 +61,7 @@ export const FeatureGrid = <Msg>(
         item.href === undefined
           ? ""
           : h.a.attr("href", item.href).class("mt-1 font-medium text-brand underline-offset-4 hover:underline").children(
-            item.linkLabel ?? `More about ${item.title}`
+            item.linkLabel ?? labels.more({ title: item.title })
           )
       )
     )

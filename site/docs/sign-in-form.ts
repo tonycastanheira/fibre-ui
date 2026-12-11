@@ -47,6 +47,7 @@ SignInForm(h, {
   motion: "Nothing moves of its own. The fields' borders and the buttons' backgrounds change colour over 150ms, from `input`'s and `button`'s classes, with or without reduced motion.",
   responsive: "The card is at most 24rem wide and centred, and fills a narrow screen. The fields and the submit button are full width and 34px tall. The email field turns off autocapitalise and spellcheck, so a phone doesn't change what is typed, and `type=\"email\"` brings up the email keyboard.",
   aiNotes: [
+    "For another language pass `labels` (`email`, `password`, `submit`, `sending`, `forgot`, `or`) and `title`. Words left out stay English.",
     "`id`, `model`, `onEmail`, `onPassword`, `onTogglePassword` and `onSubmit` are all required. `id` must be unique on the page.",
     "Keep the whole `SignInModel` in the app's model: `email`, `password`, `passwordVisible`, `sending` and, when it fails, `error`.",
     "Set `sending` on submit and clear it when the reply comes, or the button stays on \"Signing in…\".",

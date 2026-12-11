@@ -61,6 +61,7 @@ Accordion(h, {
   motion: "The panel's height animates open and closed over 200ms, and the chevron turns over 200ms. In the `separated` variant, an item's border and background change colour over the theme's fast duration. With `prefers-reduced-motion: reduce`, each of these is switched off, so the panel opens at once.",
   responsive: "It fills the width of its container and the triggers wrap long questions onto more lines. Each trigger spans the full row and is at least 44px tall, so it is easy to tap. Nothing changes on narrow screens.",
   aiNotes: [
+    "It has no text of its own: the triggers and panels show only what you pass, so translate those.",
     "`value` on the `Accordion` is required and controlled: store the list from `Toggled` and pass it back, or nothing opens.",
     "Each `AccordionItem` needs a unique `key` and `props.value`. Pass `index` so the items get `data-index`.",
     "Set `multiple: true` on the `Accordion` props to let more than one item be open. Without it, opening one closes the others.",

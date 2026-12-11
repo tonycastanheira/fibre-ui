@@ -10,6 +10,17 @@ export interface LeaderboardEntry {
   readonly image?: string | undefined
 }
 
+/** Every piece of text the leaderboard shows or says to a screen reader. */
+export type LeaderboardLabels = {
+  /** What a screen reader hears for an entry's place, given the rank already written for the `locale`: "Rank 1". */
+  readonly rank: (options: { readonly rank: string }) => string
+}
+
+/** The English defaults. */
+export const leaderboardLabels: LeaderboardLabels = {
+  rank: ({ rank }) => `Rank ${rank}`
+}
+
 /**
  * A ranked list, highest first, such as top customers or pages: an ordered
  * list, so the rank is read out, with each number written and a bar showing
@@ -22,14 +33,20 @@ export const Leaderboard = <Msg>(
     readonly label: string
     /** The entries, in any order: they are sorted highest first. Each `id` must be unique. */
     readonly entries: ReadonlyArray<LeaderboardEntry>
-    /** Writes each number. `toLocaleString` by default. */
+    /** Writes each number. A number in the `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** Replaces the leaderboard's own words, such as for another language. English by default. */
+    readonly labels?: Partial<LeaderboardLabels> | undefined
+    /** The language numbers and ranks are written in, as a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
     /** How many to show, from the top. All of them by default. */
     readonly limit?: number | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
+  const labels = { ...leaderboardLabels, ...options.labels }
   const sorted = [...options.entries].sort((a, b) => b.value - a.value).slice(0, options.limit ?? options.entries.length)
   const top = Math.max(1, sorted[0]?.value ?? 1)
   const rankOf = (value: number) => sorted.findIndex((entry) => entry.value === value) + 1
@@ -39,8 +56,8 @@ export const Leaderboard = <Msg>(
       h.li.key(entry.id).class("relative grid grid-cols-[1.5rem_auto_1fr_auto] items-center gap-3 rounded-md px-2 py-2").children(
         h.span.class("absolute inset-y-0 start-0 rounded-md bg-brand-wash").style({ width: `${(entry.value / top) * 100}%` }).attr("aria-hidden", "true"),
         h.span.class("relative text-center font-semibold text-muted-foreground tabular-nums").children(
-          h.span.class("sr-only").children("Rank "),
-          String(rankOf(entry.value))
+          h.span.class("sr-only").children(labels.rank({ rank: numbers.format(rankOf(entry.value)) })),
+          h.span.attr("aria-hidden", "true").children(numbers.format(rankOf(entry.value)))
         ),
         entry.image === undefined
           ? h.span.class("relative grid size-7 place-items-center rounded-full bg-muted text-[11px] font-medium").attr("aria-hidden", "true")

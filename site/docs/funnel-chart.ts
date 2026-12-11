@@ -37,7 +37,8 @@ FunnelChart(h, {
     "Pass steps from first to last. Each bar's width is its share of the first step, so the first should be the largest.",
     "Step labels must be unique: they key the list.",
     "The conversion is rounded to a whole percent, and left out when the step before is zero.",
-    "Translate the conversion's words with `fromPreviousLabel`, which gets the percentage, such as \"15%\"."
+    "Translate the conversion's words with `fromPreviousLabel`, which gets the percentage, such as \"15%\".",
+    "Translate the conversion's words with `labels.fromPrevious`, a function of `{ percent }` such as \"15%\" (`fromPreviousLabel` still works). `funnelChartLabels` is the English default. Pass `locale` so the numbers and percentages are written for the reader's language."
   ],
   related: ["chart", "donut-chart", "stepper", "progress"]
 } satisfies Doc

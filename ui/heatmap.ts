@@ -20,8 +20,10 @@ export const Heatmap = <Msg>(
     readonly columns: ReadonlyArray<string>
     /** One array per row, one number per column. */
     readonly values: ReadonlyArray<ReadonlyArray<number>>
-    /** Writes each number. `toLocaleString` by default. */
+    /** Writes each number. A number in the `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The language the numbers are written in, as a BCP 47 tag such as "pt-BR". The browser's when left out. */
+    readonly locale?: string | undefined
     /** Shows each cell's number. On by default; when off, the numbers are only read out. */
     readonly showValues?: boolean | undefined
     /** The colour of the largest number, as any CSS colour. `var(--chart-1)` by default. */
@@ -31,7 +33,8 @@ export const Heatmap = <Msg>(
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
   const all = options.values.flat()
   const low = Math.min(...all, 0)
   const high = Math.max(...all, low + 1)

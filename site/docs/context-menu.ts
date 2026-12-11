@@ -66,6 +66,7 @@ ContextMenu(h, {
   motion: "Opened with the pointer, the popup fades in and grows from 97% over the theme's fast duration (150ms by default), and leaves the same way. Opened or closed from the keyboard, it shows and hides at once. With `prefers-reduced-motion: reduce`, nothing moves.",
   responsive: "On a touch screen, a finger held still on the trigger for 500ms opens the menu under it; moving it more than 10px cancels. The trigger turns off text selection and the browser's own long-press menu. The popup is 200px to 320px wide, flips to stay on screen and scrolls when it's taller than the room it has. Items are at least 32px tall.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: the area's name and every item's words are yours.",
     "`props.open` and `props.items` are required. `open` is controlled: set it from `RequestedOpen` and `RequestedClose`. `onEmit` also needs `Picked`, `Highlighted` and `Settled`.",
     "List every item's `value` and `label` in `props.items`, in the order they're drawn.",
     "The popup and item parts are `Menu`'s, under `ContextMenu*` names. They take the context menu's parts, or a submenu's.",

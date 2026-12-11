@@ -12,11 +12,27 @@ export interface Release<Msg> {
   readonly changes: View.Input<Msg> | ReadonlyArray<{ readonly kind: "added" | "changed" | "fixed" | "removed"; readonly text: string }>
 }
 
+/** The word shown on each kind of change. Pass your own to translate them. */
+export type ChangelogLabels = {
+  readonly added: string
+  readonly changed: string
+  readonly fixed: string
+  readonly removed: string
+}
+
+/** The English defaults. */
+export const changelogLabels: ChangelogLabels = {
+  added: "Added",
+  changed: "Changed",
+  fixed: "Fixed",
+  removed: "Removed"
+}
+
 const kinds = {
-  added: { label: "Added", class: "bg-success/10 text-foreground" },
-  changed: { label: "Changed", class: "bg-brand-wash text-foreground" },
-  fixed: { label: "Fixed", class: "bg-warning/10 text-foreground" },
-  removed: { label: "Removed", class: "bg-destructive/10 text-foreground" }
+  added: "bg-success/10 text-foreground",
+  changed: "bg-brand-wash text-foreground",
+  fixed: "bg-warning/10 text-foreground",
+  removed: "bg-destructive/10 text-foreground"
 } as const
 
 /**
@@ -32,10 +48,20 @@ export const Changelog = <Msg>(
     readonly releases: ReadonlyArray<Release<Msg>>
     /** The level of each version's heading: 2 by default, 3 under a page heading at level 2. */
     readonly headingLevel?: 2 | 3 | undefined
+    /** Your own words for the kinds of change, such as a translation. */
+    readonly labels?: Partial<ChangelogLabels> | undefined
+    /** Writes each date for this language, a BCP 47 tag such as "pt-BR", where a release has no `dateLabel`. Without it the `YYYY-MM-DD` date is shown. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
   const heading = options.headingLevel === 3 ? h.h3 : h.h2
+  const labels = { ...changelogLabels, ...options.labels }
+  const locale = options.locale
+  const dateOf = (release: Release<Msg>) =>
+    release.dateLabel ?? (locale === undefined
+      ? release.date
+      : new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${release.date}T00:00:00Z`)))
   const anchor = (version: string) => `v${version.replace(/^v/, "").replaceAll(".", "-")}`
   return h.div.class(cn("grid gap-10", options.class)).children(
     ...options.releases.map((release) =>
@@ -44,7 +70,7 @@ export const Changelog = <Msg>(
           heading.class("m-0 font-mono text-sm font-semibold").children(
             h.a.class("inline-flex min-h-6 items-center text-inherit no-underline hover:underline").attr("href", `#${anchor(release.version)}`).children(release.version)
           ),
-          h.time.class("text-muted-foreground").attr("datetime", release.date).children(release.dateLabel ?? release.date)
+          h.time.class("text-muted-foreground").attr("datetime", release.date).children(dateOf(release))
         ),
         h.div.class("grid content-start gap-3 border-s ps-6").children(
           release.title === undefined ? "" : h.p.class("m-0 text-base font-semibold").children(release.title),
@@ -52,7 +78,7 @@ export const Changelog = <Msg>(
             ? h.ul.attr("role", "list").class("m-0 grid list-none gap-2 p-0").children(
               ...(release.changes as ReadonlyArray<{ readonly kind: keyof typeof kinds; readonly text: string }>).map((change, index) =>
                 h.li.key(String(index)).class("flex items-start gap-2").children(
-                  h.span.class(cn("mt-px shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium", kinds[change.kind].class)).children(kinds[change.kind].label),
+                  h.span.class(cn("mt-px shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium", kinds[change.kind])).children(labels[change.kind]),
                   h.span.children(change.text)
                 )
               )

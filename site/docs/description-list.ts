@@ -34,6 +34,7 @@ DescriptionList(h, {
   motion: "Nothing moves.",
   responsive: "With `layout: \"columns\"`, the default, from 640px wide each term sits in a column at least 8rem wide, a third of the width, with its details in the rest. Narrower, each term sits above its details. With `\"stacked\"` the term is always above. Long details wrap.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: every term and its details are yours.",
     "`items` is required. Each item needs a `term`, as text, and `details`, as text or any view.",
     "Keep terms short: a word or two. Put sentences in the details.",
     "Use `layout: \"stacked\"` in a narrow column, such as a sidebar, where two columns would squeeze the details.",

@@ -55,6 +55,7 @@ RangeCalendar(h, {
   motion: "A day's background changes over the theme's fast duration on hover and when it joins or leaves the range, and so do the month buttons. With `prefers-reduced-motion: reduce`, every change is instant.",
   responsive: "The calendar is as wide as its seven 32px columns, about 250px with the card's padding, so one month fits a phone. Several months side by side do not, so show one on a narrow screen. Each day is a 32px square; a touch press works as a click, but there is no hover preview on touch, so the range shows after the second tap.",
   aiNotes: [
+    "Pass `labels` (a `Partial<RangeCalendarLabels>`) to `RangeCalendarHeader` to translate the month buttons' names, \"Previous month\" and \"Next month\". Month names, weekdays and day names follow the kit's `locale` prop.",
     "`props.value`, `props.month` and `props.today` are required; take `today` from the local day, as `calendar` describes. Both `value` and `month` are controlled: update `value` from `Picked` and `month` from `RequestedMonth`, or the calendar can't move.",
     "`value` is `{ start, end }` or `null`, as midnight-UTC `DateTime.Utc` values. `Picked` gives both ends in order.",
     "Pass `locale` for the month names, weekday names and day labels; it decides the language screen readers hear.",

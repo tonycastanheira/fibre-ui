@@ -53,6 +53,7 @@ Stepper(h).attr("aria-label", "Sign-up").children(
   motion: "The indicator's colours and the line between steps change over the theme's fast duration (150ms by default) when a step's status changes, and so does a step button's hover background. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "A horizontal stepper shares its width between the steps and never scrolls: the titles wrap and the lines between steps shrink to 16px. When the stepper is under 448px wide, as on a phone, complete and upcoming steps show only their indicator and keep their text for screen readers, so the current and any failed step have room for theirs. With more than four or five steps on a phone, use `orientation: \"vertical\"`. Each indicator is 32px; a step button covers the indicator and its text plus 4px of padding, which suits touch.",
   aiNotes: [
+    "For another language pass `StepperIndicator` `labels: { completed, failed }`, the words read before a finished or failed step's title, and `locale` for its number. `stepperLabels` holds the English.",
     "`StepperItem` needs `status`. Work it out with `stepperStatus(index, current)`, and set `\"error\"` yourself for a step that failed.",
     "`StepperIndicator` needs `step`, the number it shows, counting from 1.",
     "Pass `current: true` to the current step's `StepperTrigger`, so the button itself is marked current for people who Tab to it.",

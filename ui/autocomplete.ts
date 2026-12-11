@@ -9,6 +9,20 @@ import { PositionerPopup } from "#ui/positioning"
 /** What the kit's `Autocomplete` hands its `view`: the parts these functions style. */
 export type AutocompleteParts = Component.Headless.Parts<typeof Autocomplete>
 
+/** The names of the icon buttons, which a screen reader says. Pass your own to translate them. */
+export type AutocompleteLabels = {
+  /** The cross that clears the text. */
+  readonly clear: string
+  /** The chevron that opens and closes the suggestions. */
+  readonly open: string
+}
+
+/** The English defaults: the same names the kit falls back to. */
+export const autocompleteLabels: AutocompleteLabels = {
+  clear: "Clear",
+  open: "Open popup"
+}
+
 // A 24px square icon button inside the input group. It never takes focus:
 // the kit keeps focus in the input.
 const iconButton =
@@ -67,20 +81,38 @@ export const AutocompleteInput = <Msg>(
 
 /**
  * A cross that clears the text. It is drawn only while there is text, so
- * chain on it with `?.`. Name it with `aria-label`; it is "Clear" otherwise.
+ * chain on it with `?.`. It is named "Clear" unless `labels.clear` or a
+ * chained `aria-label` says otherwise.
  */
 export const AutocompleteClear = <Msg>(
   h: Html.H<Msg>,
   parts: AutocompleteParts,
-  options: { readonly class?: string | undefined } = {}
-) => parts.clear({ element: h.button.class(cn(iconButton, options.class)) })?.children(Icon(h, { icon: X, class: "size-3.5" }))
+  options: {
+    /** Your own wording for the button's name, such as a translation. Only `clear` is used here. */
+    readonly labels?: Partial<AutocompleteLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
+  parts.clear({
+    element: h.button.class(cn(iconButton, options.class)).attr("aria-label", options.labels?.clear ?? autocompleteLabels.clear)
+  })?.children(Icon(h, { icon: X, class: "size-3.5" }))
 
-/** A chevron that opens and closes the suggestions. Name it with `aria-label`; it is "Open popup" otherwise. */
+/**
+ * A chevron that opens and closes the suggestions. It is named "Open popup"
+ * unless `labels.open` or a chained `aria-label` says otherwise.
+ */
 export const AutocompleteTrigger = <Msg>(
   h: Html.H<Msg>,
   parts: AutocompleteParts,
-  options: { readonly class?: string | undefined } = {}
-) => parts.trigger(h.button.class(cn(iconButton, options.class))).children(parts.icon(h.span.class("flex")).children(Icon(h, { icon: ChevronDown, class: "size-3.5" })))
+  options: {
+    /** Your own wording for the button's name, such as a translation. Only `open` is used here. */
+    readonly labels?: Partial<AutocompleteLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
+  parts.trigger(
+    h.button.class(cn(iconButton, options.class)).attr("aria-label", options.labels?.open ?? autocompleteLabels.open)
+  ).children(parts.icon(h.span.class("flex")).children(Icon(h, { icon: ChevronDown, class: "size-3.5" })))
 
 /** The positioner the kit places under the input group, in the top layer. It only holds the popup. */
 export const AutocompletePositioner = <Msg>(

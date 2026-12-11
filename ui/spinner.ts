@@ -42,6 +42,15 @@ export const spinnerVariants = (
     options.class
   )
 
+/** The words a spinner says. English by default. */
+export type SpinnerLabels = {
+  /** Its name when no `label` is given. */
+  readonly loading: string
+}
+
+/** The English words of `Spinner`. */
+export const spinnerLabels: SpinnerLabels = { loading: "Loading" }
+
 /**
  * A turning ring that says something is loading, when you can't say how
  * long it will take: `Spinner(h, { label: "Loading invoices" })`. It is a
@@ -56,8 +65,10 @@ export const Spinner = <Msg>(
     /** The ring's diameter: `xs` 12px, `sm` 14px, `default` 16px, `lg` 24px, `xl` 32px. */
     readonly size?: SpinnerSize | undefined
     readonly class?: string | undefined
-    /** What is loading, such as "Loading invoices". The status's accessible name. "Loading" when left out. */
+    /** What is loading, such as "Loading invoices". The status's accessible name. `labels.loading` when left out. */
     readonly label?: string | undefined
+    /** Its words, for another language. Any left out stay English; see `spinnerLabels`. */
+    readonly labels?: Partial<SpinnerLabels> | undefined
     /** Hides the spinner from screen readers, for when text beside it says what is happening. `label` is then ignored. */
     readonly decorative?: boolean | undefined
   } = {}
@@ -65,5 +76,5 @@ export const Spinner = <Msg>(
   const ring = h.span.class(spinnerVariants(options))
   return options.decorative === true
     ? ring.attr("aria-hidden", "true")
-    : ring.attrs({ role: "status", "aria-label": options.label ?? "Loading" })
+    : ring.attrs({ role: "status", "aria-label": options.label ?? { ...spinnerLabels, ...options.labels }.loading })
 }

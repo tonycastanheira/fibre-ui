@@ -36,6 +36,7 @@ ActivityLog(h, {
   motion: "The working icon turns once a second, without end. It only turns when motion is allowed, so with `prefers-reduced-motion: reduce` it stands still. Nothing else moves.",
   responsive: "One column at any width: the 28px icon column, then the text. Titles are set in monospace, and a long title with no spaces, such as a tool name, doesn't break, so on a narrow screen keep titles short or map tool names to words. There is nothing to touch.",
   aiNotes: [
+    "To translate it, pass `emptyLabel` and `stateLabels` (based on `agentStateLabels`), and translate `label` and each activity's `title` and `detail`.",
     "`label` and `activities` are required. `label` names the list for a screen reader; it isn't a heading.",
     "Build `activities` with `activityOf(run)` rather than by hand. To rename tools for people, map the result: `activityOf(run).map((each) => ({ ...each, title: names[each.title] ?? each.title }))`.",
     "`state` is an agent state (`working`, `waiting`, `done`, `failed`), not a tool call's state. `activityOf` maps one to the other: calling and running are working, denied is failed.",

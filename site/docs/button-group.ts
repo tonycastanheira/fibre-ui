@@ -45,6 +45,7 @@ h.div.children(
   motion: "The group itself doesn't move. Buttons inside keep their own hover and focus transitions.",
   responsive: "The group is only as wide as its buttons and never wraps, so on a narrow screen a long group overflows its container. Keep it to a few short buttons, or use `orientation: \"vertical\"` to stack them. Touch targets are the size of the buttons inside; prefer the default button size on touch screens.",
   aiNotes: [
+    "It has no text of its own: `label` and the buttons are yours, so translate those.",
     "Always pass `label`: it's the group's accessible name.",
     "Put buttons directly in the group. A wrapper with a button as its direct child, such as a menu trigger's wrapper, also joins in, but anything nested deeper keeps its own corners and border.",
     "Use outline buttons, which have borders to share. Between two filled buttons add a `ButtonGroupSeparator`.",

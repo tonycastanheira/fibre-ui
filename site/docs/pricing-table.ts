@@ -44,6 +44,7 @@ PricingTable(h, {
   motion: "Nothing moves.",
   responsive: "One plan per row on a narrow screen, two side by side from 640px wide, and three from 1024px when there are three or more. Cards in a row are the same height. Prices don't shrink, so keep them short.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option. Give `price` as `{ amount, currency }` and pass `locale` (a BCP 47 tag such as \"pt-BR\") to have the price written for that language; a text `price` is shown as given.",
     "`label` and `plans` are required. Each plan needs a unique `id`, a `name`, a `price` as text, `features` and an `action`.",
     "`price` is shown as given: format it, with its currency, yourself. Put \"a month\" or \"a person a month\" in `period`.",
     "Each feature must be unique within its plan: it is the list item's key.",

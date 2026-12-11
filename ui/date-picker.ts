@@ -5,12 +5,35 @@ import type { DatePicker } from "effect/ui/kit"
 import { Calendar } from "lucide"
 import { cn } from "#lib/cn"
 import { Icon } from "#ui/icon"
-import { CalendarGrid, CalendarHeader, CalendarHeading, CalendarRoot } from "#ui/calendar"
-import { type DateFieldSize, dateFieldVariants } from "#ui/date-field"
+import { CalendarGrid, CalendarHeading, CalendarNext, CalendarPrevious, CalendarRoot, type CalendarMonth } from "#ui/calendar"
+import { type DateFieldLabels, dateFieldLabels, type DateFieldSize, dateFieldVariants, datePattern } from "#ui/date-field"
 import { PositionerPopup } from "#ui/positioning"
 
 /** What the kit's `DatePicker` hands its `view`: the parts these functions draw. */
 export type DatePickerParts = Component.Headless.Parts<typeof DatePicker>
+
+/**
+ * Every piece of text the picker shows or says to a screen reader: the
+ * placeholder's letters, as `DateFieldLabels`, and the buttons' names. Pass
+ * any of them as `labels` to translate them. Month and day names come from
+ * the kit's `locale`.
+ */
+export type DatePickerLabels = DateFieldLabels & {
+  /** Names `DatePickerTrigger`. */
+  readonly choose: string
+  /** Names the calendar's button for the month before. */
+  readonly previousMonth: string
+  /** Names the calendar's button for the month after. */
+  readonly nextMonth: string
+}
+
+/** The English defaults. */
+export const datePickerLabels: DatePickerLabels = {
+  ...dateFieldLabels,
+  choose: "Choose date",
+  previousMonth: "Previous month",
+  nextMonth: "Next month"
+}
 
 /**
  * The box that holds the input with its trigger inside, at the end. It is
@@ -37,26 +60,32 @@ export const DatePickerInput = <Msg>(
     readonly class?: string | undefined
     /** The `<input>` to draw on, such as `h.input.attr("id", …)` for a `<label for>`, or `field.member(h.input)` inside a `Field`. `h.input` when left out. */
     readonly element?: Html.H<Msg>["input"] | undefined
+    /** The letters for each part of the placeholder, such as a translation. See `DatePickerLabels`. */
+    readonly labels?: Partial<DatePickerLabels> | undefined
   } = {}
 ) =>
   datePicker.input(
     (options.element ?? h.input)
       .class(dateFieldVariants({ size: options.size, class: cn("w-full pe-9", options.class) }))
-      .attr("placeholder", datePicker.pattern)
+      .attr("placeholder", datePattern({ pattern: datePicker.pattern, labels: options.labels }))
   )
 
 /**
  * The calendar button inside the input, at its end. Enter, Space or a press
- * opens and closes the calendar. The kit names it "Choose date" in English
+ * opens and closes the calendar. It is named `labels.choose`, "Choose date",
  * unless you chain an `aria-label`, such as "Choose the due date".
  */
 export const DatePickerTrigger = <Msg>(
   h: Html.H<Msg>,
   datePicker: DatePickerParts,
-  options: { readonly class?: string | undefined } = {}
+  options: {
+    /** Your own wording for the button's name, such as a translation. See `DatePickerLabels`. */
+    readonly labels?: Partial<DatePickerLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
 ) =>
   datePicker.trigger(
-    h.button.class(cn(
+    h.button.attr("aria-label", options.labels?.choose ?? datePickerLabels.choose).class(cn(
       "absolute end-1 top-1/2 inline-flex size-6.5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground " +
         "transition-colors motion-reduce:transition-none hover:bg-accent hover:text-accent-foreground " +
         "data-[popup-open]:bg-accent data-[popup-open]:text-accent-foreground disabled:opacity-50 [&_svg]:size-4",
@@ -107,14 +136,26 @@ export const DatePickerCalendar = <Msg>(
   options: {
     /** Returns `true` for a day that is shown but can't be picked. It is struck through and stays focusable. */
     readonly unavailable?: ((date: DateTime.Utc) => boolean) | undefined
+    /** Your own wording for the previous and next month buttons, such as a translation. See `DatePickerLabels`. */
+    readonly labels?: Partial<DatePickerLabels> | undefined
     readonly class?: string | undefined
   } = {}
 ) => {
+  const labels = { ...datePickerLabels, ...options.labels }
+  // `#ui/calendar`'s header, with the buttons named from `labels`.
+  const header = (month: CalendarMonth | undefined) =>
+    h.div.class("flex items-center justify-between gap-2").children(
+      CalendarHeading(h, datePicker, { month }),
+      h.div.class("flex items-center gap-0.5").children(
+        CalendarPrevious(h, datePicker).attr("aria-label", labels.previousMonth),
+        CalendarNext(h, datePicker).attr("aria-label", labels.nextMonth)
+      )
+    )
   const root = CalendarRoot(h, datePicker, { variant: "ghost", class: options.class })
   const [first, ...rest] = datePicker.months
   if (rest.length === 0) {
     return root.children(
-      CalendarHeader(h, datePicker),
+      header(first),
       CalendarGrid(h, datePicker, { month: first, unavailable: options.unavailable })
     )
   }
@@ -122,7 +163,7 @@ export const DatePickerCalendar = <Msg>(
     h.div.class("flex flex-wrap items-start gap-4").children(
       ...datePicker.months.map((month, index) =>
         h.div.class("grid content-start gap-2").children(
-          index === 0 ? CalendarHeader(h, datePicker, { month }) : CalendarHeading(h, datePicker, { month }),
+          index === 0 ? header(month) : CalendarHeading(h, datePicker, { month }),
           CalendarGrid(h, datePicker, { month, unavailable: options.unavailable })
         )
       )

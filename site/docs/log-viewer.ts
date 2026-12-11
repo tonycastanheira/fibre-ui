@@ -40,7 +40,8 @@ LogViewer(h, {
     "Pass lines oldest first. The component doesn't sort, trim or scroll to the end.",
     "Rows are keyed by their index, so add new lines at the end rather than the start.",
     "Don't make it a live region or wrap it in one.",
-    "For more than a few hundred lines, keep only the latest in the model or use a virtual list."
+    "For more than a few hundred lines, keep only the latest in the model or use a virtual list.",
+    "Pass `labels` to translate `empty` and each level's word in `levels`. `logViewerLabels` is the English default. A line's `time` is shown as it is when a string; pass a `Date` and `locale` to have it written as a time in the reader's language."
   ],
   related: ["activity-log", "activity-feed", "code-block", "virtual-list", "toggle-group"]
 } satisfies Doc

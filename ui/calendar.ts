@@ -12,6 +12,24 @@ export type CalendarParts = Component.Headless.Parts<typeof Calendar>
 /** One entry of `calendar.months`: a shown month with its own heading, grid, cells and days. */
 export type CalendarMonth = CalendarParts["months"][number]
 
+/**
+ * The names of the previous and next buttons, which a screen reader says.
+ * Pass your own to translate them. The month's name, the weekdays and each
+ * day's full date come from the kit `Calendar`'s `locale` prop.
+ */
+export type CalendarLabels = {
+  /** The button that shows the month before. */
+  readonly previous: string
+  /** The button that shows the month after. */
+  readonly next: string
+}
+
+/** The English defaults: the same names the kit falls back to. */
+export const calendarLabels: CalendarLabels = {
+  previous: "Previous month",
+  next: "Next month"
+}
+
 const roots = {
   card: "rounded-md border bg-card p-3",
   ghost: ""
@@ -68,24 +86,40 @@ const chevron = <Msg>(h: Html.H<Msg>, towards: "start" | "end") =>
   Icon(h, { icon: towards === "start" ? ChevronLeft : ChevronRight, class: "rtl:-scale-x-100" })
 
 /**
- * The button that shows the month before. It holds only an icon; the kit
- * names it "Previous month" unless you chain an `aria-label` of your own.
+ * The button that shows the month before. It holds only an icon, named
+ * "Previous month" unless `labels.previous` or a chained `aria-label` says
+ * otherwise.
  */
 export const CalendarPrevious = <Msg>(
   h: Html.H<Msg>,
   calendar: CalendarParts,
-  options: { readonly class?: string | undefined } = {}
-) => calendar.previous(h.button.class(cn(stepClass, options.class))).children(chevron(h, "start"))
+  options: {
+    /** Your own wording for the button's name, such as a translation. Only `previous` is used here. */
+    readonly labels?: Partial<CalendarLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
+  calendar.previous(
+    h.button.class(cn(stepClass, options.class)).attr("aria-label", options.labels?.previous ?? calendarLabels.previous)
+  ).children(chevron(h, "start"))
 
 /**
- * The button that shows the month after. It holds only an icon; the kit
- * names it "Next month" unless you chain an `aria-label` of your own.
+ * The button that shows the month after. It holds only an icon, named
+ * "Next month" unless `labels.next` or a chained `aria-label` says
+ * otherwise.
  */
 export const CalendarNext = <Msg>(
   h: Html.H<Msg>,
   calendar: CalendarParts,
-  options: { readonly class?: string | undefined } = {}
-) => calendar.next(h.button.class(cn(stepClass, options.class))).children(chevron(h, "end"))
+  options: {
+    /** Your own wording for the button's name, such as a translation. Only `next` is used here. */
+    readonly labels?: Partial<CalendarLabels> | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
+  calendar.next(
+    h.button.class(cn(stepClass, options.class)).attr("aria-label", options.labels?.next ?? calendarLabels.next)
+  ).children(chevron(h, "end"))
 
 /**
  * The row above a grid: the month's name at the start, then the previous
@@ -100,14 +134,16 @@ export const CalendarHeader = <Msg>(
   options: {
     /** Which of `calendar.months` the heading names. The first when left out. */
     readonly month?: CalendarMonth | undefined
+    /** Your own names for the previous and next buttons, such as a translation. */
+    readonly labels?: Partial<CalendarLabels> | undefined
     readonly class?: string | undefined
   } = {}
 ) =>
   h.div.class(cn("flex items-center justify-between gap-2", options.class)).children(
     CalendarHeading(h, calendar, { month: options.month }),
     h.div.class("flex items-center gap-0.5").children(
-      CalendarPrevious(h, calendar),
-      CalendarNext(h, calendar)
+      CalendarPrevious(h, calendar, { labels: options.labels }),
+      CalendarNext(h, calendar, { labels: options.labels })
     )
   )
 
@@ -146,6 +182,8 @@ export const CalendarGrid = <Msg>(
     readonly class?: string | undefined
     /** Classes added to every cell. */
     readonly cellClass?: string | undefined
+    /** The language for the day numbers, a BCP 47 tag such as "pt-BR". Pass the same as the kit `Calendar`'s `locale` prop. The browser's when left out. */
+    readonly locale?: string | undefined
     /** Replaces the classes that mark the selected day, for a calendar that shows selection its own way, as `#ui/range-calendar` does. The day's size, today, outside-month, unavailable and disabled styles stay. */
     readonly dayClass?: string | undefined
   } = {}
@@ -153,6 +191,7 @@ export const CalendarGrid = <Msg>(
   const month = monthOf(calendar, options.month)
   const unavailable = options.unavailable
   const dayClass = cn(dayBase, options.dayClass ?? daySelected)
+  const numbers = new Intl.NumberFormat(options.locale, { useGrouping: false })
   return month.grid(h.table.class(cn("border-collapse", options.class))).children(
     h.thead.children(
       h.tr.children(
@@ -173,7 +212,7 @@ export const CalendarGrid = <Msg>(
                 element: h.button.class(dayClass),
                 date,
                 unavailable: unavailable === undefined ? false : unavailable(date)
-              }).children(String(DateTime.getPartUtc(date, "day")))
+              }).children(numbers.format(DateTime.getPartUtc(date, "day")))
             )
           )
         )

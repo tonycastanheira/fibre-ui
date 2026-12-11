@@ -36,6 +36,7 @@ PageHeader(h, {
   motion: "Nothing moves.",
   responsive: "The title is 24px and balanced across lines. Actions sit to the right of the title while there's room, and move under it when there isn't; they wrap onto more lines if needed. `meta` items wrap too. On touch screens, prefer default-size buttons over `sm`.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option: everything in it is yours.",
     "`title` is the only required option. It is plain text, not content.",
     "Pass `level: 2` when the page already has an `h1`, such as inside a layout that has one.",
     "Keep actions to the page's two or three main ones; put the rest in a menu.",

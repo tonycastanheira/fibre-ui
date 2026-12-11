@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html"
-import { axisTicks, chartColors, ChartFigure, marker, niceMax } from "#ui/chart"
+import { type ChartLabels, axisTicks, chartColors, ChartFigure, marker, niceMax } from "#ui/chart"
 
 /** One dot: its name, where it sits, and which group it belongs to (the first group by default). */
 export interface ScatterPoint {
@@ -8,6 +8,17 @@ export interface ScatterPoint {
   readonly y: number
   readonly group?: string | undefined
 }
+
+/** The words a scatter chart shows. English by default. */
+export type ScatterChartLabels = {
+  /** The control that opens the table. */
+  readonly showData: string
+  /** The table's column of group names. */
+  readonly group: string
+}
+
+/** The English words of `ScatterChart`. */
+export const scatterChartLabels: ScatterChartLabels = { showData: "Show data", group: "Group" }
 
 /**
  * Points on two axes, to show how two numbers move together. Each group gets
@@ -27,16 +38,22 @@ export const ScatterChart = <Msg>(
     readonly xLabel: string
     /** Names the vertical axis, with its unit. Also a table column. */
     readonly yLabel: string
-    /** Writes a number for the axes and the table. `toLocaleString()` by default. */
+    /** Writes a number for the axes and the table. `Intl.NumberFormat` in `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
+    /** The language and region numbers are written for, such as "pt-BR". The browser's own by default. */
+    readonly locale?: string | undefined
     /** The drawing's height in SVG units against a width of 640. 276 by default. */
     readonly height?: number | undefined
-    /** The words that open the table. "Show data" by default. */
+    /** The words that open the table. `labels.showData` by default. */
     readonly dataLabel?: string | undefined
+    /** Its words, for another language. Any left out stay English; see `scatterChartLabels`. */
+    readonly labels?: (Partial<ScatterChartLabels> & Partial<Pick<ChartLabels, "dataRegion">>) | undefined
     readonly class?: string | undefined
   }
 ) => {
-  const format = options.format ?? ((value: number) => value.toLocaleString())
+  const labels = { ...scatterChartLabels, ...options.labels }
+  const numbers = new Intl.NumberFormat(options.locale)
+  const format = options.format ?? ((value: number) => numbers.format(value))
   const groups = [...new Set(options.points.map((point) => point.group ?? ""))].slice(0, chartColors.length)
   const width = 640
   const height = options.height ?? 276
@@ -79,13 +96,14 @@ export const ScatterChart = <Msg>(
     growText: true,
     drawing: [...axes, ...dots],
     table: {
-      columns: ["", ...(groups.some((group) => group !== "") ? ["Group"] : []), options.xLabel, options.yLabel],
+      columns: ["", ...(groups.some((group) => group !== "") ? [labels.group] : []), options.xLabel, options.yLabel],
       rows: options.points.map((point) => ({
         label: point.label,
         cells: [...(groups.some((group) => group !== "") ? [point.group ?? ""] : []), format(point.x), format(point.y)]
       }))
     },
-    dataLabel: options.dataLabel,
+    dataLabel: options.dataLabel ?? labels.showData,
+    labels: options.labels?.dataRegion === undefined ? {} : { dataRegion: options.labels.dataRegion },
     class: options.class
   })
 }

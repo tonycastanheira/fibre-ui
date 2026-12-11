@@ -4,6 +4,19 @@ import { cn } from "#lib/cn"
 import { Eye, EyeOff } from "lucide"
 import { Icon } from "#ui/icon"
 
+/** Every piece of text the field says to a screen reader. */
+export type PasswordInputLabels = {
+  /** Names the show button. It is a toggle (`aria-pressed`), so its name stays the same while the password shows. */
+  readonly show: string
+  /** @deprecated Ignored: a toggle button keeps one name, and `aria-pressed` says it's on. Kept so existing callers still compile. */
+  readonly hide?: string | undefined
+}
+
+/** The English defaults. */
+export const passwordInputLabels: PasswordInputLabels = {
+  show: "Show password"
+}
+
 /**
  * A password field with a button that shows what was typed. The app keeps
  * `visible`, so the choice can be reset after a submit. The button says what
@@ -33,14 +46,10 @@ export const PasswordInput = <Msg>(
     /** The id of the hint or error text that describes the field. */
     readonly describedBy?: string | undefined
     /**
-     * The show button's name, `show`. "Show password" by default. The button is a
+     * The show button's name, `show`, to translate it. "Show password" by default. The button is a
      * toggle (`aria-pressed`), so its name stays the same while the password shows.
      */
-    readonly labels?: {
-      readonly show?: string
-      /** @deprecated Ignored: a toggle button keeps one name, and `aria-pressed` says it's on. Kept so existing callers still compile. */
-      readonly hide?: string
-    } | undefined
+    readonly labels?: Partial<PasswordInputLabels> | undefined
     readonly class?: string | undefined
   }
 ) =>
@@ -56,7 +65,7 @@ export const PasswordInput = <Msg>(
       ...(options.describedBy === undefined ? {} : { "aria-describedby": options.describedBy })
     }),
     InputAction(h, { class: "motion-reduce:transition-none" }).attrs({
-      "aria-label": options.labels?.show ?? "Show password",
+      "aria-label": options.labels?.show ?? passwordInputLabels.show,
       "aria-pressed": options.visible ? "true" : "false",
       ...(options.id === undefined ? {} : { "aria-controls": options.id })
     }).on("click", options.onToggle).children(

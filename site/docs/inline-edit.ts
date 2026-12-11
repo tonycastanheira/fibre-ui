@@ -57,7 +57,8 @@ InlineEdit(h, {
     "Pass `onLeave` and save on it without moving focus. Without it, leaving the field sends `onSave`, and focusing the button there pulls focus back from where Tab took it.",
     "Copy `value` into `draft` on `onEdit`, or the field shows an old draft.",
     "Decide what an empty draft means on save, such as keeping the old value.",
-    "Use `class` for text styles shared by both states, such as `text-lg font-semibold` to match a heading. If it is the page's title, wrap it in a heading element: the button isn't one."
+    "Use `class` for text styles shared by both states, such as `text-lg font-semibold` to match a heading. If it is the page's title, wrap it in a heading element: the button isn't one.",
+    "Pass `labels` to translate `empty`, shown for an empty value, and `edit`, the button's name, a function of `{ label, value }`. `inlineEditLabels` is the English default; `placeholder` and `editLabel`, when given, still win."
   ],
   related: ["input", "field", "textarea", "form"]
 } satisfies Doc

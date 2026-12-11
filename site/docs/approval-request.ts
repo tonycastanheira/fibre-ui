@@ -47,6 +47,7 @@ import { ApprovalRequest } from "#ui/approval-request"
   motion: "Nothing moves in the region itself. The buttons change background colour over 150ms on hover, and the stylesheet's reduced-motion rule makes that instant with `prefers-reduced-motion: reduce`.",
   responsive: "It fills the width it's given. The arguments wrap and scroll after 192px of height. The buttons wrap onto a new line when they don't fit; they are 28px tall, so leave space round them on touch screens.",
   aiNotes: [
+    "Pass `labels` to translate every piece of text, starting from `approvalRequestLabels`. `allow` and `arguments` are functions given `{ tool }`, so a translation can put the tool's name where its language needs it. `title`, `approveLabel`, `denyLabel` and `reasonLabel` still win where given.",
     "`interrupt`, `onApprove` and `onDeny` are required. Pass `call` to show the arguments, found by `interrupt.toolCallId` in `run.items`.",
     "Answer with `Run.answer(run, { interruptId, approved, reason })`. It removes the interrupt and gives the `resume` entry; don't edit `run.interrupts` yourself.",
     "Set `busy` while the answer is being sent, so a double press can't send it twice.",

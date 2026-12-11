@@ -40,6 +40,7 @@ ActivityFeed(h, {
   motion: "Nothing moves.",
   responsive: "Each entry is a 32px avatar column and a text column that takes the rest of the width and wraps. It works at any width, and nothing in it needs a touch target of its own.",
   aiNotes: [
+    "It has no text of its own: every word comes from `label` and the items, so translate those.",
     "`label` and `items` are required. Each item needs a unique `id`, an `actor`, an `action` and a `time`.",
     "Write `action` as the words that follow the name, without the name: \"commented on Invoice #10294\", not \"Ines commented…\".",
     "`time` is shown after a middle dot that the component adds. Don't add your own.",

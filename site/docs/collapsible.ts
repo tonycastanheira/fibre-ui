@@ -48,6 +48,7 @@ Collapsible(h, {
   motion: "The panel's height grows from nothing to its content's height over 200ms when it opens, and shrinks back when it closes. The `row` trigger's chevron turns over 200ms, and the trigger's background changes over the theme's fast duration on hover. A panel open on the first render doesn't animate. With `prefers-reduced-motion: reduce`, every one of these is switched off, so the panel opens at once.",
   responsive: "The root and the `row` trigger fill their container's width, so the trigger is a wide target on any screen. The `icon` trigger is a 32px square. The `link` trigger is only a little bigger than its text, so on touch screens prefer `row`. The panel's content wraps with its container.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: the trigger's and the panel's words are yours.",
     "`open` lives in your model. Update it from `Toggled`; the panel never opens on its own.",
     "Handle every event in `onEmit`. Return `undefined` from `Settled` unless you need to know when the animation ended.",
     "`CollapsiblePanel` returns `undefined` once closed, so chain `?.children(...)`.",

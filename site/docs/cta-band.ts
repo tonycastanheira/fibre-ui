@@ -35,6 +35,7 @@ CtaBand(h, {
   motion: "Nothing moves.",
   responsive: "It fills its container, with 24px padding at the sides on a phone and 48px from 640px up. The heading grows from 24px to 30px text from 640px up. The actions sit side by side, centred, and wrap onto new lines when they don't fit.",
   aiNotes: [
+    "It has no words of its own, so no `labels`: the heading, the sentence and the actions are yours.",
     "`id`, `title` and `actions` are required. `id` must be unique on the page: the heading's id is made from it.",
     "Pass one or two actions, as links or buttons. More dilutes the one step it asks for.",
     "Don't pass a default `primary` button on the brand tone: it can blend into the brand colour. Use `secondary`, or `tone: \"quiet\"`.",

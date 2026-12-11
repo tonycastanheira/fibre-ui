@@ -55,7 +55,7 @@ Field(h, {
   accessibility: [
     "The input is a text `input`, so a screen reader says its label, \"edit text\", and the number as it is shown, such as \"6\" or \"€1,234.50\".",
     "It has no label of its own. Draw it with `field.control` and a `FieldLabel`, as in the example, or give the input an `id` and point a `NumberFieldLabel` at it with `for`.",
-    "The minus and plus buttons show only an icon and have no text. The kit names them \"Decrease\" and \"Increase\" and points them at the input with `aria-controls`. Set `aria-label` on them to translate those names.",
+    "The minus and plus buttons show only an icon and have no text. The kit names them \"Decrease\" and \"Increase\" and points them at the input with `aria-controls`. Pass `labels` to translate those names.",
     "The input and buttons sit in an element with `role=\"group\"`. At a bound, the button for that direction greys out but stays in place, so a held press isn't lost.",
     "Only characters the locale can write in a number can be typed. Other keys are refused silently, so say in a `FieldDescription` what is expected when it isn't obvious.",
     "A `Field` marked `invalid` writes `aria-invalid` on the input, which turns the group's border red and twice as thick. Also show an error message, so the state doesn't rely on colour.",
@@ -64,6 +64,7 @@ Field(h, {
   motion: "The group's border colour changes over the theme's fast duration, 150ms by default, when focused, and the buttons' backgrounds over the same on hover; the focus ring appears at once. Holding a button repeats the step after 400ms, every 60ms. With `prefers-reduced-motion: reduce`, the colour changes are instant; the repeat timing is behaviour, not animation, and stays.",
   responsive: "The group is 34px tall; the input is 88px wide and each button 32px, so the whole control is about 152px wide and doesn't shrink. On a phone, the input asks for a numeric keypad; on iOS, where that keypad has no minus key, it asks for the text keyboard if the range allows negative numbers. A tap on a button steps once, and a touch that scrolls the page steps nothing. The stacked steppers (`NumberFieldSteppers`) are 24px wide and half the group's height each, under the 24px target size: use the default buttons wherever pointer or touch use matters.",
   aiNotes: [
+    "Pass `labels` (a `Partial<NumberFieldLabels>`) to `NumberFieldDecrement`, `NumberFieldIncrement` or `NumberFieldSteppers` to translate the buttons' names, \"Decrease\" and \"Increase\". The number is written by the kit's own `locale` prop.",
     "`value` is required and controlled: a number or `null` for empty. Store the `value` from `Updated`, which arrives while typing and on each step.",
     "`onEmit` must handle both `Updated` and `Committed`. Use `Committed` to save once the person is done; return `undefined` from it if there's nothing to do.",
     "Inside a `Field`, pass `element: field.root(h.div)` to `NumberFieldRoot` and `element: field.control(h.input)` to `NumberFieldInput`, and `disabled: field.disabled` in the props.",

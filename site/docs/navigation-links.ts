@@ -53,6 +53,7 @@ NavigationLinks(h, {
   motion: "A link's background and colour change over the theme's fast duration (150ms by default) on hover and when it becomes active. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "A horizontal list wraps onto another line when it is wider than its container, so it never runs past it. Links are 34px tall, 28px with `segmented`, and as wide as their text with 12px of padding each side, 10px with `segmented`.",
   aiNotes: [
+    "It has no words of its own, so there is no `labels` option: the landmark's `label` and every link are yours.",
     "`label` is required on `NavigationLinksRoot`. It names the landmark; make it different from the page's other navigations.",
     "For a vertical list, pass `orientation: \"vertical\"` both to `NavigationLinksRoot` and to the kit's props, `props: { orientation: \"vertical\" }`. The root's option sets the layout; the kit's sets the arrow keys.",
     "Mark exactly one link `active`, from the current route. It doesn't change on its own.",

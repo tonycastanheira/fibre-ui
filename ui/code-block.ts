@@ -3,6 +3,29 @@ import type { Html } from "effect/ui/html"
 import { CopyButton } from "#ui/copy-button"
 import { cn } from "#lib/cn"
 
+/** Every piece of text the block shows or says to a screen reader. Pass any of them as `labels` to translate it. */
+export type CodeBlockLabels = {
+  /** Names the copy button when the block has a title or language. */
+  readonly copyNamed: (options: { readonly name: string }) => string
+  /** Names the copy button when the block has neither. */
+  readonly copy: string
+  /** Names the code's scrolling region when there's no title or language. */
+  readonly code: string
+  /** Said once the code is copied. */
+  readonly copied: string
+  /** Said when the browser refuses to copy. */
+  readonly copyFailed: string
+}
+
+/** The English defaults. */
+export const codeBlockLabels: CodeBlockLabels = {
+  copyNamed: ({ name }) => `Copy ${name}`,
+  copy: "Copy code",
+  code: "Code",
+  copied: "Copied",
+  copyFailed: "Couldn't copy"
+}
+
 /**
  * A block of code with a header and a copy button:
  * `CodeBlock(h, { key: "install", code: "bun add fibre-ui", title: "Terminal" })`.
@@ -30,10 +53,12 @@ export const CodeBlock = <Msg>(
     readonly title?: string | undefined
     /** The code's language, such as "ts". Set as `data-language`, and shown in the header when there's no `title`. */
     readonly language?: string | undefined
-    /** Names the copy button. "Copy" and the title by default, or "Copy code" without one. */
+    /** Names the copy button. "Copy" and the title by default, or "Copy code" without one. Wins over `labels`. */
     readonly copyLabel?: string | undefined
-    /** Names the code's scrolling region when there's no `title` or `language`. "Code" by default. */
+    /** Names the code's scrolling region when there's no `title` or `language`. "Code" by default. Wins over `labels.code`. */
     readonly label?: string | undefined
+    /** Your own wording for the block's text, such as a translation. See `CodeBlockLabels`. */
+    readonly labels?: Partial<CodeBlockLabels> | undefined
     /** Wraps long lines instead of scrolling them sideways. */
     readonly wrap?: boolean | undefined
     /** The code already coloured, as elements, shown in place of `code`. */
@@ -41,6 +66,7 @@ export const CodeBlock = <Msg>(
     readonly class?: string | undefined
   }
 ) => {
+  const labels = { ...codeBlockLabels, ...options.labels }
   const heading = options.title ?? options.language
   const caption = `${options.key}-caption`
   // The header is the figure's `figcaption` when there's a heading. It also
@@ -57,7 +83,12 @@ export const CodeBlock = <Msg>(
             : h.span.class("truncate font-mono text-xs text-muted-foreground").attr("id", caption).children(heading),
           CopyButton(h, {
             key: `${options.key}-copy`,
-            props: { text: options.code, label: options.copyLabel ?? (heading === undefined ? "Copy code" : `Copy ${heading}`) }
+            props: {
+              text: options.code,
+              label: options.copyLabel ?? (heading === undefined ? labels.copy : labels.copyNamed({ name: heading })),
+              copiedLabel: labels.copied,
+              failedLabel: labels.copyFailed
+            }
           })
         ),
       // A named region scrolls, so Tab reaches it and a screen reader says what
@@ -65,7 +96,7 @@ export const CodeBlock = <Msg>(
       // figure's rounded clip can't cut it off.
       h.div
         .class("overflow-x-auto focus-visible:-outline-offset-2")
-        .attrs({ role: "region", tabindex: "0", "aria-label": heading ?? options.label ?? "Code", "data-code-region": "" })
+        .attrs({ role: "region", tabindex: "0", "aria-label": heading ?? options.label ?? labels.code, "data-code-region": "" })
         .children(
           h.pre
             .class(cn("p-3 font-mono text-[13px] leading-relaxed", options.wrap === true && "whitespace-pre-wrap break-words"))

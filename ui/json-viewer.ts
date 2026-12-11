@@ -4,6 +4,19 @@ import { ChevronRight } from "lucide"
 import { cn } from "#lib/cn"
 import { Icon } from "#ui/icon"
 
+/** Every piece of text the JSON viewer shows or says to a screen reader. */
+export type JsonViewerLabels = {
+  /** How many entries a closed array holds, shown inside `[ ]`: "2 items". */
+  readonly arrayCount: (options: { readonly count: number }) => string
+  /** How many keys a closed object holds, shown inside `{ }`: "4 keys". */
+  readonly objectCount: (options: { readonly count: number }) => string
+}
+
+/** The English defaults. */
+export const jsonViewerLabels: JsonViewerLabels = {
+  arrayCount: ({ count }) => count === 1 ? "1 item" : `${count} items`,
+  objectCount: ({ count }) => count === 1 ? "1 key" : `${count} keys`
+}
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
@@ -25,10 +38,13 @@ export const JsonViewer = <Msg>(
     readonly open?: number | undefined
     /** Names the tree for a screen reader, such as "Response", and makes it a `group`. Not shown. */
     readonly label?: string | undefined
+    /** Replaces the viewer's own words, such as for another language. English by default. */
+    readonly labels?: Partial<JsonViewerLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
   const openDepth = options.open ?? 1
+  const labels = { ...jsonViewerLabels, ...options.labels }
   const scalar = (value: unknown) =>
     typeof value === "string"
       ? h.span.class("break-all text-foreground").children(JSON.stringify(value))
@@ -39,7 +55,7 @@ export const JsonViewer = <Msg>(
       : h.span.class("text-muted-foreground").children(value === null ? "null" : String(value))
   const count = (value: ReadonlyArray<unknown> | object) => {
     const size = Array.isArray(value) ? value.length : Object.keys(value).length
-    return Array.isArray(value) ? `[${size} ${size === 1 ? "item" : "items"}]` : `{${size} ${size === 1 ? "key" : "keys"}}`
+    return Array.isArray(value) ? `[${labels.arrayCount({ count: size })}]` : `{${labels.objectCount({ count: size })}}`
   }
   const node = (key: string | undefined, value: unknown, depth: number): View.Content<Msg> => {
     const name = key === undefined ? "" : h.span.class("text-foreground").children(`${key}: `)

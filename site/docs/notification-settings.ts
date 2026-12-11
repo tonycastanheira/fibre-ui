@@ -44,11 +44,12 @@ NotificationSettings(h, {
   motion: "Nothing moves.",
   responsive: "Each channel's column is 80px wide; the topics take the rest. When the table is wider than its box, it scrolls sideways. The checkboxes are 16px square, but each sits in a label that takes presses across 32px around it, so they are easier to tap.",
   aiNotes: [
+    "Pass `labels` (a `Partial<NotificationSettingsLabels>`) to translate the topics column's heading, `topics`, and `checkbox`, a function that names each checkbox from the topic and the channel's `by`. Each falls back to `notificationSettingsLabels`.",
     "`caption`, `topics`, `channels`, `value` and `onToggle` are all required.",
     "`value` maps each topic's `id` to the `id`s of the channels that are on. A topic missing from it has every channel off.",
     "Write `by` so it follows the topic's label: \"by email\", \"in the app\". The checkbox is named by the two together.",
     "`onToggle` sends whether the box is now on; add or remove the channel in the model from it.",
-    "Pass `topicsLabel` to change or translate the first column's heading, \"Notify me about\" by default."
+    "Pass `labels.topics` (or `topicsLabel`) to change or translate the first column's heading, \"Notify me about\" by default."
   ],
   related: ["settings-section", "checkbox", "switch", "table"]
 } satisfies Doc
