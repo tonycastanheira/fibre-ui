@@ -107,7 +107,7 @@ const Header = Html.component({
             ...links.map((link) =>
               h.li.key(link.page).children(
                 h.a.attrs({ href: link.href, ...(h.props.page === link.page ? { "aria-current": "page" } : {}) }).class(cn(
-                  "rounded-md px-3 py-1.5 text-sm no-underline hover:text-foreground",
+                  "rounded-md px-2 py-1.5 text-sm whitespace-nowrap sm:px-3 no-underline hover:text-foreground",
                   h.props.page === link.page ? "font-medium text-foreground" : "text-muted-foreground"
                 )).children(link.label)
               )
