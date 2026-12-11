@@ -1523,7 +1523,7 @@
       "name": "pdf-viewer",
       "type": "registry:ui",
       "title": "PDF viewer",
-      "description": "A PDF's pages, drawn by pdf.js as you scroll to them, with page, zoom, rotate, find and download tools and the document's contents. The text can be selected and read by a screen reader, and links work.",
+      "description": "A PDF's pages, drawn by pdf.js as you scroll to them, with page, zoom, rotate, find and download tools and the document's contents. Use it ready-made, or build it from parts with tools of your own, and hear page changes. The text can be selected and read by a screen reader, and links work.",
       "dependencies": [
         "lucide",
         "pdfjs-dist@6.5.438"
@@ -1777,7 +1777,7 @@
       "name": "rich-text-editor",
       "type": "registry:ui",
       "title": "Rich text editor",
-      "description": "Formatted text editing on Tiptap: headings, bold, italic, lists, quotes, code and links from a toolbar or the keyboard, named like a field, with HTML and JSON out.",
+      "description": "Formatted text editing on Tiptap: headings, bold, italic, lists, quotes, code and links from a toolbar or the keyboard, named like a field, with HTML and JSON out. Use it ready-made, or build it from parts with tools of your own, Tiptap extensions and commands from outside.",
       "dependencies": [
         "lucide",
         "@tiptap/core@^3.35.2",

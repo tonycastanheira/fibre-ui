@@ -1,4 +1,5 @@
 import { Effect, Queue, Schema, Stream } from "effect"
+import type { Component } from "effect/ui"
 import { Command, Mount, UiSchema } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
 import {
@@ -141,6 +142,7 @@ const Message = UiSchema.TaggedEnum({
   Scrolled: { top: Schema.Number, width: Schema.Number, height: Schema.Number },
   DrewPage: { load: Schema.Number, page: Schema.Number, links: Schema.Array(Link) },
   WentToPage: { page: Schema.Number },
+  AskedForPage: { page: Schema.Number },
   TypedPage: { value: Schema.String },
   SentPage: {},
   ResetPage: {},
@@ -516,44 +518,106 @@ const empty = (load: number, document: string): Omit<Model, "zoom" | "rotation" 
 const ghost = buttonVariants({ variant: "ghost", size: "icon-sm" })
 
 /**
- * A PDF viewer: the pages, drawn by pdf.js as you scroll to them, with a
- * toolbar to move between pages, zoom, rotate, find text and download, and
- * the document's outline beside them. Text on the pages can be selected,
- * copied and read by a screen reader, and links work.
- *
- * pdf.js needs its worker: pass its URL as `workerSrc`. With Vite,
- * `import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url"`. pdf.js
- * itself loads when the viewer first opens a document, not with the page.
- *
- * Mount it with a `key`, in a box with a height:
- * `PdfViewer(h, { key: "report", props: { src: "/report.pdf", workerSrc } })`.
+ * What the viewer tells its parent: `PageChanged` when the current page
+ * changes, by scrolling, a tool or the `page` prop; `Opened` once the
+ * document is open; `Failed` when it can't be opened.
  */
-export const PdfViewer = Html.component({
-  name: "PdfViewer",
+export const PdfEvents = UiSchema.TaggedEnum({
+  /** The current page changed. `page` is its number, from 1; `label` the PDF's own label for it, such as "iv". */
+  PageChanged: { page: Schema.Number, label: Schema.String, count: Schema.Number },
+  /** The document opened: how many pages it has, and its own title, or `""` when it has none. */
+  Opened: { pages: Schema.Number, title: Schema.String },
+  /** The document couldn't be opened, such as a missing file or one that isn't a PDF. `reason` is pdf.js's message, for logs. */
+  Failed: { reason: Schema.String }
+})
+
+/** One of the events the viewer emits. See `PdfEvents`. */
+export type PdfEvent = typeof PdfEvents.Type
+
+
+const statusOf = (model: Model, labels: PdfViewerLabels) =>
+  model.status === "ready" ? labels.pageName({ label: model.pages[model.page - 1]?.label ?? String(model.page), number: model.page, count: model.pages.length }) : ""
+
+// Emits `PageChanged` when the step moves the current page of an open document.
+const announce = <S extends { readonly emit: (event: PdfEvent) => S }>(step: S, before: Model, after: Model): S =>
+  after.status === "ready" && after.page !== before.page
+    ? step.emit(PdfEvents.PageChanged({ page: after.page, label: after.pages[after.page - 1]?.label ?? String(after.page), count: after.pages.length }))
+    : step
+
+/**
+ * A headless PDF viewer: it opens the document with pdf.js and holds where
+ * the person is in it, and its `view` draws the viewer from the parts Fibre
+ * styles below, so tools can be left out, moved, or added:
+ *
+ * ```ts
+ * Pdf(h, {
+ *   key: "policy",
+ *   props: { src, workerSrc },
+ *   onEmit: { PageChanged: ({ page }) => Msg.Read({ page }), Opened: () => undefined, Failed: () => undefined },
+ *   view: (pdf) =>
+ *     PdfViewerRoot(h, pdf, { class: "h-[40rem]" }).children(
+ *       PdfToolbar(h, pdf).children(PdfPreviousPage(h, pdf), PdfPageField(h, pdf), PdfNextPage(h, pdf),
+ *         PdfToolbarButton(h, { label: "Print" }).on("click", Msg.Printed()).children(Icon(h, { icon: Printer }))),
+ *       PdfFindBar(h, pdf),
+ *       PdfBody(h).children(PdfOutline(h, pdf), PdfPages(h, pdf))
+ *     )
+ * })
+ * ```
+ *
+ * `PdfViewer` is this, assembled with every tool. Mount it with a `key`.
+ * pdf.js needs its worker: see `PdfViewer`.
+ */
+export const Pdf = Html.component({
+  name: "Pdf",
   props: Schema.Struct({
-    /** The document's URL. Same origin or CORS. A file the person picks can be shown with `URL.createObjectURL(file)`. */
-    src: Schema.String,
-    /** The URL of pdf.js's worker, `pdfjs-dist/build/pdf.worker.min.mjs`. It must be the same pdf.js version. */
-    workerSrc: Schema.String,
-    /** Names the viewer, such as the document's title. The document's own title, or "Document", by default. */
-    label: Schema.optionalKey(Schema.String),
-    /** The zoom it opens at. `page-width` by default. */
-    zoom: Schema.optionalKey(Zoom),
-    /** Offers a download of `src`, under this file name. No download by default. */
-    downloadName: Schema.optionalKey(Schema.String),
-    /** Words, for another language. See `PdfViewerLabels`. */
-    labels: Schema.optionalKey(Labels),
-    class: Schema.optionalKey(Schema.String)
-  }),
+  /** The document's URL. Same origin or CORS. A file the person picks can be shown with `URL.createObjectURL(file)`. */
+  src: Schema.String,
+  /** The URL of pdf.js's worker, `pdfjs-dist/build/pdf.worker.min.mjs`. It must be the same pdf.js version. */
+  workerSrc: Schema.String,
+  /** Names the viewer, such as the document's title. The document's own title, or "Document", by default. */
+  label: Schema.optionalKey(Schema.String),
+  /** The zoom it opens at. `page-width` by default. */
+  zoom: Schema.optionalKey(Zoom),
+  /** The download's file name. The ready-made `PdfViewer` offers a download only with it; `PdfDownload` uses it, or the browser's own name without it. */
+  downloadName: Schema.optionalKey(Schema.String),
+  /** Words, for another language. See `PdfViewerLabels`. */
+  labels: Schema.optionalKey(Labels),
+  /**
+   * The page to show, from 1. It opens at this page, and goes to it again
+   * whenever it changes. Keep it in step with `PageChanged`, so a jump back
+   * to a page the person scrolled away from is a change. Page 1 by default.
+   */
+  page: Schema.optionalKey(Schema.Number),
+  /** Opens with the contents shown beside the pages, when the PDF has any. Hidden by default. */
+  showOutline: Schema.optionalKey(Schema.Boolean)
+}),
   model: Model,
-  message: Message
+  message: Message,
+  events: PdfEvents
 }).make({
-  init: ($) => ({ ...empty(0, ""), zoom: $.props.zoom ?? "page-width", rotation: 0 as const, showOutline: false, width: 0, height: 0, scrollTop: 0 }),
+  init: ($) => ({
+    ...empty(0, ""),
+    zoom: $.props.zoom ?? "page-width",
+    rotation: 0 as const,
+    showOutline: $.props.showOutline === true,
+    width: 0,
+    height: 0,
+    scrollTop: 0
+  }),
+  // A new `page` goes there. Only a change counts, so the parent can keep it
+  // in step with `PageChanged` without pulling the pages back as they scroll.
+  onPropsChange: (props, previous) =>
+    props.page !== undefined && props.page !== previous.page ? Message.AskedForPage({ page: props.page }) : undefined,
   update: {
     Started: ($, { document, load }) => ({ ...$.model, ...empty(load, document), password: $.model.password }),
     Progressed: ($, { load, percent }) => (load === $.model.load ? { ...$.model, percent } : $.model),
-    Opened: ($, { load, outline, pages, title }) =>
-      load === $.model.load ? { ...$.model, status: "ready" as const, pages, outline, title, passwordDraft: "" } : $.model,
+    Opened: ($, { load, outline, pages, title }) => {
+      if (load !== $.model.load) return $.model
+      const opened = { ...$.model, status: "ready" as const, pages, outline, title, passwordDraft: "" }
+      const start = $.props.page === undefined ? 1 : clampPage(opened, $.props.page)
+      const step = $.set({ ...opened, page: start }).emit(PdfEvents.Opened({ pages: pages.length, title }))
+      return start === 1 ? step : announce(step.run(scrollTo(start)), opened, { ...opened, page: start })
+    },
     // Focus goes back to the field after a wrong password, which the person
     // has just sent; never on first asking, which would pull focus on load.
     NeedsPassword: ($, { load, wrong }) =>
@@ -564,18 +628,29 @@ export const PdfViewer = Html.component({
           HtmlCommand.Focus.make({ ref: PasswordField }).pipe(Command.asNoop)
         )
         : { ...$.model, status: "password" as const, wrongPassword: false },
-    Failed: ($, { load }) => (load === $.model.load ? { ...$.model, status: "failed" as const } : $.model),
+    Failed: ($, { load, reason }) =>
+      load === $.model.load ? $.set({ ...$.model, status: "failed" as const }).emit(PdfEvents.Failed({ reason })) : $.model,
     TypedPassword: ($, { value }) => ({ ...$.model, passwordDraft: value }),
     SentPassword: ($) => ({ ...$.model, password: $.model.passwordDraft }),
     Scrolled: ($, { height, top, width }) => {
-      const next = { ...$.model, width, height, scrollTop: top }
-      return { ...next, page: pageAt(next) }
+      const moved = { ...$.model, width, height, scrollTop: top }
+      const next = { ...moved, page: pageAt(moved) }
+      return announce($.set(next), $.model, next)
     },
     DrewPage: ($, { links, load, page }) =>
       load === $.model.load ? { ...$.model, links: { ...$.model.links, [String(page)]: links } } : $.model,
     WentToPage: ($, { page }) => {
       const target = clampPage($.model, page)
-      return $.set({ ...$.model, page: target, pageDraft: null }).run(scrollTo(target))
+      const next = { ...$.model, page: target, pageDraft: null }
+      return announce($.set(next).run(scrollTo(target)), $.model, next)
+    },
+    // From the `page` prop: the page the viewer is already on stays where
+    // it's scrolled to, so a parent echoing `PageChanged` doesn't pull it.
+    AskedForPage: ($, { page }) => {
+      const target = clampPage($.model, page)
+      if ($.model.status !== "ready" || target === $.model.page) return $.model
+      const next = { ...$.model, page: target, pageDraft: null }
+      return announce($.set(next).run(scrollTo(target)), $.model, next)
     },
     TypedPage: ($, { value }) => ({ ...$.model, pageDraft: value }),
     SentPage: ($) => {
@@ -583,7 +658,8 @@ export const PdfViewer = Html.component({
       // A typed label, such as "iv", goes to the page with that label.
       const byLabel = $.model.pages.findIndex((page) => page.label === ($.model.pageDraft ?? "").trim())
       const target = clampPage($.model, byLabel >= 0 ? byLabel + 1 : Number.isNaN(typed) ? $.model.page : typed)
-      return $.set({ ...$.model, page: target, pageDraft: null }).run(scrollTo(target))
+      const next = { ...$.model, page: target, pageDraft: null }
+      return announce($.set(next).run(scrollTo(target)), $.model, next)
     },
     ResetPage: ($) => ({ ...$.model, pageDraft: null }),
     Zoomed: ($, { zoom }) => ({ ...$.model, zoom }),
@@ -601,14 +677,15 @@ export const PdfViewer = Html.component({
       if (load !== $.model.load || query !== $.model.query) return $.model
       const first = matches[0]
       const next = { ...$.model, matches, matchIndex: 0, searchedFor: query, ...(first === undefined ? {} : { page: first.page }) }
-      return first === undefined ? next : $.set(next).run(scrollTo(first.page))
+      return first === undefined ? next : announce($.set(next).run(scrollTo(first.page)), $.model, next)
     },
     SteppedMatch: ($, { step }) => {
       const count = $.model.matches.length
       if (count === 0) return $.model
       const matchIndex = ($.model.matchIndex + step + count) % count
       const match = $.model.matches[matchIndex]!
-      return $.set({ ...$.model, matchIndex, page: match.page }).run(scrollTo(match.page))
+      const next = { ...$.model, matchIndex, page: match.page }
+      return announce($.set(next).run(scrollTo(match.page)), $.model, next)
     },
     Pressed: ($, { key }) =>
       key === "f"
@@ -619,97 +696,132 @@ export const PdfViewer = Html.component({
         ? { ...$.model, zoom: 1 }
         : { ...$.model, zoom: zoomBy($.model, 1) }
   },
-  view: (h, model) => {
-    const labels: PdfViewerLabels = { ...defaultLabels, ...h.props.labels }
+  parts: (p, model) => {
+    const labels: PdfViewerLabels = { ...defaultLabels, ...p.props.labels }
     const count = model.pages.length
     const scale = scaleOf(model)
-    const name = h.props.label ?? (model.title === "" ? labels.document : model.title)
-    const current = model.pages[model.page - 1]
-    const pageLabel = current?.label ?? String(model.page)
+    const name = p.props.label ?? (model.title === "" ? labels.document : model.title)
+    const pageLabel = model.pages[model.page - 1]?.label ?? String(model.page)
     const id = model.document
     const match = model.matches[model.matchIndex]
     const ready = model.status === "ready"
     const near = nearby(model)
-
-    const toolbar = h.div
-      .attrs({ role: "toolbar", "aria-label": labels.toolbar })
-      .class("flex flex-wrap items-center gap-1 border-b bg-card px-2 py-1.5")
-      .children(
-        model.outline.length === 0 ? "" : h.button
-          .class(ghost)
+    const pageName = (number: number) => labels.pageName({ label: model.pages[number - 1]?.label ?? String(number), number, count })
+    const passwordErrorId = p.id("password-error")
+    const zoomChoices = [
+      { value: "page-width", label: labels.pageWidth, selected: model.zoom === "page-width" },
+      { value: "page-fit", label: labels.pageFit, selected: model.zoom === "page-fit" },
+      ...[...new Set([...zoomSteps, ...(typeof model.zoom === "number" ? [model.zoom] : [])])]
+        .sort((a, b) => a - b)
+        .map((step) => ({ value: String(step), label: `${Math.round(step * 100)}%`, selected: model.zoom === step }))
+    ]
+    return {
+      /** The words in use: the defaults with `labels` over them. */
+      labels,
+      /** `loading`, `password`, `failed` or `ready`. */
+      status: model.status,
+      /** The document is open and its pages drawn. */
+      ready,
+      /** The viewer's name: `label`, the PDF's own title, or "Document". */
+      name,
+      /** The current page's number, from 1. */
+      currentPage: model.page,
+      /** The PDF's own label for the current page, such as "iv". */
+      pageLabel,
+      /** How many pages the document has; 0 until it opens. */
+      count,
+      /** The PDF's contents, flattened: each entry's title, page and depth. Empty when it has none. */
+      outline: model.outline,
+      /** The contents are shown. */
+      showOutline: model.showOutline && model.outline.length > 0,
+      /** Find is open. */
+      searching: model.searching,
+      /** The choices of the zoom menu, in order, one marked `selected`. */
+      zoomChoices,
+      /** What find says: "3 of 17", "No matches", or nothing before a search. */
+      findStatus: model.searchedFor === "" ? "" : model.matches.length === 0 ? labels.noMatches : labels.matches(model.matchIndex + 1, model.matches.length),
+      /** What the loading screen says, with the percentage once pdf.js knows it. */
+      loadingText: labels.loading(model.percent),
+      /** The last password was wrong. */
+      wrongPassword: model.wrongPassword,
+      /** The id `passwordError` needs, which the password field names with `aria-describedby`. */
+      passwordErrorId,
+      /** Every page: its number, its label, whether it's near enough the screen to draw, and its links once drawn. */
+      pages: model.pages.map((info, index) => ({
+        number: index + 1,
+        label: info.label,
+        drawn: near.has(index + 1),
+        links: model.links[String(index + 1)] ?? []
+      })),
+      /**
+       * The whole viewer: a group named by `name`. It opens the document, and
+       * takes the zoom shortcuts and, unless `find` is `false`, Ctrl+F.
+       */
+      root: p.part("div", (b, find: boolean = true) =>
+        b
+          .attrs({ role: "group", "aria-label": name })
+          .onMount(OpenDocument({ id: p.id("document"), src: p.props.src, workerSrc: p.props.workerSrc, password: model.password }))
+          // Ctrl or Cmd with F finds, with + and - zooms, with 0 goes back to
+          // 100%, inside the viewer only. Every other key is left to the page.
+          .on(
+            "keydown",
+            ({ ctrl, key, meta }) =>
+              (ctrl || meta) && (find ? ["f", "=", "+", "-", "0"] : ["=", "+", "-", "0"]).includes(key) ? Message.Pressed({ key }) : undefined,
+            { preventDefault: true }
+          )),
+      /** A polite live region that says the current page as it changes, without moving focus. */
+      pageStatus: p.part("p", (b) => b.attrs({ role: "status" }).children(statusOf(model, labels))),
+      /** The toolbar, named by `labels.toolbar`. */
+      toolbar: p.part("div", (b) => b.attrs({ role: "toolbar", "aria-label": labels.toolbar })),
+      /** Shows and hides the contents. Draw it only when `outline` has entries. */
+      outlineToggle: p.part("button", (b) =>
+        b
           .attrs({ type: "button", "aria-label": labels.showOutline, "aria-expanded": model.showOutline ? "true" : "false" })
-          .on("click", Message.ToggledOutline())
-          .children(Icon(h, { icon: PanelLeft })),
-        h.button
-          .class(ghost)
+          .on("click", Message.ToggledOutline())),
+      /** Goes to the page before. */
+      previousPage: p.part("button", (b) =>
+        b
           .attrs({ type: "button", "aria-label": labels.previousPage, "aria-disabled": model.page <= 1 ? "true" : "false" })
-          .on("click", Message.WentToPage({ page: model.page - 1 }))
-          .children(Icon(h, { icon: ChevronLeft, class: "rtl:-scale-x-100" })),
-        h.label.class("flex items-center gap-1.5 text-xs text-muted-foreground").children(
-          h.span.class("sr-only").children(labels.page),
-          h.input
-            .class(inputVariants({ size: "sm", class: "w-14 text-center tabular-nums" }))
-            .attrs({ type: "text", autocomplete: "off", ...(ready ? {} : { disabled: "" }) })
-            .value(model.pageDraft ?? pageLabel)
-            .on("input", ({ value }) => Message.TypedPage({ value }))
-            .on("keydown", ({ key }) => (key === "Enter" ? Message.SentPage() : key === "Escape" ? Message.ResetPage() : undefined))
-            .on("blur", () => Message.ResetPage()),
-          h.span.class("tabular-nums whitespace-nowrap").children(ready ? labels.of(count) : "")
-        ),
-        h.button
-          .class(ghost)
+          .on("click", Message.WentToPage({ page: model.page - 1 }))),
+      /** Goes to the page after. */
+      nextPage: p.part("button", (b) =>
+        b
           .attrs({ type: "button", "aria-label": labels.nextPage, "aria-disabled": model.page >= count ? "true" : "false" })
-          .on("click", Message.WentToPage({ page: model.page + 1 }))
-          .children(Icon(h, { icon: ChevronRight, class: "rtl:-scale-x-100" })),
-        h.span.class("mx-1 h-5 w-px bg-border").attrs({ "aria-hidden": "true" }),
-        h.button
-          .class(ghost)
-          .attrs({ type: "button", "aria-label": labels.zoomOut })
-          .on("click", Message.ZoomedBy({ step: -1 }))
-          .children(Icon(h, { icon: ZoomOut })),
-        h.select
-          .class(inputVariants({ size: "sm", class: "w-28 pe-1" }))
+          .on("click", Message.WentToPage({ page: model.page + 1 }))),
+      /** Goes to a page by number, from 1. For a tool of your own, such as "First page". */
+      goTo: p.part("button", (b, page: number) => b.attrs({ type: "button" }).on("click", Message.WentToPage({ page }))),
+      /** The page box: shows the current page's label; Enter goes to a typed label or number, Escape puts it back. */
+      pageInput: p.part("input", (b) =>
+        b
+          .attrs({ type: "text", autocomplete: "off", disabled: ready ? undefined : "" })
+          .value(model.pageDraft ?? pageLabel)
+          .on("input", ({ value }) => Message.TypedPage({ value }))
+          .on("keydown", ({ key }) => (key === "Enter" ? Message.SentPage() : key === "Escape" ? Message.ResetPage() : undefined))
+          .on("blur", () => Message.ResetPage())),
+      /** Zooms out a step. */
+      zoomOut: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.zoomOut }).on("click", Message.ZoomedBy({ step: -1 }))),
+      /** Zooms in a step. */
+      zoomIn: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.zoomIn }).on("click", Message.ZoomedBy({ step: 1 }))),
+      /** The zoom menu. Give it one `<option>` for each of `zoomChoices`. */
+      zoomSelect: p.part("select", (b) =>
+        b
           .attrs({ "aria-label": labels.zoom })
-          .on("change", ({ value }) => Message.Zoomed({ zoom: value === "page-width" || value === "page-fit" ? value : Number(value) }))
-          .children(
-            h.option.attrs({ value: "page-width" }).selected(model.zoom === "page-width").children(labels.pageWidth),
-            h.option.attrs({ value: "page-fit" }).selected(model.zoom === "page-fit").children(labels.pageFit),
-            ...[...new Set([...zoomSteps, ...(typeof model.zoom === "number" ? [model.zoom] : [])])]
-              .sort((a, b) => a - b)
-              .map((step) =>
-                h.option.key(String(step)).attrs({ value: String(step) }).selected(model.zoom === step).children(`${Math.round(step * 100)}%`)
-              )
-          ),
-        h.button
-          .class(ghost)
-          .attrs({ type: "button", "aria-label": labels.zoomIn })
-          .on("click", Message.ZoomedBy({ step: 1 }))
-          .children(Icon(h, { icon: ZoomIn })),
-        h.button
-          .class(ghost)
-          .attrs({ type: "button", "aria-label": labels.rotate })
-          .on("click", Message.Rotated())
-          .children(Icon(h, { icon: RotateCw })),
-        h.span.class("ms-auto flex items-center gap-1").children(
-          h.button
-            .class(ghost)
-            .attrs({ type: "button", "aria-label": labels.search, "aria-expanded": model.searching ? "true" : "false" })
-            .on("click", model.searching ? Message.ClosedSearch() : Message.OpenedSearch())
-            .children(Icon(h, { icon: Search })),
-          h.props.downloadName === undefined ? "" : h.a
-            .class(ghost)
-            .attrs({ href: h.props.src, download: h.props.downloadName, "aria-label": labels.download })
-            .children(Icon(h, { icon: Download }))
-        )
-      )
-
-    const search = !model.searching ? "" : h.div
-      .attrs({ role: "search", "aria-label": labels.search })
-      .class("flex items-center gap-1 border-b bg-card px-2 py-1.5")
-      .children(
-        h.input
+          .on("change", ({ value }) => Message.Zoomed({ zoom: value === "page-width" || value === "page-fit" ? value : Number(value) }))),
+      /** Turns the pages a quarter clockwise. */
+      rotate: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.rotate }).on("click", Message.Rotated())),
+      /** Opens and closes find. */
+      findToggle: p.part("button", (b) =>
+        b
+          .attrs({ type: "button", "aria-label": labels.search, "aria-expanded": model.searching ? "true" : "false" })
+          .on("click", model.searching ? Message.ClosedSearch() : Message.OpenedSearch())),
+      /** Downloads `src`, under `downloadName` when there is one. */
+      download: p.part("a", (b) => b.attrs({ href: p.props.src, download: p.props.downloadName ?? "", "aria-label": labels.download })),
+      /** Find's bar, a `search` landmark. Draw it only while `searching`. */
+      find: p.part("div", (b) => b.attrs({ role: "search", "aria-label": labels.search })),
+      /** Find's field: typing finds, Enter goes to the next match (with Shift, the one before), Escape closes find. */
+      findInput: p.part("input", (b) =>
+        b
           .ref(SearchField)
-          .class(inputVariants({ size: "sm", class: "max-w-64 flex-1" }))
           .attrs({ type: "search", "aria-label": labels.searchField, autocomplete: "off" })
           .value(model.query)
           .on("input", ({ value }) => Message.TypedQuery({ value }))
@@ -717,169 +829,382 @@ export const PdfViewer = Html.component({
             "keydown",
             ({ key, shift }) =>
               key === "Enter" ? Message.SteppedMatch({ step: shift ? -1 : 1 }) : key === "Escape" ? Message.ClosedSearch() : undefined
-          ),
-        h.span
-          .class("min-w-20 px-1 text-xs text-muted-foreground tabular-nums")
-          .attrs({ role: "status" })
-          .children(
-            model.searchedFor === ""
-              ? ""
-              : model.matches.length === 0
-              ? labels.noMatches
-              : labels.matches(model.matchIndex + 1, model.matches.length)
-          ),
-        h.button
-          .class(ghost)
-          .attrs({ type: "button", "aria-label": labels.previousMatch })
-          .on("click", Message.SteppedMatch({ step: -1 }))
-          .children(Icon(h, { icon: ChevronUp })),
-        h.button
-          .class(ghost)
-          .attrs({ type: "button", "aria-label": labels.nextMatch })
-          .on("click", Message.SteppedMatch({ step: 1 }))
-          .children(Icon(h, { icon: ChevronDown })),
-        h.button
-          .class(ghost)
-          .attrs({ type: "button", "aria-label": labels.closeSearch })
-          .on("click", Message.ClosedSearch())
-          .children(Icon(h, { icon: X }))
-      )
-
-    const outline = !(model.showOutline && model.outline.length > 0) ? "" : h.nav
-      .attrs({ "aria-label": labels.outline })
-      .class("w-56 shrink-0 overflow-y-auto border-e bg-card p-2")
-      .children(
-        h.ul.attrs({ role: "list" }).class("m-0 grid list-none gap-px p-0").children(
-          ...model.outline.map((entry, index) =>
-            h.li.key(String(index)).children(
-              h.button
-                .class(cn(
-                  "block w-full truncate rounded-md py-1 pe-2 text-start text-[13px] hover:bg-accent",
-                  entry.page === model.page ? "font-medium text-foreground" : "text-muted-foreground"
-                ))
-                .attrs({ type: "button", ...(entry.page === model.page ? { "aria-current": "location" } : {}) })
-                .style({ paddingInlineStart: `${0.5 + entry.depth * 0.75}rem` })
-                .on("click", Message.WentToPage({ page: entry.page }))
-                .children(entry.title)
-            )
-          )
-        )
-      )
-
-    const page = (info: { width: number; height: number; label: string }, index: number) => {
-      const number = index + 1
-      const size = turned(model, info)
-      const width = size.width * scale * cssPerPoint
-      const height = size.height * scale * cssPerPoint
-      const drawn = near.has(number)
-      const links = model.links[String(number)] ?? []
-      return h.div
-        .key(String(number))
-        .ref(PageBox.at(String(number)))
-        .attrs({ role: "region", "aria-label": labels.pageName({ label: info.label, number, count }), "data-page": String(number) })
-        .class("relative mx-auto scroll-mt-4 bg-white shadow-sm ring-1 ring-border")
-        .style({ width: `${width}px`, height: `${height}px`, "--total-scale-factor": String(scale * cssPerPoint), "--scale-round-x": "1px", "--scale-round-y": "1px" })
-        .children(
-          !drawn ? "" : h.canvas
-            .class("absolute inset-0 block size-full")
-            .attrs({ "aria-hidden": "true" })
-            .onMount(DrawPage({ id, load: model.load, page: number, scale, rotation: model.rotation })),
-          !drawn ? "" : h.div
-            .class(textLayer)
-            .onMount(
-              LayText({
-                id,
-                page: number,
-                scale,
-                rotation: model.rotation,
-                query: model.searchedFor,
-                current: match !== undefined && match.page === number ? match.item : -1
-              })
-            ),
-          ...links.map((link, at) =>
-            h.a
-              .key(`link-${at}`)
-              .class("absolute z-10 rounded-xs hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-ring")
-              .attrs({
-                href: link.url ?? `#page=${link.page}`,
-                ...(link.url === undefined ? {} : { target: "_blank", rel: "noopener noreferrer" }),
-                "aria-label": link.url ?? labels.pageName({ label: model.pages[(link.page ?? 1) - 1]?.label ?? String(link.page), number: link.page ?? 1, count })
-              })
-              .style({
-                left: `${link.left * 100}%`,
-                top: `${link.top * 100}%`,
-                width: `${link.width * 100}%`,
-                height: `${link.height * 100}%`
-              })
-              .on(
-                "click",
-                () => (link.page === undefined ? undefined : Message.WentToPage({ page: link.page })),
-                { preventDefault: true }
-              )
-          )
-        )
+          )),
+      /** Says `findStatus`, politely. */
+      findCount: p.part("span", (b) => b.attrs({ role: "status" }).children(model.searchedFor === "" ? "" : model.matches.length === 0 ? labels.noMatches : labels.matches(model.matchIndex + 1, model.matches.length))),
+      /** Goes to the match before. */
+      previousMatch: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.previousMatch }).on("click", Message.SteppedMatch({ step: -1 }))),
+      /** Goes to the next match. */
+      nextMatch: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.nextMatch }).on("click", Message.SteppedMatch({ step: 1 }))),
+      /** Closes find. */
+      closeFind: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.closeSearch }).on("click", Message.ClosedSearch())),
+      /** The contents panel, a `navigation` landmark named by `labels.outline`. Draw it only while `showOutline`. */
+      outlineNav: p.part("nav", (b) => b.attrs({ "aria-label": labels.outline })),
+      /** One entry of the contents, given its index in `outline`: goes to its page, and is `aria-current` while that page is. */
+      outlineItem: p.part("button", (b, index: number) => {
+        const entry = model.outline[index]
+        if (entry === undefined) throw new Error(`Pdf: no outline entry ${index}`)
+        return b
+          .attrs({ type: "button", "aria-current": entry.page === model.page ? "location" : undefined })
+          .on("click", Message.WentToPage({ page: entry.page }))
+      }),
+      /** The box the pages scroll in: a region named by `name`, which takes focus so the keyboard can scroll it. */
+      viewport: p.part("div", (b) => b.attrs({ role: "region", "aria-label": name, tabindex: "0" }).onMount(WatchBox())),
+      /** One page, given its number: a region named after it, sized to the zoom and rotation. */
+      page: p.part("div", (b, number: number) => {
+        const info = model.pages[number - 1]
+        if (info === undefined) throw new Error(`Pdf: no page ${number}`)
+        const size = turned(model, info)
+        return b
+          .ref(PageBox.at(String(number)))
+          .attrs({ role: "region", "aria-label": pageName(number), "data-page": String(number) })
+          .style({
+            width: `${size.width * scale * cssPerPoint}px`,
+            height: `${size.height * scale * cssPerPoint}px`,
+            "--total-scale-factor": String(scale * cssPerPoint),
+            "--scale-round-x": "1px",
+            "--scale-round-y": "1px"
+          })
+      }),
+      /** The page's picture, drawn by pdf.js. Draw it only while the page is `drawn`. */
+      canvas: p.part("canvas", (b, number: number) =>
+        b.attrs({ "aria-hidden": "true" }).onMount(DrawPage({ id, load: model.load, page: number, scale, rotation: model.rotation }))),
+      /** The page's text, laid over the picture, selectable, and marked where it matches find. Draw it only while the page is `drawn`. */
+      textLayer: p.part("div", (b, number: number) =>
+        b.onMount(
+          LayText({
+            id,
+            page: number,
+            scale,
+            rotation: model.rotation,
+            query: model.searchedFor,
+            current: match !== undefined && match.page === number ? match.item : -1
+          })
+        )),
+      /** A link on a page, one of the page's `links`: a website opens in a new tab; another page goes there. */
+      link: p.part("a", (b, link: Link) =>
+        b
+          .attrs({
+            href: link.url ?? `#page=${link.page}`,
+            ...(link.url === undefined ? {} : { target: "_blank", rel: "noopener noreferrer" }),
+            "aria-label": link.url ?? pageName(link.page ?? 1)
+          })
+          .style({ left: `${link.left * 100}%`, top: `${link.top * 100}%`, width: `${link.width * 100}%`, height: `${link.height * 100}%` })
+          .on("click", () => (link.page === undefined ? undefined : Message.WentToPage({ page: link.page })), { preventDefault: true })),
+      /** The password form, while `status` is `password`. */
+      passwordForm: p.part("form", (b) => b.on("submit", Message.SentPassword(), { preventDefault: true })),
+      /** The password field, named by `labels.password`. */
+      passwordInput: p.part("input", (b) =>
+        b
+          .ref(PasswordField)
+          .attrs({
+            type: "password",
+            autocomplete: "off",
+            "aria-label": labels.password,
+            "aria-invalid": model.wrongPassword ? "true" : "false",
+            "aria-describedby": model.wrongPassword ? passwordErrorId : undefined
+          })
+          .value(model.passwordDraft)
+          .on("input", ({ value }) => Message.TypedPassword({ value }))),
+      /** Says the password was wrong, as an alert. Draw it only while `wrongPassword`. */
+      passwordError: p.part("p", (b) => b.attrs({ id: passwordErrorId, role: "alert" }).children(labels.wrongPassword))
     }
+  }
+})
 
-    const body = model.status === "ready"
-      ? h.div.class("grid gap-4 p-4").children(...model.pages.map(page))
-      : model.status === "password"
-      ? h.form
-        .class("mx-auto mt-12 grid max-w-xs gap-3 rounded-lg border bg-card p-4")
-        .on("submit", Message.SentPassword(), { preventDefault: true })
-        .children(
-          h.p.class("m-0 flex items-center gap-2 text-sm font-medium").children(Icon(h, { icon: Lock }), labels.password),
-          h.input
-            .ref(PasswordField)
-            .class(inputVariants())
-            .attrs({
-              type: "password",
-              autocomplete: "off",
-              "aria-label": labels.password,
-              "aria-invalid": model.wrongPassword ? "true" : "false",
-              ...(model.wrongPassword ? { "aria-describedby": h.id("password-error") } : {})
-            })
-            .value(model.passwordDraft)
-            .on("input", ({ value }) => Message.TypedPassword({ value })),
-          model.wrongPassword
-            ? h.p.attrs({ id: h.id("password-error"), role: "alert" }).class("m-0 text-xs text-destructive").children(labels.wrongPassword)
-            : "",
-          h.button.class(buttonVariants({ size: "sm" })).attrs({ type: "submit" }).children(labels.open)
+/** What `Pdf` hands its `view`: the parts the functions below style, and where the person is in the document. */
+export type PdfParts = Component.Headless.Parts<typeof Pdf>
+
+/**
+ * The viewer's frame: a muted box with a hairline border that holds the
+ * toolbar, find and the pages in a column, and says the current page to a
+ * screen reader. Give it a height, such as `class: "h-[40rem]"`.
+ */
+export const PdfViewerRoot = <Msg>(
+  h: Html.H<Msg>,
+  pdf: Pick<PdfParts, "root" | "pageStatus">,
+  options: {
+    readonly class?: string | undefined
+    /** Ctrl+F (Cmd+F) in the viewer opens its find. Pass `false` when you don't draw `PdfFindBar`, so the browser's own find works. `true` by default. */
+    readonly find?: boolean | undefined
+  } = {}
+) =>
+  pdf.root(h.div.class(cn("flex min-h-0 flex-col overflow-hidden rounded-lg border bg-muted", options.class)), options.find !== false)
+    .children(pdf.pageStatus(h.p.class("sr-only")))
+
+/** The toolbar row, under a hairline. It wraps onto another line in a narrow viewer. Put the tools in it. */
+export const PdfToolbar = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "toolbar">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.toolbar(h.div.class(cn("flex flex-wrap items-center gap-1 border-b bg-card px-2 py-1.5", options.class)))
+
+/**
+ * A button of your own for the toolbar, drawn like the built-in tools.
+ * Chain `.on("click", …)` and its icon or word. Pass `label` for an icon
+ * button: it's the button's accessible name.
+ */
+export const PdfToolbarButton = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    /** The button's accessible name. Pass it for an icon button; leave it out when the button shows a word. */
+    readonly label?: string | undefined
+    /** `icon` (28px square, the default) or `text`, padded for a word. */
+    readonly size?: "icon" | "text" | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
+  h.button
+    .class(cn(options.size === "text" ? buttonVariants({ variant: "ghost", size: "sm" }) : ghost, options.class))
+    .attrs({ type: "button", "aria-label": options.label })
+
+/** A short hairline between groups of tools. */
+export const PdfToolbarSeparator = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
+  h.span.class(cn("mx-1 h-5 w-px bg-border", options.class)).attrs({ "aria-hidden": "true" })
+
+/** Holds the tools that sit at the end of the toolbar, such as find and download. */
+export const PdfToolbarEnd = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
+  h.span.class(cn("ms-auto flex items-center gap-1", options.class))
+
+/** Shows and hides the contents, saying which with `aria-expanded`. Nothing when the PDF has no contents. */
+export const PdfOutlineToggle = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "outline" | "outlineToggle">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.outline.length === 0 ? "" : pdf.outlineToggle(h.button.class(cn(ghost, options.class))).children(Icon(h, { icon: PanelLeft }))
+
+/** Goes to the page before. Its arrow turns round right to left. */
+export const PdfPreviousPage = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "previousPage">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.previousPage(h.button.class(cn(ghost, options.class))).children(Icon(h, { icon: ChevronLeft, class: "rtl:-scale-x-100" }))
+
+/** Goes to the page after. Its arrow turns round right to left. */
+export const PdfNextPage = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "nextPage">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.nextPage(h.button.class(cn(ghost, options.class))).children(Icon(h, { icon: ChevronRight, class: "rtl:-scale-x-100" }))
+
+/**
+ * The page box and the page count beside it, "of 12". It shows the current
+ * page's label, and goes to a page typed by number or label on Enter.
+ */
+export const PdfPageField = <Msg>(
+  h: Html.H<Msg>,
+  pdf: Pick<PdfParts, "pageInput" | "labels" | "ready" | "count">,
+  options: { readonly class?: string | undefined } = {}
+) =>
+  h.label.class(cn("flex items-center gap-1.5 text-xs text-muted-foreground", options.class)).children(
+    h.span.class("sr-only").children(pdf.labels.page),
+    pdf.pageInput(h.input.class(inputVariants({ size: "sm", class: "w-14 text-center tabular-nums" }))),
+    h.span.class("tabular-nums whitespace-nowrap").children(pdf.ready ? pdf.labels.of(pdf.count) : "")
+  )
+
+/** Zooms out a step. */
+export const PdfZoomOut = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "zoomOut">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.zoomOut(h.button.class(cn(ghost, options.class))).children(Icon(h, { icon: ZoomOut }))
+
+/** Zooms in a step. */
+export const PdfZoomIn = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "zoomIn">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.zoomIn(h.button.class(cn(ghost, options.class))).children(Icon(h, { icon: ZoomIn }))
+
+/** The zoom menu: fit width, fit page, and steps from 25% to 400%. */
+export const PdfZoomSelect = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "zoomSelect" | "zoomChoices">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.zoomSelect(h.select.class(inputVariants({ size: "sm", class: cn("w-28 pe-1", options.class) }))).children(
+    ...pdf.zoomChoices.map((choice) => h.option.key(choice.value).attrs({ value: choice.value }).selected(choice.selected).children(choice.label))
+  )
+
+/** Turns the pages a quarter clockwise. */
+export const PdfRotate = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "rotate">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.rotate(h.button.class(cn(ghost, options.class))).children(Icon(h, { icon: RotateCw }))
+
+/** Opens and closes find, saying which with `aria-expanded`. Pair it with `PdfFindBar`. */
+export const PdfFindToggle = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "findToggle">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.findToggle(h.button.class(cn(ghost, options.class))).children(Icon(h, { icon: Search }))
+
+/** Downloads the document, under the `downloadName` prop when there is one. */
+export const PdfDownload = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "download">, options: { readonly class?: string | undefined } = {}) =>
+  pdf.download(h.a.class(cn(ghost, options.class))).children(Icon(h, { icon: Download }))
+
+/**
+ * Find's bar, under the toolbar while find is open: the field, the count
+ * ("3 of 17"), the previous and next match, and close. Nothing while find
+ * is closed. Ctrl+F (Cmd+F) in the viewer opens it, so draw it even without
+ * `PdfFindToggle`.
+ */
+export const PdfFindBar = <Msg>(
+  h: Html.H<Msg>,
+  pdf: Pick<PdfParts, "searching" | "find" | "findInput" | "findCount" | "previousMatch" | "nextMatch" | "closeFind">,
+  options: { readonly class?: string | undefined } = {}
+) =>
+  !pdf.searching ? "" : pdf.find(h.div.class(cn("flex items-center gap-1 border-b bg-card px-2 py-1.5", options.class))).children(
+    pdf.findInput(h.input.class(inputVariants({ size: "sm", class: "max-w-64 flex-1" }))),
+    pdf.findCount(h.span.class("min-w-20 px-1 text-xs text-muted-foreground tabular-nums")),
+    pdf.previousMatch(h.button.class(ghost)).children(Icon(h, { icon: ChevronUp })),
+    pdf.nextMatch(h.button.class(ghost)).children(Icon(h, { icon: ChevronDown })),
+    pdf.closeFind(h.button.class(ghost)).children(Icon(h, { icon: X }))
+  )
+
+/** The row under the toolbar that holds `PdfOutline` and `PdfPages` side by side. */
+export const PdfBody = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
+  h.div.class(cn("flex min-h-0 flex-1", options.class))
+
+/**
+ * The contents, 224px wide at the start side of the pages, while they're
+ * shown: each entry indented by its depth, and the current section marked.
+ * Nothing while they're hidden or the PDF has none.
+ */
+export const PdfOutline = <Msg>(
+  h: Html.H<Msg>,
+  pdf: Pick<PdfParts, "showOutline" | "outline" | "outlineNav" | "outlineItem" | "currentPage">,
+  options: { readonly class?: string | undefined } = {}
+) =>
+  !pdf.showOutline ? "" : pdf.outlineNav(h.nav.class(cn("w-56 shrink-0 overflow-y-auto border-e bg-card p-2", options.class))).children(
+    h.ul.attrs({ role: "list" }).class("m-0 grid list-none gap-px p-0").children(
+      ...pdf.outline.map((entry, index) =>
+        h.li.key(String(index)).children(
+          pdf.outlineItem(
+            h.button
+              .class(cn(
+                "block min-h-6 w-full truncate rounded-md py-1 pe-2 text-start text-[13px] hover:bg-accent",
+                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                entry.page === pdf.currentPage ? "font-medium text-foreground" : "text-muted-foreground"
+              ))
+              .style({ paddingInlineStart: `${0.5 + entry.depth * 0.75}rem` }),
+            index
+          ).children(entry.title)
         )
-      : model.status === "failed"
-      ? h.p
-        .attrs({ role: "alert" })
-        .class("mx-auto mt-12 flex max-w-sm items-center gap-2 text-sm text-destructive")
-        .children(Icon(h, { icon: FileWarning }), labels.failed)
-      : h.p
-        .attrs({ role: "status" })
-        .class("mx-auto mt-12 text-sm text-muted-foreground")
-        .children(labels.loading(model.percent))
+      )
+    )
+  )
 
-    return h.div
-      .attrs({ role: "group", "aria-label": name })
-      .class(cn("flex min-h-0 flex-col overflow-hidden rounded-lg border bg-muted", h.props.class))
-      .onMount(OpenDocument({ id: h.id("document"), src: h.props.src, workerSrc: h.props.workerSrc, password: model.password }))
-      // Ctrl or Cmd with F finds, with + and - zooms, with 0 goes back to 100%,
-      // inside the viewer only. Every other key is left to the page.
-      .on(
-        "keydown",
-        ({ ctrl, key, meta }) => ((ctrl || meta) && ["f", "=", "+", "-", "0"].includes(key) ? Message.Pressed({ key }) : undefined),
-        { preventDefault: true }
+/**
+ * The pages, in a box that scrolls and takes focus, each drawn as it nears
+ * the screen with its text and links over it. Until the document opens it
+ * shows the loading message, the password form, or why it failed.
+ */
+export const PdfPages = <Msg>(
+  h: Html.H<Msg>,
+  pdf: Pick<
+    PdfParts,
+    | "status"
+    | "pages"
+    | "viewport"
+    | "page"
+    | "canvas"
+    | "textLayer"
+    | "link"
+    | "passwordForm"
+    | "passwordInput"
+    | "passwordError"
+    | "wrongPassword"
+    | "labels"
+    | "loadingText"
+  >,
+  options: { readonly class?: string | undefined } = {}
+) => {
+  const labels = pdf.labels
+  const body = pdf.status === "ready"
+    ? h.div.class("grid gap-4 p-4").children(
+      ...pdf.pages.map((info) =>
+        pdf.page(h.div.key(String(info.number)).class("relative mx-auto scroll-mt-4 bg-white shadow-sm ring-1 ring-border"), info.number).children(
+          !info.drawn ? "" : pdf.canvas(h.canvas.class("absolute inset-0 block size-full"), info.number),
+          !info.drawn ? "" : pdf.textLayer(h.div.class(textLayer), info.number),
+          ...info.links.map((link, at) =>
+            pdf.link(h.a.key(`link-${at}`).class("absolute z-10 rounded-xs hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-ring"), link)
+          )
+        )
       )
-      .children(
-        toolbar,
-        search,
-        h.div.class("flex min-h-0 flex-1").children(
-          outline,
-          h.div
-            .attrs({ role: "region", "aria-label": name, tabindex: "0" })
-            .class("min-w-0 flex-1 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")
-            .onMount(WatchBox())
-            .children(body)
-        ),
-        // Says the page as it changes, without moving focus.
-        h.p.class("sr-only").attrs({ role: "status" }).children(ready ? labels.pageName({ label: pageLabel, number: model.page, count }) : "")
-      )
+    )
+    : pdf.status === "password"
+    ? pdf.passwordForm(h.form.class("mx-auto mt-12 grid max-w-xs gap-3 rounded-lg border bg-card p-4")).children(
+      h.p.class("m-0 flex items-center gap-2 text-sm font-medium").children(Icon(h, { icon: Lock }), labels.password),
+      pdf.passwordInput(h.input.class(inputVariants())),
+      pdf.wrongPassword ? pdf.passwordError(h.p.class("m-0 text-xs text-destructive")) : "",
+      h.button.class(buttonVariants({ size: "sm" })).attrs({ type: "submit" }).children(labels.open)
+    )
+    : pdf.status === "failed"
+    ? h.p
+      .attrs({ role: "alert" })
+      .class("mx-auto mt-12 flex max-w-sm items-center gap-2 text-sm text-destructive")
+      .children(Icon(h, { icon: FileWarning }), labels.failed)
+    : h.p
+      .attrs({ role: "status" })
+      .class("mx-auto mt-12 text-sm text-muted-foreground")
+      .children(pdf.loadingText)
+  return pdf.viewport(
+    h.div.class(cn("min-w-0 flex-1 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring", options.class))
+  ).children(body)
+}
+
+// The ready-made layout: every tool, in the order `PdfViewer` has always had them.
+const assembled = <Msg>(h: Html.H<Msg>, pdf: PdfParts, options: { readonly class?: string | undefined; readonly download: boolean }) =>
+  PdfViewerRoot(h, pdf, { class: options.class }).children(
+    PdfToolbar(h, pdf).children(
+      PdfOutlineToggle(h, pdf),
+      PdfPreviousPage(h, pdf),
+      PdfPageField(h, pdf),
+      PdfNextPage(h, pdf),
+      PdfToolbarSeparator(h),
+      PdfZoomOut(h, pdf),
+      PdfZoomSelect(h, pdf),
+      PdfZoomIn(h, pdf),
+      PdfRotate(h, pdf),
+      PdfToolbarEnd(h).children(PdfFindToggle(h, pdf), options.download ? PdfDownload(h, pdf) : "")
+    ),
+    PdfFindBar(h, pdf),
+    PdfBody(h).children(PdfOutline(h, pdf), PdfPages(h, pdf))
+  )
+
+const ViewerMessage = UiSchema.TaggedEnum({ Heard: { event: PdfEvents } })
+
+/**
+ * A PDF viewer: the pages, drawn by pdf.js as you scroll to them, with a
+ * toolbar to move between pages, zoom, rotate, find text and download, and
+ * the document's outline beside them. Text on the pages can be selected,
+ * copied and read by a screen reader, and links work.
+ *
+ * It's `Pdf` assembled with every tool. To leave tools out, move them or add
+ * your own, call `Pdf` and draw it from the parts instead.
+ *
+ * pdf.js needs its worker: pass its URL as `workerSrc`. With Vite,
+ * `import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url"`. pdf.js
+ * itself loads when the viewer first opens a document, not with the page.
+ *
+ * Mount it with a `key`, in a box with a height:
+ * `PdfViewer(h, { key: "report", props: { src: "/report.pdf", workerSrc } })`.
+ */
+export const PdfViewer = Html.component({
+  name: "PdfViewer",
+  props: Schema.Struct({
+  /** The document's URL. Same origin or CORS. A file the person picks can be shown with `URL.createObjectURL(file)`. */
+  src: Schema.String,
+  /** The URL of pdf.js's worker, `pdfjs-dist/build/pdf.worker.min.mjs`. It must be the same pdf.js version. */
+  workerSrc: Schema.String,
+  /** Names the viewer, such as the document's title. The document's own title, or "Document", by default. */
+  label: Schema.optionalKey(Schema.String),
+  /** The zoom it opens at. `page-width` by default. */
+  zoom: Schema.optionalKey(Zoom),
+  /** The download's file name. The ready-made `PdfViewer` offers a download only with it; `PdfDownload` uses it, or the browser's own name without it. */
+  downloadName: Schema.optionalKey(Schema.String),
+  /** Words, for another language. See `PdfViewerLabels`. */
+  labels: Schema.optionalKey(Labels),
+  /**
+   * The page to show, from 1. It opens at this page, and goes to it again
+   * whenever it changes. Keep it in step with `PageChanged`, so a jump back
+   * to a page the person scrolled away from is a change. Page 1 by default.
+   */
+  page: Schema.optionalKey(Schema.Number),
+  /** Opens with the contents shown beside the pages, when the PDF has any. Hidden by default. */
+  showOutline: Schema.optionalKey(Schema.Boolean),
+    class: Schema.optionalKey(Schema.String)
+  }),
+  model: Schema.Null,
+  message: ViewerMessage,
+  events: PdfEvents
+}).make({
+  init: () => null,
+  update: {
+    Heard: ($, { event }) => $.emit(event)
+  },
+  view: (h) => {
+    const { class: className, ...props } = h.props
+    return Pdf(h, {
+      key: "pdf",
+      props,
+      onEmit: (event) => ViewerMessage.Heard({ event }),
+      view: (pdf) => assembled(h, pdf, { class: className, download: props.downloadName !== undefined })
+    })
   }
 })
 

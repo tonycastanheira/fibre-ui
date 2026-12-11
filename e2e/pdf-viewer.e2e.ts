@@ -81,3 +81,43 @@ test("says when the document can't be opened", async ({ page }) => {
   await page.goto("components/pdf-viewer.html")
   await expect(page.locator("#demo").getByRole("alert")).toHaveText("The document couldn't be opened.", { timeout: 15_000 })
 })
+
+// Drawn from the parts: the playground's own button, and an example's
+// bookmark tool that goes back through the `page` prop.
+test("the playground's own toolbar button hears the page, and its tool toggles take parts away", async ({ page }) => {
+  const errors: Array<string> = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.goto("components/pdf-viewer.html")
+  const preview = page.locator("#playground-pdf-viewer")
+  await expect(preview.locator("canvas").first()).toBeVisible({ timeout: 15_000 })
+  const said = preview.locator("[data-playground-status]")
+  await preview.getByRole("button", { name: "Next page" }).click()
+  await expect(said).toHaveText("On page 2 of 4")
+  await preview.getByRole("button", { name: "Print" }).click()
+  await expect(said).toHaveText("Sent to the printer: page 2")
+  const controls = page.getByRole("group", { name: "Controls" })
+  await expect(preview.getByRole("button", { name: "Rotate clockwise" })).toHaveCount(1)
+  await controls.getByLabel("Rotate").click()
+  await expect(preview.getByRole("button", { name: "Rotate clockwise" })).toHaveCount(0)
+  await controls.getByLabel("Download").click()
+  await expect(preview.getByRole("link", { name: "Download" })).toHaveCount(0)
+  // The starting page restarts the viewer there.
+  await controls.getByRole("radio", { name: "3", exact: true }).click()
+  await expect(preview.locator("p.sr-only[role=status]")).toHaveText("Page 2 (3 of 4)", { timeout: 15_000 })
+  expect(errors).toEqual([])
+})
+
+test("an example's own bookmark tool, and the page prop taking it back", async ({ page }) => {
+  await page.goto("components/pdf-viewer.html")
+  const example = page.locator("div.mt-8", { has: page.locator("#example-a-tool-of-your-own") })
+  await expect(example.locator("canvas").first()).toBeVisible({ timeout: 15_000 })
+  await expect(example.getByRole("combobox", { name: "Zoom" })).toHaveCount(0)
+  await example.getByRole("button", { name: "Next page" }).click()
+  await example.getByRole("button", { name: "Bookmark this page" }).click()
+  const marks = example.getByRole("navigation", { name: "Bookmarks" })
+  await expect(marks.getByRole("button", { name: "Page 2" })).toHaveAttribute("aria-current", "page")
+  await example.getByRole("region", { name: "Ward handbook, with bookmarks" }).evaluate((box) => box.scrollTo(0, box.scrollHeight))
+  await expect(marks.getByRole("button", { name: "Page 2" })).not.toHaveAttribute("aria-current", "page")
+  await marks.getByRole("button", { name: "Page 2" }).click()
+  await expect(example.locator("p.sr-only[role=status]")).toHaveText("Page 1 (2 of 4)")
+})

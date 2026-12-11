@@ -2,11 +2,30 @@
 // answers the document mount, and the scroll box's, as the browser would.
 // Drawing, the text layer and real files are checked in Chromium
 // (e2e/pdf-viewer.e2e.ts).
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
 import { Locator, TestHost } from "effect/ui/testing"
-import { describe, test } from "vitest"
-import { PdfViewer, PdfViewerParts } from "../ui/pdf-viewer.ts"
+import { describe, expect, test } from "vitest"
+import {
+  Pdf,
+  PdfBody,
+  PdfEvents,
+  PdfFindBar,
+  PdfNextPage,
+  PdfOutline,
+  PdfPageField,
+  PdfPages,
+  PdfPreviousPage,
+  PdfToolbar,
+  PdfToolbarButton,
+  PdfToolbarEnd,
+  PdfToolbarSeparator,
+  PdfViewer,
+  PdfViewerParts,
+  PdfViewerRoot
+} from "../ui/pdf-viewer.ts"
 
 const { Message, OpenDocument, WatchBox } = PdfViewerParts
 
@@ -35,7 +54,7 @@ const outline = [
   { title: "Nights", page: 3, depth: 1 }
 ]
 
-const open = (p: P) =>
+const open = (p: Pick<P, "mounted">) =>
   Effect.gen(function*() {
     yield* p.mounted(OpenDocument, Message.Started({ load: 1, document: "doc#1" }))
     yield* p.mounted(OpenDocument, Message.Opened({ load: 1, title: "Ward handbook", pages, outline }))
@@ -279,3 +298,166 @@ describe("PdfViewer", () => {
       }
     }))
 })
+
+describe("PdfViewer events and page", () => {
+  test("emits Opened with the page count and title, and PageChanged as the page moves", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.click(HtmlLocator.role("button", { name: "Next page" }))
+        yield* p.mounted(WatchBox, Message.Scrolled({ top: 3248 - 600, width: 848, height: 600 }))
+        expect(p.root.emitted).toEqual([
+          PdfEvents.Opened({ pages: 3, title: "Ward handbook" }),
+          PdfEvents.PageChanged({ page: 2, label: "1", count: 3 }),
+          PdfEvents.PageChanged({ page: 3, label: "2", count: 3 })
+        ])
+      })
+    ))
+
+  test("emits Failed with the reason", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* p.mounted(OpenDocument, Message.Started({ load: 1, document: "doc#1" }))
+        yield* p.mounted(OpenDocument, Message.Failed({ load: 1, reason: "Missing PDF" }))
+        expect(p.root.emitted).toEqual([PdfEvents.Failed({ reason: "Missing PDF" })])
+      })
+    ))
+
+  test("opens at the `page` prop, and goes to it again when it changes", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        // The box reports its size before the document opens; once open, it
+        // scrolls to page 2, which the browser would report as a scroll.
+        yield* p.mounted(OpenDocument, Message.Started({ load: 1, document: "doc#1" }))
+        yield* p.mounted(WatchBox, Message.Scrolled({ top: 0, width: 848, height: 600 }))
+        yield* p.mounted(OpenDocument, Message.Opened({ load: 1, title: "Ward handbook", pages, outline }))
+        yield* p.expect(status).toHaveText("Page 1 (2 of 3)")
+        expect(p.root.emitted).toEqual([
+          PdfEvents.Opened({ pages: 3, title: "Ward handbook" }),
+          PdfEvents.PageChanged({ page: 2, label: "1", count: 3 })
+        ])
+        p.root.setProps({ src: "/handbook.pdf", workerSrc: "/worker.js", page: 3 })
+        yield* p.expect(status).toHaveText("Page 2 (3 of 3)")
+        expect(p.root.emitted.at(-1)).toEqual(PdfEvents.PageChanged({ page: 3, label: "2", count: 3 }))
+      }), { page: 2 }))
+
+  test("opens with the contents shown", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.expect(HtmlLocator.role("navigation", { name: "Contents" })).toExist()
+        yield* p.expect(HtmlLocator.role("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "true")
+      }), { showOutline: true }))
+})
+
+// A viewer drawn from the parts: some tools left out, one of its own added,
+// and the page it's on kept by the parent.
+const CustomMessage = UiSchema.TaggedEnum({ Printed: {}, Read: { page: Schema.Number } })
+const Custom = Html.component({
+  name: "CustomPdf",
+  model: Schema.Struct({ printed: Schema.Number, page: Schema.Number }),
+  message: CustomMessage
+}).make({
+  init: () => ({ printed: 0, page: 1 }),
+  update: {
+    Printed: ($) => ({ ...$.model, printed: $.model.printed + 1 }),
+    Read: ($, { page }) => ({ ...$.model, page })
+  },
+  view: (h, model) =>
+    h.div.children(
+      h.p.attr("data-testid", "parent").children(`Printed ${model.printed}, on page ${model.page}`),
+      Pdf(h, {
+        key: "custom",
+        props: { src: "/handbook.pdf", workerSrc: "/worker.js" },
+        onEmit: { PageChanged: ({ page }) => CustomMessage.Read({ page }), Opened: () => undefined, Failed: () => undefined },
+        view: (pdf) =>
+          PdfViewerRoot(h, pdf, { class: "h-96" }).children(
+            PdfToolbar(h, pdf).children(
+              PdfPreviousPage(h, pdf),
+              PdfPageField(h, pdf),
+              PdfNextPage(h, pdf),
+              PdfToolbarSeparator(h),
+              pdf.goTo(PdfToolbarButton(h, { size: "text" }), 3).children("Last page"),
+              PdfToolbarEnd(h).children(PdfToolbarButton(h, { label: "Print" }).on("click", CustomMessage.Printed()))
+            ),
+            PdfFindBar(h, pdf),
+            PdfBody(h).children(PdfOutline(h, pdf), PdfPages(h, pdf))
+          )
+      })
+    )
+})
+
+describe("Pdf parts", () => {
+  const runCustom = (steps: (p: Effect.Success<ReturnType<typeof mountCustom>>) => Effect.Effect<void, unknown>) =>
+    Effect.runPromise(mountCustom().pipe(Effect.flatMap(steps), Effect.scoped, Effect.provide(TestHost.layer())) as Effect.Effect<void>)
+  const mountCustom = () => HtmlPlay.make(Custom, {})
+  const parent = Locator.attr("data-testid", "parent")
+
+  test("draws only the tools placed, and a tool of the parent's own", () =>
+    runCustom((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.expect(HtmlLocator.role("toolbar", { name: "Document tools" })).toExist()
+        yield* p.expect(HtmlLocator.role("button", { name: "Rotate clockwise" })).toHaveCount(0)
+        yield* p.expect(HtmlLocator.role("combobox", { name: "Zoom" })).toHaveCount(0)
+        yield* p.expect(HtmlLocator.role("link", { name: "Download" })).toHaveCount(0)
+        yield* p.click(HtmlLocator.role("button", { name: "Print" }))
+        yield* p.expect(parent).toHaveText("Printed 1, on page 1")
+      })
+    ))
+
+  test("a goTo button and the page tools tell the parent the page", () =>
+    runCustom((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.click(HtmlLocator.role("button", { name: "Last page" }))
+        yield* p.expect(parent).toHaveText("Printed 0, on page 3")
+        yield* p.expect(status).toHaveText("Page 2 (3 of 3)")
+        yield* p.click(HtmlLocator.role("button", { name: "Previous page" }))
+        yield* p.expect(parent).toHaveText("Printed 0, on page 2")
+      })
+    ))
+
+  test("Ctrl+F still opens find through the root, without a find button", () =>
+    runCustom((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.keydown(HtmlLocator.role("group", { name: "Ward handbook" }), "f", { ctrl: true })
+        yield* p.expect(HtmlLocator.role("searchbox", { name: "Find" })).toExist()
+      })
+    ))
+})
+
+// Only the page tools, with Ctrl+F left to the browser.
+const Minimal = Html.component({ name: "MinimalPdf", model: Schema.Null, message: Schema.Never }).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) =>
+    Pdf(h, {
+      key: "minimal",
+      props: { src: "/handbook.pdf", workerSrc: "/worker.js" },
+      view: (pdf) =>
+        PdfViewerRoot(h, pdf, { find: false }).children(
+          PdfToolbar(h, pdf).children(PdfPreviousPage(h, pdf), PdfPageField(h, pdf), PdfNextPage(h, pdf)),
+          PdfBody(h).children(PdfPages(h, pdf))
+        )
+    })
+})
+
+test("with find: false, Ctrl+F is left to the browser and Ctrl+= still zooms", () =>
+  Effect.runPromise(
+    HtmlPlay.make(Minimal, {}).pipe(
+      Effect.flatMap((p) =>
+        Effect.gen(function*() {
+          yield* open(p)
+          const viewer = HtmlLocator.role("group", { name: "Ward handbook" })
+          yield* p.keydown(viewer, "f", { ctrl: true })
+          yield* p.expectIgnored()
+          yield* p.keydown(viewer, "=", { ctrl: true })
+          yield* p.expect(Locator.attr("data-page", "1")).toHaveAttribute("style", /width:1020px/)
+        })
+      ),
+      Effect.scoped,
+      Effect.provide(TestHost.layer())
+    ) as Effect.Effect<void>
+  ))
