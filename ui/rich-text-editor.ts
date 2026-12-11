@@ -559,7 +559,9 @@ export const RichTextEditor = Html.component({
           },
           view: (toolbar) =>
             ToolbarRoot(h, toolbar, { label: `${labels.toolbar}, ${h.props.label}`, class: "w-full max-w-none rounded-none border-0 border-b bg-transparent" })
-              .attr("aria-controls", h.id("text"))
+              // Tiptap draws the text, and its id, when it starts: until then
+              // there is nothing for the toolbar to name.
+              .attr("aria-controls", ready ? h.id("text") : undefined)
               .children(
                 ...groups.flatMap((group, index) => [
                   ...(index === 0 ? [] : [ToolbarSeparator(h, toolbar, { class: "mx-0.5" })]),

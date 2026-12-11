@@ -52,6 +52,17 @@ const without = (locator: Locator.Locator, name: string) => Locator.and(locator,
 const linkField = HtmlLocator.role("textbox", { name: "Link address" })
 
 describe("RichTextEditor", () => {
+  test("the toolbar names the text it controls only once the editor has drawn it", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        // Before Tiptap starts there is no text area, so no id to point at.
+        yield* p.expect(without(toolbar, "aria-controls")).toHaveCount(1)
+        yield* start(p)
+        yield* p.expect(without(toolbar, "aria-controls")).toHaveCount(0)
+        yield* p.expect(Locator.and(toolbar, Locator.attr("aria-controls"))).toHaveCount(1)
+      })
+    ))
+
   test("a toolbar named after the editor, its buttons named, with their shortcuts", () =>
     run((p) =>
       Effect.gen(function*() {
