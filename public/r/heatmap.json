@@ -5,7 +5,7 @@
   "title": "Heatmap",
   "description": "A grid of numbers shaded by size, built as a real table with each number shown.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

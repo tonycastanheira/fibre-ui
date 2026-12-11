@@ -45,11 +45,11 @@ Calendar(h, {
     "The selected day's cell has `aria-selected=\"true\"`, and today's button has `aria-current=\"date\"`.",
     "The month heading is an `aria-live=\"polite\"` region, so moving to another month reads its name out. Keep `CalendarHeading` in the tree; hide it with `class: \"sr-only\"` rather than leaving it out.",
     "The previous and next buttons hold only an icon. Without a name of your own they are called \"Previous month\" and \"Next month\" in English; chain an `aria-label` for another language.",
-    "The selected day is filled with the brand colour. Today has a soft background and bold text, so it doesn't depend on colour alone.",
+    "The selected day is filled with the brand colour and set in bold. Today has heavier text and a small dot under its number, so neither state rests on colour alone.",
     "An `unavailable` day is struck through and has `aria-disabled=\"true\"`: it stays focusable so people can hear why it's skipped. Days before `min` or after `max` are disabled and skipped entirely.",
-    "Days outside the shown month are drawn in the muted text colour. effectcn fades them to 55% opacity, which falls below 4.5:1, so `fibre-ui/tailwind.css` keeps them at full strength: import it, or override the style yourself."
+    "Days outside the shown month are drawn in the full muted text colour, which meets 4.5:1. They are not faded, so they stay readable without any help from the stylesheet."
   ],
-  motion: "The day and month buttons change background over 150ms on hover. Moving between months has no animation. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes the colour change instant.",
+  motion: "The day and month buttons change colour on hover over the theme's fast duration. Moving between months has no animation. With `prefers-reduced-motion: reduce`, the colour change is instant.",
   responsive: "The grid is a fixed seven columns of 32px days, about 250px wide with the card's padding, so it fits a 320px screen. Each day is a 32px square and the month buttons 28px, which work by touch. It doesn't stretch to fill a wider column. To show two months, draw a grid for each with `month`, side by side on a wide screen and stacked on a narrow one.",
   aiNotes: [
     "`value`, `month` and `today` are required, and all three live in your model. Update `month` from `RequestedMonth`; the calendar never changes month by itself.",
@@ -57,23 +57,9 @@ Calendar(h, {
     "Every date the calendar emits is a `DateTime.Utc` at midnight UTC. Store it as it is; don't convert it to local time.",
     "Pass `months: 2` to show two months, then draw a `CalendarHeading` and a `CalendarGrid` for each of `calendar.months` with `month`. Without `month`, the parts draw only the first.",
     "Use `unavailable` for days that are shown but can't be picked, and the kit's `min` and `max` props for the range that exists at all.",
-    "Keep the `CalendarRoot` element mounted when the month changes, so focus can move to the new month."
+    "Keep the `CalendarRoot` element mounted when the month changes, so focus can move to the new month.",
+    "`variant: \"card\"`, the default, draws a hairline border and padding; inside a popup or another card pass `variant: \"ghost\"`.",
+    "`dayClass` on `CalendarGrid` replaces only the selected-day style; the size, today, outside-month and unavailable styles stay."
   ],
-  related: ["date-picker", "date-field", "range-calendar", "time-field", "calendar-heatmap"],
-  options: {
-    CalendarRoot: {
-      variant: "`card`, the default, draws a border, a background and a shadow. `ghost` draws none, for a calendar inside a popup or another card."
-    },
-    CalendarHeading: {
-      month: "Which of `calendar.months` to name. The first, by default."
-    },
-    CalendarHeader: {
-      month: "Which of `calendar.months` the title names. The first, by default."
-    },
-    CalendarGrid: {
-      month: "Which of `calendar.months` to draw. The first, by default.",
-      unavailable: "Returns `true` for a day that can't be picked. It is struck through and can't be picked, but stays focusable and the arrow keys still stop on it.",
-      dayClass: "Replaces the classes of every day button, as `#ui/range-calendar` does."
-    }
-  }
+  related: ["date-picker", "date-field", "range-calendar", "time-field", "calendar-heatmap"]
 } satisfies Doc

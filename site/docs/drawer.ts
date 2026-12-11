@@ -61,11 +61,11 @@ Drawer(h, {
     "The popup is a `dialog`, named by `DrawerTitle` and described by `DrawerDescription`, so a screen reader says \"Move goal, dialog\" and reads the description as it opens.",
     "It's modal by default: the page behind can't be reached, focus moves into the drawer when it opens and back to the trigger when it closes.",
     "A swipe is never the only way out. Always draw a close button with `drawer.close`, since `Escape` needs a keyboard and many people can't swipe.",
-    "`DrawerHandle` is decoration and isn't announced. With snap points, use `DrawerSnapHandle`, give it an `aria-label` such as \"Resize filters\", and put the current height as text in `DrawerSnapStatus`, a polite live region that announces it after each change.",
+    "`DrawerHandle` is decoration and isn't announced. With snap points, use `DrawerSnapHandle`, a button with a 24px-tall target, give it an `aria-label` such as \"Resize filters\", and put the current height as text in `DrawerSnapStatus`, a polite live region that announces it after each change.",
     "The panel is set apart from the page by the dimmed backdrop, its border and a shadow, not by colour alone."
   ],
-  motion: "The panel slides in from its edge and out again over 300ms, and the backdrop fades over 300ms. During a swipe they follow the finger, and a fast swipe ends the close sooner. A drawer behind an open nested one steps back slightly. `DrawerIndent` scales the page back over 300ms while a drawer is open. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes the slide and fade instant, though a swipe still moves the panel with the finger.",
-  responsive: "A bottom or top sheet fills the screen's width and stops 3rem short of the far edge, so the page shows behind it. A side drawer is 24rem wide, or 85% of a narrow screen. `DrawerContent` keeps the text to a readable width on a wide screen. On touch screens, a finger swipes the panel away; inside `DrawerScrollArea` it scrolls instead, until the content is at its top.",
+  motion: "The panel slides in from its edge and out again, and the backdrop fades, over the theme's slow duration (300ms by default). During a swipe they follow the finger, and a fast swipe ends the close sooner. A drawer behind an open nested one steps back to 97% of its size. `DrawerIndent` scales the page back to 96% while a drawer is open. With `prefers-reduced-motion: reduce`, every part has `motion-reduce:transition-none`, so the slide and fade are instant, though a swipe still moves the panel with the finger.",
+  responsive: "A bottom or top sheet fills the screen's width and stops 3rem short of the far edge, so the page shows behind it. A side drawer is 24rem wide, or 85% of a narrow screen. When the content is taller than the room it has, the panel scrolls inside itself, so nothing is cut off at 400% zoom. `DrawerContent` keeps the text to a readable width on a wide screen. On touch screens, a finger swipes the panel away; inside `DrawerScrollArea` it scrolls instead, until the content is at its top.",
   aiNotes: [
     "`props.open` is required and controlled: set it from `RequestedOpen` and `RequestedClose`. `onEmit` needs `Settled` and `Snapped` too, even when they return `undefined`.",
     "`drawer.portal(h.div)` is `undefined` while closed: chain with `?.children(...)`.",
@@ -76,10 +76,5 @@ Drawer(h, {
     "Put long content in `DrawerScrollArea`, so it scrolls rather than swiping the drawer.",
     "With `topLayer: false`, pass `contained: true` to `DrawerBackdrop` and `DrawerViewport` so they fill the positioned parent, not the screen."
   ],
-  related: ["dialog", "alert-dialog", "popover", "sidebar", "swipe"],
-  options: {
-    DrawerPopup: {
-      size: "`\"auto\"` (the default) is as tall as its content. `\"full\"` makes a bottom or top sheet as tall as the screen less 3rem, which snap points need."
-    }
-  }
+  related: ["dialog", "alert-dialog", "popover", "sidebar", "swipe"]
 } satisfies Doc

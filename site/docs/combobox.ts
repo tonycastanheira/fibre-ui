@@ -80,11 +80,11 @@ Combobox(h, {
     "The trigger, clear and remove buttons are not Tab stops, and pressing them leaves focus in the input. The trigger is named \"Open popup\" and the clear button \"Clear\" unless you chain an `aria-label`; name them for what they do, such as \"Show all wards\".",
     "`ComboboxEmpty` and `ComboboxStatus` are polite live regions, so \"No ward matches.\" or a count is read without moving focus.",
     "With `multiple`, the chips are a `toolbar`, and a hidden status says which value was removed, as \"Cardiology removed\". Name each `ComboboxChipRemove` with `label`, such as \"Remove Cardiology\".",
-    "The picked option has a tick and medium-weight text, and the highlighted one a background, so neither depends on colour alone. The input group shows a ring while the input has focus.",
+    "The picked option has a tick and medium-weight text. Focus stays in the input, so the highlighted option shows a 2px ring as strong as the focus ring, as well as the accent background: neither depends on colour alone. The input group shows the focus ring while the input has focus, and a focused chip shows its own.",
     "`ComboboxSpinner` is `aria-hidden=\"true\"`. Say \"Searching…\" in `ComboboxStatus` while results load."
   ],
-  motion: "The list fades and grows from 95% of its size over 150ms, from the input's side. The input group's border and ring change over 150ms as it gains focus, and the buttons' colours over 150ms on hover. `ComboboxSpinner` turns once a second. With `prefers-reduced-motion: reduce`, Fibre's base styles make every change instant, and the spinner no longer turns smoothly.",
-  responsive: "The input group is 240px wide and 34px tall unless `class` says otherwise; give it `w-full` in a narrow form. The list is as wide as the input group, at least 192px, and up to 320px tall, or less when the screen has less room. The trigger and clear buttons are 24px square: on touch screens people tap the input itself, which opens the list.",
+  motion: "The list fades and grows from 97% of its size over the theme's fast duration (150ms by default), from the input's side. The buttons' and options' colours change over the same duration on hover. `ComboboxSpinner` turns once a second. With `prefers-reduced-motion: reduce`, every change is instant and the spinner stands still.",
+  responsive: "The input group is 240px wide and 34px tall unless `class` says otherwise; give it `w-full` in a narrow form. The list is as wide as the input group, at least 192px, and up to 320px tall, or less when the screen has less room. The trigger and clear buttons are 24px square, and a chip's remove button is 20px with a 24px area to hit: on touch screens people tap the input itself, which opens the list.",
   aiNotes: [
     "The kit's `open`, `inputValue` and `items` props are required. Store what `RequestedOpen`, `RequestedClose`, `Picked` and `RequestedInputValue` ask for; the combobox changes nothing on its own.",
     "Draw `combobox.items`, the filtered options, not your own `items`.",
@@ -92,31 +92,7 @@ Combobox(h, {
     "Name the trigger and the clear button with `aria-label`: their default names are generic.",
     "For results fetched as the user types, pass `filter: \"none\"` and the results as `items`.",
     "For `multiple`, put `ComboboxChips` inside the input group, with a `ComboboxChip` and `ComboboxChipRemove` for each value and the input last.",
-    "With `inputInPopup`, draw `ComboboxButton` as the control and `ComboboxSearchInput` at the top of the popup, and pass `placeholder` to it: it is the input's only name."
+    "With `inputInPopup`, draw `ComboboxButton` as the control (it draws the picked label and a chevron itself) and `ComboboxSearchInput` at the top of the popup, and pass `placeholder` to it: it is the input's only name."
   ],
-  related: ["select", "autocomplete", "command-palette", "tag-input"],
-  options: {
-    ComboboxChip: {
-      value: "The selected value this chip shows. It also keys the chip."
-    },
-    ComboboxChipRemove: {
-      value: "The value its chip shows, which the button removes.",
-      label: "The button's accessible name, such as \"Remove Cardiology\". \"Remove\" when left out."
-    },
-    ComboboxSearchInput: {
-      placeholder: "The hint in the search input. It is also the input's `aria-label`, so always pass it."
-    },
-    ComboboxItem: {
-      value: "The `value` of this option's entry in the kit's `items`. Required."
-    },
-    ComboboxItemIndicator: {
-      value: "The same `value` as the option it sits in. The tick shows only while that option is picked."
-    },
-    ComboboxGroup: {
-      group: "The `group` of the items inside, as set on their entries in `items`. It also keys the group."
-    },
-    ComboboxGroupLabel: {
-      group: "The same `group` as the `ComboboxGroup` it labels."
-    }
-  }
+  related: ["select", "autocomplete", "command-palette", "tag-input"]
 } satisfies Doc

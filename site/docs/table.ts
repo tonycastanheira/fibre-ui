@@ -17,62 +17,50 @@ export default {
 import { Table, TableBody, TableCaption, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "#ui/table"
 
 // In the model: \`invoices: Schema.Array(Schema.Struct({ id: Schema.String, client: Schema.String, amount: Schema.String }))\`.
-TableContainer(h).children(
+TableContainer(h, { label: "Invoices" }).children(
   Table(h).children(
     TableCaption(h).children("Invoices sent this month"),
     TableHeader(h).children(
       TableRow(h).children(
-        TableHead(h).attr("scope", "col").children("Invoice"),
-        TableHead(h).attr("scope", "col").children("Client"),
-        TableHead(h, { class: "text-right" }).attr("scope", "col").children("Amount")
+        TableHead(h).children("Invoice"),
+        TableHead(h).children("Client"),
+        TableHead(h, { class: "text-end" }).children("Amount")
       )
     ),
     TableBody(h).children(
       ...model.invoices.map((invoice) =>
         TableRow(h).key(invoice.id).children(
-          TableCell(h).children(invoice.id),
+          TableHead(h, { scope: "row", class: "font-medium text-foreground" }).children(invoice.id),
           TableCell(h).children(invoice.client),
-          TableCell(h, { class: "text-right" }).children(invoice.amount)
+          TableCell(h, { class: "text-end" }).children(invoice.amount)
         )
       )
     )
   )
 )`,
-  keyboard: [],
+  keyboard: [
+    { keys: ["Tab"], action: "With a `label`, moves focus to the table's box, so the arrow and page keys scroll it. Then to any links, buttons or checkboxes in the cells." }
+  ],
   accessibility: [
     "It's a native `<table>`, so a screen reader announces its size and reads each cell with its column header. Table navigation keys work as they do on any table.",
-    "Give every `TableHead` `scope=\"col\"`, or `scope=\"row\"` for a header at the start of a row. The parts don't set it.",
-    "Give the table a name with `TableCaption`, which it reads before the rows. Move the caption out of sight with `class: \"sr-only\"` if the page already has a heading for it.",
-    "It takes no keys of its own; buttons, links and checkboxes in cells keep theirs.",
-    "`TableRow`'s `selected` only shades the row with the brand's wash. It isn't announced, so put a checkbox in the row that says it's selected.",
-    "`TableSortButton` draws an arrow for its `direction`, but the arrow isn't read. Set `aria-sort` on its `TableHead` to the same direction, so the column is announced as sorted. Name the button with the column's text.",
-    "Hover and `striped` shading are light. Don't use them to carry meaning.",
-    "`TableContainer` scrolls a wide or tall table, but isn't a Tab stop. When it can scroll and the cells hold nothing focusable, give it `tabindex=\"0\"`, `role=\"region\"` and an `aria-label`, so keyboard users can scroll it."
+    "`TableHead` is a `<th scope=\"col\">`. Pass `scope: \"row\"` for a header at the start of a row, such as each invoice's number.",
+    "Give the table a name with `TableCaption`, which it reads before the rows. The caption sits above the table as a small label; move it out of sight with `class: \"sr-only\"` if the page already has a heading for it.",
+    "`TableContainer` scrolls a wide or tall table. With a `label` it is a `region` with that name and a Tab stop, so keyboard users can scroll it and a screen reader says what they reached. Pass one whenever the table can scroll, since browsers may make a scrolling box focusable even without it.",
+    "`TableRow`'s `selected` adds the brand's wash and a 2px brand bar at the row's start, so it doesn't rest on colour alone. It isn't announced: put a checkbox in the row that says it's selected.",
+    "`TableSortButton` draws an arrow for its `direction`, and the sorted column's name turns to full strength. The arrow isn't read: pass the same direction to `sort` on its `TableHead`, which sets `aria-sort`, so the column is announced as sorted. Name the button with the column's text.",
+    "`TableSortButton` is 28px tall, and keeps the theme's 2px focus outline.",
+    "Hover and `striped` shading are light. Don't use them to carry meaning."
   ],
-  motion: "A row's background changes over 150ms on hover. `TableSortButton`'s colour changes over 150ms, and its arrow turns over 150ms when the direction changes. With `prefers-reduced-motion: reduce`, Fibre's base styles make each change instant.",
+  motion: "A row's background changes over the theme's fast duration on hover, and so does `TableSortButton`'s colour. The sort arrow changes at once. With `prefers-reduced-motion: reduce`, each change is instant.",
   responsive: "Cells don't wrap, so a table wider than the screen scrolls sideways inside `TableContainer`. On a narrow screen, keep the first column short, right-align figures, and drop columns people don't need there. With a `max-h-*` class on the container and `sticky` on `TableHeader`, the header stays in view while the rows scroll. Header cells are 36px tall and body cells have 10px of padding above and below; at `size: \"sm\"` they are 32px and 6px, which is harder to tap.",
   aiNotes: [
-    "Always wrap `Table` in `TableContainer`, so a wide table scrolls instead of overflowing the page.",
-    "Chain `.attr(\"scope\", \"col\")` on each `TableHead`. Nothing sets it for you.",
+    "Always wrap `Table` in `TableContainer`, so a wide table scrolls instead of overflowing the page, and give the container a `label` when it can scroll.",
+    "`TableHead` sets `scope=\"col\"` itself; pass `scope: \"row\"` for row headers.",
     "Key body rows by the record's id: `TableRow(h).key(invoice.id)`.",
     "`sticky` on `TableHeader` needs a `max-h-*` class on `TableContainer`, or nothing scrolls under it.",
-    "`TableSortButton` doesn't sort. Sort the rows in `update`, and pass the same direction to the button and to `aria-sort` on its `TableHead`.",
+    "`TableSortButton` doesn't sort. Sort the rows in `update`, and pass the same direction to the button's `direction` and to `sort` on its `TableHead`.",
+    "Set `size` and `striped` on `Table`; its headers and cells follow `size`.",
     "Add `class: \"whitespace-normal\"` to a cell that holds long text, or the table grows very wide."
   ],
-  related: ["virtual-list", "virtual-grid", "description-list", "comparison-table"],
-  options: {
-    Table: {
-      size: "`sm` makes the text 12px and the cells' padding and header height smaller. `default` when left out.",
-      striped: "Shades every other body row."
-    },
-    TableHeader: {
-      sticky: "Keeps the header at the top of a scrolling `TableContainer`, on the page's background."
-    },
-    TableRow: {
-      selected: "Shades the row with the brand's wash. It's only visual: say it's selected another way, such as a checkbox."
-    },
-    TableSortButton: {
-      direction: "The arrow it draws: `ascending`, `descending` or `none`, which shows a faint arrow. Match it to `aria-sort` on its `TableHead`. `none` when left out."
-    }
-  }
+  related: ["virtual-list", "virtual-grid", "description-list", "comparison-table"]
 } satisfies Doc

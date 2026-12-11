@@ -71,12 +71,12 @@ Select(h, {
     "The list is a `listbox` named by the same label, and each option has `role=\"option\"` and `aria-selected`.",
     "When it opens, focus moves into the list, to the picked option. When it closes, focus goes back to the trigger.",
     "It is modal by default: while open the page doesn't scroll, a press outside only closes the list, and screen readers see only the trigger and the list. A visually hidden Dismiss button lets screen-reader users close it.",
-    "The picked option has a tick and medium-weight text, and the focused one a background, so neither depends on colour alone. With `multiple`, use `SelectItemCheckbox` for a box that fills and shows a tick.",
+    "The picked option has a tick and medium-weight text, and the focused one the accent background and a 2px ring, so neither depends on colour alone. With `multiple`, use `SelectItemCheckbox` for a box that fills and shows a tick.",
     "Draw `SelectLabel`: it names the trigger and the list, and a click on it focuses the trigger. Without a visible label, chain an `aria-label` on the trigger.",
     "With `name`, `required` or `autoComplete`, a hidden input holds the value, so the browser submits it, autofills it and blocks an empty required select."
   ],
-  motion: "The list fades in and out over 150ms. Placed next to the trigger, it also grows from 95% of its size, from the trigger's side. The trigger's and options' colours change over 150ms. With `prefers-reduced-motion: reduce`, Fibre's base styles make every change instant.",
-  responsive: "By default the list opens over the trigger, with the picked option over the trigger's text. Opened by touch, or with no room near the top or bottom of the screen, it opens below the trigger instead, up to 320px tall and as wide as the trigger or wider. Resizing the window closes a list that covers the trigger. The trigger is 34px tall by default, 28px at `size: \"sm\"` and 40px at `lg`; on touch screens prefer `default` or `lg`.",
+  motion: "The list fades in and out over the theme's fast duration (150ms by default). Placed next to the trigger, it also grows from 97% of its size, from the trigger's side. The trigger's and options' colours change over the same duration. With `prefers-reduced-motion: reduce`, every change is instant.",
+  responsive: "By default the list opens over the trigger, with the picked option over the trigger's text. Opened by touch, or with no room near the top or bottom of the screen, it opens below the trigger instead, up to 320px tall, or less when the screen has less room, and as wide as the trigger or wider. Options are 26px tall at `sm`, 30px at `default` and 36px at `lg`. Resizing the window closes a list that covers the trigger. The trigger is 34px tall by default, 28px at `size: \"sm\"` and 40px at `lg`; on touch screens prefer `default` or `lg`.",
   aiNotes: [
     "The kit's `open` and `items` props are required. Store what `RequestedOpen`, `RequestedClose` and `Picked` ask for; the select changes nothing on its own.",
     "List every option in `items`, with its `value` and `label`, in the order they're drawn. Draw a `SelectItem` for each, with the same `value`.",
@@ -86,28 +86,5 @@ Select(h, {
     "For a long list with scroll arrows, put the items in `SelectList` and add `SelectScrollUpArrow` and `SelectScrollDownArrow` around it.",
     "Don't use it for navigation or actions. Picking an option should only set a value."
   ],
-  related: ["combobox", "radio-group", "autocomplete", "menu"],
-  options: {
-    SelectTrigger: {
-      size: "The trigger's height, text and least width: `sm` (28px tall), `default` (34px) or `lg` (40px). `default` when left out."
-    },
-    SelectPopup: {
-      size: "The options' text size and height, to match the trigger: `sm`, `default` or `lg`. `default` when left out."
-    },
-    SelectItem: {
-      value: "The `value` of this option's entry in the kit's `items`. Required."
-    },
-    SelectItemIndicator: {
-      value: "The same `value` as the option it sits in. The tick shows only while that option is picked."
-    },
-    SelectGroup: {
-      group: "The `group` of the items inside, as set on their entries in `items`. It also keys the group."
-    },
-    SelectGroupLabel: {
-      group: "The same `group` as the `SelectGroup` it labels."
-    },
-    SelectSeparator: {
-      key: "A key for the separator, when a list has more than one."
-    }
-  }
+  related: ["combobox", "radio-group", "autocomplete", "menu"]
 } satisfies Doc

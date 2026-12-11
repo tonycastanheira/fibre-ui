@@ -73,10 +73,11 @@ Dialog(h, {
     "In a modal dialog the page behind is `inert`: it can't be reached by Tab, by a screen reader or by a press, and it doesn't scroll. Live regions such as toasts stay available.",
     "Always draw `DialogTitle`. It is an `<h2>`, so the popup has a name and a heading.",
     "`DialogCloseIcon` is a native button named by `label`, \"Close\" by default. Keep a visible Cancel or Close button in the footer as well: the icon is small and easy to miss.",
-    "The popup is set apart from the dimmed page by its border and shadow, not colour alone. Focus shows the base focus outline."
+    "The popup is set apart from the dimmed page by its border and shadow, not colour alone. Focus shows the base focus outline.",
+    "The popup never grows taller than the screen: its content scrolls inside it, so at 400% zoom or on a short screen every field and button can still be reached."
   ],
-  motion: "The backdrop fades in and out over 200ms. The popup fades and grows from 95% of its size over 200ms, easing out; at `size: \"full\"` it rises 16px instead of growing. With a dialog open inside it, the popup moves up, shrinks by 5% and darkens slightly for each one. With `prefers-reduced-motion: reduce`, Fibre's base styles make every change instant.",
-  responsive: "The popup is as wide as the screen less 16px on each side, up to 340px at `size: \"sm\"`, 440px by default and 680px at `lg`. `size: \"full\"` fills the whole screen with no padding, which suits phones. It is never taller than the screen; give `DialogBody` `scrollable: true` so long content scrolls inside it. The footer's buttons wrap onto a new line when they don't fit. The close icon is 28px square.",
+  motion: "The backdrop fades in and out, and the popup fades and grows from 95% of its size, over the theme's fast duration (150ms by default) with its easing; at `size: \"full\"` the popup rises 16px instead of growing. With a dialog open inside it, the popup moves up 12px and shrinks by 5% for each one. With `prefers-reduced-motion: reduce`, every part has `motion-reduce:transition-none`, so each change is instant.",
+  responsive: "The popup is as wide as the screen less 16px on each side, up to 384px at `size: \"sm\"`, 448px by default and 672px at `lg`. `size: \"full\"` fills the whole screen with no padding, which suits phones. It is never taller than the screen: when its content is, the popup scrolls inside itself. Give `DialogBody` `scrollable: true` to scroll only the body instead, so the title and the buttons stay in view. The footer's buttons wrap onto a new line when they don't fit. The close icon is 28px square.",
   aiNotes: [
     "The kit's `open` prop is required, and the dialog doesn't change it: store what `RequestedOpen` and `RequestedClose` ask for. Handle `Settled` too, even if only with `() => undefined`.",
     "Draw the backdrop, viewport and popup inside `dialog.portal(h.div)`, which is `undefined` while the dialog is closed, so chain on it with `?.`.",
@@ -86,19 +87,5 @@ Dialog(h, {
     "Give each dialog a `key` when a view has more than one.",
     "Don't open a dialog on page load or without a user action."
   ],
-  related: ["alert-dialog", "drawer", "popover", "form"],
-  options: {
-    DialogViewport: {
-      size: "Pass `\"full\"` with a full-screen popup, to drop the viewport's 16px padding. Other sizes leave the padding."
-    },
-    DialogPopup: {
-      size: "The popup's width: `sm` (up to 340px), `default` (up to 440px), `lg` (up to 680px), or `full`, the whole screen with no border or rounded corners. `default` when left out."
-    },
-    DialogBody: {
-      scrollable: "Lets the body scroll when the dialog is taller than the screen, between lines above and below it."
-    },
-    DialogCloseIcon: {
-      label: "The button's accessible name. \"Close\" when left out."
-    }
-  }
+  related: ["alert-dialog", "drawer", "popover", "form"]
 } satisfies Doc

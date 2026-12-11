@@ -5,7 +5,7 @@
   "title": "Settings Section",
   "description": "One part of a settings page: heading and sentence beside the fields, its own footer, and a danger variant.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

@@ -37,14 +37,14 @@ FileDrop(h, {
   accessibility: [
     "Dragging has no keyboard equivalent, so always draw `FileDropTrigger` or use `FileDropButton`. The trigger is a native `button`, so it's a Tab stop and `Enter` or `Space` opens the file picker.",
     "The component takes no keys of its own beyond the trigger's native ones.",
-    "The trigger's name is its text. Make it say what it does on its own, such as \"choose files\", since a screen reader may read it out of the sentence around it.",
+    "The trigger's hit area reaches above and below its text, so it is at least 24px tall. Its name is its text. Make it say what it does on its own, such as \"choose files\", since a screen reader may read it out of the sentence around it.",
     "The zone has no role and isn't announced. Put the accepted types and the size limit in `FileDropHint`, so everyone reads them before picking.",
     "Nothing is announced when files are added or refused. Show the files in a list and the reason for a refusal in an element with `role=\"alert\"`, as the demo does.",
-    "While files are dragged over it, the zone's border turns the brand colour and its background takes the brand wash. That's a visual cue for pointer users only.",
-    "With `disabled`, the trigger is disabled and the zone dims; drops are ignored."
+    "While files are dragged over it, the zone's dashed border turns solid and brand coloured, and its background takes the brand wash. That's a visual cue for pointer users only.",
+    "With `disabled`, the trigger is disabled and loses its underline, and the zone dims; drops are ignored."
   ],
   motion: "The zone's border and background fade to the brand colours over 150ms as files are dragged over it, and the trigger's underline darkens over 150ms on hover. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "The zone fills its container's width and centres its text, which wraps on a narrow screen. Phones and tablets have no drag from a desktop, so the trigger is how people add files there. `FileDropTrigger` is as tall as its line of text, so on touch screens prefer `FileDropButton`, which has a button's height.",
+  responsive: "The zone fills its container's width and centres its text, which wraps on a narrow screen. Phones and tablets have no drag from a desktop, so the trigger is how people add files there. `FileDropTrigger` looks as tall as its line of text, with a 24px hit area; on touch screens prefer `FileDropButton`, which has a button's height and takes dropped files too.",
   aiNotes: [
     "Handle both `Picked` and `Rejected`. `Rejected` gives a `reason`: `\"too-many-files\"`, `\"invalid-type\"` or `\"file-too-large\"`; turn it into a sentence people understand.",
     "Keep plain facts such as names and sizes in the model. Pass the `File` values from `Picked` to a command to upload them.",
@@ -53,11 +53,5 @@ FileDrop(h, {
     "Put `FileDropTrigger` inside `FileDropZone`. Don't draw a zone with no trigger.",
     "Inside a `Field`, wrap the trigger's button in `field.control` and pass `disabled: field.disabled`, so the label and error reach it."
   ],
-  related: ["attachments", "button", "field", "form", "progress"],
-  options: {
-    FileDropButton: {
-      variant: "The button's look, as `Button`'s `variant`. `\"outline\"` when left out.",
-      size: "The button's size, as `Button`'s `size`."
-    }
-  }
+  related: ["attachments", "button", "field", "form", "progress"]
 } satisfies Doc

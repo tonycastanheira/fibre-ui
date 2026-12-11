@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A turning ring that says something is loading. It is a status with a name, or hidden when the text beside it already says so.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/spinner.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\nconst variants = {\n  default: \"\",\n  brand: \"text-brand\",\n  muted: \"text-muted-foreground\"\n} as const\n\nconst sizes = {\n  xs: \"size-3 border-[1.5px]\",\n  sm: \"size-3.5 border-[1.5px]\",\n  default: \"size-4 border-2\",\n  lg: \"size-6 border-2\",\n  xl: \"size-8 border-[2.5px]\"\n} as const\n\n/** The ring's colour: `default` follows the text, `brand` and `muted` use those theme colours. */\nexport type SpinnerVariant = keyof typeof variants\n\n/** The ring's diameter: `xs` 12px, `sm` 14px, `default` 16px, `lg` 24px, `xl` 32px. */\nexport type SpinnerSize = keyof typeof sizes\n\n/**\n * The classes of a spinner's turning ring, for another element that should\n * look and turn like one. It adds no role or name.\n */\nexport const spinnerVariants = (\n  options: {\n    /** The ring's colour. `default` when left out. */\n    readonly variant?: SpinnerVariant | undefined\n    /** The ring's diameter. `default` when left out. */\n    readonly size?: SpinnerSize | undefined\n    readonly class?: string | undefined\n  } = {}\n): string =>\n  cn(\n    \"inline-block shrink-0 rounded-full border-current/20 border-t-current align-middle\",\n    \"animate-spin motion-reduce:animate-none\",\n    sizes[options.size ?? \"default\"],\n    variants[options.variant ?? \"default\"],\n    options.class\n  )\n\n/**\n * A turning ring that says something is loading, when you can't say how\n * long it will take: `Spinner(h, { label: \"Loading invoices\" })`. It is a\n * `role=\"status\"` named by `label`, or hidden from screen readers with\n * `decorative: true` when text beside it already says so.\n */\nexport const Spinner = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    /** The ring's colour: `default` follows the text, `brand` the brand colour, `muted` the muted text colour. */\n    readonly variant?: SpinnerVariant | undefined\n    /** The ring's diameter: `xs` 12px, `sm` 14px, `default` 16px, `lg` 24px, `xl` 32px. */\n    readonly size?: SpinnerSize | undefined\n    readonly class?: string | undefined\n    /** What is loading, such as \"Loading invoices\". The status's accessible name. \"Loading\" when left out. */\n    readonly label?: string | undefined\n    /** Hides the spinner from screen readers, for when text beside it says what is happening. `label` is then ignored. */\n    readonly decorative?: boolean | undefined\n  } = {}\n) => {\n  const ring = h.span.class(spinnerVariants(options))\n  return options.decorative === true\n    ? ring.attr(\"aria-hidden\", \"true\")\n    : ring.attrs({ role: \"status\", \"aria-label\": options.label ?? \"Loading\" })\n}\n"
+    }
+  ]
+}

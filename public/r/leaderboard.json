@@ -5,7 +5,7 @@
   "title": "Leaderboard",
   "description": "A ranked list with ranks read out, each number written, and a bar against the top entry.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

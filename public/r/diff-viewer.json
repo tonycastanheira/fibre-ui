@@ -5,7 +5,7 @@
   "title": "Diff Viewer",
   "description": "Two versions of a text with added and removed lines marked by colour, symbol and words, and diffLines to work it out.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

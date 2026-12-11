@@ -5,7 +5,7 @@
   "title": "Tag Input",
   "description": "A field that collects tags: Enter or a comma adds one, Backspace removes the last, and each tag has its own remove button.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

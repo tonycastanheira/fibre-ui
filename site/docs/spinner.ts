@@ -28,7 +28,7 @@ h.span.children(Spinner(h, { size: "xs", decorative: true }), "Saving")`,
     "It takes no keys and isn't focusable.",
     "The ring is drawn in the current text colour, with its track at 20% of it. Shape and movement say it's busy, not colour alone. `muted` is the faintest; keep it on a plain background."
   ],
-  motion: "The ring turns once a second, for as long as it's shown. With `prefers-reduced-motion: reduce`, its own class slows it to one turn every 1.5s, but Fibre's base styles cut every animation to 0.01ms and win, so the ring no longer turns smoothly. Remove it as soon as the wait ends.",
+  motion: "The ring turns once a second, for as long as it's shown. With `prefers-reduced-motion: reduce`, it stands still: a ring with a gap, which with its name still says something is loading. Remove it as soon as the wait ends.",
   responsive: "It's an inline box that sits on the text's middle. It is 12px at `size: \"xs\"`, 14px at `sm`, 16px by default, 24px at `lg` and 32px at `xl`. It doesn't change with the screen size.",
   aiNotes: [
     "No option is required. Pass `label` with what is loading, or `decorative: true` when text beside it says so. Never both.",
@@ -36,13 +36,5 @@ h.span.children(Spinner(h, { size: "xs", decorative: true }), "Saving")`,
     "Don't put one inside a `Button` by hand. Use `Button`'s `loading` option.",
     "Use `spinnerVariants` only to make another element turn like a spinner. It adds no role or name."
   ],
-  related: ["progress", "skeleton", "shimmer", "button"],
-  options: {
-    Spinner: {
-      variant: "The ring's colour: `default` follows the text colour, `brand` uses the brand colour, and `muted` the muted text colour. `default` when left out.",
-      size: "The ring's size: `xs` (12px), `sm` (14px), `default` (16px), `lg` (24px) or `xl` (32px). `default` when left out.",
-      label: "What is loading, as the status's accessible name, such as \"Loading invoices\". \"Loading\" when left out. Ignored with `decorative`.",
-      decorative: "Hides the spinner from assistive technology, for when text beside it already says what is happening."
-    }
-  }
+  related: ["progress", "skeleton", "shimmer", "button"]
 } satisfies Doc

@@ -8,7 +8,7 @@ import type { Html } from "effect/ui/html"
 import { CopyButton } from "#ui/copy-button"
 import { cn } from "#lib/cn"
 import { afterDemo, beforeDemo, headings, loadApi, loadDoc, OnThisPage } from "./doc-page.ts"
-import { effectcnEntries } from "./effectcn/index.ts"
+import { kitEntries } from "./kit/index.ts"
 import { Eyebrow, page, root } from "./shell.ts"
 
 /** The groups, in the order the overview and the sidebar list them. */
@@ -27,16 +27,16 @@ export const groups = [
 export type GroupId = (typeof groups)[number]["id"]
 
 /**
- * One component's page. `source` says whose it is: Fibre UI's own
- * (`@fibre/<name>`), or effectcn's styling of an Effect UI kit component
- * (`@effectcn/<name>`).
+ * One component's page. Every one installs as `@fibre/<name>`. `source`
+ * says what it is: one of Fibre's blocks (`"fibre"`), or Fibre's styled
+ * version of an Effect UI kit component (`"kit"`).
  */
 export interface Entry<Msg> {
   readonly name: string
   readonly title: string
   readonly about: string
   readonly group: GroupId
-  readonly source: "fibre" | "effectcn"
+  readonly source: "fibre" | "kit"
   readonly wide?: boolean
   readonly children: ReadonlyArray<View.Content<Msg>>
 }
@@ -49,12 +49,11 @@ const [doc, api] = current === undefined
   ? [undefined, []]
   : await Promise.all([loadDoc(current), loadApi({ root, name: current })])
 
-const install = (entry: { readonly name: string; readonly source: "fibre" | "effectcn" }) =>
-  `bunx shadcn@latest add @${entry.source}/${entry.name}`
+const install = (entry: { readonly name: string }) => `bunx shadcn@latest add @fibre/${entry.name}`
 
-const sourceLabel = { fibre: "Fibre UI", effectcn: "effectcn · Effect UI kit" } as const
+const sourceLabel = { fibre: "Fibre UI", kit: "Fibre UI · on the Effect UI kit" } as const
 
-/** Fibre UI's groups and effectcn's entries together, each group sorted by title. */
+/** Fibre UI's blocks and the kit components together, each group sorted by title. */
 const merge = <Msg>(fibre: ReadonlyArray<{ readonly id: GroupId; readonly entries: ReadonlyArray<Entry<Msg>> }>, extra: ReadonlyArray<Entry<Msg>>) =>
   groups.map((group) => ({
     ...group,
@@ -67,7 +66,7 @@ export const render = <Msg>(
   h: Html.H<Msg>,
   fibre: ReadonlyArray<{ readonly id: GroupId; readonly entries: ReadonlyArray<Entry<Msg>> }>
 ) => {
-  const catalogue = merge(fibre, effectcnEntries(h))
+  const catalogue = merge(fibre, kitEntries(h))
   const all = catalogue.flatMap((group) => group.entries)
   const entry = all.find((each) => each.name === current)
   return page(h, {
@@ -98,8 +97,8 @@ const overview = <Msg>(
         `${options.count} components`
       ),
       h.p.class("m-0 mt-5 max-w-2xl text-lg text-pretty text-muted-foreground").children(
-        "Fibre UI's own components, and effectcn's styling of every Effect UI kit component they build on. Each has its own page " +
-          "with a live demo, and installs as source with the shadcn CLI."
+        "Every component Fibre UI publishes: the controls the Effect UI kit provides, styled with Fibre's look, and the blocks built " +
+          "from them. Each has its own page with a live demo and full documentation, and installs as source with the shadcn CLI."
       ),
       h.nav.attr("aria-label", "Groups").class("mt-8").children(
         h.ul.class("m-0 flex list-none flex-wrap gap-2 p-0").children(
@@ -127,7 +126,7 @@ const overview = <Msg>(
             ).children(
               h.span.class("flex items-center justify-between gap-2").children(
                 h.span.class("font-semibold text-foreground").children(entry.title),
-                h.span.class("font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase").children(entry.source === "fibre" ? "fibre" : "effectcn")
+                h.span.class("font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase").children(entry.source === "fibre" ? "fibre" : "kit")
               ),
               h.span.class("text-pretty text-muted-foreground").children(entry.about)
             )

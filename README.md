@@ -4,10 +4,9 @@ The design system for [Effect UI](https://effect.website) apps.
 
 Fibre UI is where a design system for Effect UI starts: a theme as a Schema,
 written out as CSS variables, and a growing library of components you install
-as source: forms, data display, navigation, layout, page blocks, and the
-pieces agent apps need, built on `effect/ai`. Together with
-[effectcn](https://www.effectcn.com)'s components, which Fibre UI builds on,
-it covers a whole product, not just a chat box.
+as source: every control the Effect UI kit provides, styled with Fibre's look,
+and the data display, navigation, layout, page blocks and agent pieces built
+from them, on `effect/ai`. It covers a whole product, not just a chat box.
 
 See them all live on the [showcase site](https://tonycastanheira.github.io/fibre-ui/),
 or run it yourself with `bun run dev` (port 5200).
@@ -60,8 +59,7 @@ It measures hex colours. A pair with another kind of CSS colour, such as
 ## Density and motion
 
 `shape.spacing` is the unit Tailwind works every padding, gap and height out
-from, so one value makes the whole interface tighter or roomier, effectcn's
-components included. `Theme.density` has `compact`, `comfortable` (Tailwind's
+from, so one value makes the whole interface tighter or roomier. `Theme.density` has `compact`, `comfortable` (Tailwind's
 own) and `spacious`:
 
 ```ts
@@ -107,8 +105,7 @@ the shadows and a `dark:` variant for the `dark` class:
 `text-muted-foreground`, `rounded-lg` and `shadow-float` follow whichever theme
 the page picks.
 
-It also brings Fibre's look to every component, effectcn's included, without
-changing their code: tabular figures in tables, meters and number fields; a
+It also sets a few defaults every component relies on: tabular figures in tables, meters and number fields; a
 monospaced face for code and keys; a 2 pixel focus outline in the ring colour;
 balanced headings; and, for people who ask for reduced motion, no motion at
 all. Each rule has the lowest specificity, so a class on a component still
@@ -135,14 +132,14 @@ const next = Run.apply(model.run, event)
 
 ## Components
 
-Fibre UI's components are added as source with the shadcn CLI, and build on
-[effectcn](https://www.effectcn.com)'s. Name both registries in your
+Fibre UI's components are added as source with the shadcn CLI. Each is
+written on the Effect UI kit (`effect/ui/kit`), which gives the behaviour,
+keyboard and ARIA; Fibre gives the look. Name the registry in your
 `components.json`:
 
 ```json
 {
   "registries": {
-    "@effectcn": "https://www.effectcn.com/r/{name}.json",
     "@fibre": "https://tonycastanheira.github.io/fibre-ui/r/{name}.json"
   }
 }
@@ -153,7 +150,7 @@ instead, such as
 `https://raw.githubusercontent.com/tonycastanheira/fibre-ui/v0.1.0/public/r/{name}.json`:
 a component then only changes when you move the tag.
 
-Then add a component; what it needs from effectcn comes with it:
+Then add a component; the Fibre components it builds on come with it:
 
 ```bash
 bunx shadcn@latest add @fibre/code-block
@@ -237,12 +234,12 @@ bunx shadcn@latest add @fibre/code-block
 | `settings-section` | One part of a settings page with its own footer |
 | `notification-settings` | Topics by channels, a named checkbox in each cell |
 
-## Works with effectcn
+## Coming from shadcn
 
-The roles use the same names as [effectcn](https://www.effectcn.com)'s CSS
-variables (`--background`, `--primary`, `--brand`, `--radius`, …), so effectcn's
-components take a Fibre UI theme as it is. `Theme.effect` has the same colours
-as effectcn's default theme.
+The roles use shadcn's CSS variable names (`--background`, `--primary`,
+`--muted-foreground`, `--radius`, …), so a component written for a shadcn-style
+theme takes a Fibre UI theme as it is. `Theme.effect` is plain black on white,
+for a project that wants a neutral start.
 
 ## Versions
 
@@ -264,5 +261,5 @@ an issue.
 
 ## Licence
 
-MIT. Fibre UI's components build on effectcn's, which come from effectcn's
-own registry under effectcn's terms.
+MIT. The components build on the Effect UI kit, part of
+[Effect](https://github.com/Effect-TS/effect), also MIT.

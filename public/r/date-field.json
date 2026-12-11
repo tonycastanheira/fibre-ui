@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-field",
+  "type": "registry:ui",
+  "title": "Date field",
+  "description": "A text input for a date in the locale's order, such as dd/mm/yyyy, which it reads when you leave the field.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/date-field.ts",
+      "type": "registry:ui",
+      "content": "import type { Component } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport type { DateField } from \"effect/ui/kit\"\nimport { cn } from \"#lib/cn\"\n\n/** What the kit's `DateField` hands its `view`: the parts `DateFieldInput` draws. */\nexport type DateFieldParts = Component.Headless.Parts<typeof DateField>\n\n/** The field's height, width and text size: `sm` 28px by 144px, `default` 34px by 176px, `lg` 40px by 208px. */\nexport type DateFieldSize = \"sm\" | \"default\" | \"lg\"\n\nconst sizes: Record<DateFieldSize, string> = {\n  sm: \"h-7 w-36 px-2 text-xs\",\n  default: \"h-8.5 w-44 px-2.5 text-[13px]\",\n  lg: \"h-10 w-52 px-3 text-sm\"\n}\n\n/**\n * The classes of a flat text input sized for dates: a hairline border on\n * the background, a red border when a `Field` marks it invalid, and a muted\n * fill when read-only or disabled. `#ui/date-picker` and `#ui/time-field`\n * use it too.\n */\nexport const dateFieldVariants = (\n  options: { readonly size?: DateFieldSize | undefined; readonly class?: string | undefined } = {}\n): string =>\n  cn(\n    \"min-w-0 rounded-md border border-input bg-background tabular-nums text-foreground \" +\n      \"transition-colors motion-reduce:transition-none placeholder:text-muted-foreground \" +\n      \"hover:border-ring/60 aria-invalid:border-destructive data-[invalid]:border-destructive \" +\n      \"data-[readonly]:bg-muted disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60\",\n    sizes[options.size ?? \"default\"],\n    options.class\n  )\n\n/**\n * A text input for a date in the locale's order, such as `dd/mm/yyyy`,\n * which is also its placeholder. It commits on Enter or when focus leaves;\n * text that isn't a date stays for correction on Enter and reverts on blur.\n * It has no name of its own: draw it on a `Field`'s control with a label,\n * point a `<label for>` at it, or chain an `aria-label`.\n */\nexport const DateFieldInput = <Msg>(\n  h: Html.H<Msg>,\n  dateField: DateFieldParts,\n  options: {\n    /** Its height, width and text size. `default` when left out. */\n    readonly size?: DateFieldSize | undefined\n    readonly class?: string | undefined\n    /** The `<input>` to draw on, such as `field.control(h.input)` inside a `Field`. `h.input` when left out. */\n    readonly element?: Html.H<Msg>[\"input\"] | undefined\n  } = {}\n) =>\n  dateField.input(\n    (options.element ?? h.input)\n      .class(dateFieldVariants({ size: options.size, class: options.class }))\n      .attrs({ placeholder: dateField.pattern })\n  )\n"
+    }
+  ]
+}

@@ -45,14 +45,14 @@ Toolbar(h, {
     "The root has `role=\"toolbar\"` and `aria-orientation`, named by `label`. A screen reader says \"Formatting, toolbar\" as focus enters, then each control's name.",
     "`ToolbarGroup` has `role=\"group\"`, named by its `label`, and `ToolbarSeparator` has `role=\"separator\"`.",
     "An icon button has no text, so pass `label`: it becomes the button's `aria-label`. Leave `label` out of a button with visible text, or the label replaces it.",
-    "For a toggle, chain `aria-pressed` and `data-pressed` on `ToolbarButton`, or stack a toggle group's item on it with `element`. A pressed button fills with the brand colour, a change of fill, not only of text colour; `aria-pressed` is what a screen reader reads.",
+    "For a toggle, chain `aria-pressed` and `data-pressed` on `ToolbarButton`, or stack a toggle group's item on it with `element`. A pressed button fills with the brand's soft colour and gains a brand edge, a change of shape, not only of colour; `aria-pressed` is what a screen reader reads.",
     "A disabled item fades but, by default, stays in the arrow keys' order so people can find it. Its clicks are cancelled. Set `focusableWhenDisabled: false` on its entry in `items` to skip it.",
     "In a text input, the arrow keys move the caret and leave the input only from the end of the text, or from its start for the previous item. `ToolbarInput` is named by `label`, or by `placeholder` when there's no `label`.",
     "In a right-to-left layout, `ArrowLeft` and `ArrowRight` swap. Arrow keys held with Alt, Ctrl, Meta or Shift do nothing.",
-    "Focus shows the base focus outline around the item."
+    "Focus shows the base 2px focus outline around the item."
   ],
-  motion: "Buttons, links and the input change colour over 150ms on hover and when pressed. With `prefers-reduced-motion: reduce`, Fibre's base styles make the change instant.",
-  responsive: "A horizontal toolbar is one row that doesn't wrap, so on a narrow screen it overflows. Keep it to the controls people need, move the rest into a menu, or put it in a box that scrolls sideways. Buttons are 32px tall, and an icon button is 32px square. `ToolbarInput` is 176px wide unless `class` says otherwise.",
+  motion: "Buttons and links change colour over the theme's fast duration (150ms by default) on hover and when pressed. With `prefers-reduced-motion: reduce`, the change is instant.",
+  responsive: "A horizontal toolbar wraps onto another row rather than run past a narrow container. Keep it to the controls people need and move the rest into a menu. Buttons are 32px tall, and an icon button is 32px square. `ToolbarInput` is 176px wide unless `class` says otherwise.",
   aiNotes: [
     "The kit's `items` prop is required: one entry for every button, link and input, in the order they're drawn, each with a `value`. A part whose `value` isn't in `items` fails the render.",
     "Each part takes the kit's `toolbar` parts second. `label` is required on `ToolbarRoot`, and `value` on `ToolbarButton`, `ToolbarLink`, `ToolbarInput` and `ToolbarGroup`.",
@@ -62,30 +62,5 @@ Toolbar(h, {
     "To put a menu trigger or a toggle group item in the toolbar, pass it as `element`: `ToolbarButton(h, toolbar, { value, element: menu.trigger(h.button) })`.",
     "Don't add a Tab stop of your own inside: the toolbar keeps one for the whole bar."
   ],
-  related: ["toggle-group", "button-group", "menubar", "menu"],
-  options: {
-    ToolbarRoot: {
-      label: "The toolbar's accessible name, such as \"Formatting\". Required."
-    },
-    ToolbarButton: {
-      value: "The `value` of this button's entry in the kit's `items`. Required.",
-      size: "`icon` makes it a 32px square, for an icon; `text` pads it for a word. `icon` when left out.",
-      label: "The button's `aria-label`. Pass it for an icon button; leave it out when the button has visible text.",
-      element: "Another kit part to stack the button on, such as a toggle group's item or a menu's trigger. A plain `<button>` when left out."
-    },
-    ToolbarLink: {
-      value: "The `value` of this link's entry in the kit's `items`. Required.",
-      href: "The URL the link goes to. Required."
-    },
-    ToolbarInput: {
-      value: "The `value` of this input's entry in the kit's `items`, not its text. Chain `.value(...)` for the text. Required.",
-      type: "The input's `type`. `\"text\"` when left out.",
-      placeholder: "The hint shown while the input is empty. It is also the input's name when `label` is left out.",
-      label: "The input's `aria-label`. The `placeholder` when left out."
-    },
-    ToolbarGroup: {
-      value: "The `value` of this group's entry in the kit's `groups`. Required.",
-      label: "The group's `aria-label`, such as \"Text style\"."
-    }
-  }
+  related: ["toggle-group", "button-group", "menubar", "menu"]
 } satisfies Doc

@@ -67,10 +67,10 @@ Menubar(h, {
     "The open menu's trigger keeps its highlighted background while the menu is open, so the link between trigger and menu doesn't rely on focus alone.",
     "While a menu is open the bar is modal by default: the page doesn't scroll, and a click outside only closes the menu.",
     "In a right-to-left layout, `ArrowLeft` and `ArrowRight` follow the reading direction.",
-    "Disabled triggers dim to 45% and ignore the pointer. Say why a menu is disabled in nearby text."
+    "Disabled triggers dim to 50% and ignore the pointer. Say why a menu is disabled in nearby text."
   ],
-  motion: "A trigger's background changes over 150ms on hover. A menu's popup fades and grows from 95% scale over 150ms as it opens, and fades out over 100ms. Moving between menus with the keyboard or the pointer swaps them with no transition. With `prefers-reduced-motion: reduce`, Fibre UI's base styles cut these to near zero.",
-  responsive: "The bar is as wide as its triggers and doesn't wrap, so keep to a few short menu names. Each trigger is 28px tall, which is small for touch: on a phone, prefer a single `menu` behind one button. `orientation: \"vertical\"` stacks the triggers in a column at least 160px wide, with a chevron pointing at the menu beside it.",
+  motion: "A trigger's background changes over the theme's fast duration (150ms by default) on hover. Opened with the pointer, a menu's popup fades and grows from 97% over the same duration, and leaves the same way; opened from the keyboard, it shows at once. With `prefers-reduced-motion: reduce`, nothing moves.",
+  responsive: "The bar is as wide as its triggers, framed by a hairline. When that is wider than its container, the triggers wrap onto another line rather than run past it. Each trigger is 28px tall, which is small for touch: on a phone, prefer a single `menu` behind one button. `orientation: \"vertical\"` stacks the triggers in a column at least 160px wide, with a chevron pointing at the menu beside it, mirrored in a right-to-left layout.",
   aiNotes: [
     "Draw every menu as a kit `Menu` inside `MenubarRoot`, with its `MenubarTrigger`, `MenuPositioner` and `MenuPopup` together. The bar finds its triggers in document order.",
     "Keep which menu is open as one nullable value. When a menu reports `RequestedClose`, clear the value only if it still names that menu, because another menu may already have opened.",
@@ -79,16 +79,5 @@ Menubar(h, {
     "Always pass `label` to `MenubarRoot`.",
     "Don't use a menubar for site navigation: its keyboard model is for applications."
   ],
-  related: ["menu", "toolbar", "navigation-menu", "context-menu"],
-  options: {
-    MenubarRoot: {
-      label: "Names the bar for a screen reader, as its `aria-label`, such as \"Editor\"."
-    },
-    MenubarTrigger: {
-      disabled: "Turns the trigger off, so its menu can't be opened.",
-      openOnHover: "Not used in a menubar.",
-      delay: "Not used in a menubar.",
-      closeDelay: "Not used in a menubar."
-    }
-  }
+  related: ["menu", "toolbar", "navigation-menu", "context-menu"]
 } satisfies Doc

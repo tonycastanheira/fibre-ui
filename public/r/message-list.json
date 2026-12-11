@@ -5,8 +5,8 @@
   "title": "Message List",
   "description": "A conversation's messages on the kit's VirtualList: it follows a streaming reply while the reader is at the bottom, stops when they scroll up, and offers a jump back.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button"
+    "@fibre/button",
+    "@fibre/utils"
   ],
   "files": [
     {

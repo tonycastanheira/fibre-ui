@@ -5,7 +5,7 @@
   "title": "Activity Feed",
   "description": "What people have done, newest first, with times and an optional block such as the comment itself.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

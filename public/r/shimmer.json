@@ -5,7 +5,7 @@
   "title": "Shimmer",
   "description": "Text with a light passing over it, such as Thinking… before a reply's first word. Plain muted text with reduced motion.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

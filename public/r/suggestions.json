@@ -5,7 +5,7 @@
   "title": "Suggestions",
   "description": "Prompts to start from or follow a reply with, as a row of buttons that hand their prompt to the app.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

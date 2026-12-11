@@ -2,7 +2,7 @@ import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 
-/** One plan. `action` is its button or link, such as effectcn's `Button` or an `<a>` with `buttonVariants`. */
+/** One plan. `action` is its button or link, such as the `Button` or an `<a>` with `buttonVariants`. */
 export interface Plan<Msg> {
   readonly id: string
   readonly name: string

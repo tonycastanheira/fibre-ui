@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form",
+  "type": "registry:ui",
+  "title": "Form",
+  "description": "A form that moves focus to the first field with an error after a submit, so keyboard and screen reader users land on it.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/form.ts",
+      "type": "registry:ui",
+      "content": "import type { Component } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport type { Form } from \"effect/ui/kit\"\nimport { cn } from \"#lib/cn\"\n\n/** The parts the kit's `Form` hands its `view`: what `FormRoot` takes after `h`. */\nexport type FormParts = Component.Headless.Parts<typeof Form>\n\n/**\n * A native `<form>` with `novalidate`: one column of fields, 16px apart and up\n * to 360px wide. After a submit it moves focus to the first invalid control.\n */\nexport const FormRoot = <Msg>(\n  h: Html.H<Msg>,\n  form: FormParts,\n  options: { readonly class?: string | undefined } = {}\n) => form.root(h.form.class(cn(\"m-0 grid w-full max-w-90 gap-4\", options.class)))\n\n/** The row under the fields that holds the submit button and a `FormStatus`, wrapping on a narrow screen. */\nexport const FormActions = <Msg>(\n  h: Html.H<Msg>,\n  options: { readonly class?: string | undefined } = {}\n) => h.div.class(cn(\"flex flex-wrap items-center gap-3 pt-1\", options.class))\n\n/**\n * The outcome of a submit, such as \"Saved\", in a polite live region\n * (`role=\"status\"`), so it's read out without moving focus. Keep it in the\n * view at all times, empty when there's nothing to say.\n */\nexport const FormStatus = <Msg>(\n  h: Html.H<Msg>,\n  options: { readonly class?: string | undefined } = {}\n) => h.p.attr(\"role\", \"status\").class(cn(\"m-0 text-[13px] text-muted-foreground\", options.class))\n"
+    }
+  ]
+}

@@ -45,7 +45,7 @@ Timeline(h).attr("aria-label", "Release history").children(
 )`,
   keyboard: [],
   accessibility: [
-    "It's an ordered list, `<ol>`, so a screen reader says how many entries there are and which one it's on. Name it with `aria-label`, such as \"Release history\".",
+    "It's an ordered list, `<ol>` with `role=\"list\"` so Safari keeps the list without its bullets, and a screen reader says how many entries there are and which one it's on. Name it with `aria-label`, such as \"Release history\".",
     "It takes no keys and has nothing focusable of its own. Links and buttons inside entries keep theirs.",
     "The dot and the connector are `aria-hidden=\"true\"`, so they aren't read. `tone` only colours the dot or icon, so say what happened in the title, such as \"A test failed once\".",
     "An `avatar` dot is not hidden. Give its image `alt` text with the person's name, or `alt=\"\"` when the title names them.",
@@ -62,15 +62,5 @@ Timeline(h).attr("aria-label", "Release history").children(
     "`TimelineOpposite` only shows with `align: \"alternate\"`.",
     "Don't use `tone` as the only sign of an outcome."
   ],
-  related: ["activity-feed", "activity-log", "changelog", "stepper"],
-  options: {
-    Timeline: {
-      orientation: "`vertical` stacks the entries down the page; `horizontal` puts them in one row. `vertical` when left out.",
-      align: "`start` puts every entry's text on one side of the line; `alternate` switches sides from one entry to the next, for vertical timelines. `start` when left out."
-    },
-    TimelineDot: {
-      variant: "The marker: `dot`, a 10px circle; `icon`, a 28px circle for an SVG; or `avatar`, a 28px circle for an image. `dot` when left out.",
-      tone: "The colour of a `dot` or `icon`, by what happened: `default`, `brand`, `success`, `warning` or `destructive`. It doesn't colour an `avatar`. `default` when left out."
-    }
-  }
+  related: ["activity-feed", "activity-log", "changelog", "stepper"]
 } satisfies Doc

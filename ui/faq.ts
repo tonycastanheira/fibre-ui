@@ -16,7 +16,7 @@ export interface Question<Msg> {
  * open. With `exclusive`, opening one closes the others (the `name`
  * attribute). Each question is a heading at `headingLevel` (3 by default),
  * so the list can be skimmed by heading. For an accordion the app controls,
- * use effectcn's `accordion`.
+ * use the `accordion`.
  */
 export const Faq = <Msg>(
   h: Html.H<Msg>,

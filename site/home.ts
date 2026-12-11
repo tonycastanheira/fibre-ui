@@ -13,7 +13,6 @@ import { buttonLink, Eyebrow, page, sectionTitle } from "./shell.ts"
 
 const registries = `{
   "registries": {
-    "@effectcn": "https://www.effectcn.com/r/{name}.json",
     "@fibre": "https://tonycastanheira.github.io/fibre-ui/r/{name}.json"
   }
 }`
@@ -56,7 +55,7 @@ const solves: ReadonlyArray<{
     problem: "A component library you can't change without forking it.",
     icon: "code",
     title: "Source you own",
-    points: ["Installed with the shadcn CLI", "The code lands in your project", "effectcn's pieces come with it"]
+    points: ["Installed with the shadcn CLI", "The code lands in your project", "What it builds on comes with it"]
   },
   {
     problem: "Keyboard support left for later, then never done.",
@@ -85,8 +84,8 @@ const solves: ReadonlyArray<{
 ]
 
 const steps = [
-  ["Name both registries", "Add effectcn's and Fibre UI's to components.json, as on the right."],
-  ["Add a component", "The shadcn CLI copies it into your project, with the effectcn pieces it builds on."],
+  ["Name the registry", "Add Fibre UI's to components.json, as on the right."],
+  ["Add a component", "The shadcn CLI copies it into your project, with the Fibre pieces it builds on."],
   ["Pick a theme", "Start from Fibre or Effect, or make your own from either and write it out as CSS."],
   ["Build the screens", "Forms, data, navigation and layout come as source; an agent app adds the fibre-ui package for Run."]
 ] as const
@@ -117,8 +116,8 @@ const Home = Html.component({
               .children("The design system for Effect UI apps"),
             h.p.class("mx-auto mt-5 mb-0 max-w-xl text-lg text-pretty text-muted-foreground").children(
               "Themes you own, checked by Schema, and ",
-              `${componentCount} components that install as source: forms, data, navigation, layout, page blocks and agent UI, `,
-              "on top of effectcn's."
+              `${componentCount} components that install as source: every Effect UI kit control in Fibre's style, `,
+              "and the data, page and agent blocks built from them."
             ),
             h.div.class("mx-auto mt-8 flex max-w-2xl items-center rounded-lg border bg-card text-left").children(
               h.span.class("border-r px-3 py-3 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase").children("sh"),
@@ -141,7 +140,7 @@ const Home = Html.component({
             h.ul.class("m-0 mt-4 flex list-none flex-wrap items-center justify-center gap-x-8 gap-y-2 p-0 text-[15px] font-semibold")
               .attr("aria-label", "Built on")
               .children(
-                ...["Effect", "Effect UI", "effect/ai", "AG-UI", "effectcn", "The shadcn CLI"].map((name) => h.li.key(name).children(name))
+                ...["Effect", "Effect UI", "effect/ai", "AG-UI", "Tailwind CSS", "The shadcn CLI"].map((name) => h.li.key(name).children(name))
               )
           )
         ),

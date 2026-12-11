@@ -43,15 +43,15 @@ NavigationLinks(h, {
   ],
   accessibility: [
     "It's a `<nav>` landmark named by `label`, holding a list of links. A screen reader says \"Workspace, navigation, list, 3 items\".",
-    "The active link has `aria-current=\"page\"`, so it's read as \"Overview, current page, link\". It is also drawn with a filled background, or raised on the track with `segmented`, as well as stronger text.",
+    "The active link has `aria-current=\"page\"`, so it's read as \"Overview, current page, link\". It is also drawn with the brand wash, or raised on the track with `segmented`, and with bolder text.",
     "The arrow keys only move focus; they don't follow a link. They skip links with `aria-disabled=\"true\"`. In a right-to-left layout, `ArrowLeft` and `ArrowRight` swap.",
-    "`disabled` marks a link `aria-disabled=\"true\"`, fades it and ignores the pointer, but it keeps its `href`: it stays a Tab stop and `Enter` still follows it. Handle that in your click handler, or better, leave the link out.",
+    "`disabled` takes the link's `href` away and marks it `role=\"link\"` and `aria-disabled=\"true\"`, faded to 50%. It can't be followed or focused, and the arrow keys skip it, but a screen reader still finds it in the list.",
     "`NavigationLinksTitle` is an `<li>` with `role=\"presentation\"`, so it's read as plain text, not as a heading or an item. Its words aren't part of the links' names.",
     "A `NavigationLinksBadge` is read as part of its link's name, such as \"Inbox 3\". Add hidden words, such as \"unread\", when the number alone is unclear.",
-    "Focus shows the base focus outline around the link."
+    "Focus shows the base 2px focus outline around the link."
   ],
-  motion: "A link's background and colour change over 150ms on hover and when it becomes active. With `prefers-reduced-motion: reduce`, Fibre's base styles make the change instant.",
-  responsive: "A horizontal list stays on one line and doesn't wrap, so on a narrow screen it overflows its container. Use `orientation: \"vertical\"` there, or put it in a box that scrolls sideways. Links are 32px tall, 28px with `segmented`, and as wide as their text with 12px of padding each side.",
+  motion: "A link's background and colour change over the theme's fast duration (150ms by default) on hover and when it becomes active. With `prefers-reduced-motion: reduce`, the change is instant.",
+  responsive: "A horizontal list wraps onto another line when it is wider than its container, so it never runs past it. Links are 34px tall, 28px with `segmented`, and as wide as their text with 12px of padding each side, 10px with `segmented`.",
   aiNotes: [
     "`label` is required on `NavigationLinksRoot`. It names the landmark; make it different from the page's other navigations.",
     "For a vertical list, pass `orientation: \"vertical\"` both to `NavigationLinksRoot` and to the kit's props, `props: { orientation: \"vertical\" }`. The root's option sets the layout; the kit's sets the arrow keys.",
@@ -60,23 +60,5 @@ NavigationLinks(h, {
     "Don't use it for tabs that switch panels on one page: links must go somewhere.",
     "`NavigationLinksTitle` goes between items in a vertical list, with its own `key`."
   ],
-  related: ["navigation-menu", "sidebar", "tabs", "breadcrumb"],
-  options: {
-    NavigationLinksRoot: {
-      label: "The landmark's accessible name, such as \"Workspace\". Required.",
-      orientation: "Lays the links out in a row, `horizontal`, or a column, `vertical`. Pass the same to the kit's `orientation` prop, which sets the arrow keys. `horizontal` when left out.",
-      variant: "`default` shows the links on the page's background; `segmented` puts them on a muted track, with the active one raised. `default` when left out."
-    },
-    NavigationLinksItem: {
-      key: "A key for the `<li>`, unique among the items, such as the link's path."
-    },
-    NavigationLinksLink: {
-      href: "The URL the link goes to.",
-      active: "Marks the link to the page being shown, with `aria-current=\"page\"` and a filled background.",
-      disabled: "Sets `aria-disabled=\"true\"`, fades the link and ignores the pointer. The arrow keys skip it, but it keeps its `href`, so Tab reaches it and `Enter` still follows it."
-    },
-    NavigationLinksTitle: {
-      key: "A key for the `<li>`, unique among the items."
-    }
-  }
+  related: ["navigation-menu", "sidebar", "tabs", "breadcrumb"]
 } satisfies Doc

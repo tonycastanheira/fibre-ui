@@ -5,7 +5,7 @@
   "title": "CTA Band",
   "description": "A closing call to action across the page, on the brand colour or a quiet card.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

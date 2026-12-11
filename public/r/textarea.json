@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "A text box for a few lines, whose label and hint are read out when it takes focus.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/textarea.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** How roomy a textarea is: its text size, padding and minimum height. */\nexport type TextareaSize = \"sm\" | \"default\" | \"lg\"\n\n/** The options `Textarea` and `textareaVariants` share. */\nexport interface TextareaOptions {\n  /** The text size, padding and minimum height: `sm` 56px, `default` 72px, `lg` 104px. `default` when left out. */\n  readonly size?: TextareaSize | undefined\n  /**\n   * Grow with the text instead of scrolling, in browsers that support\n   * `field-sizing`. Add a `max-h-*` class so a long text still scrolls.\n   */\n  readonly autoResize?: boolean | undefined\n  readonly class?: string | undefined\n}\n\nconst sizes: Record<TextareaSize, string> = {\n  sm: \"min-h-14 px-2 py-1.5 text-xs\",\n  default: \"min-h-18 px-2.5 py-2 text-[13px]\",\n  lg: \"min-h-26 px-3 py-2.5 text-sm\"\n}\n\n/**\n * The classes of a textarea, for a `<textarea>` drawn by another component,\n * such as a chat composer.\n */\nexport const textareaVariants = (options: TextareaOptions = {}): string =>\n  cn(\n    \"flex w-full min-w-0 rounded-md border border-input bg-background leading-relaxed text-foreground \" +\n      \"transition-colors duration-(--duration-fast) motion-reduce:transition-none \" +\n      \"placeholder:text-muted-foreground focus-visible:border-ring \" +\n      \"aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-destructive \" +\n      \"[&:read-only:not(:disabled)]:bg-muted disabled:cursor-not-allowed disabled:opacity-50\",\n    sizes[options.size ?? \"default\"],\n    options.autoResize === true ? \"field-sizing-content resize-none overflow-y-auto\" : \"resize-y\",\n    options.class\n  )\n\n/**\n * A native multi-line text field, flat with a hairline border. Chain the\n * value and the handler yourself: `.value(model.text)` and\n * `.on(\"input\", ({ value }) => …)`. Name it with a `<label for>` or a\n * `Field`; `Enter` adds a line and never submits.\n */\nexport const Textarea = <Msg>(h: Html.H<Msg>, options: TextareaOptions = {}) =>\n  h.textarea.class(textareaVariants(options))\n"
+    }
+  ]
+}

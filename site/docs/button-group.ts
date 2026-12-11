@@ -51,14 +51,5 @@ h.div.children(
     "In a vertical group, pass `orientation: \"vertical\"` to `ButtonGroup` and `orientation: \"horizontal\"` to each `ButtonGroupSeparator`.",
     "Don't use it to show a picked value. It has no selected state: use `segmented-control` or `toggle-group` for that."
   ],
-  related: ["button", "toggle-group", "segmented-control", "toolbar", "menu"],
-  options: {
-    ButtonGroup: {
-      orientation: "`\"horizontal\"` (the default) puts the buttons in a row, `\"vertical\"` stacks them in a column. Also sets `data-orientation`.",
-      label: "The group's accessible name, set as `aria-label`. Not shown."
-    },
-    ButtonGroupSeparator: {
-      orientation: "The direction of the line, set as `aria-orientation`. `\"vertical\"` (the default) for a horizontal group, `\"horizontal\"` for a vertical one."
-    }
-  }
+  related: ["button", "toggle-group", "segmented-control", "toolbar", "menu"]
 } satisfies Doc

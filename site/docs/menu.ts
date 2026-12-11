@@ -1,7 +1,5 @@
 import type { Doc } from "../doc.ts"
 
-const parts = "The menu's parts, which the kit's `Menu` hands to `view`. Pass the whole object, or a submenu's for an item inside it."
-
 export default {
   whenToUse: [
     "A button that opens a short list of actions on one thing, such as Rename, Duplicate and Delete on a file.",
@@ -70,70 +68,25 @@ Menu(h, {
   accessibility: [
     "The trigger is a `button` with `aria-haspopup=\"menu\"` and `aria-expanded`, so a screen reader says \"Actions, menu button, collapsed\".",
     "The popup is a `menu`. Items are `menuitem`, `menuitemcheckbox` or `menuitemradio`, with `aria-checked` on the last two, so a screen reader says \"Show hidden files, menu item checkbox, not checked\". A submenu's item has `aria-haspopup=\"menu\"` too.",
-    "Disabled items are still reached by the arrow keys, so a screen reader can find them, but can't be picked. They dim to 45% opacity.",
+    "Disabled items are still reached by the arrow keys, so a screen reader can find them, but can't be picked. They dim to 50% opacity.",
     "The root menu is modal by default: while it's open the rest of the page is hidden from screen readers and can't be pressed.",
     "Checked items show a tick or a dot as well as their state, and destructive items say what they do in their label, so neither rests on colour alone.",
-    "The highlighted item is marked by the accent background only; the browser's focus ring is turned off on items. Check that the accent stands out from the popup in your theme.",
-    "`MenuShortcut` text is part of the item's name and is read out with it. Write shortcuts people can read, or hide the symbol from screen readers.",
+    "The highlighted item gets the accent fill and a brand bar at its start edge, so it shows by shape as well as colour, also while focus stays in a `MenuInput`. Keyboard focus keeps the base 2px focus outline, drawn just inside the item so the scrolling popup doesn't clip it.",
+    "`MenuShortcut` text is part of the item's name and is read after the label, kept apart by a space: \"Rename F2\". Write shortcuts people can read, or hide the symbol from screen readers.",
     "`MenuInput` takes its name from `label`, or from `placeholder` when there's no `label`. Give it one or the other."
   ],
-  motion: "The popup fades in and grows from 95% over 150ms from the trigger, and fades out over 100ms. When the keyboard opens or closes it, the change is instant. `MenuChevron` turns over 150ms. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "The popup is at least 200px wide and at most 320px or the space beside the trigger, and scrolls when it's taller than the space below or above. When it doesn't fit on its side, it flips. Items are 30px tall, which is small for a finger: on touch screens, keep menus short and leave room between them and other controls.",
+  motion: "Opened with the pointer, the popup fades in and grows from 97% towards the trigger over the theme's fast duration (150ms by default), and leaves the same way. Opened or closed from the keyboard, it shows and hides at once. The highlight's fill changes over the same duration, and `MenuChevron` turns over while the menu is open. With `prefers-reduced-motion: reduce`, nothing moves.",
+  responsive: "The popup is at least 200px or the trigger's width, at most 320px or the space beside the trigger, and scrolls when it's taller than the space below or above, so it still fits at 400% zoom. When it doesn't fit on its side, it flips. Items are at least 32px tall, which is small for a finger: on touch screens, keep menus short and leave room between them and other controls.",
   aiNotes: [
     "`props.open` and `props.items` are required. `open` is controlled: set it from `RequestedOpen` and `RequestedClose`. `onEmit` also needs `Picked`, `Highlighted`, `RequestedQuery` and `Settled`.",
     "List every item's `value` and `label` in `props.items`, in the order they're drawn. Typeahead and filtering read `label` from there, not from the markup.",
     "A checkbox or radio item is checked by `checked: true` in its `items` entry. Update it from `Picked`, which reports `checked`.",
-    "`MenuItem` closes the menu when picked; checkbox and radio items don't. Pass `closeOnClick` to change that.",
+    "`MenuItem` closes the menu when picked; link, checkbox and radio items don't. Pass `closeOnClick` to change that.",
+    "`MenuTrigger` is a Fibre `Button`, `outline` by default: pass `variant` and `size` as you would to `Button`.",
     "A submenu is another `Menu` drawn inside the popup, with `parentItem` set to the item's value, opened by `MenuSubTrigger`. Own its `open` like the root's.",
     "`MenuEmpty` returns `undefined` while there are matches: chain with `?.children(...)`.",
     "Use `MenuLinkItem` for items that go to another page, so they are real links.",
     "Don't put form fields other than `MenuInput` in a menu: use a popover."
   ],
-  related: ["context-menu", "menubar", "select", "popover", "navigation-menu"],
-  options: {
-    MenuTrigger: {
-      disabled: "Turns the trigger off: it can't be focused by pointer or opened.",
-      openOnHover: "Opens the menu when the pointer rests on the trigger for `delay`. `false` when left out.",
-      delay: "How long, in milliseconds, the pointer rests before the menu opens with `openOnHover`. 100 when left out.",
-      closeDelay: "How long, in milliseconds, after the pointer leaves the trigger and popup before the menu closes with `openOnHover`. 0 when left out.",
-      variant: "The trigger's look, as `Button`'s `variant`. `\"outline\"` when left out.",
-      size: "The trigger's size, as `Button`'s `size`."
-    },
-    MenuItem: {
-      value: "The item's value, as listed in the menu's `items`. `Picked` reports it.",
-      variant: "`\"destructive\"` colours the item for an action that deletes or can't be undone. `\"default\"` when left out.",
-      inset: "Indents the label to line up with checkbox and radio items.",
-      closeOnClick: "Whether picking the item closes the menu. `true` when left out."
-    },
-    MenuLinkItem: {
-      value: "The item's value, as listed in the menu's `items`.",
-      href: "Where the link goes.",
-      closeOnClick: "Whether following the link closes the menu. `true` when left out."
-    },
-    MenuCheckboxItem: {
-      value: "The item's value, as listed in the menu's `items`, where `checked` says whether it's ticked.",
-      closeOnClick: "Whether picking the item closes the menu. `false` when left out."
-    },
-    MenuRadioGroup: {
-      label: "The group's accessible name, set as `aria-label`."
-    },
-    MenuRadioItem: {
-      value: "The item's value, as listed in the menu's `items`. The one with `checked: true` shows the dot.",
-      closeOnClick: "Whether picking the item closes the menu. `false` when left out."
-    },
-    MenuSubTrigger: {
-      value: "The item's value in the parent menu's `items`, and the submenu's `parentItem`.",
-      inset: "Indents the label to line up with checkbox and radio items."
-    },
-    MenuGroup: {
-      group: "The name shared by the group's items and its `MenuLabel`. The menu's parts go in the second argument, as for every part."
-    },
-    MenuLabel: {
-      group: "The name of the group this label heads, the same as its `MenuGroup`'s."
-    },
-    MenuInput: {
-      placeholder: "Text shown in the empty input, and its accessible name when there's no `label`.",
-      label: "The input's accessible name, set as `aria-label`."
-    },
-  }
+  related: ["context-menu", "menubar", "select", "popover", "navigation-menu"]
 } satisfies Doc

@@ -65,8 +65,8 @@ Slider(h, {
     "A thumb with keyboard focus shows a 2px outline around it. A thumb grabbed with the pointer takes focus without the outline until a key is pressed.",
     "The thumb is a circle in the page's background colour with a brand border on a track that fills with the brand colour up to it, so the position reads by shape as well as colour."
   ],
-  motion: "The thumb's halo fades in over 150ms on hover and while dragging. The thumb and the fill follow the pointer or the key at once, with no transition. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes the halo instant.",
-  responsive: "It fills its container's width, and is at least 160px wide. The area that takes presses is 20px tall and the thumb 16px across. A press anywhere on that area moves the nearest thumb there, and `touch-action: none` stops a drag scrolling the page. That target is small for a finger: on touch screens, give it room above and below. A vertical slider is 180px tall.",
+  motion: "The thumb's halo fades in over 150ms on hover and while dragging. The thumb and the fill follow the pointer or the key at once, with no transition. With `prefers-reduced-motion: reduce`, the halo is instant.",
+  responsive: "It fills its container's width, and is at least 160px wide. The area that takes presses is 24px tall, and the thumb is 16px across with a 28px press area. A press anywhere on that area moves the nearest thumb there, and `touch-action: none` stops a drag scrolling the page. On touch screens, give it room above and below. A vertical slider is 180px tall.",
   aiNotes: [
     "`value` is required and lives in your model: a number for one thumb, an array for a range. Update it from `Moved`.",
     "`Moved` and `Committed` carry a number or an array. Narrow it before storing, as in the usage.",
@@ -75,11 +75,5 @@ Slider(h, {
     "In a range, pass `index` to every `SliderThumb`, from 0.",
     "`SliderLabel` is a plain `<label>`: point its `for` at the thumb input's `id`. For a range, use `aria-labelledby` on the root and an `aria-label` on each thumb instead."
   ],
-  related: ["number-field", "segmented-control", "rating", "meter", "field"],
-  options: {
-    SliderThumb: {
-      input: "The `<input>` builder the thumb draws its hidden range input on, such as `h.input.attrs({ id, name })` or `field.control(h.input)`. Name it here. Required.",
-      index: "Which value of an array `value` the thumb shows, from 0. Required for a range."
-    }
-  }
+  related: ["number-field", "segmented-control", "rating", "meter", "field"]
 } satisfies Doc

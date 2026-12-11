@@ -9,8 +9,5 @@
     "ui": "#ui",
     "lib": "#lib",
     "utils": "#lib/cn"
-  },
-  "registries": {
-    "@effectcn": "https://www.effectcn.com/r/{name}.json"
   }
 }

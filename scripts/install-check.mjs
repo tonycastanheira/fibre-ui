@@ -1,13 +1,12 @@
 // Adds every Fibre UI component to a new, empty project the way a user would,
 // with the shadcn CLI, then type checks that project. It catches a registry
 // entry that misses a file or a dependency, an import that only resolves
-// inside this repository, and a component that needs something effectcn no
-// longer has.
+// inside this repository, and a component that needs something the registry
+// doesn't publish.
 //
 // The registry is served from `public/r/` on a local port, and the `fibre-ui`
 // package is this checkout, packed, so nothing has to be published first.
-// effectcn's components still come from effectcn's own registry, so this
-// needs the network.
+// npm packages still come from the network.
 import { execFileSync, spawn } from "node:child_process"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -78,7 +77,6 @@ try {
     tailwind: { css: "app.css", baseColor: "neutral" },
     aliases: { components: "#ui", ui: "#ui", lib: "#lib", utils: "#lib/cn" },
     registries: {
-      "@effectcn": "https://www.effectcn.com/r/{name}.json",
       "@fibre": `http://localhost:${server.port}/r/{name}.json`
     }
   }, null, 2))
@@ -88,7 +86,7 @@ try {
   const typescript = manifest.devDependencies.typescript
   run("bun", ["add", `effect@${effect}`, "tailwindcss", `typescript@${typescript}`], { cwd: project })
 
-  const names = JSON.parse(readFileSync("public/r/registry.json", "utf8")).items.map((item) => item.name)
+  const names = JSON.parse(readFileSync("public/r/registry.json", "utf8")).items.map((item) => item.name).filter((name) => name !== "utils")
   await runAsync("bunx", ["--bun", "shadcn@4.24.1", "add", ...names.map((name) => `@fibre/${name}`), "--yes", "--overwrite"], { cwd: project })
 
   const missing = names.filter((name) => !readdirSync(join(project, "ui")).includes(`${name}.ts`))

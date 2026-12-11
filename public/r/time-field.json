@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "time-field",
+  "type": "registry:ui",
+  "title": "Time field",
+  "description": "A text input for a time of day in the locale's clock, which it reads when you leave the field.",
+  "registryDependencies": [
+    "@fibre/date-field",
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/time-field.ts",
+      "type": "registry:ui",
+      "content": "import type { Component } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport type { TimeField } from \"effect/ui/kit\"\nimport { dateFieldVariants } from \"#ui/date-field\"\nimport { cn } from \"#lib/cn\"\n\n/** What the kit's `TimeField` hands its `view`: the parts `TimeFieldInput` draws. */\nexport type TimeFieldParts = Component.Headless.Parts<typeof TimeField>\n\n/** The field's height, width and text size: `sm` 28px by 104px, `default` 34px by 128px, `lg` 40px by 152px. */\nexport type TimeFieldSize = \"sm\" | \"default\" | \"lg\"\n\nconst widths: Record<TimeFieldSize, string> = {\n  sm: \"w-26\",\n  default: \"w-32\",\n  lg: \"w-38\"\n}\n\n/**\n * The classes of a flat text input sized for a time of day: the date\n * field's look, narrower.\n */\nexport const timeFieldVariants = (\n  options: { readonly size?: TimeFieldSize | undefined; readonly class?: string | undefined } = {}\n): string => dateFieldVariants({ size: options.size, class: cn(widths[options.size ?? \"default\"], options.class) })\n\n/**\n * A text input for a time of day in the locale's clock, such as `hh:mm am`,\n * which is also its placeholder. It also reads 24-hour `H:mm`. It commits\n * on Enter or when focus leaves; text that isn't a time stays for\n * correction on Enter and reverts on blur. It has no name of its own: draw\n * it on a `Field`'s control with a label, point a `<label for>` at it, or\n * chain an `aria-label`.\n */\nexport const TimeFieldInput = <Msg>(\n  h: Html.H<Msg>,\n  timeField: TimeFieldParts,\n  options: {\n    /** Its height, width and text size. `default` when left out. */\n    readonly size?: TimeFieldSize | undefined\n    readonly class?: string | undefined\n    /** The `<input>` to draw on, such as `field.control(h.input)` inside a `Field`. `h.input` when left out. */\n    readonly element?: Html.H<Msg>[\"input\"] | undefined\n  } = {}\n) =>\n  timeField.input(\n    (options.element ?? h.input)\n      .class(timeFieldVariants({ size: options.size, class: options.class }))\n      .attrs({ placeholder: timeField.pattern })\n  )\n"
+    }
+  ]
+}

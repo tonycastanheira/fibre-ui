@@ -49,11 +49,11 @@ RangeCalendar(h, {
     "Today has `aria-current=\"date\"`. The month heading is a polite live region, so moving to another month is announced.",
     "The previous and next buttons get an accessible name from the kit when they have none of their own.",
     "Unavailable days stay focusable with `aria-disabled=\"true\"` and are struck through, so their state doesn't rest on colour. Days outside `min` and `max` are disabled and can't be focused.",
-    "The ends of the range are filled with the brand colour. Days between them have a light brand wash and nothing else, so they are told apart from the rest by colour alone. Say the range in text nearby, such as \"Leave from 12 to 15 November\".",
+    "The ends of the range are filled with the brand colour and set in bold. The days between sit on a soft brand band with a brand rule along its top and bottom edges, so the range shows by shape as well as colour. Still say the range in text nearby, such as \"Leave from 12 to 15 November\".",
     "A range may span unavailable days. Check that in your own code and say why if you refuse it."
   ],
-  motion: "A day's background fades over 150ms on hover and when it joins or leaves the range, and so do the month buttons. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "The calendar is as wide as its seven 32px columns, about 15rem with the card's padding, so one month fits a phone. Several months side by side do not, so show one on a narrow screen. Each day is a 32px square; a touch press works as a click, but there is no hover preview on touch, so the range shows after the second tap.",
+  motion: "A day's background changes over the theme's fast duration on hover and when it joins or leaves the range, and so do the month buttons. With `prefers-reduced-motion: reduce`, every change is instant.",
+  responsive: "The calendar is as wide as its seven 32px columns, about 250px with the card's padding, so one month fits a phone. Several months side by side do not, so show one on a narrow screen. Each day is a 32px square; a touch press works as a click, but there is no hover preview on touch, so the range shows after the second tap.",
   aiNotes: [
     "`props.value`, `props.month` and `props.today` are required. Both `value` and `month` are controlled: update `value` from `Picked` and `month` from `RequestedMonth`, or the calendar can't move.",
     "`value` is `{ start, end }` or `null`, as midnight-UTC `DateTime.Utc` values. `Picked` gives both ends in order.",
@@ -61,15 +61,8 @@ RangeCalendar(h, {
     "Use `unavailable` on `RangeCalendarGrid` for days that can't start or end a range, and `min` and `max` on the kit's props for days that can't be reached at all.",
     "Keep the same `RangeCalendarRoot` mounted when the month changes, so focus stays in the calendar.",
     "Inside a card or popover that already has a border, pass `variant: \"ghost\"` to the root.",
+    "With `months: 2` in the props, draw a `RangeCalendarHeader` and a `RangeCalendarGrid` for each of `rangeCalendar.months`, passing it as `month`.",
     "Don't use `Calendar`'s parts directly for a range: `RangeCalendarGrid` adds the range's look."
   ],
-  related: ["calendar", "date-picker", "date-field", "popover"],
-  options: {
-    RangeCalendarRoot: {
-      variant: "`\"card\"` (the default) draws the calendar on a bordered card with padding. `\"ghost\"` drops the card, for a calendar inside one."
-    },
-    RangeCalendarGrid: {
-      unavailable: "Returns `true` for a day that can't start or end the range. The day is struck through and stays focusable, but pressing it does nothing."
-    }
-  }
+  related: ["calendar", "date-picker", "date-field", "popover"]
 } satisfies Doc

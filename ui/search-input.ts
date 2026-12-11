@@ -45,7 +45,7 @@ export const SearchInput = <Msg>(
     readonly class?: string | undefined
   }
 ) =>
-  InputGroup(h, { class: cn("pr-1", options.class) }).attr("role", "search").children(
+  InputGroup(h, { class: cn("pe-1", options.class) }).attr("role", "search").children(
     InputIcon(h).children(
       h.svg.attrs({ viewBox: "0 0 16 16" }).children(
         h.path.attrs({ d: "M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM14.5 14.5l-3.6-3.6", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
@@ -60,7 +60,7 @@ export const SearchInput = <Msg>(
       ...(options.name === undefined ? {} : { name: options.name })
     }).class("[&::-webkit-search-cancel-button]:appearance-none"),
     options.value === ""
-      ? options.shortcut === undefined ? "" : KbdGroup(h, options.shortcut, { class: "mr-1.5 shrink-0" })
+      ? options.shortcut === undefined ? "" : KbdGroup(h, options.shortcut, { class: "me-1.5 shrink-0" })
       : InputAction(h).attrs({ "aria-label": options.clearLabel ?? "Clear the search" }).on("click", options.onClear).children(
         h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
           h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })

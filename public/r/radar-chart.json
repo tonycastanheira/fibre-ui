@@ -5,8 +5,8 @@
   "title": "Radar Chart",
   "description": "Several scores on axes round a centre, to compare profiles, with a shape per series.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@fibre/chart"
+    "@fibre/chart",
+    "@fibre/utils"
   ],
   "files": [
     {

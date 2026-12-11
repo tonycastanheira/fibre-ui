@@ -5,7 +5,7 @@
   "title": "Changelog",
   "description": "Releases down a timeline with dates, anchors, and changes tagged Added, Changed, Fixed or Removed.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

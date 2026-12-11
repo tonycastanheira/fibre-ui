@@ -5,7 +5,7 @@
   "title": "Agent Status",
   "description": "Where an agent's run, a tool call or a step stands: working, waiting for you, done or failed, as an icon and a word in the theme's agent colours.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

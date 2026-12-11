@@ -36,13 +36,13 @@ Checkbox(h, {
   accessibility: [
     "The box is a `button` with `role=\"checkbox\"` and `aria-checked`, which is `\"mixed\"` while indeterminate. A screen reader says \"Email me about product updates, checkbox, checked\".",
     "Naming it is the app's job: put it inside `CheckboxLabel` with its text, as in the example, or point a label at its `id`, or draw it on a `Field`'s control. A click on the label ticks it.",
-    "Ticked is shown by a drawn tick on a filled box, and indeterminate by a dash, not by colour alone.",
+    "Ticked is shown by a drawn tick on a filled box, and indeterminate by a dash, not by colour alone. Invalid, with `aria-invalid` from a `Field`, the border turns the destructive colour.",
     "`readOnly` sets `aria-readonly` and keeps it focusable. `required` sets `aria-required`, and an unticked required checkbox blocks the form's submission.",
     "Disabled dims the box to 50% and greys the label inside `CheckboxLabel`. Say why it's disabled in nearby text.",
     "Focus shows the theme's 2px ring outline around the box."
   ],
-  motion: "The box's border and fill change colour over 150ms. The tick appears at once. With `prefers-reduced-motion: reduce`, Fibre UI's base styles cut the colour change to near zero.",
-  responsive: "The box is 16px square. Inside `CheckboxLabel`, the label text is part of the click target, so tapping the words ticks it too. On touch screens, always use a label around it, and leave space between rows.",
+  motion: "The box's border and fill change colour over 150ms. The tick appears at once. With `prefers-reduced-motion: reduce`, the change is instant.",
+  responsive: "The box is 16px square, and its press area reaches 24px square around it. Inside `CheckboxLabel`, the label text is part of the click target, so tapping the words ticks it too. On touch screens, always use a label around it, and leave space between rows.",
   aiNotes: [
     "`checked` is controlled: store `checked` from `Toggled` and pass it back, or the box won't change.",
     "Always put `CheckboxIndicator` inside `CheckboxRoot`; it hides itself while unticked.",

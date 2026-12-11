@@ -54,8 +54,8 @@ h.div.children(
     "With `invalid`, the root has `aria-invalid=\"true\"` and every radio's border turns the destructive colour. Show the error in words too, such as with a `Field`'s error.",
     "In a right-to-left layout, `ArrowLeft` and `ArrowRight` swap."
   ],
-  motion: "The dot scales in when a radio is picked and out when it's unpicked, over 150ms; the border colour changes over 150ms. With `prefers-reduced-motion: reduce`, Fibre's base styles make both instant.",
-  responsive: "The radio itself is 16px, so wrap it in `RadioGroupLabel`: then the whole label is the target, which helps on touch screens. `orientation: \"vertical\"`, the default, stacks the options 10px apart; `horizontal` puts them in a row that wraps onto more lines when it runs out of room.",
+  motion: "The dot scales in when a radio is picked and out when it's unpicked, over 150ms; the border colour changes over 150ms. With `prefers-reduced-motion: reduce`, both are instant.",
+  responsive: "The radio itself is 16px, with a press area that reaches 24px. Wrap it in `RadioGroupLabel`: then the whole label is the target, which helps on touch screens. `orientation: \"vertical\"`, the default, stacks the options 10px apart; `horizontal` puts them in a row that wraps onto more lines when it runs out of room.",
   aiNotes: [
     "The kit's `value` and `items` props are required. `value` is `null` when nothing is picked; store the `value` from `Picked` and pass it back.",
     "Every `value` passed to `RadioGroupRadio` and `RadioGroupIndicator` must be in `items`, or the render fails.",
@@ -64,16 +64,5 @@ h.div.children(
     "Give the group a name: `aria-labelledby` pointing at `RadioGroupLegend`'s id.",
     "Pass `name` for the picked value to be submitted with a form, and `required` to block submission while nothing is picked."
   ],
-  related: ["segmented-control", "choice-cards", "checkbox-group", "select"],
-  options: {
-    RadioGroupRoot: {
-      orientation: "How the radios are laid out: `vertical`, a column, or `horizontal`, a row that wraps. The arrow keys work the same in both. `vertical` when left out."
-    },
-    RadioGroupRadio: {
-      value: "The `value` of this radio's entry in the group's `items`."
-    },
-    RadioGroupIndicator: {
-      value: "The same `value` as the radio it sits in."
-    }
-  }
+  related: ["segmented-control", "choice-cards", "checkbox-group", "select"]
 } satisfies Doc

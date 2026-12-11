@@ -56,14 +56,15 @@ h.ul.attr("aria-label", "Notifications").children(
     "The underlay labels (`swipeUnderlayVariants`, `swipeActionVariants`) are hints for sighted pointer users. Hide them with `aria-hidden`, and pair each colour with a word, such as \"Archive\" or \"Delete\".",
     "A swipe never starts on a button, a link, a form control or anything with `data-swipe-ignore`, so the buttons inside still work."
   ],
-  motion: "While dragged, the item follows the pointer with no delay and lifts with a shadow. Released short of the threshold, it slides back over 200ms. Dismissed, it slides out of its track and fades over 200ms; then, inside `swipeCollapseVariants`, the row's height folds to zero over 200ms after a 120ms delay, so the items below slide up. With `prefers-reduced-motion: reduce`, Fibre UI's base styles cut these transitions to near zero, so the item and its row leave at once; it still follows the pointer while dragged, since that is the person's own movement.",
-  responsive: "A drag locks to an axis after 6px. With only left and right allowed, the browser keeps vertical scrolling, so a list of swipeable rows still scrolls on a phone. A release dismisses past 40px or faster than 0.5px per millisecond. The items are as wide as their container.",
+  motion: "While dragged, the item follows the pointer with no delay and lifts with a shadow. Released short of the threshold, it slides back over 200ms. Dismissed, it slides out of its track and fades over 200ms; then, inside `swipeCollapseVariants`, the row's height folds to zero over 200ms after a 120ms delay, so the items below slide up. With `prefers-reduced-motion: reduce`, these transitions are switched off, so the item and its row leave at once; it still follows the pointer while dragged, since that is the person's own movement.",
+  responsive: "A drag locks to an axis after 6px. With only left and right allowed, the browser keeps vertical scrolling, so a list of swipeable rows still scrolls on a phone. A release dismisses past 40px or faster than 0.5px per millisecond. The items are as wide as their container, and a `row` is at least 44px tall.",
   aiNotes: [
     "Swipe has no component: use `Swipe.TrackSwipe` from the kit in `.onMount(...)`, and the class helpers from `#ui/swipe` for the look.",
     "Render `data-swiping` from `Started` until `Cancelled` or `Dismissed`, and `data-swipe-direction` from `Dismissed` or a button press. The kit doesn't write either.",
     "Remove the item after its exit: 200ms for a plain item, or 340ms inside `swipeCollapseVariants`. Run a Command that sleeps that long, then removes it.",
     "Pass `directions: []` once the item is leaving, so it can't be grabbed again.",
     "Space a collapsing list with padding on each wrapper (`pb-2`), not a `gap`, and put no padding or border on the wrapper's one child.",
+    "`swipeVariants` takes `variant`: `default` adds no surface, `row` is a list row and `card` a bordered card. `swipeActionVariants` takes `tone`.",
     "Always add buttons for the same actions. Never make the swipe the only way."
   ],
   related: ["toast", "banner", "sortable-list", "drawer"]

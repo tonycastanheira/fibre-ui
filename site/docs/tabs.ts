@@ -48,35 +48,18 @@ Tabs(h, {
     "Name the list with an `aria-label` when there's no heading that says what the tabs are for.",
     "Disabled tabs take focus with the arrow keys, so a screen reader can find them, but never activate.",
     "In a right-to-left layout, `ArrowLeft` and `ArrowRight` swap so they still follow the reading direction.",
-    "The active tab is marked by stronger text and by the underline or the raised pill, not by colour alone. The focus ring is drawn by Fibre UI's stylesheet."
+    "The active tab is marked by the brand underline, or by being raised on the track with `segmented`, not by colour alone. The base 2px focus outline is drawn just inside each tab, so a list that scrolls doesn't clip it."
   ],
-  motion: "The indicator slides and resizes to the active tab over 200ms. The new panel fades in over 200ms; the old one goes at once. Tab text colours change over 150ms. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "The tabs never wrap and the list doesn't scroll, so on a narrow screen a long list runs past its container. Keep labels to a word or two and the count small, or use `fill` to share the width evenly. Underline tabs are 36px tall and segmented tabs 28px; on touch screens prefer `underline`. A vertical list is 11rem wide and sits beside the panels, so use it only where there's room.",
+  motion: "The underline slides and stretches to the active tab over the theme's slow duration (300ms by default). The new panel fades in over the fast duration (150ms by default); the old one goes at once. Tab text colours change over the fast duration. With `prefers-reduced-motion: reduce`, nothing moves.",
+  responsive: "When the tabs are wider than their container, the list scrolls sideways instead of running past it, so every tab stays reachable on a narrow screen. Keep labels to a word or two all the same, or use `fill` to share the width evenly. Underline tabs are 36px tall and segmented tabs 28px; on touch screens prefer `underline`. A vertical list is 11rem wide and sits beside the panels, so use it only where there's room.",
   aiNotes: [
     "`props.value` and `props.tabs` are required. `value` is controlled: update it from `Selected`.",
     "Every value in `props.tabs` must be drawn once with `TabsTab` or `TabsLink`.",
     "`TabsPanel` returns `undefined` while its panel is hidden: chain with `?.children(...)`.",
-    "Put `TabsIndicator` inside `TabsList`, after the tabs. Without it, the underline variant shows no mark on the active tab.",
+    "Put `TabsIndicator` inside `TabsList`, after the tabs. Without it, the underline variant shows no mark on the active tab. A segmented list raises the active tab itself and draws no indicator.",
     "For a vertical list, set `props.orientation: \"vertical\"` on the kit's `Tabs`. The parts read it from there.",
     "Use `TabsLink` when each tab has its own URL, so the address stays shareable. Use `follow: false` only when every panel is on this page.",
     "Don't put tabs inside tabs."
   ],
-  related: ["segmented-control", "accordion", "navigation-links", "stepper", "toggle-group"],
-  options: {
-    TabsList: {
-      variant: "`\"underline\"` (the default) draws a line under the list and a brand-coloured mark under the active tab. `\"segmented\"` puts the tabs on a muted track with a raised pill behind the active one.",
-      fill: "Stretches the list to its container's width and shares it evenly among the tabs."
-    },
-    TabsTab: {
-      value: "The value of this tab's entry in the kit's `tabs` prop."
-    },
-    TabsLink: {
-      value: "The value of this tab's entry in the kit's `tabs` prop.",
-      href: "Where the link goes. A click, `Enter` or `Space` follow it, unless `follow` is `false`.",
-      follow: "`false` stops the link from navigating, so the tab only activates and the address stays. `true` when left out."
-    },
-    TabsPanel: {
-      value: "The value of the tab this panel belongs to."
-    }
-  }
+  related: ["segmented-control", "accordion", "navigation-links", "stepper", "toggle-group"]
 } satisfies Doc

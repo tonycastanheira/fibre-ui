@@ -5,7 +5,7 @@
   "title": "User Card",
   "description": "A person at a glance: picture or initials, name, role, status, facts and actions.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

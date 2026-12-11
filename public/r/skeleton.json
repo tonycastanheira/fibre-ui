@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "A pulsing placeholder in the shape of content that is still loading. It is hidden from screen readers, so the region that loads says it is busy.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/skeleton.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { cn } from \"#lib/cn\"\n\n/** Its outline: rounded corners, a line of text, or a circle. */\nexport type SkeletonShape = \"default\" | \"text\" | \"circle\"\n\ntype SkeletonOptions = {\n  readonly shape?: SkeletonShape | undefined\n  readonly class?: string | undefined\n}\n\nconst shapes: Record<SkeletonShape, string> = {\n  default: \"rounded-md\",\n  text: \"h-3 w-full rounded-sm\",\n  circle: \"rounded-full\"\n}\n\n/** The skeleton's classes, to make another element pulse like one. */\nexport const skeletonVariants = (options: SkeletonOptions = {}): string =>\n  cn(\"block shrink-0 animate-pulse bg-foreground/8 motion-reduce:animate-none\", shapes[options.shape ?? \"default\"], options.class)\n\n/**\n * A grey shape that holds the place of content while it loads. It is\n * hidden from screen readers: mark the loading region with `aria-busy` and\n * say it is loading in a `role=\"status\"` element. Size it with `class`.\n */\nexport const Skeleton = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    /** `default` has rounded corners, `text` is a 12px-tall full-width line, `circle` is round. `default` when left out. */\n    readonly shape?: SkeletonShape | undefined\n    readonly class?: string | undefined\n  } = {}\n) => h.div.class(skeletonVariants(options)).attrs({ \"aria-hidden\": \"true\", \"data-shape\": options.shape ?? \"default\" })\n"
+    }
+  ]
+}

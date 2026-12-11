@@ -5,7 +5,7 @@
   "title": "Description List",
   "description": "Facts about one thing as a <dl>: each term beside its details on a wide screen, under it on a narrow one.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

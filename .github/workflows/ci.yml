@@ -17,9 +17,6 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      # effectcn's components, which Fibre UI's build on. They come from
-      # effectcn's registry and are never committed here.
-      - run: bun run effectcn
       # The registry files must match the components' source.
       - run: bun run registry:build && git diff --exit-code public
       # The linter, the type checker, then the tests.
@@ -35,7 +32,6 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - run: bun run effectcn
       - run: bunx playwright install --with-deps chromium
       # The built site in Chromium: an accessibility scan of every page in
       # each theme, light and dark, then dragging, focus and the agent demo.
@@ -49,7 +45,6 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - run: bun run effectcn
       # Every component added to a new project with the shadcn CLI, then
       # type checked there.
       - run: bun run install-check

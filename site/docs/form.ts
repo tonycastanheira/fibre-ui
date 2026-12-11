@@ -57,7 +57,7 @@ Form(h, {
     "Each control still needs its own label, from a `Field` or a `<label>`. The form doesn't name its controls."
   ],
   motion: "Nothing moves.",
-  responsive: "`FormRoot` is a single column, as wide as its container up to 360px, with 16px between fields. Widen it with `class` for longer inputs. `FormActions` keeps the button and status on one row.",
+  responsive: "`FormRoot` is a single column, as wide as its container up to 360px, with 16px between fields. Widen it with `class` for longer inputs. `FormActions` keeps the button and status on one row, 12px apart, and wraps them when the row is too narrow.",
   aiNotes: [
     "`Form` doesn't validate. Validate in `update` when `Submitted` arrives, and mark each bad field with a `Field`'s `invalid` prop.",
     "`Submitted` carries `fields` and `entries` from the named controls. If the values are already in the model, ignore the payload and read the model.",

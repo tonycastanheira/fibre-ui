@@ -5,7 +5,7 @@
   "title": "Bullet Chart",
   "description": "A number against its target with ranges behind it, a meter whose value text names the target.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

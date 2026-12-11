@@ -5,12 +5,44 @@
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "Utils",
+      "description": "`cn`, which joins class names and lets a later Tailwind class win over an earlier one.",
+      "dependencies": [
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "lib/cn.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Stacked headings that each open a panel. Each heading is a button that says whether it is expanded; Tab moves between them and Enter or Space opens one.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/accordion.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "activity-feed",
       "type": "registry:ui",
       "title": "Activity Feed",
       "description": "What people have done, newest first, with times and an optional block such as the comment itself.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -29,10 +61,10 @@
         "fibre-ui"
       ],
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/timeline",
         "@fibre/agent-status",
-        "@fibre/tool-call"
+        "@fibre/timeline",
+        "@fibre/tool-call",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -48,11 +80,44 @@
       "title": "Agent Status",
       "description": "Where an agent's run, a tool call or a step stands: working, waiting for you, done or failed, as an icon and a word in the theme's agent colours.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/agent-status.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A callout in the flow of the page. It is plain text to a screen reader, so add role=\\\"alert\\\" only when it appears in response to something.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/alert.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert dialog",
+      "description": "A dialog that asks before something can't be undone: focus starts on Cancel, and a press outside doesn't close it.",
+      "registryDependencies": [
+        "@fibre/dialog",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/alert-dialog.ts",
           "type": "registry:ui"
         }
       ]
@@ -64,7 +129,7 @@
       "title": "App Shell",
       "description": "An app's frame: a sidebar, a top bar and a scrolling page, with a skip link; the sidebar goes on top on a phone.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -83,10 +148,10 @@
         "fibre-ui"
       ],
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button",
         "@fibre/agent-status",
-        "@fibre/tool-call"
+        "@fibre/button",
+        "@fibre/tool-call",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -118,12 +183,61 @@
       "title": "Attachments",
       "description": "Files attached to a message, as chips with a kind icon, size, upload bar and remove button; the composer gains an attach button and file paste.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button"
+        "@fibre/button",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/attachments.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "A text input that suggests what to type; the arrow keys move through the suggestions and Enter puts one in the input.",
+      "registryDependencies": [
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/autocomplete.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person's picture, with their initials until it loads. The picture has the person's name as its text, and a status dot says its status.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/avatar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A short label for a status or a count. It is plain text, so its words carry the meaning, not only its colour.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/badge.ts",
           "type": "registry:ui"
         }
       ]
@@ -135,12 +249,28 @@
       "title": "Banner",
       "description": "A page or section message in four tones, with an optional action and dismiss button; a labelled region, not a live one.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button"
+        "@fibre/button",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/banner.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "The trail of pages above this one, as a labelled list of links; the last item is the current page.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/breadcrumb.ts",
           "type": "registry:ui"
         }
       ]
@@ -152,11 +282,60 @@
       "title": "Bullet Chart",
       "description": "A number against its target with ranges behind it, a meter whose value text names the target.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/bullet-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Runs one action when pressed with a click, Enter or Space; a loading button stays focusable so screen readers keep their place.",
+      "registryDependencies": [
+        "@fibre/spinner",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button group",
+      "description": "Two or more buttons joined into one control, which screen readers hear as a named group.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/button-group.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month of days as a grid; the arrow keys move by day and week, Page Up and Page Down by month.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/calendar.ts",
           "type": "registry:ui"
         }
       ]
@@ -179,12 +358,28 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A box that groups a heading, content and actions. Its title is a heading, so screen-reader users can jump between cards.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Slides one at a time with previous, next and a dot for each; it never moves by itself and says the new position to a screen reader.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -200,7 +395,7 @@
       "title": "Changelog",
       "description": "Releases down a timeline with dates, anchors, and changes tagged Added, Changed, Fixed or Removed.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -216,7 +411,7 @@
       "title": "Chart",
       "description": "A bar or line chart in SVG from the theme's chart colours, with a legend, shaped markers and the same numbers as a table; also ChartFigure, the frame every Fibre UI chart shares.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -246,9 +441,9 @@
       "title": "Chat Composer",
       "description": "A growing field where Enter sends and Shift+Enter starts a line, with a send button that becomes stop while the agent works.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button",
-        "@effectcn/textarea"
+        "@fibre/button",
+        "@fibre/textarea",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -267,12 +462,45 @@
         "fibre-ui"
       ],
       "registryDependencies": [
-        "@effectcn/base",
-        "@fibre/copy-button"
+        "@fibre/copy-button",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/chat-message.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A box that is ticked or not; Space or a click on its label toggles it.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/checkbox.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "checkbox-group",
+      "type": "registry:ui",
+      "title": "Checkbox group",
+      "description": "A named set of checkboxes, with a parent box that ticks them all and shows as mixed when only some are.",
+      "registryDependencies": [
+        "@fibre/checkbox",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/checkbox-group.ts",
           "type": "registry:ui"
         }
       ]
@@ -284,7 +512,7 @@
       "title": "Choice Cards",
       "description": "Radio buttons drawn as cards with a title, a description and a price or detail, on the kit's RadioGroup.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -300,12 +528,28 @@
       "title": "Code Block",
       "description": "A block of code with a title and a copy button, scrolling sideways or wrapping.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@fibre/copy-button"
+        "@fibre/copy-button",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/code-block.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A button that shows and hides a panel. The button says whether the panel is expanded, and Enter or Space toggles it.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/collapsible.ts",
           "type": "registry:ui"
         }
       ]
@@ -317,11 +561,28 @@
       "title": "Color Picker",
       "description": "Swatches named in words, picked with the arrow keys, and any other colour from the browser's own picker.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/color-picker.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A text input that filters a list as you type; the arrow keys move through the matches and screen readers hear the one highlighted.",
+      "registryDependencies": [
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/combobox.ts",
           "type": "registry:ui"
         }
       ]
@@ -333,9 +594,9 @@
       "title": "Command Palette",
       "description": "A searchable list of commands in a dialog: type to filter, arrows to move, Enter to run, on the kit's Dialog and an inline Autocomplete.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/dialog",
-        "@effectcn/kbd"
+        "@fibre/dialog",
+        "@fibre/kbd",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -351,11 +612,28 @@
       "title": "Comparison Table",
       "description": "Plans compared feature by feature in a real table; ticks are read as Included.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/comparison-table.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "A menu that opens at the pointer on a right click or long press, and from the keyboard with Shift+F10.",
+      "registryDependencies": [
+        "@fibre/menu",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/context-menu.ts",
           "type": "registry:ui"
         }
       ]
@@ -367,8 +645,8 @@
       "title": "Copy Button",
       "description": "A button that copies text to the clipboard, shows a tick and says so to a screen reader.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button"
+        "@fibre/button",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -384,11 +662,46 @@
       "title": "CTA Band",
       "description": "A closing call to action across the page, on the brand colour or a quiet card.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/cta-band.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "date-field",
+      "type": "registry:ui",
+      "title": "Date field",
+      "description": "A text input for a date in the locale's order, such as dd/mm/yyyy, which it reads when you leave the field.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/date-field.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "A date field with a button that opens a calendar; focus moves into the calendar, and Escape brings it back.",
+      "registryDependencies": [
+        "@fibre/calendar",
+        "@fibre/date-field",
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/date-picker.ts",
           "type": "registry:ui"
         }
       ]
@@ -400,11 +713,27 @@
       "title": "Description List",
       "description": "Facts about one thing as a <dl>: each term beside its details on a wide screen, under it on a narrow one.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/description-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the page: focus goes in, Escape closes it, and focus comes back.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/dialog.ts",
           "type": "registry:ui"
         }
       ]
@@ -416,11 +745,27 @@
       "title": "Diff Viewer",
       "description": "Two versions of a text with added and removed lines marked by colour, symbol and words, and diffLines to work it out.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/diff-viewer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "direction-provider",
+      "type": "registry:ui",
+      "title": "Direction Provider",
+      "description": "A region whose `dir` matches the kit's DirectionProvider, so right-to-left text and keys agree.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/direction-provider.ts",
           "type": "registry:ui"
         }
       ]
@@ -432,12 +777,44 @@
       "title": "Donut Chart",
       "description": "Parts of a whole as a ring or pie, the total in the middle, and a legend with each part's number and share.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@fibre/chart"
+        "@fibre/chart",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/donut-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A panel that slides in from an edge: it is a dialog to a screen reader, and Escape or a swipe closes it.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/drawer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "What a list or page shows when there is nothing in it yet: a title, a sentence on why, and what to do next.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/empty.ts",
           "type": "registry:ui"
         }
       ]
@@ -449,7 +826,7 @@
       "title": "Error Page",
       "description": "A 404 or 500 page: what happened in words, what to do next, and a reference for support.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -465,7 +842,7 @@
       "title": "FAQ",
       "description": "Questions that open to their answers on native details, optionally one open at a time.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -481,11 +858,76 @@
       "title": "Feature Grid",
       "description": "What a product does, as a grid of cards with an icon, a title, a sentence and an optional link.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/feature-grid.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "A control with its label, hint and error tied to it, so screen readers hear all three and the error is announced.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/field.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "fieldset",
+      "type": "registry:ui",
+      "title": "Fieldset",
+      "description": "Several fields under one legend that screen readers announce, and that can all be disabled at once.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/fieldset.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "file-drop",
+      "type": "registry:ui",
+      "title": "File drop",
+      "description": "A zone to drop files on, with a button that opens the file picker, so it works without a mouse too.",
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/file-drop.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "form",
+      "type": "registry:ui",
+      "title": "Form",
+      "description": "A form that moves focus to the first field with an error after a submit, so keyboard and screen reader users land on it.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/form.ts",
           "type": "registry:ui"
         }
       ]
@@ -497,7 +939,7 @@
       "title": "Funnel Chart",
       "description": "How many make it through each step, with the number and the conversion from the step before in words.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -513,7 +955,7 @@
       "title": "Gauge",
       "description": "One number on a half-circle scale with named bands, a meter that says which band it is in.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -529,7 +971,7 @@
       "title": "Heatmap",
       "description": "A grid of numbers shaded by size, built as a real table with each number shown.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -545,7 +987,7 @@
       "title": "Hero",
       "description": "The top of a landing page: eyebrow, h1, a sentence, actions and an optional picture, centred or to one side.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -561,11 +1003,27 @@
       "title": "Inline Edit",
       "description": "Text that turns into a field when pressed: Enter or leaving saves, Escape cancels, with refs to keep focus in place.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/inline-edit.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A one-line text box named by its label, with room for an icon or a fixed part such as a protocol beside it.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/input.ts",
           "type": "registry:ui"
         }
       ]
@@ -577,11 +1035,27 @@
       "title": "JSON Viewer",
       "description": "A JSON value as a tree of native details elements that open and close, with counts when closed.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/json-viewer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key on the keyboard, drawn as a key, for shortcuts in help text and menus.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/kbd.ts",
           "type": "registry:ui"
         }
       ]
@@ -593,7 +1067,7 @@
       "title": "Leaderboard",
       "description": "A ranked list with ranks read out, each number written, and a bar against the top entry.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -609,7 +1083,7 @@
       "title": "Log Viewer",
       "description": "Log lines in a scrolling, focusable box: time, level in words, and the message; filter by level.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -625,7 +1099,7 @@
       "title": "Logo Cloud",
       "description": "Customers' logos in a row under a short line, each named for a screen reader.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -641,9 +1115,9 @@
       "title": "Markdown",
       "description": "A model's Markdown reply, rendered with Effect UI's parser: no raw HTML, safe links only, code blocks with a copy button, images as links, and [n] citations of its sources.",
       "registryDependencies": [
-        "@effectcn/base",
         "@fibre/code-block",
-        "@fibre/sources"
+        "@fibre/sources",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -659,13 +1133,48 @@
       "title": "Members List",
       "description": "A team's members with a role picker and remove button named for each person, and invited people marked.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button",
-        "@effectcn/input"
+        "@fibre/button",
+        "@fibre/input",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/members-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "menu",
+      "type": "registry:ui",
+      "title": "Menu",
+      "description": "A list of actions behind a button: the arrow keys move, typing jumps to an item, Enter picks, Escape closes.",
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/menu.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "A row of menus, like a desktop app's: one Tab stop, the arrow keys move between menus and through their items.",
+      "registryDependencies": [
+        "@fibre/menu",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/menubar.ts",
           "type": "registry:ui"
         }
       ]
@@ -677,9 +1186,9 @@
       "title": "Message Actions",
       "description": "Copy, ask again, and thumbs up or down for a finished reply: icon buttons with names, the thumbs as toggles.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button",
-        "@fibre/copy-button"
+        "@fibre/button",
+        "@fibre/copy-button",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -695,12 +1204,61 @@
       "title": "Message List",
       "description": "A conversation's messages on the kit's VirtualList: it follows a streaming reply while the reader is at the bottom, stops when they scroll up, and offers a jump back.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button"
+        "@fibre/button",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/message-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "A measure within a known range, such as storage used. Screen readers hear it as a meter with its label and value.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/meter.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "navigation-links",
+      "type": "registry:ui",
+      "title": "Navigation links",
+      "description": "A labelled list of links that marks the page you're on, so a screen reader says \\\"current page\\\".",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/navigation-links.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation menu",
+      "description": "A site's main links, some opening a panel of links: the buttons say if they're open, and Escape closes the panel.",
+      "registryDependencies": [
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/navigation-menu.ts",
           "type": "registry:ui"
         }
       ]
@@ -712,9 +1270,9 @@
       "title": "Newsletter Form",
       "description": "An email field and a button that announce how it went: subscribed politely, a failure assertively.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button",
-        "@effectcn/input"
+        "@fibre/button",
+        "@fibre/input",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -730,11 +1288,43 @@
       "title": "Notification Settings",
       "description": "Which notifications go where: a table of topics by channels with a named checkbox in each cell.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/notification-settings.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number field",
+      "description": "A number input with minus and plus buttons; the arrow keys step it, and it stays within its range.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/number-field.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "otp-field",
+      "type": "registry:ui",
+      "title": "OTP field",
+      "description": "A one-time code split into slots; typing moves to the next slot, a paste fills them all, and each slot says its place.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/otp-field.ts",
           "type": "registry:ui"
         }
       ]
@@ -746,11 +1336,27 @@
       "title": "Page Header",
       "description": "The top of a page: breadcrumbs, the title, a description, facts such as a status, and the page's actions.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/page-header.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Buttons for moving between pages of results: the current page is marked, and the ends can't be passed.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/pagination.ts",
           "type": "registry:ui"
         }
       ]
@@ -762,8 +1368,8 @@
       "title": "Password Input",
       "description": "A password field with a show/hide toggle button, the right autocomplete, and spellcheck off.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/input"
+        "@fibre/input",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -779,12 +1385,62 @@
       "title": "Plan",
       "description": "An agent's plan as a checklist that fills in as it works: each task's state as an icon and in words, and a count of what's done.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@fibre/agent-status"
+        "@fibre/agent-status",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/plan.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small panel next to its button: the button says it is open, Escape closes it, and focus goes back.",
+      "registryDependencies": [
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/popover.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "positioning",
+      "type": "registry:ui",
+      "title": "Positioning",
+      "description": "The floating surface every popup shares, an arrow, and a positioner for popups the kit doesn't have, on the kit's Positioning.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/positioning.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "preview-card",
+      "type": "registry:ui",
+      "title": "Preview card",
+      "description": "A card that previews a link on hover or focus; the link still works as a link, so nothing is hidden behind it.",
+      "registryDependencies": [
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/preview-card.ts",
           "type": "registry:ui"
         }
       ]
@@ -796,11 +1452,27 @@
       "title": "Pricing Table",
       "description": "Plans side by side with price, features and a button; one can be featured with a badge in words.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/pricing-table.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "A bar for how far a task has got. Screen readers hear its label and value, and an unknown value reads as busy.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/progress.ts",
           "type": "registry:ui"
         }
       ]
@@ -812,7 +1484,7 @@
       "title": "Progress Ring",
       "description": "Progress as a ring with the number inside, a named progressbar a screen reader can read.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -828,12 +1500,61 @@
       "title": "Radar Chart",
       "description": "Several scores on axes round a centre, to compare profiles, with a shape per series.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@fibre/chart"
+        "@fibre/chart",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/radar-chart.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice from a short list; it is one Tab stop, and the arrow keys move and pick.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/radio-group.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "range-calendar",
+      "type": "registry:ui",
+      "title": "Range calendar",
+      "description": "A calendar that picks a first and a last day; it moves by keyboard like a calendar and shows the range as you go.",
+      "registryDependencies": [
+        "@fibre/calendar"
+      ],
+      "files": [
+        {
+          "path": "ui/range-calendar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Stars to give a score, built as a radio group so the arrow keys pick one, or to show an average.",
+      "registryDependencies": [
+        "@fibre/radio-group",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/rating.ts",
           "type": "registry:ui"
         }
       ]
@@ -848,8 +1569,8 @@
         "fibre-ui"
       ],
       "registryDependencies": [
-        "@effectcn/base",
-        "@fibre/agent-status"
+        "@fibre/agent-status",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -865,7 +1586,7 @@
       "title": "Resizable Panels",
       "description": "Two panels with a bar between them to drag, or to move with the arrow keys, which says its value to a screen reader.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -884,8 +1605,8 @@
         "fibre-ui"
       ],
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button"
+        "@fibre/button",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -912,14 +1633,30 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A box that scrolls its content with a slim scrollbar. Once its content overflows it takes focus, so the arrow and page keys scroll it.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/scroll-area.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "search-input",
       "type": "registry:ui",
       "title": "Search Input",
       "description": "A search field with a magnifier, a clear button that hands focus back, and an optional shortcut hint.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/input",
-        "@effectcn/kbd"
+        "@fibre/input",
+        "@fibre/kbd",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -935,11 +1672,44 @@
       "title": "Segmented Control",
       "description": "A row of options where exactly one is on, such as a view switcher, on the kit's RadioGroup.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/segmented-control.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A button that opens a list of options; the arrow keys move through them, typing jumps to a match, and Escape closes it.",
+      "registryDependencies": [
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/select.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A thin rule between groups of content. Screen readers hear it as a separator, with its orientation.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/separator.ts",
           "type": "registry:ui"
         }
       ]
@@ -951,7 +1721,7 @@
       "title": "Settings Section",
       "description": "One part of a settings page: heading and sentence beside the fields, its own footer, and a danger variant.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -967,7 +1737,7 @@
       "title": "Shimmer",
       "description": "Text with a light passing over it, such as Thinking… before a reply's first word. Plain muted text with reduced motion.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -983,8 +1753,8 @@
       "title": "Shortcut List",
       "description": "Keyboard shortcuts in titled groups: Mod shows as ⌘ on a Mac and Ctrl elsewhere, and screen readers hear key names.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/kbd"
+        "@fibre/kbd",
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1000,7 +1770,7 @@
       "title": "Sidebar",
       "description": "An app's main navigation down the side: titled groups of links, the current page marked, collapsing to icons with names kept for screen readers.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1016,14 +1786,46 @@
       "title": "Sign-in Form",
       "description": "Email and password with the autocomplete password managers need, other providers, and a failure that doesn't say which field.",
       "registryDependencies": [
-        "@effectcn/base",
-        "@effectcn/button",
-        "@effectcn/input",
-        "@fibre/password-input"
+        "@fibre/button",
+        "@fibre/input",
+        "@fibre/password-input",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/sign-in-form.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A pulsing placeholder in the shape of content that is still loading. It is hidden from screen readers, so the region that loads says it is busy.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/skeleton.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Picks a number, or a range, by dragging or with the arrow keys, Page Up, Page Down, Home and End.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/slider.ts",
           "type": "registry:ui"
         }
       ]
@@ -1035,7 +1837,7 @@
       "title": "Sortable List",
       "description": "Rows to put in order on the kit's SortableList: drag, or press a handle and use the arrow keys, with a landing line and every move said to a screen reader.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1051,7 +1853,7 @@
       "title": "Sources",
       "description": "The sources an answer used, folded under a count as numbered cards, and Citation, the numbered marker in the text that links to one.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1067,11 +1869,27 @@
       "title": "Sparkline",
       "description": "A tiny line or bar chart beside a number, named with a summary of the series in words.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/sparkline.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning ring that says something is loading. It is a status with a name, or hidden when the text beside it already says so.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/spinner.ts",
           "type": "registry:ui"
         }
       ]
@@ -1083,7 +1901,7 @@
       "title": "Stat Card",
       "description": "A number with its name and how it changed, with an arrow and words so the trend never rests on colour alone.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1099,7 +1917,7 @@
       "title": "Stats Band",
       "description": "Headline numbers in a row, as a description list so each is read with what it counts.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1115,11 +1933,27 @@
       "title": "Status Dot",
       "description": "A coloured dot that always has its word, such as Online or Deploying, with an optional pulse.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/status-dot.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "The steps of a task in order, as a list: each says if it's done, and the current one is marked for screen readers.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/stepper.ts",
           "type": "registry:ui"
         }
       ]
@@ -1131,11 +1965,59 @@
       "title": "Suggestions",
       "description": "Prompts to start from or follow a reply with, as a row of buttons that hand their prompt to the app.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/suggestions.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "swipe",
+      "type": "registry:ui",
+      "title": "Swipe",
+      "description": "Rows that a finger or mouse drags away to dismiss. Each row also has buttons, so keyboard and screen-reader users get the same actions.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/swipe.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A setting that is on or off and takes effect at once; screen readers hear it as a switch.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/switch.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows and columns of records in a real HTML table, with a caption, so screen readers announce each cell with its column.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/table.ts",
           "type": "registry:ui"
         }
       ]
@@ -1147,11 +2029,27 @@
       "title": "Table of Contents",
       "description": "On this page: links to a page's headings, the one being read marked as the current location.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/table-of-contents.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Panels of content behind a row of tabs: one Tab stop, the arrow keys move between tabs, and each panel is named by its tab.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/tabs.ts",
           "type": "registry:ui"
         }
       ]
@@ -1163,7 +2061,7 @@
       "title": "Tag Input",
       "description": "A field that collects tags: Enter or a comma adds one, Backspace removes the last, and each tag has its own remove button.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1179,7 +2077,7 @@
       "title": "Team Grid",
       "description": "The people behind a product, each headed by their name, with links that say whose they are.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1195,11 +2093,109 @@
       "title": "Testimonials",
       "description": "Quotes as figures with a blockquote and a caption naming who said them, in columns.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/testimonials.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A text box for a few lines, whose label and hint are read out when it takes focus.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/textarea.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "time-field",
+      "type": "registry:ui",
+      "title": "Time field",
+      "description": "A text input for a time of day in the locale's clock, which it reads when you leave the field.",
+      "registryDependencies": [
+        "@fibre/date-field",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/time-field.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Events in order along a line. It is an ordered list, so screen readers count the entries, and each time is machine-readable.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/timeline.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A short notice in the corner that leaves on its own. Screen readers announce it, F6 moves focus into the stack, and Escape closes the focused toast.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/toast.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "A button that stays pressed or not, such as Bold, and tells screen readers which.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/toggle.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle group",
+      "description": "A row of toggles that share one value; it is one Tab stop, and the arrow keys move between them.",
+      "registryDependencies": [
+        "@fibre/toggle",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/toggle-group.ts",
           "type": "registry:ui"
         }
       ]
@@ -1214,12 +2210,45 @@
         "fibre-ui"
       ],
       "registryDependencies": [
-        "@effectcn/base",
-        "@fibre/agent-status"
+        "@fibre/agent-status",
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/tool-call.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A labelled row of controls with one Tab stop: the arrow keys move along it, and toggles say whether they're pressed.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/toolbar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short label that shows on hover or keyboard focus, read out as the control's description; Escape hides it.",
+      "registryDependencies": [
+        "@fibre/positioning",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/tooltip.ts",
           "type": "registry:ui"
         }
       ]
@@ -1231,7 +2260,7 @@
       "title": "Tree View",
       "description": "Nested nodes such as files and folders, with the WAI-ARIA tree keyboard: one tab stop, arrows to move, open, close and go up, Enter to select.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
@@ -1247,11 +2276,59 @@
       "title": "User Card",
       "description": "A person at a glance: picture or initials, name, role, status, facts and actions.",
       "registryDependencies": [
-        "@effectcn/base"
+        "@fibre/utils"
       ],
       "files": [
         {
           "path": "ui/user-card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "virtual-grid",
+      "type": "registry:ui",
+      "title": "Virtual grid",
+      "description": "A table of any size that draws only the rows and columns in view. Cells tell screen readers their row and column, and the box scrolls from the keyboard.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/virtual-grid.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "virtual-keyboard",
+      "type": "registry:ui",
+      "title": "Virtual keyboard",
+      "description": "Keeps a bar or a panel clear of a phone's on-screen keyboard; it changes only the layout, so nothing is announced.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/virtual-keyboard.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "virtual-list",
+      "type": "registry:ui",
+      "title": "Virtual list",
+      "description": "A list of any length that draws only the rows in view. Each row tells screen readers its place in the whole list, and the box scrolls from the keyboard.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/virtual-list.ts",
           "type": "registry:ui"
         }
       ]

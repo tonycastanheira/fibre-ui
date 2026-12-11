@@ -5,9 +5,9 @@
   "title": "Message Actions",
   "description": "Copy, ask again, and thumbs up or down for a finished reply: icon buttons with names, the thumbs as toggles.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button",
-    "@fibre/copy-button"
+    "@fibre/button",
+    "@fibre/copy-button",
+    "@fibre/utils"
   ],
   "files": [
     {

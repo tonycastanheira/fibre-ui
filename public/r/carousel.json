@@ -5,7 +5,7 @@
   "title": "Carousel",
   "description": "Slides one at a time with previous, next and a dot for each; it never moves by itself and says the new position to a screen reader.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

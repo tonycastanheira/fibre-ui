@@ -6,13 +6,14 @@ is done and planned.
 
 ## Rules
 
-1. **Check Effect UI and effectcn first.** Before building any part, read the
-   installed source in `node_modules/effect/src/ui` (the kit is in `ui/kit`)
-   and `node_modules/effect/src/ai`, and what effectcn already ships. Reuse
-   where one fits, follow its conventions where none does, and say in the
-   step's summary what was checked.
-2. **Stay compatible with effectcn.** Role names are effectcn's CSS variable
-   names. Add roles; never rename one.
+1. **Check Effect UI first.** Before building any part, read the installed
+   source in `node_modules/effect/src/ui` (the kit is in `ui/kit`) and
+   `node_modules/effect/src/ai`, and the Fibre components that already exist.
+   Reuse where one fits, follow its conventions where none does, and say in
+   the step's summary what was checked.
+2. **Never copy another library's code.** effectcn in particular has no
+   licence. Write from the kit, its docs and Fibre's own conventions. Role
+   names follow shadcn's CSS variable names: add roles, never rename one.
 3. **Every theme is checked.** Themes go through the `Theme` Schema, and the
    starter themes keep 4.5:1 for text and 3:1 for the ring and status colours
    (`test/Theme.test.ts`).
@@ -21,12 +22,12 @@ is done and planned.
 
 ## Components
 
-Fibre UI leans on effectcn for the basics and builds what effectcn lacks.
-effectcn has **no licence file**, so its code is never copied or committed
-here: `bun run effectcn` installs it into `ui/` and `lib/` with the shadcn CLI,
-and `ui/.gitignore` (written by that script) keeps it out of the repo. Our own
-components sit beside it in `ui/`, import effectcn's as `#ui/<name>`, and must
-not share a name with one of effectcn's (the script refuses).
+Every file in `ui/` is Fibre UI's: its own styled version of each Effect UI
+kit component (button, input, dialog, menu…), written on `effect/ui/kit`, and
+the blocks built from them. They import each other as `#ui/<name>` and `cn`
+from `#lib/cn` (published as `@fibre/utils`). Nothing comes from another
+registry. Each component has a doc page, `site/docs/<name>.ts`, which
+`test/docs.test.ts` and `test/docs-options.test.ts` keep complete.
 
 Adding a component: write `ui/<name>.ts`, add its title and description to
 `scripts/registry-items.mjs`, run `bun run registry:build`, and test it in
@@ -38,20 +39,20 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
 - `src/Theme.ts` — the `Theme` Schema, `make`, `toCss`, `toTailwindCss`, and the starter themes
 - `styles/tailwind.css` — published as `fibre-ui/tailwind.css`: the roles as Tailwind
   colours. Adding a role means adding its line here; `test/tailwind.test.ts` fails until then
-- `ui/` — Fibre UI's components (committed) beside effectcn's (ignored)
+- `ui/` — every component; `lib/cn.ts` — `cn`
 - `public/r/` — the registry the shadcn CLI reads, written by `bun run registry:build`
-- `scripts/` — `effectcn.mjs` installs effectcn; `registry.mjs` and `registry-items.mjs` build the registry
+- `scripts/` — `registry.mjs` and `registry-items.mjs` build the registry; `install-check.mjs` installs it into a new project
 - `site/` — the showcase site: `bun run dev` serves it on port 5200, `bun run site:build` writes
   `dist-site/`, and `.github/workflows/site.yml` puts it on GitHub Pages with the registry's JSON at `r/`.
   `index.html` is the home page (a live chat against a mock agent, the theme's colours, install steps);
   `components.html` the gallery. A new file under `site/` needs a dev server restart before Tailwind
-  sees its classes. `site/app.css` names `ui/*.ts` with `@source`, since Tailwind skips git-ignored files
+  sees its classes. Each component page's docs are `site/docs/<name>.ts`, its API table is read from the
+  source by `site/api-docs.ts`, and `design.html` shows the design system
 - `test/` — mirrors `src/`; `components.test.ts` mounts the components with Effect UI's test host
 
 ## Commands
 
 ```bash
-bun run effectcn   # install effectcn's components (needed once, and in CI)
 bun run registry:build
 bun run validate   # lint, typecheck, then tests
 bun run test:browser   # the built site in Chromium: axe scans, drag, focus (port 5201)

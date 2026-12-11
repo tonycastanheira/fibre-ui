@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "A setting that is on or off and takes effect at once; screen readers hear it as a switch.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/switch.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport { Switch as KitSwitch, type SwitchProps } from \"effect/ui/kit\"\nimport { cn } from \"#lib/cn\"\n\nconst sizes = {\n  sm: {\n    track: \"h-3.5 w-6.5\",\n    thumb: \"size-2.5 data-checked:translate-x-3 rtl:data-checked:-translate-x-3\"\n  },\n  default: {\n    track: \"h-4.5 w-8\",\n    thumb: \"size-3.5 data-checked:translate-x-3.5 rtl:data-checked:-translate-x-3.5\"\n  },\n  lg: {\n    track: \"h-6 w-10.5\",\n    thumb: \"size-5 data-checked:translate-x-4.5 rtl:data-checked:-translate-x-4.5\"\n  }\n} as const\n\n/** The switch's size: `sm` is 26 by 14px, `default` 32 by 18px and `lg` 42 by 24px. */\nexport type SwitchSize = keyof typeof sizes\n\n/**\n * A switch that turns a setting on or off at once: the kit's `Switch` as a\n * pill with a sliding thumb. It is a `<button role=\"switch\">`; name it by\n * wrapping it in `SwitchLabel`. On, the track fills with the brand colour\n * and the thumb moves to the end, mirrored in a right-to-left layout. Its\n * press area is at least 24px tall at every size. Chain an `id` or an\n * `aria-label` on what it returns.\n */\nexport const Switch = <Msg>(\n  h: Html.H<Msg>,\n  options: {\n    /** `sm` for dense rows, `lg` for touch. `default` when left out. */\n    readonly size?: SwitchSize | undefined\n    /** `checked`, which lives in your model, and `disabled`, `readOnly`, `required`, `name`, `value` and `uncheckedValue`. */\n    readonly props: SwitchProps\n    /** The message to send with the new `checked` when the switch is pressed. */\n    readonly onToggle?: ((event: { readonly checked: boolean }) => NoInfer<Msg> | undefined) | undefined\n    readonly class?: string | undefined\n  }\n) => {\n  const size = sizes[options.size ?? \"default\"]\n  return KitSwitch(h, {\n    props: options.props,\n    onToggle: options.onToggle,\n    view: (parts) =>\n      parts.root(h.button.class(cn(\n        \"relative inline-flex shrink-0 items-center rounded-full bg-input p-0.5 transition-colors \" +\n          \"after:absolute after:-inset-x-1 after:-inset-y-1.5 motion-reduce:transition-none \" +\n          \"data-checked:bg-brand disabled:opacity-50 data-readonly:cursor-default\",\n        size.track,\n        options.class\n      ))).children(\n        parts.thumb(h.span.class(cn(\n          \"pointer-events-none block rounded-full bg-background shadow-sm transition-transform motion-reduce:transition-none\",\n          size.thumb\n        )))\n      )\n  })\n}\n\n/**\n * A `<label>` around a switch and its text, so the text names the switch\n * and a press on the text flips it. The text turns muted while the switch is\n * disabled.\n */\nexport const SwitchLabel = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>\n  h.label.class(cn(\n    \"inline-flex items-center gap-2.5 text-[13px] text-foreground has-[:disabled]:cursor-not-allowed has-[:disabled]:text-muted-foreground\",\n    options.class\n  ))\n"
+    }
+  ]
+}

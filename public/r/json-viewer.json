@@ -5,7 +5,7 @@
   "title": "JSON Viewer",
   "description": "A JSON value as a tree of native details elements that open and close, with counts when closed.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context menu",
+  "description": "A menu that opens at the pointer on a right click or long press, and from the keyboard with Shift+F10.",
+  "registryDependencies": [
+    "@fibre/menu",
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/context-menu.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport type { ContextMenuParts } from \"effect/ui/kit\"\nimport { cn } from \"#lib/cn\"\nimport { type MenuParts, MenuSubTrigger } from \"#ui/menu\"\n\n// A context menu's popup and items are a menu's, under their own names.\nexport {\n  MenuCheckboxItem as ContextMenuCheckboxItem,\n  MenuGroup as ContextMenuGroup,\n  MenuItem as ContextMenuItem,\n  MenuLabel as ContextMenuLabel,\n  MenuLinkItem as ContextMenuLinkItem,\n  MenuPopup as ContextMenuPopup,\n  MenuPositioner as ContextMenuPositioner,\n  MenuRadioGroup as ContextMenuRadioGroup,\n  MenuRadioItem as ContextMenuRadioItem,\n  MenuSeparator as ContextMenuSeparator,\n  MenuShortcut as ContextMenuShortcut\n} from \"#ui/menu\"\n\n/**\n * The area a right click, a long press, `Shift+F10` or the Menu key opens\n * the menu on. It is a Tab stop and a named `group`, and tells assistive\n * technology that `Shift+F10` opens its menu, so it is never a nameless\n * focusable box. Name it with `label`, or chain an `aria-label`; chain\n * another `role` when the area is something more specific.\n */\nexport const ContextMenuTrigger = <Msg>(\n  h: Html.H<Msg>,\n  contextMenu: Pick<ContextMenuParts, \"trigger\">,\n  options: {\n    readonly class?: string | undefined\n    /** The area's `id`, when several areas share one menu: `RequestedOpen` reports it. It also keys the area. */\n    readonly id?: string | undefined\n    /** The area's accessible name, such as \"report.pdf\". */\n    readonly label?: string | undefined\n  } = {}\n) => {\n  const area = h.div\n    .class(cn(\n      \"rounded-md select-none [-webkit-touch-callout:none] transition-colors duration-(--duration-fast) motion-reduce:transition-none \" +\n        \"data-[popup-open]:bg-accent/60\",\n      options.class\n    ))\n    .attrs({ role: \"group\", \"aria-label\": options.label, \"aria-keyshortcuts\": \"Shift+F10\" })\n  return contextMenu.trigger(options.id === undefined ? area : area.id(options.id).key(options.id))\n}\n\n/**\n * An item of the context menu that opens a submenu, as `MenuSubTrigger`:\n * the context menu's parts first, for the item, then the submenu's.\n */\nexport const ContextMenuSubTrigger = <Msg>(\n  h: Html.H<Msg>,\n  contextMenu: Pick<ContextMenuParts, \"item\">,\n  submenu: Pick<MenuParts, \"submenuTrigger\">,\n  options: {\n    /** The item's `value` in the context menu's `items`, and the submenu's `parentItem`. */\n    readonly value: string\n    /** Indents the label to line up with checkbox and radio items. */\n    readonly inset?: boolean | undefined\n    readonly class?: string | undefined\n  }\n) => MenuSubTrigger(h, contextMenu, submenu, options)\n"
+    }
+  ]
+}

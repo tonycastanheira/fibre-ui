@@ -5,7 +5,7 @@
   "title": "Comparison Table",
   "description": "Plans compared feature by feature in a real table; ticks are read as Included.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

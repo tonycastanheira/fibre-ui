@@ -5,9 +5,9 @@
   "title": "Newsletter Form",
   "description": "An email field and a button that announce how it went: subscribed politely, a failure assertively.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button",
-    "@effectcn/input"
+    "@fibre/button",
+    "@fibre/input",
+    "@fibre/utils"
   ],
   "files": [
     {

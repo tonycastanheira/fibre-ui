@@ -5,7 +5,7 @@
   "title": "Hero",
   "description": "The top of a landing page: eyebrow, h1, a sentence, actions and an optional picture, centred or to one side.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

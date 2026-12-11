@@ -5,8 +5,8 @@
   "title": "Donut Chart",
   "description": "Parts of a whole as a ring or pie, the total in the middle, and a legend with each part's number and share.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@fibre/chart"
+    "@fibre/chart",
+    "@fibre/utils"
   ],
   "files": [
     {

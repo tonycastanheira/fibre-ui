@@ -5,7 +5,7 @@
   "title": "Team Grid",
   "description": "The people behind a product, each headed by their name, with links that say whose they are.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

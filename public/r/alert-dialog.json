@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert-dialog",
+  "type": "registry:ui",
+  "title": "Alert dialog",
+  "description": "A dialog that asks before something can't be undone: focus starts on Cancel, and a press outside doesn't close it.",
+  "registryDependencies": [
+    "@fibre/dialog",
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/alert-dialog.ts",
+      "type": "registry:ui",
+      "content": "import type { Html } from \"effect/ui/html\"\nimport type { AlertDialogParts } from \"effect/ui/kit\"\nimport { cn } from \"#lib/cn\"\nimport {\n  DialogBackdrop,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogPopup,\n  DialogTitle,\n  DialogViewport\n} from \"#ui/dialog\"\n\n/** How wide the popup is. Both shrink to fit a narrow screen. */\nexport type AlertDialogSize = \"sm\" | \"default\"\n\n/** The layer that dims the page. A press on it does nothing: an alert dialog needs an answer. */\nexport const AlertDialogBackdrop = <Msg>(\n  h: Html.H<Msg>,\n  alertDialog: AlertDialogParts,\n  options: { readonly class?: string | undefined } = {}\n) => DialogBackdrop(h, alertDialog, options)\n\n/** The fixed layer that centres the popup, with 16px of room around it. */\nexport const AlertDialogViewport = <Msg>(\n  h: Html.H<Msg>,\n  alertDialog: AlertDialogParts,\n  options: { readonly class?: string | undefined } = {}\n) => DialogViewport(h, alertDialog, options)\n\n/**\n * The alert dialog's box, with `role=\"alertdialog\"` from the kit. It is never\n * taller than the screen: a long description scrolls inside it rather than\n * being cut off on a short screen or at 400% zoom.\n */\nexport const AlertDialogPopup = <Msg>(\n  h: Html.H<Msg>,\n  alertDialog: AlertDialogParts,\n  options: {\n    readonly class?: string | undefined\n    /** The width: `sm` up to 384px, `default` up to 448px. `default` when left out. */\n    readonly size?: AlertDialogSize | undefined\n  } = {}\n) => DialogPopup(h, alertDialog, { size: options.size ?? \"default\", class: options.class })\n\n/** The title and the description, stacked. */\nexport const AlertDialogHeader = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>\n  DialogHeader(h, { class: cn(\"pe-0\", options.class) })\n\n/** The question, as an `<h2>`. It names the alert dialog: always draw one. */\nexport const AlertDialogTitle = <Msg>(\n  h: Html.H<Msg>,\n  alertDialog: AlertDialogParts,\n  options: { readonly class?: string | undefined } = {}\n) => DialogTitle(h, alertDialog, options)\n\n/** What happens if people go on. A screen reader reads it as the alert dialog opens: always draw one. */\nexport const AlertDialogDescription = <Msg>(\n  h: Html.H<Msg>,\n  alertDialog: AlertDialogParts,\n  options: { readonly class?: string | undefined } = {}\n) => DialogDescription(h, alertDialog, options)\n\n/** The answers, at the end of the row. They wrap onto a new line when they don't fit. */\nexport const AlertDialogFooter = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>\n  DialogFooter(h, options)\n"
+    }
+  ]
+}

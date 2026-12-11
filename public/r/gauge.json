@@ -5,7 +5,7 @@
   "title": "Gauge",
   "description": "One number on a half-circle scale with named bands, a meter that says which band it is in.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

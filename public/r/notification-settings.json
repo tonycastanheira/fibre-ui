@@ -5,7 +5,7 @@
   "title": "Notification Settings",
   "description": "Which notifications go where: a table of topics by channels with a named checkbox in each cell.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

@@ -5,9 +5,9 @@
   "title": "Command Palette",
   "description": "A searchable list of commands in a dialog: type to filter, arrows to move, Enter to run, on the kit's Dialog and an inline Autocomplete.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/dialog",
-    "@effectcn/kbd"
+    "@fibre/dialog",
+    "@fibre/kbd",
+    "@fibre/utils"
   ],
   "files": [
     {

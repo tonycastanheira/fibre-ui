@@ -40,10 +40,10 @@ Field(h, {
     "It has no label of its own. Draw it on a `Field`'s control with a `FieldLabel`, as in the example, or point a `<label>` at it, or give it an `aria-label`.",
     "The placeholder shows the locale's pattern, such as `dd/mm/yyyy`, but a placeholder disappears once typing starts and isn't a label. For a date people may get wrong, also put the pattern in a `FieldDescription`.",
     "The field never writes `aria-invalid` itself. A `Field` with `invalid` sets it and `data-invalid`, which turns the border red; also show an error message, so the state doesn't rely on colour.",
-    "Disabled greys the background and dims it to 60%; read-only greys the background but stays focusable and selectable.",
-    "Focus darkens the border and adds a soft ring around the input."
+    "Disabled fills the background with the muted colour and dims the input to 60%; read-only fills it too but stays focusable and selectable.",
+    "Focus draws the theme's solid 2px ring outline around the input."
   ],
-  motion: "The border and focus ring change over 150ms. With `prefers-reduced-motion: reduce`, Fibre UI's base styles cut the change to near zero.",
+  motion: "The border colour changes on hover over the theme's fast duration. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "It has a fixed width: 176px by default, 144px at `size: \"sm\"` and 208px at `\"lg\"`. Pass `class: \"w-full\"` to fill a narrow column. It is 34px tall by default, 28px at `sm` and 40px at `lg`. It is a `type=\"text\"` input, so a phone shows its full text keyboard and people type the separators too.",
   aiNotes: [
     "`value` is required and controlled: a `DateTime` or `null`. Store the `date` from `Committed`, a `DateTime.Utc` at midnight, or `null` when cleared.",
@@ -53,11 +53,5 @@ Field(h, {
     "Set `name` in `props` to submit it with a form: a hidden input carries it as `YYYY-MM-DD`.",
     "Derive \"today\" from a zoned `DateTime`, not a UTC now, or the day can be off near midnight."
   ],
-  related: ["date-picker", "time-field", "field", "calendar"],
-  options: {
-    DateFieldInput: {
-      size: "Its height, width and text size: `default` (34px tall, 176px wide), `sm` or `lg`. `default` when left out.",
-      element: "The `<input>` builder to decorate, such as `field.control(h.input)` inside a `Field`. `h.input` when left out."
-    }
-  }
+  related: ["date-picker", "time-field", "field", "calendar"]
 } satisfies Doc

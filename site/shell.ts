@@ -172,7 +172,7 @@ const footerColumns: ReadonlyArray<{
     title: "Built on",
     links: [
       { label: "Effect", href: "https://effect.website", external: true },
-      { label: "effectcn", href: "https://www.effectcn.com", external: true },
+      { label: "Tailwind CSS", href: "https://tailwindcss.com", external: true },
       { label: "AG-UI", href: "https://docs.ag-ui.com", external: true }
     ]
   }

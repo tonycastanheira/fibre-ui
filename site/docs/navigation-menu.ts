@@ -70,12 +70,12 @@ NavigationMenu(h, {
     "The root is a `nav` landmark named by `label`, so a screen reader lists it as \"Main, navigation\". Use a different `label` for each `nav` on the page.",
     "Each trigger is a disclosure button with `aria-expanded`, and `aria-controls` points at the panel while it's open, so a screen reader says \"Products, button, collapsed\".",
     "The panel holds ordinary links, not menu items, so screen reader users move through it as they would any links. Focus stays on the trigger when a panel opens.",
-    "A link with `active: true` gets `aria-current=\"page\"`, so a screen reader says \"current page\". It's also shown with the brand wash, and should be told apart by more than colour in your design, such as a heading on the page.",
-    "Triggers and top-level links show a focus ring. A focused `NavigationMenuPanelLink` is marked by the accent background only.",
-    "Disabled triggers dim to 50% opacity and don't open."
+    "A link with `active: true` gets `aria-current=\"page\"`, so a screen reader says \"current page\". In the list it is drawn bolder with a brand bar under it; in a panel, with the brand wash and a brand bar at its start. Neither rests on colour alone.",
+    "Triggers, top-level links and panel links all show the base 2px focus outline; on a panel link it is drawn just inside the link, so the panel doesn't clip it.",
+    "Disabled triggers dim to 50% opacity and don't open. The open trigger keeps the accent fill, and its chevron turns over."
   ],
-  motion: "The panel fades in and grows from 95% over 150ms. Moving between triggers, the panel resizes and slides to the new trigger over 150ms, and the old content slides 2rem out the way the pointer came from as the new content comes in. Trigger and link colours change over 150ms, and the chevron turns. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "The horizontal list keeps every item on one line and doesn't wrap or scroll, so on a narrow screen it runs past its container. On phones, use `orientation: \"vertical\"` in a drawer or sidebar, or a shorter list. Hover never opens a panel on touch; a tap on a trigger does. Triggers and links are 32px tall. The panel's width is set by its content, so give the panel's content a width that fits a phone.",
+  motion: "The panel fades in and grows from 97% over the theme's fast duration (150ms by default), and leaves the same way. Moving between triggers, the panel eases to the new content's size, and the old content fades out as the new fades in, over the same duration. Trigger and link colours change, and the chevron turns. With `prefers-reduced-motion: reduce`, nothing moves.",
+  responsive: "The horizontal list wraps onto another line when it is wider than its container, so it never runs past it. On phones, a vertical list, `orientation: \"vertical\"`, in a drawer or sidebar often reads better. Hover never opens a panel on touch; a tap on a trigger does. Triggers and links are 34px tall. The panel's width is set by its content but never wider than the screen less 1rem, and it scrolls when taller than the room below the trigger; give the panel's content a width that fits a phone.",
   aiNotes: [
     "`props.value` is required and controlled: the open trigger's `value`, or `null`. Set it from `RequestedOpen` and clear it from `RequestedClose`. `onEmit` also needs `Settled`.",
     "`label` on `NavigationMenuRoot` is required: it names the landmark.",
@@ -86,26 +86,5 @@ NavigationMenu(h, {
     "With `NavigationMenuArrow`, set `sideOffset: 10` to leave room for it.",
     "There are no submenus and no arrow keys inside a panel. Keep panels to a handful of links."
   ],
-  related: ["navigation-links", "menubar", "menu", "sidebar", "breadcrumb"],
-  options: {
-    NavigationMenuRoot: {
-      label: "The landmark's accessible name, set as `aria-label`, such as \"Main\".",
-      orientation: "`\"horizontal\"` (the default) puts the triggers in a row; `\"vertical\"` stacks them. Pass the same value to the kit's props."
-    },
-    NavigationMenuItem: {
-      key: "A key for the `li`, unique in the list."
-    },
-    NavigationMenuTrigger: {
-      value: "The item's value. The kit's `value` prop names it while its panel is open.",
-      disabled: "Dims the trigger and stops it opening its panel."
-    },
-    NavigationMenuLink: {
-      href: "Where the link goes.",
-      active: "Marks the page being shown, with `aria-current=\"page\"` and the brand wash."
-    },
-    NavigationMenuPanelLink: {
-      href: "Where the link goes.",
-      active: "Marks the page being shown, with `aria-current=\"page\"` and the brand wash."
-    }
-  }
+  related: ["navigation-links", "menubar", "menu", "sidebar", "breadcrumb"]
 } satisfies Doc

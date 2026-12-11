@@ -5,10 +5,10 @@
   "title": "Sign-in Form",
   "description": "Email and password with the autocomplete password managers need, other providers, and a failure that doesn't say which field.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button",
-    "@effectcn/input",
-    "@fibre/password-input"
+    "@fibre/button",
+    "@fibre/input",
+    "@fibre/password-input",
+    "@fibre/utils"
   ],
   "files": [
     {

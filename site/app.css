@@ -3,7 +3,7 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* effectcn's files are git-ignored, which Tailwind skips unless named. */
+/* The components, and the site's own files. */
 @source "../ui/*.ts";
 @source "./";
 

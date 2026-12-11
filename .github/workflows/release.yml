@@ -32,8 +32,6 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm install --global npm@latest
       - run: bun install --frozen-lockfile
-      # effectcn's components, which the tests in `prepublishOnly` import.
-      - run: bun run effectcn
       # The tag and package.json must name the same version, and the
       # changelog must describe it, before anything is published.
       - name: Check the version

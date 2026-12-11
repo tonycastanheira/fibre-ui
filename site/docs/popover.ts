@@ -56,23 +56,20 @@ Popover(h, {
     "Focus moves into the popup when it opens from a press, and back to the trigger when it closes from inside. A popover opened by hover takes no focus.",
     "The page stays usable while it's open. Pass `modal: \"trap-focus\"` or `modal: true` to keep focus inside; then the popup has `aria-modal=\"true\"`.",
     "Always give it a `PopoverTitle`, or the dialog has no name. Hide the title visually if the design has none, but keep it.",
-    "The popup is set apart from the page by a border and a shadow, not by colour alone."
+    "The popup is set apart from the page by a border and a shadow, not by colour alone.",
+    "When the popup itself takes focus, because nothing in it can, it shows the same 2px focus ring as any control.",
+    "The arrow is `aria-hidden`, and hidden from sight when it can't point at the trigger's middle."
   ],
-  motion: "The popup fades in and grows from 95% to full size over 150ms, from the trigger, and the reverse as it closes. When a keyboard press, `Escape` or focus leaving opens or closes it, the change is instant. With several triggers, the content inside `PopoverViewport` cross-fades over 200ms. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "The popup is 18rem wide by default, 14rem at `size: \"sm\"`, or as wide as its content at `size: \"auto\"`. When it doesn't fit on its side, it flips to the other side and shifts along the edge to stay on screen. On a phone, prefer a `drawer` for anything longer than a few lines. The trigger is a normal button, so its touch target is the button's size.",
+  motion: "The popup fades in and grows from 97% to full size over the theme's fast duration (150ms by default), from the trigger, and the reverse as it closes. When a keyboard press, `Escape` or focus leaving opens or closes it, the change is instant. With several triggers, the content inside `PopoverViewport` cross-fades over 200ms. With `prefers-reduced-motion: reduce`, every change is instant.",
+  responsive: "The popup is 18rem wide by default, 14rem at `size: \"sm\"`, or as wide as its content at `size: \"auto\"`, and never wider or taller than the room the screen has: past that it scrolls inside. When it doesn't fit on its side, it flips to the other side and shifts along the edge to stay on screen. On a phone, prefer a `drawer` for anything longer than a few lines. The trigger is a normal button, so its touch target is the button's size.",
   aiNotes: [
     "`props.open` is required and controlled: set it from `RequestedOpen` and `RequestedClose`. `onEmit` also needs `Settled`, which can return `undefined`.",
     "Use `popover.trigger({ element: ... })`, which takes an options object, unlike the other parts.",
     "`popover.portal(h.div)` is `undefined` while closed: chain with `?.children(...)`.",
-    "Nest the parts in order: portal, `PopoverPositioner`, `PopoverPopup`, then the arrow, title, description and footer.",
+    "Nest the parts in order: portal, `PopoverPositioner`, `PopoverPopup`, then the arrow, title, description and footer. `PopoverTitle` is an `h2`.",
     "With `PopoverArrow`, leave room for it with `sideOffset: 12`.",
     "For one popover shared by several triggers, store the `id` from `RequestedOpen`, pass it as `triggerId`, and wrap the content in `PopoverViewport`.",
     "Don't use a popover for hover-only hints: use `tooltip`."
   ],
-  related: ["tooltip", "preview-card", "dialog", "menu", "drawer"],
-  options: {
-    PopoverPopup: {
-      size: "The popup's width: `\"default\"` is 18rem, `\"sm\"` is 14rem, and `\"auto\"` fits the content."
-    }
-  }
+  related: ["tooltip", "preview-card", "dialog", "menu", "drawer"]
 } satisfies Doc

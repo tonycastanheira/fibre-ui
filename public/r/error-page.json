@@ -5,7 +5,7 @@
   "title": "Error Page",
   "description": "A 404 or 500 page: what happened in words, what to do next, and a reference for support.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

@@ -1,14 +1,12 @@
 // Writes Fibre UI's registry: one JSON file per component in `public/r/`,
 // the files the shadcn CLI reads, and `public/r/registry.json`, the index.
-// A component is a `ui/*.ts` file that `ui/.gitignore` doesn't list (those are
-// effectcn's). What it needs comes from its imports: `#ui/<name>` is another
-// Fibre UI component (`@fibre/<name>`) or one of effectcn's (`@effectcn/<name>`),
-// and `#lib/cn` is effectcn's `base`. Importing `fibre-ui` adds the npm package.
+// Every `ui/*.ts` file is a component. What it needs comes from its imports:
+// `#ui/<name>` is another component (`@fibre/<name>`), `#lib/cn` is
+// `@fibre/utils`, and importing `fibre-ui` adds the npm package.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { items } from "./registry-items.mjs"
 
-const effectcn = new Set(readFileSync("ui/.gitignore", "utf8").split("\n").filter((line) => line.endsWith(".ts")))
-const ours = readdirSync("ui").filter((file) => file.endsWith(".ts") && !effectcn.has(file)).map((file) => file.slice(0, -3)).sort()
+const ours = readdirSync("ui").filter((file) => file.endsWith(".ts")).map((file) => file.slice(0, -3)).sort()
 
 const missing = ours.filter((name) => items[name] === undefined)
 if (missing.length > 0) throw new Error(`Add a title and description to scripts/registry-items.mjs for: ${missing.join(", ")}`)
@@ -16,7 +14,7 @@ if (missing.length > 0) throw new Error(`Add a title and description to scripts/
 const itemOf = (name) => {
   const content = readFileSync(`ui/${name}.ts`, "utf8")
   const imports = [...content.matchAll(/from "#(ui|lib)\/([a-z-]+)"/g)].map(([, folder, file]) =>
-    folder === "lib" ? "@effectcn/base" : ours.includes(file) ? `@fibre/${file}` : `@effectcn/${file}`
+    folder === "lib" ? "@fibre/utils" : `@fibre/${file}`
   )
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
@@ -31,8 +29,19 @@ const itemOf = (name) => {
   }
 }
 
+// `cn`, which every component imports as `#lib/cn`.
+const utils = {
+  $schema: "https://ui.shadcn.com/schema/registry-item.json",
+  name: "utils",
+  type: "registry:lib",
+  title: "Utils",
+  description: "`cn`, which joins class names and lets a later Tailwind class win over an earlier one.",
+  dependencies: ["tailwind-merge"],
+  files: [{ path: "lib/cn.ts", type: "registry:lib", content: readFileSync("lib/cn.ts", "utf8") }]
+}
+
 mkdirSync("public/r", { recursive: true })
-const built = ours.map(itemOf)
+const built = [utils, ...ours.map(itemOf)]
 for (const item of built) writeFileSync(`public/r/${item.name}.json`, JSON.stringify(item, null, 2) + "\n")
 writeFileSync(
   "public/r/registry.json",
@@ -47,4 +56,4 @@ writeFileSync(
     2
   ) + "\n"
 )
-console.log(`registry: ${built.length} components in public/r/`)
+console.log(`registry: ${ours.length} components and utils in public/r/`)

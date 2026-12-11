@@ -5,7 +5,7 @@
   "title": "Choice Cards",
   "description": "Radio buttons drawn as cards with a title, a description and a price or detail, on the kit's RadioGroup.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

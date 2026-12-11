@@ -35,10 +35,10 @@ SwitchLabel(h).children(
     "On and off differ by the thumb's position as well as the track's colour, so the state doesn't rely on colour alone.",
     "A disabled switch is dimmed to 50%, and a `SwitchLabel` around it turns muted and shows a not-allowed cursor. Say why it's disabled in nearby text.",
     "A `required` switch that is off blocks its form from submitting, as a required checkbox does.",
-    "In a right-to-left layout the thumb isn't mirrored: check the switch there before you ship it."
+    "In a right-to-left layout the thumb is mirrored: off sits at the right, on at the left."
   ],
-  motion: "The track's colour changes and the thumb slides across over 150ms. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes both instant.",
-  responsive: "The switch is 32px by 18px by default, 26px by 14px at `size: \"sm\"` and 42px by 24px at `lg`. That's small for a finger, so wrap it in a `SwitchLabel`: the label's text is part of the target. On touch screens, prefer the default or `lg`.",
+  motion: "The track's colour changes and the thumb slides across over 150ms. With `prefers-reduced-motion: reduce`, both are instant.",
+  responsive: "The switch is 32px by 18px by default, 26px by 14px at `size: \"sm\"` and 42px by 24px at `lg`. Its press area reaches 6px above and below and 4px to each side, so it is at least 24px tall at every size. Wrap it in a `SwitchLabel` too: the label's text is part of the target. On touch screens, prefer the default or `lg`.",
   aiNotes: [
     "`props.checked` is required and lives in your model. Store what `onToggle` reports.",
     "Name it: wrap it in `SwitchLabel`, or chain an `id` for a `<label for>`, or an `aria-label`.",
@@ -46,12 +46,5 @@ SwitchLabel(h).children(
     "Pass `name` in `props` to submit it in a form. It submits `on` while checked unless you set `value`, and nothing while off unless you set `uncheckedValue`.",
     "Use a switch only when the change applies at once. In a form with a Save button, use a `checkbox`."
   ],
-  related: ["checkbox", "toggle", "field", "segmented-control", "settings-section"],
-  options: {
-    Switch: {
-      size: "The size: `sm` is 26px by 14px, `default` 32px by 18px, `lg` 42px by 24px.",
-      props: "`checked`, which lives in your model, and `disabled`, `readOnly`, `required`, `name`, `value` and `uncheckedValue`.",
-      onToggle: "The message to send with the new `checked` when the switch is pressed."
-    }
-  }
+  related: ["checkbox", "toggle", "field", "segmented-control", "settings-section"]
 } satisfies Doc

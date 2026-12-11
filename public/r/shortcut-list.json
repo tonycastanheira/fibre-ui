@@ -5,8 +5,8 @@
   "title": "Shortcut List",
   "description": "Keyboard shortcuts in titled groups: Mod shows as ⌘ on a Mac and Ctrl elsewhere, and screen readers hear key names.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/kbd"
+    "@fibre/kbd",
+    "@fibre/utils"
   ],
   "files": [
     {

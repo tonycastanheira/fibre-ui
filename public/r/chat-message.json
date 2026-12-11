@@ -8,8 +8,8 @@
     "fibre-ui"
   ],
   "registryDependencies": [
-    "@effectcn/base",
-    "@fibre/copy-button"
+    "@fibre/copy-button",
+    "@fibre/utils"
   ],
   "files": [
     {

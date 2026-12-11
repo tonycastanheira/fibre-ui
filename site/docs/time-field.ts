@@ -40,9 +40,9 @@ Field(h, {
     "Name it with a `Field` and `FieldLabel`, a `<label for>`, or an `aria-label`.",
     "It accepts the locale's separators and am and pm in any case, and also 24-hour `H:mm`, so \"14:30\" works in a 12-hour locale.",
     "The time field never writes `aria-invalid`. For a rule such as opening hours, check it in `update` and pass `invalid` to the `Field`: the input then gets a red border and `aria-invalid`, and `FieldError` says what's wrong in words.",
-    "Read-only and disabled inputs get a muted background; disabled ones are also dimmed to 60%."
+    "Read-only and disabled inputs get a muted background; disabled ones are also dimmed to 60%. Focus draws the theme's solid 2px ring outline."
   ],
-  motion: "The border and focus ring change over 150ms. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes the change instant.",
+  motion: "The border colour changes on hover over the theme's fast duration. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "The input is 128px wide and 34px tall by default, 104px by 28px at `size: \"sm\"` and 152px by 40px at `lg`; set another width with `class`. The text is 12px to 14px, under 16px, so iOS Safari zooms the page when it takes focus.",
   aiNotes: [
     "`value` is required: a `TimeOfDay` or `null`. Store what `Committed` carries; it fires on `Enter` or when the field loses focus, not on every key.",
@@ -52,11 +52,5 @@ Field(h, {
     "Set `hourCycle` only when the time must show in a format other than the locale's. Set `seconds: true` to accept seconds; otherwise text with seconds is rejected.",
     "Pass `locale` when the page renders on a server, so the server and browser agree on the format."
   ],
-  related: ["date-field", "date-picker", "field", "input", "number-field"],
-  options: {
-    TimeFieldInput: {
-      size: "The input's size: `sm` is 104px by 28px, `default` 128px by 34px, `lg` 152px by 40px.",
-      element: "The `<input>` to draw on, such as `field.control(h.input)` inside a `Field`. `h.input` by default."
-    }
-  }
+  related: ["date-field", "date-picker", "field", "input", "number-field"]
 } satisfies Doc

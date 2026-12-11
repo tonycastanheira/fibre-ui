@@ -31,11 +31,11 @@ Toggle(h, {
     "It's a `<button>` with `aria-pressed`, so a screen reader says \"Bold, toggle button, not pressed\" and then \"pressed\".",
     "Name it with text inside or an `aria-label`. An icon alone has no name.",
     "Keep the name the same in both states, such as \"Bold\", not \"Make bold\" and \"Remove bold\": `aria-pressed` already says which state it's in.",
-    "Pressed is shown by a soft brand background and text colour. An SVG inside with a `data-fill` attribute also fills in when pressed, which adds a cue that isn't colour.",
+    "Pressed is shown by a soft brand background and, so it isn't colour alone, by a border: the `default` variant gains a brand border it doesn't have at rest, and the `outline` variant's border turns brand and doubles to 2px. An SVG inside with a `data-fill` attribute also fills in when pressed.",
     "Keyboard focus shows the theme's 2px focus outline.",
     "A disabled toggle is dimmed to 50% and leaves the Tab order."
   ],
-  motion: "The background and text colour change over 150ms on hover and when pressed. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes the change instant.",
+  motion: "The background, border and text colour change over 150ms on hover and when pressed. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "It's 34px tall and at least 34px wide by default, 28px at `size: \"sm\"` and 40px at `lg`. On touch screens, prefer the default or `lg`. Its text doesn't wrap.",
   aiNotes: [
     "`props.pressed` is required and lives in your model. Store what `onToggle` reports.",
@@ -45,14 +45,5 @@ Toggle(h, {
     "For a kit part that sets `data-pressed`, use `toggleVariants()` as its class instead.",
     "Use `toggle-group` for several toggles that belong together."
   ],
-  related: ["toggle-group", "switch", "button", "toolbar", "checkbox"],
-  options: {
-    Toggle: {
-      variant: "`default` has no visible border or background until hovered or pressed. `outline` has a border and a shadow, for a toggle that stands alone.",
-      size: "The height and text size: `sm` is 28px with 12px text, `default` 34px with 13px text, `lg` 40px with 14px text.",
-      element: "The `<button>` to draw on, to share it with another part such as a tooltip's trigger. `h.button` by default.",
-      props: "`pressed`, which lives in your model, and `disabled`.",
-      onToggle: "The message to send with the new `pressed` when the toggle is pressed."
-    }
-  }
+  related: ["toggle-group", "switch", "button", "toolbar", "checkbox"]
 } satisfies Doc

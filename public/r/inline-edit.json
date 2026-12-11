@@ -5,7 +5,7 @@
   "title": "Inline Edit",
   "description": "Text that turns into a field when pressed: Enter or leaving saves, Escape cancels, with refs to keep focus in place.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

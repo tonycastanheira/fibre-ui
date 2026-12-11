@@ -45,7 +45,7 @@ export const PasswordInput = <Msg>(
     readonly class?: string | undefined
   }
 ) =>
-  InputGroup(h, { class: cn("pr-0 motion-reduce:transition-none", options.class) }).children(
+  InputGroup(h, { class: cn("pe-1 motion-reduce:transition-none", options.class) }).children(
     Input(h, { props: { value: options.value }, onUpdate: ({ value }) => options.onUpdate(value) }).attrs({
       type: options.visible ? "text" : "password",
       autocomplete: options.autocomplete ?? "current-password",

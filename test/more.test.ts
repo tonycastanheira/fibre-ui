@@ -1,4 +1,4 @@
-// The components effectcn lacks: sortable list, tag input, inline edit, stat card, shortcut list.
+// sortable list, tag input, inline edit, stat card, shortcut list.
 import { Effect, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"

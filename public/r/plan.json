@@ -5,8 +5,8 @@
   "title": "Plan",
   "description": "An agent's plan as a checklist that fills in as it works: each task's state as an icon and in words, and a count of what's done.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@fibre/agent-status"
+    "@fibre/agent-status",
+    "@fibre/utils"
   ],
   "files": [
     {

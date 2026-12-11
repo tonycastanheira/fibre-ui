@@ -65,10 +65,10 @@ h.div.children(
     "The parent says \"mixed\" while only some members are ticked, and points at the members with `aria-controls`.",
     "Clicking a member's text ticks it, because `CheckboxGroupItem` is a `label` around the checkbox.",
     "Ticked and mixed boxes show a tick or a dash as well as the brand fill, so the state doesn't rest on colour alone. A disabled member dims and its label turns muted.",
-    "`CheckboxGroupChip` puts the text inside the checkbox itself. Its ticked state is shown only by the fill, so pair it with text or a count that says what is chosen."
+    "`CheckboxGroupChip` puts the text inside the checkbox itself. Ticked, it shows a tick before the text and a brand border as well as the soft brand fill, so the state doesn't rest on colour alone."
   ],
-  motion: "A checkbox's colours fade over 150ms when it's ticked or unticked, and a chip's fill does the same. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes the change instant.",
-  responsive: "The default layout is a column. `orientation: \"horizontal\"` puts the members in a row that wraps onto more lines on a narrow screen. Each checkbox is 16px square, but its label is part of the target, so tapping the text works on touch screens. Chips are 30px tall.",
+  motion: "A checkbox's colours fade over 150ms when it's ticked or unticked, and a chip's fill and border do the same. The tick appears at once. With `prefers-reduced-motion: reduce`, the change is instant.",
+  responsive: "The default layout is a column. `orientation: \"horizontal\"` puts the members in a row that wraps onto more lines on a narrow screen. Each checkbox is 16px square with a 24px press area, and its label is part of the target, so tapping the text works on touch screens. Members under a parent are indented by 24px. Chips are 30px tall pills.",
   aiNotes: [
     "`props.value` is required and controlled: keep the ticked values in the model and replace them with the list `Updated` reports.",
     "A parent checkbox needs `allValues` on the group. Without it, the parent follows its own `checked` instead of the members.",
@@ -77,10 +77,5 @@ h.div.children(
     "Draw members inside the group's `view`, or they won't join it.",
     "The parent submits nothing to a form; each ticked member submits its `value` under its own `name` or the group's."
   ],
-  related: ["checkbox", "radio-group", "fieldset", "choice-cards", "switch"],
-  options: {
-    CheckboxGroupRoot: {
-      orientation: "`\"vertical\"` (the default) stacks the members in a column. `\"horizontal\"` puts them in a row that wraps."
-    }
-  }
+  related: ["checkbox", "radio-group", "fieldset", "choice-cards", "switch"]
 } satisfies Doc

@@ -5,7 +5,7 @@
   "title": "Status Dot",
   "description": "A coloured dot that always has its word, such as Online or Deploying, with an optional pulse.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

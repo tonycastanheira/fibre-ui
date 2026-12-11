@@ -36,12 +36,12 @@ Breadcrumb(h).children(
     "It takes no keys of its own. Each `BreadcrumbLink` is an ordinary link, so Tab reaches it and Enter follows it.",
     "`BreadcrumbPage` has `aria-current=\"page\"` and isn't a link, so the current page is announced as current and isn't a Tab stop.",
     "Separators are list items with `role=\"presentation\"` and `aria-hidden=\"true\"`, so they aren't read or counted. Neither is `BreadcrumbEllipsis`.",
-    "Links are muted and not underlined; the current page is bolder and in the full text colour, so it doesn't rely on colour alone. Focus shows a ring around the link.",
+    "Links are muted and not underlined until hovered; the current page is bolder and in the full text colour, so it doesn't rely on colour alone. Focus shows the base 2px focus outline around the link.",
     "If you shorten the trail with `BreadcrumbEllipsis`, put it inside a menu trigger with a name such as \"Show hidden levels\". On its own it is hidden from screen readers, and the levels it stands for can't be reached.",
     "Use `label` to rename the landmark when the page has another navigation called \"Breadcrumb\", or when the page's language isn't English."
   ],
-  motion: "A link's colour changes over 150ms on hover. With `prefers-reduced-motion: reduce`, Fibre's base styles make the change instant.",
-  responsive: "The list wraps onto more lines on a narrow screen, and long titles break between words. Links are only as tall as their 13px text, so on touch screens keep the trail short or leave out middle levels with `BreadcrumbEllipsis` in a menu.",
+  motion: "A link's colour changes over the theme's fast duration (150ms by default) on hover. With `prefers-reduced-motion: reduce`, the change is instant.",
+  responsive: "The list wraps onto more lines on a narrow screen, and long titles break rather than overflow. Links are at least 24px tall to hit; on touch screens keep the trail short or leave out middle levels with `BreadcrumbEllipsis` in a menu. The chevron separator points the other way in a right-to-left layout.",
   aiNotes: [
     "`BreadcrumbLink` needs `href`. Use a real URL, so the link opens in a new tab and works without script.",
     "The last item is always `BreadcrumbPage`, never a link.",
@@ -50,13 +50,5 @@ Breadcrumb(h).children(
     "Don't put the breadcrumb inside another `<nav>`: it's a landmark already.",
     "Use the same words as each page's own heading, so people recognise where a link goes."
   ],
-  related: ["navigation-links", "page-header", "menu", "navigation-menu"],
-  options: {
-    Breadcrumb: {
-      label: "The landmark's accessible name. \"Breadcrumb\" when left out."
-    },
-    BreadcrumbLink: {
-      href: "The URL of the level above the current page."
-    }
-  }
+  related: ["navigation-links", "page-header", "menu", "navigation-menu"]
 } satisfies Doc

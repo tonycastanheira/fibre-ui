@@ -31,8 +31,8 @@ h.div.class("pb-16").children(
     "A bar fixed to the bottom can cover the field that has focus, at high zoom or on a short screen. Leave room under the page's content at least as tall as the bar, so nothing focusable ends up behind it.",
     "The keyboard counts as up only while a text field has focus, so the inset never changes for people using a hardware keyboard."
   ],
-  motion: "`KeyboardBar` slides up and down with the keyboard over 150ms, and `KeyboardInset`'s bottom padding changes over 150ms. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes both jump at once.",
-  responsive: "It only does anything on a touch device with an on-screen keyboard. On a desktop, or while no text field has focus, the inset is 0. `KeyboardBar` spans the screen's width and pads its bottom by the phone's safe area, so it clears the home indicator when no keyboard is up. In browsers where the page already shrinks above the keyboard, the inset stays 0 because nothing is covered.",
+  motion: "`KeyboardBar` slides up and down with the keyboard over 150ms, and `KeyboardInset`'s bottom padding changes over 150ms. With `prefers-reduced-motion: reduce`, both jump at once.",
+  responsive: "It only does anything on a touch device with an on-screen keyboard. On a desktop, or while no text field has focus, the inset is 0. `KeyboardBar` spans the screen's width, lays its contents out in a row with a hairline along its top, and pads its bottom by the phone's safe area, so it clears the home indicator when no keyboard is up. In browsers where the page already shrinks above the keyboard, the inset stays 0 because nothing is covered.",
   aiNotes: [
     "Both parts work from CSS alone. Pass `onBand` only when your model needs to know about the keyboard.",
     "`onBand` sends `null` while no keyboard is up, so store a nullable band.",

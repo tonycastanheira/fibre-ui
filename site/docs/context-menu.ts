@@ -58,30 +58,22 @@ ContextMenu(h, {
   accessibility: [
     "The popup is a `menu` of `menuitem`, `menuitemcheckbox` and `menuitemradio` items, as in a `Menu`, so a screen reader says \"Rename, menu item, 1 of 2\".",
     "It is always modal: while it's open the rest of the page is hidden from screen readers and can't be pressed.",
-    "The trigger area gets `tabindex=\"0\"` so the keyboard can reach it, but it has no role and nothing says it has a menu. Tell people with visible text, such as \"Right-click, or press Shift+F10\", or give the area a role and name that fit what it is.",
+    "The trigger area gets `tabindex=\"0\"` so the keyboard can reach it. It is a `group`, named by `label`, with `aria-keyshortcuts=\"Shift+F10\"`, so a screen reader says what it is and how to open its menu. Tell sighted people with visible text too, such as \"Right-click, or press Shift+F10\". Chain another `role` when the area is something more specific.",
     "Few people know a context menu is there. Every action in it must also be reachable another way.",
-    "The highlighted item is marked by the accent background only. Checked items show a tick or a dot, so their state doesn't rest on colour.",
-    "The trigger shows a focus ring when focused from the keyboard."
+    "The highlighted item gets the accent fill and a brand bar at its start edge, so it doesn't rest on colour. Checked items show a tick or a dot.",
+    "The trigger shows the base focus outline when focused from the keyboard, and a light accent fill while its menu is open."
   ],
-  motion: "The popup fades in and grows from 95% over 150ms, and fades out over 100ms. When the keyboard opens or closes it, the change is instant. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "On a touch screen, a finger held still on the trigger for 500ms opens the menu under it; moving it more than 10px cancels. The trigger turns off text selection and the browser's own long-press menu. The popup is 200px to 320px wide and flips to stay on screen. Items are 30px tall.",
+  motion: "Opened with the pointer, the popup fades in and grows from 97% over the theme's fast duration (150ms by default), and leaves the same way. Opened or closed from the keyboard, it shows and hides at once. With `prefers-reduced-motion: reduce`, nothing moves.",
+  responsive: "On a touch screen, a finger held still on the trigger for 500ms opens the menu under it; moving it more than 10px cancels. The trigger turns off text selection and the browser's own long-press menu. The popup is 200px to 320px wide, flips to stay on screen and scrolls when it's taller than the room it has. Items are at least 32px tall.",
   aiNotes: [
     "`props.open` and `props.items` are required. `open` is controlled: set it from `RequestedOpen` and `RequestedClose`. `onEmit` also needs `Picked`, `Highlighted` and `Settled`.",
     "List every item's `value` and `label` in `props.items`, in the order they're drawn.",
     "The popup and item parts are `Menu`'s, under `ContextMenu*` names. They take the context menu's parts, or a submenu's.",
     "For a submenu, draw a `Menu` with `parentItem` inside the popup and open it with `ContextMenuSubTrigger`.",
     "When several areas share one menu, give each `ContextMenuTrigger` an `id`, which also keys it.",
+    "Give `ContextMenuTrigger` a `label`, or chain an `aria-label`: it is a `group`, and a group needs a name.",
     "A context menu and a menu under the same parent each need a `key`.",
     "It has no filter. For a menu people search, use `Menu` with `MenuInput`."
   ],
-  related: ["menu", "menubar", "popover"],
-  options: {
-    ContextMenuTrigger: {
-      id: "The trigger's `id`, when several areas share one menu. It also keys the element."
-    },
-    ContextMenuSubTrigger: {
-      value: "The item's value in the context menu's `items`, and the submenu's `parentItem`.",
-      inset: "Indents the label to line up with checkbox and radio items."
-    }
-  }
+  related: ["menu", "menubar", "popover"]
 } satisfies Doc

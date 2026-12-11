@@ -8,10 +8,10 @@
     "fibre-ui"
   ],
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button",
     "@fibre/agent-status",
-    "@fibre/tool-call"
+    "@fibre/button",
+    "@fibre/tool-call",
+    "@fibre/utils"
   ],
   "files": [
     {

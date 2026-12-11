@@ -5,7 +5,7 @@
   "title": "Color Picker",
   "description": "Swatches named in words, picked with the arrow keys, and any other colour from the browser's own picker.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

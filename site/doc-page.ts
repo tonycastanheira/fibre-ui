@@ -19,7 +19,7 @@ export const loadDoc = async (name: string): Promise<Doc | undefined> => {
   return load === undefined ? undefined : (await load()).default
 }
 
-/** This page's API, read from the component's source at build time. effectcn's components are read too. */
+/** This page's API, read from the component's source at build time. */
 export const loadApi = async (options: { readonly root: string; readonly name: string }): Promise<ReadonlyArray<ApiExport>> => {
   const response = await fetch(`${options.root}api/${options.name}.json`).catch(() => undefined)
   return response?.ok === true ? ((await response.json()) as ReadonlyArray<ApiExport>) : []

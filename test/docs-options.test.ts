@@ -1,5 +1,5 @@
 // Every option on a component page's API table is described, by a doc comment
-// in Fibre UI's source or by the doc's `options` for effectcn's, and the doc
+// in the component's source or in the doc's `options`, and the doc
 // describes no option the component doesn't have.
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"

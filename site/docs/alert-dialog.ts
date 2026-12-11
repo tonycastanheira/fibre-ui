@@ -73,8 +73,8 @@ AlertDialog(h, {
     "Always draw both a title and a description. Without them the popup has no name or the reason is never read out.",
     "Say what the action does in the answer itself, such as \"Delete\", not \"OK\", so the button makes sense when read on its own."
   ],
-  motion: "The backdrop fades in and out over 200ms. The popup fades and grows from 95% to full size over 200ms, and shrinks back as it closes. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` cuts both transitions to an instant change.",
-  responsive: "The popup is at most 440px wide, or 340px with `size: \"sm\"`, and fills the screen less a 16px margin on a narrow phone. The footer's buttons wrap to a new line when there isn't room. The popup can't grow taller than the screen and doesn't scroll, so keep the text short: a long description is cut off on a short screen or at high zoom.",
+  motion: "The backdrop fades in and out, and the popup fades and grows from 95% to full size, over the theme's fast duration (150ms by default), and shrinks back as it closes. With `prefers-reduced-motion: reduce`, both have `motion-reduce:transition-none`, so the change is instant.",
+  responsive: "The popup is at most 448px wide, or 384px with `size: \"sm\"`, and fills the screen less a 16px margin on a narrow phone. The footer's buttons wrap to a new line when there isn't room. The popup can't grow taller than the screen: on a short screen or at 400% zoom its content scrolls inside it, so the answers can always be reached. Keep the text short all the same.",
   aiNotes: [
     "`open` lives in your model. Update it from `RequestedOpen` and `RequestedClose`; the alert dialog never opens or closes on its own.",
     "Handle every event in `onEmit`. Return `undefined` for one you don't need, such as `Settled`.",
@@ -83,10 +83,5 @@ AlertDialog(h, {
     "Wrap Cancel in `alertDialog.initialFocus(...)`. Don't put initial focus on the destructive answer.",
     "Don't put a form or long content in an alert dialog. Use `dialog` instead."
   ],
-  related: ["dialog", "drawer", "toast", "alert", "button"],
-  options: {
-    AlertDialogPopup: {
-      size: "The popup's width. `default` is at most 440px and `sm` at most 340px. Both shrink to fit a narrower screen."
-    }
-  }
+  related: ["dialog", "drawer", "toast", "alert", "button"]
 } satisfies Doc

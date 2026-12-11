@@ -148,3 +148,30 @@ test("the agent demo answers, asks for approval and finishes", async ({ page }) 
   await expect(page.locator("#try")).toBeVisible()
   await expect(page.getByText("4 of 4 done").first()).toBeAttached({ timeout: 15_000 })
 })
+
+// The kit's overlays, as Fibre draws them: each opens from its trigger,
+// shows on screen inside the window, and closes on Escape with focus back on
+// the trigger.
+for (const overlay of [
+  { page: "dialog", trigger: "Edit profile", role: "dialog" },
+  { page: "alert-dialog", trigger: "Delete project", role: "alertdialog" },
+  { page: "drawer", trigger: "Open sheet", role: "dialog" },
+  { page: "menu", trigger: "Actions", role: "menu" },
+  { page: "popover", trigger: "Notifications", role: "dialog" }
+] as const) {
+  test(`the ${overlay.page} opens, fits the window and closes on Escape`, async ({ page }) => {
+    await open(page, { path: `components/${overlay.page}.html`, theme: "fibre", dark: false })
+    const trigger = page.locator("#demo").getByRole("button", { name: overlay.trigger })
+    await trigger.click()
+    const popup = page.getByRole(overlay.role)
+    await expect(popup).toBeVisible()
+    const box = await popup.boundingBox()
+    const viewport = page.viewportSize()
+    expect(box).not.toBeNull()
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width + 1)
+    await page.keyboard.press("Escape")
+    await expect(popup).toBeHidden()
+    await expect(trigger).toBeFocused({ timeout: 3000 })
+  })
+}

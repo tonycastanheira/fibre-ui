@@ -37,7 +37,7 @@ Empty(h, { variant: "outline" }).children(
     "When the list empties because of something the person did, such as a filter, move focus or announce the change, so a screen reader user knows the list is now empty."
   ],
   motion: "Nothing moves.",
-  responsive: "It fills the width of its container and centres its content. The header and actions are at most 384px wide, and the actions wrap onto more rows on a narrow screen. `size: \"sm\"` reduces the padding from 48px to 24px top and bottom, for a card or a panel.",
+  responsive: "It fills the width of its container and centres its content. The header and actions are at most 384px wide, and the actions wrap onto more rows on a narrow screen. `size: \"sm\"` reduces the padding from 48px to 24px top and bottom, and shrinks the icon tile and the text, for a card or a panel.",
   aiNotes: [
     "Put `EmptyHeader` (with `EmptyMedia`, `EmptyTitle` and `EmptyDescription`) first, then `EmptyContent` with the actions.",
     "Say why it's empty and what to do, in the description. Don't write \"No data\" alone.",
@@ -45,14 +45,5 @@ Empty(h, { variant: "outline" }).children(
     "Use `variant: \"outline\"` when it stands alone on a page, and the default inside a card or table that already has a border.",
     "Don't show it while content is loading. Show a skeleton, and the empty state only once the result is known to be empty."
   ],
-  related: ["skeleton", "error-page", "alert", "card"],
-  options: {
-    Empty: {
-      variant: "Its border: `default` has none, `outline` draws a dashed border with rounded corners. `default` when left out.",
-      size: "Its spacing: `default` is roomy, for a page; `sm` is compact, for a card or panel, and shrinks the media and text too. `default` when left out."
-    },
-    EmptyMedia: {
-      variant: "How the media is drawn: `default` shows the icon or picture as it is, `icon` sets an icon on a small bordered tile. `default` when left out."
-    }
-  }
+  related: ["skeleton", "error-page", "alert", "card"]
 } satisfies Doc

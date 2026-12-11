@@ -9,8 +9,8 @@
  * `border-border`), the radii and shadows, and the `dark:` variant for the
  * `dark` class. `--spacing` sets the density every size is worked out from,
  * and a transition that names no duration takes the theme's. The values come from the theme, so the same classes follow
- * whichever theme the page picks. The names match effectcn's, so its
- * components work unchanged.
+ * whichever theme the page picks. The names match shadcn's, so a
+ * shadcn-style component works unchanged.
  */
 
 @custom-variant dark (&:is(.dark *));
@@ -115,8 +115,8 @@
   }
 
   /*
-   * Fibre's touch: small, precise defaults every component gets, effectcn's
-   * included, without changing their code. Each is in `:where()`, so any
+   * Fibre's touch: small, precise defaults every component gets, including
+   * ones you write yourself. Each is in `:where()`, so any
    * class on a component still wins.
    */
 

@@ -3,7 +3,7 @@ import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 
 /**
- * The top of a page: where you are (`breadcrumbs`, such as effectcn's
+ * The top of a page: where you are (`breadcrumbs`, such as the
  * `breadcrumb`), the page's `<h1>`, a line about it, facts such as a status
  * (`meta`), and the page's main actions on the right, under the title on a
  * narrow screen. Pass `level: 2` for a header inside a page.

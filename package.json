@@ -47,11 +47,10 @@
     "validate": "bun run lint && bun run typecheck && bun run test",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run validate && bun run build",
-    "effectcn": "bun scripts/effectcn.mjs",
     "registry:build": "bun scripts/registry.mjs",
     "dev": "vite dev site --port 5200 --strictPort",
     "site:build": "vite build site",
-    "lint": "oxlint --ignore-path ui/.gitignore --deny-warnings src ui lib site test scripts e2e",
+    "lint": "oxlint --deny-warnings src ui lib site test scripts e2e",
     "test:browser": "playwright test",
     "install-check": "bun scripts/install-check.mjs",
     "site:preview": "vite preview site --port 5201 --strictPort"

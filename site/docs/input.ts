@@ -30,14 +30,14 @@ h.div.class("grid gap-1.5").children(
   accessibility: [
     "It's a native `<input>`. The browser handles typing, selection and Tab; the component adds no keys of its own.",
     "It has no name of its own. Label it with a `<label for>`, an `aria-label`, or a `Field`, which also adds a hint and an error. A placeholder is not a label.",
-    "An input with `aria-invalid=\"true\"`, which a `Field` sets, gets a red border. Show the reason in words too, with `FieldError`, so it doesn't rely on colour.",
+    "An input with `aria-invalid=\"true\"`, which a `Field` sets, gets a red border twice as thick. Show the reason in words too, with `FieldError`, so it doesn't rely on colour.",
     "`InputIcon` is hidden from screen readers. The label must say what the field is for, not the icon.",
-    "`InputAddon` text, such as `https://`, sits outside the input and isn't read with it. Put it in the label or point `aria-describedby` at it if it matters.",
-    "`InputAction` is a native button with only an icon. Chain an `aria-label`, such as \"Show password\".",
+    "`InputAddon` text, such as `https://`, sits outside the input and isn't read with it. Put it in the label or point `aria-describedby` at it if it matters. It works at either end of the group and follows the reading direction, so it stays at the start in a right-to-left layout.",
+    "`InputAction` is a native `type=\"button\"` with only an icon, 24px square. Chain an `aria-label`, such as \"Show password\".",
     "A disabled input is dimmed to 50%, skipped by Tab and left out of the form's submission. A `readonly` one gets a muted background and stays focusable.",
-    "Focus shows as a ring and a border in the ring colour. In an `InputGroup`, the ring goes round the whole group."
+    "Focus shows as the theme's 2px ring outline and a border in the ring colour. In an `InputGroup`, the ring goes round the whole group, and a button inside keeps its own ring."
   ],
-  motion: "The border and the focus ring change over 150ms. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes the change instant.",
+  motion: "The border colour changes over the theme's fast duration, 150ms by default; the focus ring appears at once. With `prefers-reduced-motion: reduce`, the change is instant.",
   responsive: "It fills its container's width. It is 34px tall by default, 28px at `size: \"sm\"` and 40px at `lg`; on touch screens, prefer the default or `lg`. The text is 13px, or 12px and 14px at the other sizes, which is under 16px, so iOS Safari zooms the page when it takes focus. Set `type` and `inputmode` so phones show the right keyboard, such as `type: \"email\"`.",
   aiNotes: [
     "`props.value` is required and lives in your model. Store what `onUpdate` reports and pass it back: the input is controlled.",
@@ -47,13 +47,5 @@ h.div.class("grid gap-1.5").children(
     "In an `InputGroup`, put the `Input` directly inside the group: the group draws the border and the input drops its own.",
     "For a textarea or a native select that should look the same, use `inputVariants()` as its class."
   ],
-  related: ["field", "textarea", "password-input", "search-input", "number-field", "form"],
-  options: {
-    Input: {
-      size: "The height and text size: `sm` is 28px with 12px text, `default` 34px with 13px text, `lg` 40px with 14px text.",
-      element: "The `<input>` to draw on, such as `field.control(h.input)` inside a `Field`. `h.input` by default.",
-      props: "`value`, the text it shows, and `disabled`. The value lives in your model.",
-      onUpdate: "The message to send with the new `value` on each edit. Leave it out only for an input nobody edits, such as a disabled one."
-    }
-  }
+  related: ["field", "textarea", "password-input", "search-input", "number-field", "form"]
 } satisfies Doc

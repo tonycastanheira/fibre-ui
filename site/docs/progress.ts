@@ -37,7 +37,7 @@ Progress(h, {
     "`variant: \"success\"` and `\"destructive\"` only change the fill's colour. Change the label too, as in \"Uploaded\" or \"Upload failed\", so the outcome is in words.",
     "Without a `ProgressLabel`, chain an `aria-label` on the root."
   ],
-  motion: "The fill's width changes over 300ms as the value moves. While indeterminate, a bar 40% of the track's width slides across it every 1.4 seconds, without end. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes the width change instant and runs the slide once, so the indeterminate bar stands still. Keep a visible label that says the task is under way.",
+  motion: "The fill's width changes over 300ms as the value moves. While indeterminate, a bar 40% of the track's width slides across it every 1.4 seconds, without end, from the start side to the end side in either direction. With `prefers-reduced-motion: reduce`, the width change is instant and the indeterminate bar stands still at the start of the track. Keep a visible label that says the task is under way.",
   responsive: "The bar fills its container's width, with the label at the start and the value at the end above the track. The label takes the spare width, so a long label wraps before the value does. The track is 4px tall at `size: \"sm\"`, 8px by default and 12px at `lg`.",
   aiNotes: [
     "`props.value` is required: a number, or `null` while the amount is unknown. `min` and `max` default to 0 and 100.",
@@ -47,11 +47,5 @@ Progress(h, {
     "Use `meter`, not progress, for a figure that doesn't move toward done.",
     "Don't show a progress bar for a task that takes under a second. It flashes and is gone."
   ],
-  related: ["meter", "progress-ring", "spinner", "skeleton", "toast"],
-  options: {
-    ProgressRoot: {
-      size: "The track's height: `sm` is 4px, `md`, the default, 8px, and `lg` 12px.",
-      variant: "The fill's colour: `default` is the brand colour, `success` and `destructive` mark how the task ended."
-    }
-  }
+  related: ["meter", "progress-ring", "spinner", "skeleton", "toast"]
 } satisfies Doc

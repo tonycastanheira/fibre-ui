@@ -35,8 +35,8 @@ Meter(h, {
     "Without a `MeterLabel`, chain an `aria-label` on the root. The root always points `aria-labelledby` at the label's id.",
     "A meter isn't a live region: a changed value isn't announced. Announce a change that matters, such as running out of space, another way."
   ],
-  motion: "The fill's width changes over 300ms when the value changes. The ring has no transition. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes the change instant.",
-  responsive: "The bar fills its container's width, with the label at the start and the value at the end above the track. The label takes the spare width, so a long label wraps before the value does. The track is 4px tall at `size: \"sm\"`, 8px by default and 12px at `lg`. `MeterRing` is a fixed 112px circle; resize it with `class`.",
+  motion: "The fill's width changes over 300ms when the value changes. The ring has no transition. With `prefers-reduced-motion: reduce`, the change is instant.",
+  responsive: "The bar fills its container's width, with the label at the start and the value at the end above the track. The label takes the spare width, so a long label wraps before the value does. The track is 4px tall at `size: \"sm\"`, 8px by default and 12px at `lg`. `MeterRing` is a fixed 112px circle with the value and label stacked in the middle; resize it with `class`, and colour it with its own `level`.",
   aiNotes: [
     "`props.value` is required. `min` and `max` default to 0 and 100.",
     "Work `level` out from the value in your view. The meter has no thresholds of its own.",
@@ -44,11 +44,5 @@ Meter(h, {
     "Put `MeterIndicator` inside `MeterTrack`. `MeterRing` replaces the root, track and indicator: put `MeterValue` and `MeterLabel` inside it.",
     "Use `progress`, not a meter, for anything that moves toward done."
   ],
-  related: ["progress", "progress-ring", "gauge", "stat-card"],
-  options: {
-    MeterRoot: {
-      size: "The track's height: `sm` is 4px, `md`, the default, 8px, and `lg` 12px.",
-      level: "The fill's colour: `low` is the success colour, `medium` warning and `high` destructive. Left out, it's the brand colour."
-    }
-  }
+  related: ["progress", "progress-ring", "gauge", "stat-card"]
 } satisfies Doc

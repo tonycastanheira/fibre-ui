@@ -5,28 +5,15 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
-/** effectcn files that are helpers for other components, not components to show. */
-const helpers = new Set(["positioning", "direction-provider"])
+/** Registry items that are helpers for other components, not components to show. */
+const helpers = new Set(["utils", "positioning", "direction-provider"])
 
-/** Words a name's first-letter capital would get wrong. */
-const words: Readonly<Record<string, string>> = { otp: "OTP" }
-
-const titleCase = (name: string) => name.split("-").map((word, index) => words[word] ?? (index === 0 ? word[0]!.toUpperCase() + word.slice(1) : word)).join(" ")
-
-/** Every component with a page: Fibre UI's, from the registry, then effectcn's, from the list of its files. */
+/** Every component with a page, from the registry. */
 export const pageNames = (folder: string): ReadonlyArray<{ readonly name: string; readonly title: string }> => {
   const registry = JSON.parse(readFileSync(join(folder, "../public/r/registry.json"), "utf8")) as {
     readonly items: ReadonlyArray<{ readonly name: string; readonly title: string }>
   }
-  const effectcn = readFileSync(join(folder, "../ui/.gitignore"), "utf8")
-    .split("\n")
-    .filter((line) => line.endsWith(".ts"))
-    .map((line) => line.slice(0, -3))
-    .filter((name) => !helpers.has(name))
-  return [
-    ...registry.items.map((item) => ({ name: item.name, title: item.title })),
-    ...effectcn.map((name) => ({ name, title: titleCase(name) }))
-  ]
+  return registry.items.filter((item) => !helpers.has(item.name)).map((item) => ({ name: item.name, title: item.title }))
 }
 
 const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;")

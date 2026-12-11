@@ -5,9 +5,9 @@
   "title": "Chat Composer",
   "description": "A growing field where Enter sends and Shift+Enter starts a line, with a send button that becomes stop while the agent works.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button",
-    "@effectcn/textarea"
+    "@fibre/button",
+    "@fibre/textarea",
+    "@fibre/utils"
   ],
   "files": [
     {

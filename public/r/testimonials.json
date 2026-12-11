@@ -5,7 +5,7 @@
   "title": "Testimonials",
   "description": "Quotes as figures with a blockquote and a caption naming who said them, in columns.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

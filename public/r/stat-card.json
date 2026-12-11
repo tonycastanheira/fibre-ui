@@ -5,7 +5,7 @@
   "title": "Stat Card",
   "description": "A number with its name and how it changed, with an arrow and words so the trend never rests on colour alone.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

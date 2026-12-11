@@ -5,7 +5,7 @@
   "title": "Progress Ring",
   "description": "Progress as a ring with the number inside, a named progressbar a screen reader can read.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

@@ -29,8 +29,6 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      # effectcn's components, which the site's pages use. Never committed here.
-      - run: bun run effectcn
       - run: bun run site:build
       - uses: actions/upload-pages-artifact@v5
         with:

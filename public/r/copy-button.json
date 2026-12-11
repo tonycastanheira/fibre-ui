@@ -5,8 +5,8 @@
   "title": "Copy Button",
   "description": "A button that copies text to the clipboard, shows a tick and says so to a screen reader.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button"
+    "@fibre/button",
+    "@fibre/utils"
   ],
   "files": [
     {

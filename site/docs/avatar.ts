@@ -35,9 +35,9 @@ Avatar(h, {
     "It isn't interactive and takes no keyboard input. If it should do something, put it inside a link or a button that has its own name.",
     "The picture's `alt` is required and is what a screen reader hears. Use the person's name, or `\"\"` when the name is already written beside it.",
     "The fallback is plain text, so initials are read out letter by letter. Hide them with `aria-hidden` and add the name in an `sr-only` span, as in the example, unless the name is written beside it.",
-    "`AvatarStatus` is an image named by its status, such as \"online\". On screen the three statuses differ only by colour, so also write the status in text nearby when it matters.",
-    "`AvatarCount` writes \"+3\" and sets `aria-label` to \"3 more\" on a plain `span`. Many screen readers ignore `aria-label` there and read \"+3\". Write who the rest are in nearby text if that matters.",
-    "`AvatarGroup` is a plain `div`. Give it `role=\"group\"` and an `aria-label`, such as \"Project members\", so the faces are heard as one set.",
+    "`AvatarStatus` is an image named by its status, such as \"online\", or by its `label`. On screen each status has its own shape as well as its colour: online is a full disc, away a half-filled one and offline an empty ring.",
+    "`AvatarCount` shows \"+3\", hidden from screen readers, and reads out \"3 more\" from visually hidden text, or its `label`, such as \"3 more members\".",
+    "Give `AvatarGroup` a `label`, such as \"Project members\": it becomes a `group` with that name, so the faces are heard as one set.",
     "The fallback has a border, and the brand variant a tinted background, so an avatar without a picture still has a visible edge."
   ],
   motion: "Nothing moves. The picture replaces the fallback at once when it loads.",
@@ -47,26 +47,8 @@ Avatar(h, {
     "`AvatarImage` needs `alt`. `AvatarFallback` returns `undefined` while the picture is shown: chain with `?.children(...)`.",
     "Without a `src`, the fallback shows at once. Set `fallbackDelay` in `props` to stop it flashing before a fast picture loads.",
     "Put `AvatarStatus` inside `AvatarRoot`, after the image and the fallback, so it sits on the corner.",
-    "Use `avatarVariants` to make another element look like an avatar. Pass the same `size`, `shape` and `variant` to every avatar in a group, `AvatarCount` included."
+    "Use `avatarVariants` to make another element look like an avatar. Pass the same `size`, `shape` and `variant` to every avatar in a group, `AvatarCount` included.",
+    "Pass `label` to `AvatarGroup`, rather than chaining `role` and `aria-label`."
   ],
-  related: ["user-card", "members-list", "status-dot", "team-grid"],
-  options: {
-    AvatarRoot: {
-      size: "`xs` is 24px, `sm` 32px, `md` 40px, `lg` 48px and `xl` 64px. `md` when left out.",
-      shape: "`circle`, `rounded` (the theme's medium radius) or `square`. `circle` when left out.",
-      variant: "`default` is muted grey; `brand` uses the brand's soft colour, for the signed-in person or a team. `default` when left out."
-    },
-    AvatarImage: {
-      alt: "The picture's text alternative: the person's name, or `\"\"` when the name is written beside it."
-    },
-    AvatarCount: {
-      size: "Its size, to match the avatars beside it: `xs`, `sm`, `md`, `lg` or `xl`. `md` when left out.",
-      shape: "Its corners, to match the avatars beside it: `circle`, `rounded` or `square`. `circle` when left out.",
-      variant: "Its colours: `default` is muted grey, `brand` is the soft brand colour. `default` when left out.",
-      count: "How many more people there are. It draws \"+\" and the number."
-    },
-    AvatarStatus: {
-      status: "Which dot to draw: `online` is green, `away` amber and `offline` grey. It is also the dot's accessible name."
-    }
-  }
+  related: ["user-card", "members-list", "status-dot", "team-grid"]
 } satisfies Doc

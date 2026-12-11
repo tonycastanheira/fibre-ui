@@ -7,7 +7,7 @@ import { cn } from "#lib/cn"
  * across the top, and the page in the rest, which scrolls on its own so the
  * bar and the sidebar stay put. It responds to its own width, not the
  * window's: narrower than 42rem, the sidebar goes above the page; put it in
- * effectcn's `drawer` there if you'd rather hide it.
+ * the `drawer` there if you'd rather hide it.
  *
  * It starts with a "Skip to content" link, and the page is a `<main>` unless
  * you pass `mainElement: "div"`, for a shell inside another page.

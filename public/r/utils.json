@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "utils",
+  "type": "registry:lib",
+  "title": "Utils",
+  "description": "`cn`, which joins class names and lets a later Tailwind class win over an earlier one.",
+  "dependencies": [
+    "tailwind-merge"
+  ],
+  "files": [
+    {
+      "path": "lib/cn.ts",
+      "type": "registry:lib",
+      "content": "import { twMerge } from \"tailwind-merge\"\n\n/**\n * Builds a class string: keeps the truthy entries, in order, and resolves\n * Tailwind conflicts so the last one given wins (`cn(\"px-2\", \"px-4\")` is\n * `\"px-4\"`). Every component passes its own classes first and yours last.\n */\nexport const cn = (...classes: ReadonlyArray<string | false | null | undefined>): string =>\n  twMerge(classes.filter((each): each is string => typeof each === \"string\" && each !== \"\").join(\" \"))\n"
+    }
+  ]
+}

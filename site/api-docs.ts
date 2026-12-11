@@ -108,7 +108,7 @@ const exportsOf = (options: { readonly file: ts.SourceFile; readonly checker: ts
       if (!ts.isArrowFunction(init) && !ts.isFunctionExpression(init)) return []
       const [first, ...rest] = init.parameters
       if (first?.name.getText() === "h") {
-        // effectcn's parts take the kit component's parts after `h` (one or more), then their options.
+        // A part of a kit component takes the kit's parts after `h` (one or more), then its options.
         const partsParams = rest.filter((param, index) => rest.slice(0, index + 1).every((each) => /Parts\b/.test(each.type?.getText() ?? "")))
         const parts = partsParams.map((param) => squash(param.type!.getText())).join(", ")
         const optionsParam = rest[partsParams.length]

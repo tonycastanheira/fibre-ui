@@ -47,7 +47,7 @@ Fieldset(h, {
     "The legend is a `<div>`, not a `<legend>`, so it can sit anywhere in the layout. Always draw `FieldsetLegend`: the root points at its id, and without it the group has no name.",
     "With `disabled`, the browser disables every control inside, so none takes focus or is submitted, and each `Field` inside is disabled too. The legend fades to half strength, so say why the group is locked in nearby text.",
     "A `FieldsetDescription` isn't linked for you. Give it an `id` and chain the same id as `aria-describedby` on `FieldsetRoot`, so it is read with the group's name.",
-    "`card` draws a border around the group as well as a background, so its edge doesn't depend on colour."
+    "`card` draws a hairline border around the group as well as the card background, so its edge doesn't depend on colour."
   ],
   motion: "Nothing moves.",
   responsive: "It's a single column with 16px between fields, as wide as its container. `card` adds 20px of padding all round, which is a lot on a narrow phone: use the default variant there. The fields inside set their own sizes for touch.",
@@ -58,10 +58,5 @@ Fieldset(h, {
     "Don't use a fieldset for one radio group or checkbox group: draw that as a single `Field` with `field.group` and `field.legend`.",
     "Keep the legend to plain text. It is the group's name, read as focus enters the group."
   ],
-  related: ["field", "form", "settings-section", "radio-group"],
-  options: {
-    FieldsetRoot: {
-      variant: "`default` has no border or padding; `card` draws a rounded border and the card background, with 20px of padding. `default` when left out."
-    }
-  }
+  related: ["field", "form", "settings-section", "radio-group"]
 } satisfies Doc

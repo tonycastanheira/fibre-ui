@@ -39,13 +39,14 @@ Collapsible(h, {
   accessibility: [
     "The trigger is a `<button>` with `aria-expanded` and `aria-controls` pointing at the panel, so a screen reader says \"Advanced settings, button, collapsed\" and then \"expanded\" once it opens.",
     "A closed panel is removed from the page, so its content isn't in the Tab order and isn't read. With `hiddenUntilFound` it stays as `hidden=\"until-found\"` instead, and the browser's find in page can open it.",
-    "The `row` trigger's chevron is drawn in CSS: it points right when closed and down when open. The state is read from `aria-expanded`, not from the chevron.",
+    "The `row` trigger's chevron is drawn in CSS: it points to the end of the row when closed (right, or left in a right-to-left page) and down when open, so the state shows in its shape. A screen reader reads the state from `aria-expanded`.",
     "The `icon` trigger holds only an icon. Chain an `aria-label`, such as \"Show details\", and keep it the same whether open or closed: `aria-expanded` says which.",
     "If the trigger's text changes with the state, such as \"Show 3 more files\" and \"Show fewer files\", that's fine, but keep the button in the same place so focus doesn't jump.",
-    "A disabled collapsible's trigger is dimmed to 50% and shows a not-allowed cursor."
+    "A disabled collapsible's trigger is dimmed to 50% and shows a not-allowed cursor.",
+    "The `link` trigger's text is small, so its pressable area reaches 4px past it on each side and is at least 24px tall."
   ],
-  motion: "The panel's height grows from nothing to its content's height over 200ms when it opens, and shrinks back when it closes. The `row` trigger's chevron turns over 200ms, and the trigger's background changes over 150ms on hover. A panel open on the first render doesn't animate. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes every one of these instant.",
-  responsive: "The root and the `row` trigger fill their container's width, so the trigger is a wide target on any screen. The `icon` trigger is a 32px square. The `link` trigger is only as big as its text, so on touch screens prefer `row`. The panel's content wraps with its container.",
+  motion: "The panel's height grows from nothing to its content's height over 200ms when it opens, and shrinks back when it closes. The `row` trigger's chevron turns over 200ms, and the trigger's background changes over the theme's fast duration on hover. A panel open on the first render doesn't animate. With `prefers-reduced-motion: reduce`, every one of these is switched off, so the panel opens at once.",
+  responsive: "The root and the `row` trigger fill their container's width, so the trigger is a wide target on any screen. The `icon` trigger is a 32px square. The `link` trigger is only a little bigger than its text, so on touch screens prefer `row`. The panel's content wraps with its container.",
   aiNotes: [
     "`open` lives in your model. Update it from `Toggled`; the panel never opens on its own.",
     "Handle every event in `onEmit`. Return `undefined` from `Settled` unless you need to know when the animation ended.",
@@ -54,10 +55,5 @@ Collapsible(h, {
     "For an `icon` trigger, chain an `aria-label`.",
     "Use one `Collapsible` per section. For a list of sections, use `accordion`."
   ],
-  related: ["accordion", "tabs", "popover"],
-  options: {
-    CollapsibleTrigger: {
-      variant: "How the trigger looks. `row`, the default, is a full-width row with a chevron at the end. `icon` is a 32px square button for an icon alone. `link` is quiet text that underlines on hover."
-    }
-  }
+  related: ["accordion", "tabs", "popover"]
 } satisfies Doc

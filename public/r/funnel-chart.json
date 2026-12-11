@@ -5,7 +5,7 @@
   "title": "Funnel Chart",
   "description": "How many make it through each step, with the number and the conversion from the step before in words.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

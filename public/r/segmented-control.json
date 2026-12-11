@@ -5,7 +5,7 @@
   "title": "Segmented Control",
   "description": "A row of options where exactly one is on, such as a view switcher, on the kit's RadioGroup.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

@@ -6,9 +6,8 @@ Thank you for helping. Issues, ideas and pull requests are all welcome.
 
 - **A bug:** open an issue with what you did, what you expected and what
   happened. A component's name and a few lines of code that show it help most.
-- **A new component:** open an issue first. Fibre UI only builds what
-  effectcn doesn't have, from the Effect UI kit where the kit has a part, so
-  it's worth agreeing on the gap before writing it.
+- **A new component:** open an issue first, so we can agree on the gap and the
+  name before you write it. Where the Effect UI kit has a part, build on it.
 - **A security problem:** don't open an issue. See [SECURITY.md](SECURITY.md).
 
 ## Set up
@@ -17,12 +16,8 @@ You need [Bun](https://bun.sh) 1.4.2 or newer.
 
 ```bash
 bun install
-bun run effectcn   # effectcn's components, which Fibre UI's build on
 bun run dev        # the site, at http://localhost:5200
 ```
-
-effectcn has no licence file, so its components are fetched from its registry
-and never committed: `ui/.gitignore` lists them.
 
 ## Checks
 
@@ -38,8 +33,9 @@ on every pull request, along with:
 
 ## What a component needs
 
-- **Built on the kit.** Read `effect/ui/kit` and effectcn first; reuse or
-  follow what's there.
+- **Built on the kit.** Read `effect/ui/kit` first, and the Fibre components
+  next to yours; reuse or follow what's there. Never copy another library's
+  code: write it from the kit and Fibre's own conventions.
 - **Keyboard and screen reader.** Every control works from the keyboard, has
   a name, and says what changed when that matters. Motion stops when reduced
   motion is asked for.

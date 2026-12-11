@@ -5,8 +5,8 @@
   "title": "Attachments",
   "description": "Files attached to a message, as chips with a kind icon, size, upload bar and remove button; the composer gains an attach button and file paste.",
   "registryDependencies": [
-    "@effectcn/base",
-    "@effectcn/button"
+    "@fibre/button",
+    "@fibre/utils"
   ],
   "files": [
     {

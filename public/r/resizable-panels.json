@@ -5,7 +5,7 @@
   "title": "Resizable Panels",
   "description": "Two panels with a bar between them to drag, or to move with the arrow keys, which says its value to a screen reader.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

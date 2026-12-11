@@ -58,11 +58,11 @@ Field(h, {
     "The minus and plus buttons are drawn with lines and have no text. The kit names them \"Decrease\" and \"Increase\" and points them at the input with `aria-controls`. Set `aria-label` on them to translate those names.",
     "The input and buttons sit in an element with `role=\"group\"`. At a bound, the button for that direction greys out but stays in place, so a held press isn't lost.",
     "Only characters the locale can write in a number can be typed. Other keys are refused silently, so say in a `FieldDescription` what is expected when it isn't obvious.",
-    "A `Field` marked `invalid` writes `aria-invalid` on the input, which turns the group's border red. Also show an error message, so the state doesn't rely on colour.",
-    "Focus inside the group darkens its border and adds a soft ring around the whole group."
+    "A `Field` marked `invalid` writes `aria-invalid` on the input, which turns the group's border red and twice as thick. Also show an error message, so the state doesn't rely on colour.",
+    "Focus in the input shows the theme's 2px ring outline around the whole group, and a border in the ring colour."
   ],
-  motion: "The group's border and ring change over 150ms when focused, and the buttons' backgrounds over 150ms on hover. Holding a button repeats the step after 400ms, every 60ms. With `prefers-reduced-motion: reduce`, Fibre UI's base styles cut the colour changes to near zero; the repeat timing is behaviour, not animation, and stays.",
-  responsive: "The group is 34px tall; the input is 88px wide and each button 32px, so the whole control is about 152px wide and doesn't shrink. On a phone, the input asks for a numeric keypad; on iOS, where that keypad has no minus key, it asks for the text keyboard if the range allows negative numbers. A tap on a button steps once, and a touch that scrolls the page steps nothing. The stacked steppers (`NumberFieldSteppers`) are 24px wide and half the height each, too small for touch: use the default buttons on touch screens.",
+  motion: "The group's border colour changes over the theme's fast duration, 150ms by default, when focused, and the buttons' backgrounds over the same on hover; the focus ring appears at once. Holding a button repeats the step after 400ms, every 60ms. With `prefers-reduced-motion: reduce`, the colour changes are instant; the repeat timing is behaviour, not animation, and stays.",
+  responsive: "The group is 34px tall; the input is 88px wide and each button 32px, so the whole control is about 152px wide and doesn't shrink. On a phone, the input asks for a numeric keypad; on iOS, where that keypad has no minus key, it asks for the text keyboard if the range allows negative numbers. A tap on a button steps once, and a touch that scrolls the page steps nothing. The stacked steppers (`NumberFieldSteppers`) are 24px wide and half the group's height each, under the 24px target size: use the default buttons wherever pointer or touch use matters.",
   aiNotes: [
     "`value` is required and controlled: a number or `null` for empty. Store the `value` from `Updated`, which arrives while typing and on each step.",
     "`onEmit` must handle both `Updated` and `Committed`. Use `Committed` to save once the person is done; return `undefined` from it if there's nothing to do.",
@@ -71,19 +71,5 @@ Field(h, {
     "Pass `locale` when rendering on a server, and `format` (an `Intl.NumberFormat` options object) for currency, units or percentages. The stored value stays a plain number.",
     "`NumberFieldScrubArea` changes the value by dragging. It isn't reachable by keyboard, so never make it the only way to change the value."
   ],
-  related: ["slider", "input", "field", "otp-field"],
-  options: {
-    NumberFieldRoot: {
-      element: "The element to use as the root, such as `field.root(h.div)` when the number field is a `Field`. `h.div` when left out."
-    },
-    NumberFieldGroup: {
-      variant: "How the buttons sit: `default` puts minus before the input and plus after it; `stacked` is for an input followed by `NumberFieldSteppers`, with the text left-aligned. `default` when left out."
-    },
-    NumberFieldInput: {
-      element: "The `<input>` builder to decorate: `field.control(h.input)` in a `Field`, or `h.input.attr(\"id\", …)` for a `NumberFieldLabel`. `h.input` when left out."
-    },
-    NumberFieldScrubArea: {
-      direction: "Which way a drag changes the value: `horizontal` or `vertical`. `horizontal` when left out."
-    }
-  }
+  related: ["slider", "input", "field", "otp-field"]
 } satisfies Doc

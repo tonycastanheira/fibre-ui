@@ -5,7 +5,7 @@
   "title": "Sources",
   "description": "The sources an answer used, folded under a count as numbered cards, and Citation, the numbered marker in the text that links to one.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

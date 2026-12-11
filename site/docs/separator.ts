@@ -29,7 +29,7 @@ h.div.children(
   accessibility: [
     "It's a `div` with `role=\"separator\"` and `aria-orientation`, so a screen reader announces a separator as it reads past. It isn't focusable and takes no keys.",
     "A rule that is only decoration can be hidden from screen readers: chain `.attr(\"role\", \"none\")` and the kit drops `aria-orientation` too.",
-    "With `variant: \"label\"`, the text sits inside the `separator`. ARIA treats a separator's children as presentational, so some screen readers won't read the text. Don't put anything there that people need to hear.",
+    "With `variant: \"label\"`, it is not a `separator`: ARIA hides a separator's children, so the label is a plain element with `role=\"none\"`, its two rules drawn as decoration, and a screen reader reads its text, such as \"or\", in order.",
     "The rule is 1px of the border colour. It's a visual cue only, so the content on either side must make sense without it."
   ],
   motion: "Nothing moves.",
@@ -41,12 +41,5 @@ h.div.children(
     "Pass `element` to put the separator's attributes on a builder you already have, instead of a new `div`.",
     "Use `separatorVariants` for another element that should only look like a separator, without its role."
   ],
-  related: ["button-group", "menu", "toolbar", "card"],
-  options: {
-    Separator: {
-      variant: "The look: `default` is a 1px rule in the border colour, `strong` in the text colour, `brand` in the brand colour, `dashed` a dashed line, and `label` puts its children between two rules. `default` when left out.",
-      element: "A `div` builder to turn into the separator, to stack it on another part. `h.div` when left out.",
-      props: "The kit's props. `orientation` is `\"horizontal\"` (the default) or `\"vertical\"`, and sets `aria-orientation` and `data-orientation`."
-    }
-  }
+  related: ["button-group", "menu", "toolbar", "card"]
 } satisfies Doc

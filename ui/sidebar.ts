@@ -20,7 +20,7 @@ export type SidebarItem<Msg = never> = {
  * Collapsed, each link keeps its name for screen readers and shows it as a
  * tooltip on hover, and as a label beside the link while it has keyboard
  * focus. A badge is still read with the link, and shows as a dot. It holds no state: pass `collapsed` and `current`, and apply
- * `onToggle`. On a phone, put it in effectcn's `drawer` instead.
+ * `onToggle`. On a phone, put it in the `drawer` instead.
  */
 export const Sidebar = <Msg>(
   h: Html.H<Msg>,

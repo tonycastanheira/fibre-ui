@@ -5,7 +5,7 @@
   "title": "Feature Grid",
   "description": "What a product does, as a grid of cards with an icon, a title, a sentence and an optional link.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

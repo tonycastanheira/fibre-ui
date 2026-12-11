@@ -37,7 +37,7 @@ Accordion(h, {
           props: { value: entry.id, index },
           view: (item) =>
             AccordionItemRoot(h, item).children(
-              AccordionHeader(h, item).children(AccordionTrigger(h, item).children(entry.question)),
+              AccordionHeader(h, item, { level: 3 }).children(AccordionTrigger(h, item).children(entry.question)),
               AccordionPanel(h, item)?.children(AccordionContent(h).children(h.p.children(entry.answer)))
             )
         })
@@ -49,16 +49,17 @@ Accordion(h, {
     { keys: ["Enter"], action: "Opens or closes the focused item. `Space` does the same." }
   ],
   accessibility: [
-    "Each trigger is a native `button` inside an `h3`, with `aria-expanded` and, while open, `aria-controls` pointing at its panel. A screen reader reads the question as a button in a level 3 heading, and says whether it is expanded or collapsed.",
+    "Each trigger is a native `button` inside a heading, an `h3` unless `level` on `AccordionHeader` says otherwise, with `aria-expanded` and, while open, `aria-controls` pointing at its panel. A screen reader reads the question as a button in a heading of that level, and says whether it is expanded or collapsed.",
     "Each open panel has `role=\"region\"` and `aria-labelledby` set to its trigger, so it is named by its question.",
     "The arrow keys don't move between triggers, following the ARIA Authoring Practices accordion pattern. Tab reaches each one.",
-    "Open and closed are shown by the chevron, which points down when closed and up when open, as well as by `aria-expanded`, so state isn't carried by colour.",
+    "Open and closed are shown by the chevron, which points down when closed and up when open, as well as by `aria-expanded`, so state isn't carried by colour. In the `separated` variant an open item's border also darkens and its card takes a muted tint.",
     "A closed panel leaves the page unless the `Accordion` has `keepMounted` or `hiddenUntilFound`. With `hiddenUntilFound`, find-in-page searches closed panels and opens the one it matches.",
     "A disabled item's trigger is natively disabled, so it leaves the Tab order, and dims to 50% opacity. Say why it's disabled in nearby text.",
-    "`AccordionHeader` is always an `h3`. If that doesn't fit the page's outline, pass the kit's `item.header` a different heading yourself."
+    "Set `level` on `AccordionHeader` so the headings fit the page's outline: `2` when the accordion sits right under the page's `h1`, `4` inside a section headed by an `h3`.",
+    "Each trigger keeps the theme's 2px focus outline; in the `card` and `separated` variants it is drawn just inside the trigger, so the card's edge doesn't hide it."
   ],
-  motion: "The panel's height animates open and closed over 200ms, and the chevron turns over 200ms. In the `separated` variant, an item's border and background change colour over 150ms. With `prefers-reduced-motion: reduce`, Fibre UI's base styles cut every transition to near zero, so the panel opens at once.",
-  responsive: "It fills the width of its container and the triggers wrap long questions onto more lines. Each trigger spans the full row and is about 48px tall, so it is easy to tap. Nothing changes on narrow screens.",
+  motion: "The panel's height animates open and closed over 200ms, and the chevron turns over 200ms. In the `separated` variant, an item's border and background change colour over the theme's fast duration. With `prefers-reduced-motion: reduce`, each of these is switched off, so the panel opens at once.",
+  responsive: "It fills the width of its container and the triggers wrap long questions onto more lines. Each trigger spans the full row and is at least 44px tall, so it is easy to tap. Nothing changes on narrow screens.",
   aiNotes: [
     "`value` on the `Accordion` is required and controlled: store the list from `Toggled` and pass it back, or nothing opens.",
     "Each `AccordionItem` needs a unique `key` and `props.value`. Pass `index` so the items get `data-index`.",
@@ -66,12 +67,8 @@ Accordion(h, {
     "`AccordionPanel` returns `undefined` once closed: chain with `?.children(...)`, never `.children(...)`.",
     "Put padding in `AccordionContent`, not on `AccordionPanel`, or the panel can't shrink to zero height.",
     "Put `AccordionTrigger` inside `AccordionHeader`. Don't put buttons or links inside the trigger.",
+    "Pass `level` to `AccordionHeader` to match the page's heading outline. It is `3` when left out.",
     "Set `variant` on `AccordionRoot` only. The items, triggers and content follow it."
   ],
-  related: ["collapsible", "tabs", "faq"],
-  options: {
-    AccordionRoot: {
-      variant: "How the items look: `default` separates them with lines, `card` puts them all in one bordered card, and `separated` puts each in its own card, tinted when open. `default` when left out."
-    }
-  }
+  related: ["collapsible", "tabs", "faq"]
 } satisfies Doc

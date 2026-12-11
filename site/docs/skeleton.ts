@@ -32,7 +32,7 @@ h.div.attr("aria-busy", "true").children(
     "It takes no keyboard input and can't be focused.",
     "Each skeleton is `aria-hidden`, so a screen reader hears nothing of it. The app must say that the region is loading.",
     "Mark the region that loads with `aria-busy=\"true\"` and remove it when the content arrives. Add a `role=\"status\"` element with text such as \"Loading the profile\", as in the example, so the wait is announced.",
-    "Its grey is a hint, not information, so it doesn't need text contrast. Don't put anything people must read on a skeleton."
+    "Its grey, the text colour at 8% strength, is a hint, not information, so it doesn't need text contrast. Don't put anything people must read on a skeleton."
   ],
   motion: "Each skeleton pulses, fading its opacity in and out every 2 seconds, for as long as it is shown. With `prefers-reduced-motion: reduce`, it has `motion-reduce:animate-none`, so it stays still.",
   responsive: "It has no size of its own, except `shape: \"text\"`, which is 12px tall and full width. Size it with classes, in the same units as the content it stands for, so it reflows with the layout on a narrow screen.",
@@ -43,10 +43,5 @@ h.div.attr("aria-busy", "true").children(
     "Don't show skeletons forever: once loading fails, show an error, and once it finds nothing, show an empty state.",
     "Use `skeletonVariants` to make another element pulse like one."
   ],
-  related: ["spinner", "shimmer", "empty", "progress"],
-  options: {
-    Skeleton: {
-      shape: "Its outline: `default` has rounded corners, `text` is a 12px-tall full-width line, and `circle` is round. `default` when left out."
-    }
-  }
+  related: ["spinner", "shimmer", "empty", "progress"]
 } satisfies Doc

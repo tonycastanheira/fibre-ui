@@ -31,15 +31,15 @@ Badge(h, { variant: "secondary" }).children(
     { keys: ["Enter"], action: "Presses the focused `BadgeRemove` button. `Space` does the same." }
   ],
   accessibility: [
-    "A badge is a plain `<span>`. A screen reader reads its text and nothing else: the variant's colour isn't announced.",
+    "A badge is a plain `<span>`. A screen reader reads its text and nothing else: the variant's colour isn't announced. The `success`, `warning` and `destructive` badges keep their text in the foreground colour, which always meets 4.5:1, and show the status colour in their tint, border and dot.",
     "So the words must carry the meaning. Write \"Overdue\", not a red badge with no text, and don't rely on `success`, `warning` or `destructive` colours alone.",
     "`BadgeDot` is hidden from screen readers with `aria-hidden=\"true\"`. It is decoration only.",
     "`BadgeRemove` is a native `<button>` named by `label`. Name the thing it removes, such as \"Remove design\", not just \"Remove\".",
-    "`BadgeRemove` shows a ring when it has keyboard focus, and its icon goes from 60% to full opacity on hover and focus.",
+    "`BadgeRemove` shows the theme's 2px focus outline when it has keyboard focus, and its icon goes from 70% to full opacity on hover and focus.",
     "When a removed badge takes focus away with it, move focus somewhere sensible, such as the next badge or the input that adds them."
   ],
-  motion: "A badge drawn as a link changes its background over 150ms on hover. `BadgeRemove` changes its background and opacity over 150ms. With `prefers-reduced-motion: reduce`, `fibre-ui/tailwind.css` makes both changes instant.",
-  responsive: "A badge never wraps: its text stays on one line, so keep labels to a word or two. It is 18px tall at `size: \"sm\"`, 20px by default and 24px at `lg`. `BadgeRemove` is a 14px circle, which is small for a finger: on touch screens, give it room or offer another way to remove the tag.",
+  motion: "A badge drawn as a link changes its background over 150ms on hover. `BadgeRemove` changes its background and opacity over 150ms. With `prefers-reduced-motion: reduce`, both changes are instant.",
+  responsive: "A badge never wraps: its text stays on one line, so keep labels to a word or two. It is 18px tall at `size: \"sm\"`, 20px by default and 24px at `lg`. `BadgeRemove` is drawn as a 14px circle but takes presses over a 24px square around it; on touch screens, still leave room between badges.",
   aiNotes: [
     "`BadgeRemove` needs `label`, and you chain the message on it with `.on(\"click\", ...)`. It sends nothing otherwise.",
     "For a link or a count that should look like a badge, use `badgeVariants({ variant })` as the element's class, such as `h.a.class(badgeVariants({ variant: \"outline\" }))`. Only links get a hover colour.",
@@ -47,14 +47,5 @@ Badge(h, { variant: "secondary" }).children(
     "Don't use colour as the only signal. Pick the variant to match the words, not instead of them.",
     "Keep badge text short. It doesn't wrap or truncate."
   ],
-  related: ["status-dot", "tag-input", "kbd", "alert", "button"],
-  options: {
-    Badge: {
-      variant: "The colours. `default` is the primary colour, `secondary` and `outline` are neutral, `brand` is the soft brand colour, and `success`, `warning` and `destructive` are tinted for a status.",
-      size: "The height and text size: `sm` is 18px with 10px text, `default` 20px with 11px text, `lg` 24px with 12px text."
-    },
-    BadgeRemove: {
-      label: "The button's accessible name, such as \"Remove design\". It isn't shown."
-    }
-  }
+  related: ["status-dot", "tag-input", "kbd", "alert", "button"]
 } satisfies Doc

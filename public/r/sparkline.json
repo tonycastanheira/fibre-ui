@@ -5,7 +5,7 @@
   "title": "Sparkline",
   "description": "A tiny line or bar chart beside a number, named with a summary of the series in words.",
   "registryDependencies": [
-    "@effectcn/base"
+    "@fibre/utils"
   ],
   "files": [
     {

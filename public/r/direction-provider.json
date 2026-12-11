@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "direction-provider",
+  "type": "registry:ui",
+  "title": "Direction Provider",
+  "description": "A region whose `dir` matches the kit's DirectionProvider, so right-to-left text and keys agree.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/direction-provider.ts",
+      "type": "registry:ui",
+      "content": "import type { Component } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport type { DirectionProvider } from \"effect/ui/kit\"\nimport { cn } from \"#lib/cn\"\n\nexport type DirectionProviderParts = Component.Headless.Parts<typeof DirectionProvider>\n\n/**\n * The element a `DirectionProvider` wraps, with its `dir` set to match, so\n * the browser lays the text out the same way the components inside read\n * their keys: `DirectionProvider(h, { props: { direction: \"rtl\" }, view: (provider) => DirectionRegion(h, provider).children(...) })`.\n * The kit's provider writes no `dir` of its own; this does.\n */\nexport const DirectionRegion = <Msg>(h: Html.H<Msg>, provider: DirectionProviderParts, options: { readonly class?: string | undefined } = {}) =>\n  h.div.class(cn(options.class)).attr(\"dir\", provider.direction)\n"
+    }
+  ]
+}

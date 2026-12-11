@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fieldset",
+  "type": "registry:ui",
+  "title": "Fieldset",
+  "description": "Several fields under one legend that screen readers announce, and that can all be disabled at once.",
+  "registryDependencies": [
+    "@fibre/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/fieldset.ts",
+      "type": "registry:ui",
+      "content": "import type { Component } from \"effect/ui\"\nimport type { Html } from \"effect/ui/html\"\nimport type { Fieldset } from \"effect/ui/kit\"\nimport { cn } from \"#lib/cn\"\n\n/** The parts the kit's `Fieldset` hands its `view`: what `FieldsetRoot` and `FieldsetLegend` take after `h`. */\nexport type FieldsetParts = Component.Headless.Parts<typeof Fieldset>\n\n/** How a fieldset looks: bare, or a bordered card. */\nexport type FieldsetVariant = \"default\" | \"card\"\n\nconst variants: Record<FieldsetVariant, string> = {\n  default: \"border-0 p-0\",\n  card: \"rounded-md border bg-card p-5\"\n}\n\n/**\n * A native `<fieldset>` named by its `FieldsetLegend`, holding several fields\n * in one column with 16px between them. Disabling it disables every control\n * inside.\n */\nexport const FieldsetRoot = <Msg>(\n  h: Html.H<Msg>,\n  fieldset: FieldsetParts,\n  options: {\n    readonly class?: string | undefined\n    /** `default` has no border or padding; `card` draws a hairline border and the card background, with 20px of padding. */\n    readonly variant?: FieldsetVariant | undefined\n  } = {}\n) =>\n  fieldset.root(\n    h.fieldset.class(cn(\"m-0 grid w-full min-w-0 gap-4\", variants[options.variant ?? \"default\"], options.class))\n  )\n\n/**\n * The group's name, which the fieldset points at with `aria-labelledby`.\n * Always draw it. It fades while the fieldset is disabled.\n */\nexport const FieldsetLegend = <Msg>(\n  h: Html.H<Msg>,\n  fieldset: FieldsetParts,\n  options: { readonly class?: string | undefined } = {}\n) =>\n  fieldset.legend(\n    h.div.class(cn(\"text-sm leading-snug font-semibold text-foreground data-[disabled]:opacity-50\", options.class))\n  )\n\n/**\n * A sentence about the group under its legend. It isn't linked for you: give\n * it an `id` and chain the same id as `aria-describedby` on `FieldsetRoot`.\n */\nexport const FieldsetDescription = <Msg>(\n  h: Html.H<Msg>,\n  options: { readonly class?: string | undefined } = {}\n) => h.p.class(cn(\"m-0 mt-0.5 text-[13px] leading-normal text-muted-foreground\", options.class))\n"
+    }
+  ]
+}

@@ -97,8 +97,8 @@ const Design = Html.component({
               "A touch of design, on purpose"
             ),
             h.p.class("m-0 mt-5 max-w-2xl text-lg text-pretty text-muted-foreground").children(
-              "effectcn gives Effect UI a clean, neutral look. Fibre adds a point of view: technical and calm, made for apps and dashboards, " +
-                "and accessible by default. It lives in the theme and in a few base styles, so it reaches every component, effectcn's included."
+              "The Effect UI kit gives behaviour and accessibility with no look at all. Fibre adds one, with a point of view: technical and " +
+                "calm, made for apps and dashboards, and accessible by default. Every component is written in it, from the button up."
             )
           )
         ),

@@ -6,7 +6,7 @@ body:
     id: need
     attributes:
       label: What do you need?
-      description: What you're building and where Fibre UI falls short. Say whether effectcn or the Effect UI kit already has part of it.
+      description: What you're building and where Fibre UI falls short. Say whether the Effect UI kit already has part of it.
     validations:
       required: true
   - type: textarea

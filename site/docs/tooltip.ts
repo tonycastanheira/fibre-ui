@@ -51,12 +51,13 @@ Tooltip(h, {
     "A tooltip is a visual label. By default a screen reader doesn't hear it, so the trigger needs its own name, such as an `aria-label` with the same words as the tooltip.",
     "With `describesTrigger: true`, the popup gets `role=\"tooltip\"` and becomes the trigger's `aria-describedby`, so a screen reader reads it after the name. Use this only for text that adds to the name, not text that repeats it.",
     "The positioner has `role=\"presentation\"` and the arrow is `aria-hidden`.",
+    "The default tooltip is primary ink on a primary background, both from the theme, which keeps 4.5:1 for text; the `rich` one is the theme's popover colours with a border.",
     "The trigger must be a `button` or a link with an `href`, so it can take focus. A tooltip on something that can't be focused is out of reach of the keyboard.",
     "Pointer users can move onto the tooltip without it closing, so a long tooltip can be read with a screen magnifier.",
     "Touch users without a screen reader never see a tooltip. Keep anything they need out of it."
   ],
-  motion: "The tooltip fades in and grows from 95% to full size over 150ms, from the point on the trigger it's attached to, and shrinks and fades the same way as it closes. When keyboard focus, `Escape`, a click, or a tooltip group opened or closed it, the change is instant. With `prefers-reduced-motion: reduce`, Fibre UI's stylesheet makes every change instant.",
-  responsive: "When the tooltip doesn't fit on its side, it flips to the other side and shifts along the edge, keeping 5px from the screen's edge. The default tooltip keeps its text on one line, so keep it to a few words; the `rich` tooltip wraps at 16rem. A tooltip opens on hover and keyboard focus, never on touch.",
+  motion: "The tooltip fades in and grows from 97% to full size over the theme's fast duration (150ms by default), from the point on the trigger it's attached to. It closes at once. When keyboard focus or a tooltip group opens it, it appears at once too. With `prefers-reduced-motion: reduce`, every change is instant.",
+  responsive: "When the tooltip doesn't fit on its side, it flips to the other side and shifts along the edge, keeping 5px from the screen's edge. Both variants wrap at 16rem, or at the screen's width when that is less, so a long label never runs off a narrow screen or a zoomed page; still keep the default one to a few words. A tooltip opens on hover and keyboard focus, never on touch.",
   aiNotes: [
     "`props.open` is required and controlled: set it from `RequestedOpen` and `RequestedClose`, or the tooltip never shows.",
     "Give the trigger an accessible name of its own. The tooltip is not its name.",
@@ -65,10 +66,5 @@ Tooltip(h, {
     "When several tooltips share a model, close one only if it is still the open one, as the usage does with the tool's name.",
     "Use `variant: \"rich\"` for a few lines of text. Never put buttons or links in a tooltip."
   ],
-  related: ["popover", "preview-card", "button", "toolbar", "kbd"],
-  options: {
-    TooltipPopup: {
-      variant: "`\"default\"` is a small dark label on one line. `\"rich\"` is a card up to 16rem wide that wraps, for a sentence or two."
-    }
-  }
+  related: ["popover", "preview-card", "button", "toolbar", "kbd"]
 } satisfies Doc
