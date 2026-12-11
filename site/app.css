@@ -1,12 +1,35 @@
 @import "tailwindcss";
 @import "../styles/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 /* effectcn's files are git-ignored, which Tailwind skips unless named. */
 @source "../ui/*.ts";
 @source "./";
 
-/* Anchor jumps land below the sticky header. */
-[id] {
-  scroll-margin-top: 4.5rem;
+:root {
+  /* The hairlines behind the home page's hero. */
+  --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
+}
+
+html {
+  /* A heading reached by a link stops below the sticky header. */
+  scroll-padding-top: 5.5rem;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Columns of hairlines that fade out toward the bottom. */
+.grid-lines {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: calc(100% / 6) 120px;
+  background-position: -1px -1px;
+  mask-image: linear-gradient(to bottom, black 40%, transparent);
 }

@@ -29,7 +29,8 @@ import { StatCard } from "#ui/stat-card"
 import { TagInput } from "#ui/tag-input"
 import { ToolCall } from "#ui/tool-call"
 import { TreeView } from "#ui/tree-view"
-import { page } from "./shell.ts"
+import { cn } from "#lib/cn"
+import { Eyebrow, page, sectionTitle } from "./shell.ts"
 
 // The gallery's sections, in the order of the contents list.
 const groups = [
@@ -163,31 +164,31 @@ const Page = Html.component({
       readonly children: ReadonlyArray<Content>
     }) =>
       h.section
-        .class(["grid content-start gap-3", options.wide === true ? "lg:col-span-2" : ""].join(" "))
+        .class(cn("grid content-start border bg-background", options.wide === true ? "xl:col-span-2" : ""))
         .attrs({ id: options.name, "aria-labelledby": `${options.name}-title` })
         .children(
-          h.div.class("flex flex-wrap items-start justify-between gap-2").children(
-            h.div.class("grid gap-1").children(
-              h.h3.class("m-0 text-sm font-semibold").attr("id", `${options.name}-title`).children(options.title),
-              h.p.class("m-0 text-[13px] text-muted-foreground").children(options.about)
+          h.div.class("flex flex-wrap items-start justify-between gap-3 border-b bg-card px-4 py-3").children(
+            h.div.class("grid min-w-0 flex-1 gap-1").children(
+              h.h3.class("m-0 font-mono text-[13px] font-semibold tracking-[0.08em] uppercase").attr("id", `${options.name}-title`)
+                .children(options.title),
+              h.p.class("m-0 text-[13px] text-pretty text-muted-foreground").children(options.about)
             ),
-            h.div.class("flex items-center gap-1 rounded-md border bg-muted py-0.5 pr-0.5 pl-2.5").children(
-              h.code.class("text-xs").children(`@fibre/${options.name}`),
+            h.div.class("flex items-center gap-1 rounded-md border bg-background py-0.5 pr-0.5 pl-2.5").children(
+              h.code.class("font-mono text-[11px]").children(`@fibre/${options.name}`),
               CopyButton(h, {
                 key: `copy-${options.name}`,
                 props: { text: `bunx shadcn@latest add @fibre/${options.name}`, label: `Copy the command that adds ${options.title}`, size: "icon-sm", variant: "ghost" }
               })
             )
           ),
-          h.div.class("grid content-start gap-3 rounded-lg border bg-card p-5").children(...options.children)
+          h.div.class("grid content-start gap-3 p-5").children(...options.children)
         )
     const group = (id: (typeof groups)[number]["id"], about: string, ...children: ReadonlyArray<Content>) =>
-      h.section.class("grid gap-6 border-t pt-10").attr("aria-labelledby", id).children(
-        h.div.class("grid gap-1").children(
-          h.h2.class("m-0 text-xl font-semibold tracking-tight").attr("id", id).children(groups.find((g) => g.id === id)!.title),
-          h.p.class("m-0 max-w-2xl text-[13px] text-muted-foreground").children(about)
-        ),
-        h.div.class("grid gap-8 lg:grid-cols-2").children(...children)
+      h.section.class("border-b px-5 py-14 last:border-b-0 sm:px-10").attr("aria-labelledby", id).children(
+        Eyebrow(h).children(`// ${String(groups.findIndex((g) => g.id === id) + 1).padStart(2, "0")}`),
+        h.h2.class(sectionTitle).attr("id", id).children(groups.find((g) => g.id === id)!.title),
+        h.p.class("m-0 mt-4 max-w-2xl text-[15px] text-pretty text-muted-foreground").children(about),
+        h.div.class("mt-10 grid gap-4 xl:grid-cols-2").children(...children)
       )
     const icon = (d: string) =>
       h.svg.attrs({ viewBox: "0 0 16 16" }).children(h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5" }))
@@ -202,21 +203,35 @@ const Page = Html.component({
     return page(h, {
       page: "components",
       content: [
-        h.div.class("grid gap-3 pt-14 pb-8").children(
-          h.h1.class("m-0 text-3xl font-semibold tracking-tight").children("Components"),
-          h.p.class("m-0 max-w-2xl text-[15px] leading-relaxed text-muted-foreground").children(
-            "The 30 components Fibre UI adds to effectcn's. Each installs as source with the shadcn CLI, and works " +
-              "with the keyboard and a screen reader. The chat ones run together in the home page's agent; the rest are here."
-          ),
-          h.nav.attr("aria-label", "Sections").children(
-            h.ul.class("m-0 flex list-none flex-wrap gap-2 p-0").children(
-              ...groups.map(({ id, title }) =>
-                h.li.children(h.a.class(buttonVariants({ variant: "outline", size: "sm" })).attr("href", `#${id}`).children(title))
-              )
+        h.section.class("relative border-b px-5 pt-16 pb-12 sm:px-10 lg:pt-20").children(
+          h.div.class("grid-lines pointer-events-none absolute inset-0").attr("aria-hidden", "true"),
+          h.div.class("relative").children(
+            Eyebrow(h).children("// Components"),
+            h.h1.class("m-0 mt-4 max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-[48px] sm:leading-[1.1]").children(
+              "30 components, live"
+            ),
+            h.p.class("m-0 mt-5 max-w-2xl text-lg text-pretty text-muted-foreground").children(
+              "What Fibre UI adds to effectcn's components. Each installs as source with the shadcn CLI, and works " +
+                "with the keyboard and a screen reader. The chat ones also run together in the home page's agent."
             )
           )
         ),
-        h.div.class("grid gap-14").children(
+        h.div.class("lg:grid lg:grid-cols-[13rem_1fr]").children(
+          h.aside.class("border-b px-5 py-6 lg:border-r lg:border-b-0 lg:px-4").children(
+            h.nav.attr("aria-label", "Sections").class("lg:sticky lg:top-24").children(
+              Eyebrow(h, { class: "px-3" }).children("// On this page"),
+              h.ul.class("m-0 mt-3 flex list-none flex-wrap gap-0.5 p-0 lg:grid").children(
+                ...groups.map(({ id, title }) =>
+                  h.li.key(id).children(
+                    h.a.attr("href", `#${id}`).class(
+                      "block rounded-md px-3 py-1.5 text-sm text-muted-foreground no-underline hover:bg-accent hover:text-foreground"
+                    ).children(title)
+                  )
+                )
+              )
+            )
+          ),
+        h.div.class("min-w-0").children(
           group(
             "agent",
             "Blocks that draw Run, the model Fibre UI folds effect/ai's AG-UI events into. The message list, chat " +
@@ -603,6 +618,7 @@ const Page = Html.component({
               ]
             })
           )
+        )
         )
       ]
     })
