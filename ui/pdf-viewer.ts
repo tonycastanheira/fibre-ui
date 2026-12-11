@@ -94,7 +94,8 @@ export type PdfViewerLabels = {
 // it's an object, and types it.
 const Labels = Schema.declare((input: unknown): input is Partial<PdfViewerLabels> => typeof input === "object" && input !== null)
 
-const defaultLabels: PdfViewerLabels = {
+/** The English defaults. */
+export const pdfViewerLabels: PdfViewerLabels = {
   document: "Document",
   toolbar: "Document tools",
   outline: "Contents",
@@ -143,6 +144,7 @@ const Message = UiSchema.TaggedEnum({
   DrewPage: { load: Schema.Number, page: Schema.Number, links: Schema.Array(Link) },
   WentToPage: { page: Schema.Number },
   AskedForPage: { page: Schema.Number },
+  AskedForHighlight: { text: Schema.String, page: Schema.NullOr(Schema.Number) },
   TypedPage: { value: Schema.String },
   SentPage: {},
   ResetPage: {},
@@ -315,15 +317,36 @@ const linksOf = async (options: { doc: PDFDocumentProxy; page: PDFPageProxy; rot
   return links.filter((link) => link.url !== undefined || link.page !== undefined)
 }
 
+// The text runs a passage covers, by their index on the page. A passage
+// usually runs over several lines, so it's found in the page's text joined
+// up, ignoring spaces and case, and every run it touches is marked.
+const passageRuns = (options: { readonly runs: ReadonlyArray<string>; readonly passage: string }): ReadonlyArray<number> => {
+  const squeeze = (text: string) => text.replace(/\s+/g, "").toLocaleLowerCase()
+  const wanted = squeeze(options.passage)
+  if (wanted === "") return []
+  const squeezed = options.runs.map(squeeze)
+  const at = squeezed.join("").indexOf(wanted)
+  if (at < 0) return []
+  const starts = squeezed.reduce<ReadonlyArray<number>>(
+    (all, run, index) => [...all, index === 0 ? 0 : all[index - 1]! + squeezed[index - 1]!.length],
+    []
+  )
+  return squeezed.flatMap((run, index) =>
+    run.length > 0 && starts[index]! < at + wanted.length && starts[index]! + run.length > at ? [index] : []
+  )
+}
+
 // Lays the page's text over its canvas, invisible but selectable, so text can
 // be selected, copied, found and read by a screen reader. Text that matches
-// the search is marked.
+// the search is marked, and so is the passage asked for by `highlight`, which
+// is scrolled into view the first time it's found.
 const LayText = Mount.makeStream(
   "fibre/PdfText",
-  { args: { ...PageArgs, query: Schema.String, current: Schema.Number } },
-  (layer: HTMLElement, _initial, changes) =>
-    changes.pipe(
-      Stream.switchMap(({ current, id, page: number, query, rotation, scale }) =>
+  { args: { ...PageArgs, query: Schema.String, current: Schema.Number, highlight: Schema.String } },
+  (layer: HTMLElement, _initial, changes) => {
+    let shown = ""
+    return changes.pipe(
+      Stream.switchMap(({ current, highlight, id, page: number, query, rotation, scale }) =>
         Stream.fromEffectDrain(Effect.gen(function*() {
           const doc = documents.get(id)
           if (doc === undefined) return
@@ -343,9 +366,18 @@ const LayText = Mount.makeStream(
             div.toggleAttribute("data-match", hit)
             div.toggleAttribute("data-current", hit && index === current)
           })
+          const marked = new Set(passageRuns({ runs: text.textDivs.map((div) => div.textContent ?? ""), passage: highlight }))
+          text.textDivs.forEach((div, index) => div.toggleAttribute("data-highlight", marked.has(index)))
+          const first = text.textDivs.find((_, index) => marked.has(index))
+          if (first !== undefined && shown !== highlight) {
+            shown = highlight
+            first.scrollIntoView({ block: "center" })
+          }
+          if (first === undefined) shown = ""
         }))
       )
     )
+  }
 )
 
 // Reports where the scroll box is scrolled to and how big it is, at most
@@ -431,7 +463,9 @@ const Model = Schema.Struct({
   query: Schema.String,
   matches: Schema.Array(Match),
   matchIndex: Schema.Number,
-  searchedFor: Schema.String
+  searchedFor: Schema.String,
+  // The passage the \`highlight\` prop asked for, and the page it's marked on.
+  highlight: Schema.NullOr(Schema.Struct({ page: Schema.Number, text: Schema.String }))
 })
 type Model = typeof Model.Type
 
@@ -495,7 +529,7 @@ const zoomBy = (model: Model, step: number) => {
   return next ?? now
 }
 
-const empty = (load: number, document: string): Omit<Model, "zoom" | "rotation" | "showOutline" | "width" | "height" | "scrollTop"> => ({
+const empty = (load: number, document: string): Omit<Model, "zoom" | "rotation" | "showOutline" | "width" | "height" | "scrollTop" | "highlight"> => ({
   load,
   document,
   status: "loading",
@@ -589,7 +623,15 @@ export const Pdf = Html.component({
    */
   page: Schema.optionalKey(Schema.Number),
   /** Opens with the contents shown beside the pages, when the PDF has any. Hidden by default. */
-  showOutline: Schema.optionalKey(Schema.Boolean)
+  showOutline: Schema.optionalKey(Schema.Boolean),
+  /**
+   * Text to mark on the current page, such as the passage a citation
+   * quotes. With \`page\`, it's marked on that page. It's found as find
+   * finds, ignoring case, and across lines, and scrolled into view.
+   */
+  highlight: Schema.optionalKey(Schema.String),
+  /** Formats the zoom's percentages, as a BCP 47 tag such as "pt-BR". The browser's language when left out. */
+  locale: Schema.optionalKey(Schema.String)
 }),
   model: Model,
   message: Message,
@@ -602,19 +644,27 @@ export const Pdf = Html.component({
     showOutline: $.props.showOutline === true,
     width: 0,
     height: 0,
-    scrollTop: 0
+    scrollTop: 0,
+    highlight: null
   }),
   // A new `page` goes there. Only a change counts, so the parent can keep it
   // in step with `PageChanged` without pulling the pages back as they scroll.
+  // A new \`highlight\` is marked on \`page\`, or the current page.
   onPropsChange: (props, previous) =>
-    props.page !== undefined && props.page !== previous.page ? Message.AskedForPage({ page: props.page }) : undefined,
+    props.highlight !== previous.highlight
+      ? Message.AskedForHighlight({ text: props.highlight ?? "", page: props.page ?? null })
+      : props.page !== undefined && props.page !== previous.page
+      ? Message.AskedForPage({ page: props.page })
+      : undefined,
   update: {
     Started: ($, { document, load }) => ({ ...$.model, ...empty(load, document), password: $.model.password }),
     Progressed: ($, { load, percent }) => (load === $.model.load ? { ...$.model, percent } : $.model),
     Opened: ($, { load, outline, pages, title }) => {
       if (load !== $.model.load) return $.model
-      const opened = { ...$.model, status: "ready" as const, pages, outline, title, passwordDraft: "" }
-      const start = $.props.page === undefined ? 1 : clampPage(opened, $.props.page)
+      const loaded = { ...$.model, status: "ready" as const, pages, outline, title, passwordDraft: "" }
+      const start = $.props.page === undefined ? 1 : clampPage(loaded, $.props.page)
+      const highlight = $.props.highlight === undefined || $.props.highlight.trim() === "" ? null : { page: start, text: $.props.highlight }
+      const opened = { ...loaded, highlight }
       const step = $.set({ ...opened, page: start }).emit(PdfEvents.Opened({ pages: pages.length, title }))
       return start === 1 ? step : announce(step.run(scrollTo(start)), opened, { ...opened, page: start })
     },
@@ -651,6 +701,14 @@ export const Pdf = Html.component({
       if ($.model.status !== "ready" || target === $.model.page) return $.model
       const next = { ...$.model, page: target, pageDraft: null }
       return announce($.set(next).run(scrollTo(target)), $.model, next)
+    },
+    // From the \`highlight\` prop: marks it on the page asked for, or the
+    // current one, going there first when that's another page.
+    AskedForHighlight: ($, { page, text }) => {
+      if ($.model.status !== "ready") return $.model
+      const target = page === null ? $.model.page : clampPage($.model, page)
+      const next = { ...$.model, page: target, pageDraft: null, highlight: text.trim() === "" ? null : { page: target, text } }
+      return target === $.model.page ? next : announce($.set(next).run(scrollTo(target)), $.model, next)
     },
     TypedPage: ($, { value }) => ({ ...$.model, pageDraft: value }),
     SentPage: ($) => {
@@ -697,7 +755,7 @@ export const Pdf = Html.component({
         : { ...$.model, zoom: zoomBy($.model, 1) }
   },
   parts: (p, model) => {
-    const labels: PdfViewerLabels = { ...defaultLabels, ...p.props.labels }
+    const labels: PdfViewerLabels = { ...pdfViewerLabels, ...p.props.labels }
     const count = model.pages.length
     const scale = scaleOf(model)
     const name = p.props.label ?? (model.title === "" ? labels.document : model.title)
@@ -708,12 +766,13 @@ export const Pdf = Html.component({
     const near = nearby(model)
     const pageName = (number: number) => labels.pageName({ label: model.pages[number - 1]?.label ?? String(number), number, count })
     const passwordErrorId = p.id("password-error")
+    const percent = new Intl.NumberFormat(p.props.locale, { style: "percent", maximumFractionDigits: 0 })
     const zoomChoices = [
       { value: "page-width", label: labels.pageWidth, selected: model.zoom === "page-width" },
       { value: "page-fit", label: labels.pageFit, selected: model.zoom === "page-fit" },
       ...[...new Set([...zoomSteps, ...(typeof model.zoom === "number" ? [model.zoom] : [])])]
         .sort((a, b) => a - b)
-        .map((step) => ({ value: String(step), label: `${Math.round(step * 100)}%`, selected: model.zoom === step }))
+        .map((step) => ({ value: String(step), label: percent.format(step), selected: model.zoom === step }))
     ]
     return {
       /** The words in use: the defaults with `labels` over them. */
@@ -878,7 +937,8 @@ export const Pdf = Html.component({
             scale,
             rotation: model.rotation,
             query: model.searchedFor,
-            current: match !== undefined && match.page === number ? match.item : -1
+            current: match !== undefined && match.page === number ? match.item : -1,
+            highlight: model.highlight !== null && model.highlight.page === number ? model.highlight.text : ""
           })
         )),
       /** A link on a page, one of the page's `links`: a website opens in a new tab; another page goes there. */
@@ -1187,6 +1247,14 @@ export const PdfViewer = Html.component({
   page: Schema.optionalKey(Schema.Number),
   /** Opens with the contents shown beside the pages, when the PDF has any. Hidden by default. */
   showOutline: Schema.optionalKey(Schema.Boolean),
+  /**
+   * Text to mark on the current page, such as the passage a citation
+   * quotes. With \`page\`, it's marked on that page. It's found as find
+   * finds, ignoring case, and across lines, and scrolled into view.
+   */
+  highlight: Schema.optionalKey(Schema.String),
+  /** Formats the zoom's percentages, as a BCP 47 tag such as "pt-BR". The browser's language when left out. */
+  locale: Schema.optionalKey(Schema.String),
     class: Schema.optionalKey(Schema.String)
   }),
   model: Schema.Null,
@@ -1218,7 +1286,9 @@ const textLayer = cn(
   "[&>span:not(.markedContent)]:[font-size:calc(var(--total-scale-factor)*var(--font-height,0px))]",
   "[&_.markedContent_span:not(.markedContent)]:[font-size:calc(var(--total-scale-factor)*var(--font-height,0px))]",
   "[&_span:not(.markedContent)]:[transform:rotate(var(--rotate,0deg))_scaleX(var(--scale-x,1))]",
-  "[&_::selection]:bg-brand/30 [&_[data-match]]:rounded-xs [&_[data-match]]:bg-warning/40 [&_[data-current]]:bg-brand/50"
+  "[&_::selection]:bg-brand/30 [&_[data-match]]:rounded-xs [&_[data-match]]:bg-warning/40 [&_[data-current]]:bg-brand/50",
+  // A highlighted passage is underlined as well as tinted, so it never shows by colour alone.
+  "[&_[data-highlight]]:bg-brand/20 [&_[data-highlight]]:underline [&_[data-highlight]]:decoration-brand [&_[data-highlight]]:decoration-2"
 )
 
 /**
@@ -1226,4 +1296,4 @@ const textLayer = cn(
  * `TestHost`, so a test answers them as pdf.js would:
  * `p.mounted(PdfViewerParts.OpenDocument, PdfViewerParts.Message.Opened({ … }))`.
  */
-export const PdfViewerParts = { Message, OpenDocument, DrawPage, LayText, WatchBox }
+export const PdfViewerParts = { Message, OpenDocument, DrawPage, LayText, WatchBox, passageRuns }

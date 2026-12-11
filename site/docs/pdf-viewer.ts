@@ -69,12 +69,13 @@ Pdf(h, {
     "The text of each page is laid over its picture, transparent, as pdf.js draws it: it can be selected, copied and read by a screen reader in the order the PDF stores it. A scanned PDF with no text layer reads as nothing; it needs OCR first.",
     "Links in the PDF are real links, placed over the words. A link to a website opens in a new tab and is named by its address; a link to another page goes there and is named after that page.",
     "The current page is announced politely as it changes, such as \"Page 2 of 4\", and find says \"3 of 17\" or \"No matches\" without moving focus.",
+    "A passage marked by `highlight` is tinted and underlined, so it doesn't rely on colour alone.",
     "A button of your own, from `PdfToolbarButton`, needs its `label` when it shows only an icon. The parts keep their roles and names wherever you put them: the toolbar is still a `toolbar`, find a `search` landmark and the contents a `navigation` landmark.",
     "Every toolbar button has a name and its icon is hidden from screen readers. The contents button says whether the contents are shown, and the current section is marked with `aria-current`.",
     "A password-protected PDF asks for its password in a labelled field; a wrong one is announced and the field is marked invalid.",
     "The page picture itself is hidden from screen readers. A PDF's images, charts and diagrams have no text alternative unless the PDF itself is tagged with one, which this viewer doesn't read yet."
   ],
-  motion: "Nothing animates. Going to a page or a match scrolls the pages there straight away.",
+  motion: "Nothing animates. Going to a page, a match or a highlighted passage scrolls the pages there straight away.",
   responsive: "The toolbar wraps onto two lines in a narrow box. `page-width`, the default zoom, fits the widest page to the box, so on a phone the pages shrink to the screen. Pinch zoom on touch screens isn't handled yet: use the zoom buttons. The contents open beside the pages, 224px wide, so on a phone close them again to read.",
   aiNotes: [
     "`PdfViewer` is the ready-made viewer with every tool: call it with `key` and `props`. `src` and `workerSrc` are required. Reach for `Pdf` and the parts only to leave tools out, move them or add your own; the parts are drawn inside `Pdf`'s `view`, each taking `(h, pdf)`.",
@@ -88,7 +89,8 @@ Pdf(h, {
     "pdf.js loads the first time a viewer opens a document, not with the page, so it adds nothing to a page that has no PDF on it.",
     "Pages are drawn only near the screen and dropped when you scroll away, so long documents stay light. Don't wrap it in something that draws everything up front.",
     "`zoom` is a number (1 is 100%, as big as on paper), `page-width` (the default) or `page-fit`.",
-    "To translate it, pass `labels`, with only the words you change. Some are functions, such as `of: (count) => \\`de ${count}\\``."
+    "`highlight` marks text on the current page, or on `page` when you pass both, and scrolls it into view: pass the passage a citation quotes, so opening a source lands on its words. It's found ignoring case and spaces, across lines. Only a change counts, as with `page`; `undefined` clears it.",
+    "To translate it, pass `labels`, with only the words you change; `pdfViewerLabels` holds the English ones. Some are functions, such as `of: (count) => \\`de ${count}\\``. `locale` formats the zoom's percentages."
   ],
-  related: ["file-drop", "toolbar", "scroll-area", "tree-view"]
+  related: ["file-drop", "toolbar", "scroll-area", "tree-view", "sources"]
 } satisfies Doc

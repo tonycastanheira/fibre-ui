@@ -121,3 +121,35 @@ test("an example's own bookmark tool, and the page prop taking it back", async (
   await marks.getByRole("button", { name: "Page 2" }).click()
   await expect(example.locator("p.sr-only[role=status]")).toHaveText("Page 1 (2 of 4)")
 })
+
+// A citation previews its passage, and "Open source" opens the viewer at the
+// page with the passage highlighted: the sources page's example.
+test("a citation's preview opens the viewer on its passage", async ({ page }) => {
+  const errors: Array<string> = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.goto("components/sources.html")
+  const example = page.locator("div.mt-8", { has: page.locator("#example-open-the-passage-in-a-pdf") })
+  const citation = example.getByRole("link", { name: "Source 1: Ward handbook: shift pattern" })
+  const quote = example.locator("blockquote")
+  await citation.hover()
+  await expect(quote).toHaveText("Night shifts run from 19:30 to 08:00. Handover takes thirty minutes.")
+  await expect(example.getByText("Page 2", { exact: true })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(quote).toHaveCount(0)
+  // By keyboard: focus opens it, and Tab reaches "Open source".
+  await page.mouse.move(0, 0)
+  await citation.focus()
+  await page.keyboard.press("Shift+Tab")
+  await page.keyboard.press("Tab")
+  await expect(quote).toBeVisible()
+  await page.keyboard.press("Tab")
+  await expect(example.getByRole("button", { name: "Open source" })).toBeFocused()
+  await page.keyboard.press("Enter")
+  const viewer = example.getByRole("group", { name: "Ward handbook" })
+  await expect(viewer.locator("p.sr-only[role=status]")).toHaveText("Page 1 (2 of 4)", { timeout: 15_000 })
+  const marked = viewer.locator('[data-page="2"] [data-highlight]')
+  await expect(marked).toHaveCount(2)
+  await expect(marked.first()).toHaveText("Night shifts run from 19:30 to 08:00.")
+  await expect(marked.first()).toBeInViewport()
+  expect(errors).toEqual([])
+})

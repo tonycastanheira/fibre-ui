@@ -27,7 +27,7 @@ import {
   PdfViewerRoot
 } from "../ui/pdf-viewer.ts"
 
-const { Message, OpenDocument, WatchBox } = PdfViewerParts
+const { LayText, Message, OpenDocument, passageRuns, WatchBox } = PdfViewerParts
 
 const mount = (props: Partial<typeof PdfViewer.props.Type>) =>
   HtmlPlay.make(PdfViewer, { src: "/handbook.pdf", workerSrc: "/worker.js", ...props })
@@ -348,6 +348,51 @@ describe("PdfViewer events and page", () => {
         yield* p.expect(HtmlLocator.role("navigation", { name: "Contents" })).toExist()
         yield* p.expect(HtmlLocator.role("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "true")
       }), { showOutline: true }))
+})
+
+describe("PdfViewer highlight", () => {
+  // The text layer's mount for a page, as the viewer asks for it at 100% with nothing found.
+  const textOf = (page: number, highlight: string) =>
+    LayText({ id: "doc#1", page, scale: 1, rotation: 0, query: "", current: -1, highlight })
+
+  test("finds a passage across the text runs it spans, ignoring spaces and case", () => {
+    const runs = ["Shift pattern", "", "Day shifts run from 07:30 to 20:00.", "Night shifts run from 19:30 to 08:00.", "Handover takes thirty minutes."]
+    expect(passageRuns({ runs, passage: "night shifts run from 19:30 to 08:00.\nHandover  takes" })).toEqual([3, 4])
+    expect(passageRuns({ runs, passage: "Day shifts" })).toEqual([2])
+    expect(passageRuns({ runs, passage: "Weekend shifts" })).toEqual([])
+    expect(passageRuns({ runs, passage: "  " })).toEqual([])
+  })
+
+  test("marks the passage on the page it opens at", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.expectMount(textOf(2, "Handover takes thirty minutes."))
+        yield* p.expectMount(textOf(1, ""))
+      }), { page: 2, highlight: "Handover takes thirty minutes." }))
+
+  test("a new highlight goes to its page and marks it there", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.expectMount(textOf(1, ""))
+        p.root.setProps({ src: "/handbook.pdf", workerSrc: "/worker.js", page: 2, highlight: "Night shifts" })
+        yield* p.expect(status).toHaveText("Page 1 (2 of 3)")
+        yield* p.expectMount(textOf(2, "Night shifts"))
+        // Cleared, nothing is marked.
+        p.root.setProps({ src: "/handbook.pdf", workerSrc: "/worker.js", page: 2 })
+        yield* p.expectMount(textOf(2, ""))
+      })
+    ))
+
+  test("formats the zoom's percentages for the locale", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        yield* p.expect(Locator.and(Locator.tag("option"), Locator.attr("value", "0.25"))).toHaveText(
+          new Intl.NumberFormat("tr", { style: "percent" }).format(0.25)
+        )
+      }), { locale: "tr" }))
 })
 
 // A viewer drawn from the parts: some tools left out, one of its own added,
