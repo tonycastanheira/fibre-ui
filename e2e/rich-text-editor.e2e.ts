@@ -1,0 +1,94 @@
+import { expect, test, type Page } from "@playwright/test"
+
+// The rich text editor with Tiptap really running: what the unit tests answer
+// by hand. The component page's demo starts with a heading, a bold phrase, a
+// link and a list.
+const mod = process.platform === "darwin" ? "Meta" : "Control"
+
+const open = async (page: Page) => {
+  await page.goto("components/rich-text-editor.html")
+  const demo = page.locator("#demo")
+  const text = demo.getByRole("textbox", { name: "Handover notes" })
+  await expect(text).toBeVisible({ timeout: 15_000 })
+  const toolbar = demo.getByRole("toolbar", { name: "Formatting, Handover notes" })
+  // The buttons are enabled once the editor has started.
+  await expect(toolbar.getByRole("button", { name: "Bold" })).not.toHaveAttribute("data-disabled")
+  return { demo, text, toolbar }
+}
+
+test("formats from the keyboard and the toolbar, and the buttons follow the selection", async ({ page }) => {
+  const errors: Array<string> = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  const { text, toolbar } = await open(page)
+  await expect(text).toHaveAttribute("aria-multiline", "true")
+  await text.click()
+  await page.keyboard.press(`${mod}+End`)
+  await page.keyboard.press("Enter")
+  await page.keyboard.press(`${mod}+b`)
+  await page.keyboard.type("Allergic to penicillin")
+  await expect(text.locator("strong", { hasText: "Allergic to penicillin" })).toHaveCount(1)
+  await expect(toolbar.getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true")
+  // A mouse press leaves focus, and the caret, in the text.
+  await toolbar.getByRole("button", { name: "Italic" }).click()
+  await expect(text).toBeFocused()
+  await page.keyboard.type(" and latex")
+  await expect(text.locator("em", { hasText: "and latex" })).toHaveCount(1)
+  await expect(toolbar.getByRole("button", { name: "Undo" })).not.toHaveAttribute("data-disabled")
+  await page.keyboard.press(`${mod}+z`)
+  await expect(text.locator("em")).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test("Escape leaves the text for the toolbar, so Tab moves on even from a list", async ({ page }) => {
+  const { demo, text, toolbar } = await open(page)
+  await text.locator("li").first().click()
+  await page.keyboard.press("Escape")
+  await expect(toolbar.getByRole("button").and(page.locator(":focus"))).toHaveCount(1)
+  await page.keyboard.press("Tab")
+  await expect(text).toBeFocused()
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Shift+Tab")
+  await expect(demo.locator("[data-rich-text-editor] :focus")).toHaveCount(0)
+})
+
+test("links the selection, refuses a script address and removes a link", async ({ page }) => {
+  const { demo, text, toolbar } = await open(page)
+  await text.getByText("Bed 4", { exact: false }).dblclick({ position: { x: 4, y: 4 } })
+  await page.keyboard.press(`${mod}+k`)
+  const field = demo.getByRole("textbox", { name: "Link address" })
+  await expect(field).toBeFocused()
+  await field.fill("example.org")
+  await page.keyboard.press("Enter")
+  await expect(text.locator('a[href="https://example.org"]')).toHaveCount(1)
+  await expect(text).toBeFocused()
+
+  await text.locator('a[href="https://example.org"]').click()
+  await expect(toolbar.getByRole("button", { name: "Link" })).toHaveAttribute("aria-pressed", "true")
+  await page.keyboard.press(`${mod}+k`)
+  await expect(field).toHaveValue("https://example.org")
+  await field.fill("javascript:alert(1)")
+  await page.keyboard.press("Enter")
+  await expect(field).toHaveAttribute("aria-invalid", "true")
+  await expect(text.locator('a[href="https://example.org"]')).toHaveCount(1)
+  await demo.getByRole("button", { name: "Remove link" }).click()
+  await expect(text.locator('a[href="https://example.org"]')).toHaveCount(0)
+})
+
+test("a visible label names the text, and each edit reaches the app's model", async ({ page }) => {
+  await page.goto("components/rich-text-editor.html")
+  const text = page.getByRole("textbox", { name: "Care plan" })
+  await expect(text).toBeVisible({ timeout: 15_000 })
+  await expect(text).toHaveAccessibleDescription("Goals first, then the steps to reach them.")
+  await expect(page.locator("p", { hasText: "Nothing written yet." })).toBeVisible()
+  await text.click()
+  await page.keyboard.type("Walk to the day room")
+  await expect(page.locator("p", { hasText: "characters of HTML saved" })).toBeVisible()
+})
+
+test("read-only text can be focused but not changed", async ({ page }) => {
+  await page.goto("components/rich-text-editor.html")
+  const text = page.getByRole("textbox", { name: "Signed-off plan" })
+  await expect(text).toHaveAttribute("aria-readonly", "true", { timeout: 15_000 })
+  await expect(text).toHaveAttribute("contenteditable", "false")
+  await expect(text).toHaveAttribute("tabindex", "0")
+})

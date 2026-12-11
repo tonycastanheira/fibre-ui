@@ -1756,6 +1756,33 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich text editor",
+      "description": "Formatted text editing on Tiptap: headings, bold, italic, lists, quotes, code and links from a toolbar or the keyboard, named like a field, with HTML and JSON out.",
+      "dependencies": [
+        "lucide",
+        "@tiptap/core@^3.35.2",
+        "@tiptap/pm@^3.35.2",
+        "@tiptap/starter-kit@^3.35.2",
+        "@tiptap/extensions@^3.35.2"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/icon",
+        "@fibre/input",
+        "@fibre/toolbar",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/rich-text-editor.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "run-notice",
       "type": "registry:ui",
       "title": "Run Notice",

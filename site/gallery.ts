@@ -8,6 +8,7 @@ import { AgentStatus } from "#ui/agent-status"
 import { ActivityLog } from "#ui/activity-log"
 import { CopyButton } from "#ui/copy-button"
 import { PdfViewer } from "#ui/pdf-viewer"
+import { RichTextEditor } from "#ui/rich-text-editor"
 import handbook from "./assets/ward-handbook.pdf?url&no-inline"
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 import { Chat } from "./chat.ts"
@@ -417,6 +418,23 @@ const Page = Html.component({
                   onLeave: Msg.Leave(),
                   onCancel: Msg.Cancel(),
                   class: "text-lg font-semibold"
+                })
+              ]
+            }),
+            demo({
+              name: "rich-text-editor",
+              title: "Rich text editor",
+              about: "Formatted text from a toolbar or the keyboard. Escape leaves the text for the toolbar.",
+              children: [
+                RichTextEditor(h, {
+                  key: "rich-text-demo",
+                  props: {
+                    label: "Handover notes",
+                    placeholder: "Write the handover…",
+                    content:
+                      "<h2>Night handover</h2><p>Bed 4 is <strong>nil by mouth</strong> from midnight. Check the <a href=\"https://example.com/protocol\">fluids protocol</a>.</p><ul><li><p>Obs every 2 hours</p></li><li><p>Family visiting at 9</p></li></ul>",
+                    class: "w-full"
+                  }
                 })
               ]
             }),

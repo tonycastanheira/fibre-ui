@@ -12,10 +12,15 @@ const missing = ours.filter((name) => items[name] === undefined)
 if (missing.length > 0) throw new Error(`Add a title and description to scripts/registry-items.mjs for: ${missing.join(", ")}`)
 
 // pdf.js is pinned: its API and its worker must be the same version.
+// Tiptap's packages move together: one version for all of them.
 const packages = {
   "fibre-ui": "fibre-ui",
   lucide: "lucide",
-  "pdfjs-dist": "pdfjs-dist@6.5.438"
+  "pdfjs-dist": "pdfjs-dist@6.5.438",
+  // The core expects ProseMirror, `@tiptap/pm`, beside it.
+  "@tiptap/core": ["@tiptap/core@^3.35.2", "@tiptap/pm@^3.35.2"],
+  "@tiptap/starter-kit": "@tiptap/starter-kit@^3.35.2",
+  "@tiptap/extensions": "@tiptap/extensions@^3.35.2"
 }
 // A package counts whether it's imported at the top or loaded later with `import()`.
 const dependencies = (content) =>
