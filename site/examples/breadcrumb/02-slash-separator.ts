@@ -7,9 +7,9 @@ export default <Msg>(h: Html.H<Msg>) =>
   Breadcrumb(h, { label: "Folder path" }).children(
     BreadcrumbList(h).children(
       BreadcrumbItem(h).children(BreadcrumbLink(h, { href: "#files" }).children("Files")),
-      BreadcrumbSeparator(h).children("/"),
+      BreadcrumbSeparator(h, { mark: "/" }),
       BreadcrumbItem(h).children(BreadcrumbLink(h, { href: "#finance" }).children("Finance")),
-      BreadcrumbSeparator(h).children("/"),
+      BreadcrumbSeparator(h, { mark: "/" }),
       BreadcrumbItem(h).children(BreadcrumbPage(h).children("invoices-2026.xlsx"))
     )
   )

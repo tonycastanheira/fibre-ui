@@ -2,6 +2,8 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Accordion, AccordionItem } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { ChevronDown } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** What the kit's `Accordion` passes to its `view`. */
 export type AccordionParts = Component.Headless.Parts<typeof Accordion>
@@ -96,13 +98,16 @@ export const AccordionTrigger = <Msg>(
       "group-data-[variant=card]/accordion:px-4 group-data-[variant=separated]/accordion:px-4 " +
       "group-data-[variant=card]/accordion:focus-visible:-outline-offset-2 group-data-[variant=separated]/accordion:focus-visible:-outline-offset-2 " +
       "group-data-[variant=card]/accordion:rounded-md group-data-[variant=separated]/accordion:rounded-md " +
-      "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:no-underline " +
-      // The chevron: two borders of a small square, turned to point down, and up while open.
-      "after:size-2 after:shrink-0 after:-translate-y-0.5 after:rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] " +
-      "after:border-current after:text-muted-foreground after:transition-transform after:duration-200 " +
-      "motion-reduce:after:transition-none data-[panel-open]:after:translate-y-0.5 data-[panel-open]:after:-rotate-135",
+      "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:no-underline",
     options.class
-  )))
+  ))).children(
+    // The chevron comes first so your `.children(...)` follow it, and
+    // `order-last` draws it at the end. It points down, and up while open.
+    Icon(h, {
+      icon: ChevronDown,
+      class: "order-last text-muted-foreground transition-transform duration-200 motion-reduce:transition-none [[data-panel-open]>&]:rotate-180"
+    })
+  )
 
 /**
  * The panel. Its height grows from nothing to the kit's

@@ -2,6 +2,8 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Collapsible } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { ChevronDown } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** What the kit's `Collapsible` passes to its `view`. */
 export type CollapsibleParts = Component.Headless.Parts<typeof Collapsible>
@@ -21,11 +23,7 @@ export const CollapsibleRoot = <Msg>(
 
 const triggers: Record<CollapsibleTriggerVariant, string> = {
   row: "flex min-h-8.5 w-full items-center justify-between gap-2 rounded-md px-2.5 text-start text-[13px] font-medium " +
-    "hover:bg-accent hover:text-accent-foreground " +
-    // The chevron points to the end while closed and down while open.
-    "after:size-1.5 after:shrink-0 after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-current " +
-    "after:text-muted-foreground after:transition-transform after:duration-200 motion-reduce:after:transition-none " +
-    "rtl:after:rotate-135 data-[panel-open]:after:rotate-45 rtl:data-[panel-open]:after:rotate-45",
+    "hover:bg-accent hover:text-accent-foreground",
   icon: "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground " +
     "hover:bg-accent hover:text-accent-foreground data-[panel-open]:text-foreground [&_svg]:size-4",
   link: "relative inline-flex min-h-6 items-center gap-1 justify-self-start rounded-xs text-[13px] font-medium text-brand " +
@@ -49,7 +47,14 @@ export const CollapsibleTrigger = <Msg>(
     "cursor-pointer transition-colors motion-reduce:transition-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
     triggers[options.variant ?? "row"],
     options.class
-  )))
+  ))).children(
+    // A row ends with a chevron, pointing to the end while closed and down
+    // while open. It comes first so your `.children(...)` follow it;
+    // `order-last` draws it at the end.
+    (options.variant ?? "row") === "row"
+      ? Icon(h, { icon: ChevronDown, class: "order-last size-3.5 text-muted-foreground duration-200 -rotate-90 transition-transform motion-reduce:transition-none rtl:rotate-90 [[data-panel-open]>&]:rotate-0 rtl:[[data-panel-open]>&]:rotate-0" })
+      : undefined
+  )
 
 /**
  * The panel. Its height grows from nothing to the kit's

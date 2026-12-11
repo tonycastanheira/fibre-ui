@@ -46,7 +46,7 @@ Breadcrumb(h).children(
     "`BreadcrumbLink` needs `href`. Use a real URL, so the link opens in a new tab and works without script.",
     "The last item is always `BreadcrumbPage`, never a link.",
     "Put a `BreadcrumbSeparator` between items, not inside them. It's an `<li>` of its own.",
-    "Left empty, `BreadcrumbSeparator` draws a chevron. Give it children only for another mark, such as `\"/\"`.",
+    "`BreadcrumbSeparator` draws a chevron. Pass `mark` for another, such as `mark: \"/\"`; don't give it children, which would sit beside the chevron.",
     "Don't put the breadcrumb inside another `<nav>`: it's a landmark already.",
     "Use the same words as each page's own heading, so people recognise where a link goes."
   ],

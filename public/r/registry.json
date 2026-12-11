@@ -25,7 +25,11 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "Stacked headings that each open a panel. Each heading is a button that says whether it is expanded; Tab moves between them and Enter or Space opens one.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -290,7 +294,11 @@
       "type": "registry:ui",
       "title": "Breadcrumb",
       "description": "The trail of pages above this one, as a labelled list of links; the last item is the current page.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -589,7 +597,11 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "A button that shows and hides a panel. The button says whether the panel is expanded, and Enter or Space toggles it.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1126,7 +1138,11 @@
       "type": "registry:ui",
       "title": "JSON Viewer",
       "description": "A JSON value as a tree of native details elements that open and close, with counts when closed.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1725,10 +1741,12 @@
       "title": "Reasoning",
       "description": "The agent's reasoning folded away: a line that says it is thinking or has thought, opening to the text.",
       "dependencies": [
-        "fibre-ui"
+        "fibre-ui",
+        "lucide"
       ],
       "registryDependencies": [
         "@fibre/agent-status",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -2435,10 +2453,12 @@
       "title": "Tool Call",
       "description": "One tool call as a native disclosure: its name and state, opening to the arguments and the result.",
       "dependencies": [
-        "fibre-ui"
+        "fibre-ui",
+        "lucide"
       ],
       "registryDependencies": [
         "@fibre/agent-status",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [

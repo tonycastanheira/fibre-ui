@@ -98,7 +98,8 @@ describe("ToolCall", () => {
         yield* p.expect(Locator.and(Locator.tag("pre"), Locator.attr("dir", "ltr"))).toHaveCount(5)
         yield* p.expect(Locator.and(Locator.text("Email the team"), has("font-mono"))).toHaveCount(0)
         yield* p.expect(Locator.and(Locator.text("send_email"), has("font-mono"))).toHaveCount(1)
-        yield* p.expect(Locator.and(Locator.tag("summary"), has("rtl:after:rotate-135"))).toHaveCount(3)
+        // Each call's chevron points the other way in a right-to-left layout.
+        yield* p.expect(Locator.inside(Locator.tag("summary"), has("rtl:rotate-90"))).toHaveCount(3)
       })
     ))
 })

@@ -1,5 +1,8 @@
+import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
+import { ChevronRight } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** The `nav` landmark around the trail, named "Breadcrumb" unless `label` says otherwise. */
 export const Breadcrumb = <Msg>(
@@ -47,19 +50,21 @@ export const BreadcrumbPage = <Msg>(h: Html.H<Msg>, options: { readonly class?: 
 
 /**
  * The mark between two levels, a list item of its own that screen readers
- * skip. Left empty it draws a chevron, which points the other way in a
- * right-to-left layout; give it children for another mark, such as "/".
+ * skip. It draws a chevron, which points the other way in a right-to-left
+ * layout; pass `mark` for another, such as `"/"`.
  */
-export const BreadcrumbSeparator = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
+export const BreadcrumbSeparator = <Msg>(
+  h: Html.H<Msg>,
+  options: {
+    /** Another mark in place of the chevron, such as `"/"`. */
+    readonly mark?: View.Input<Msg> | undefined
+    readonly class?: string | undefined
+  } = {}
+) =>
   h.li
     .attrs({ role: "presentation", "aria-hidden": "true" })
-    .class(cn(
-      "inline-flex items-center text-muted-foreground/70 " +
-        // An empty separator draws its chevron from two borders of a turned square.
-        "empty:after:block empty:after:size-1.5 empty:after:rotate-45 empty:after:border-t-[1.5px] empty:after:border-e-[1.5px] " +
-        "empty:after:border-current empty:after:content-[''] rtl:empty:after:-rotate-45",
-      options.class
-    ))
+    .class(cn("inline-flex items-center text-muted-foreground/70", options.class))
+    .children(options.mark ?? Icon(h, { icon: ChevronRight, class: "size-3.5 rtl:-scale-x-100" }))
 
 /**
  * "…", standing for levels left out of a long trail. It is hidden from

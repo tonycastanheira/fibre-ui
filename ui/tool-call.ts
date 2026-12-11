@@ -1,7 +1,9 @@
 import type { Html } from "effect/ui/html"
 import type { Run } from "fibre-ui"
+import { ChevronDown } from "lucide"
 import { cn } from "#lib/cn"
 import { type AgentState, AgentStatus } from "#ui/agent-status"
+import { Icon } from "#ui/icon"
 
 /** The words each tool call state shows. Pass your own to translate them. */
 export const toolCallLabels: Record<Run.ToolCallState, string> = {
@@ -86,10 +88,7 @@ export const ToolCall = <Msg>(
       h.summary
         .class(
           "flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 select-none hover:bg-accent " +
-            "[&::-webkit-details-marker]:hidden " +
-            "after:size-1.5 after:shrink-0 after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] " +
-            "after:border-muted-foreground after:transition-transform motion-reduce:after:transition-none rtl:after:rotate-135 " +
-            "group-open/tool:after:rotate-45 rtl:group-open/tool:after:rotate-45"
+            "[&::-webkit-details-marker]:hidden"
         )
         .children(
           // The name and the state wrap as one, so on a narrow screen the
@@ -100,7 +99,9 @@ export const ToolCall = <Msg>(
               ? h.span.class("min-w-0 font-mono text-xs font-medium break-all").children(call.name)
               : h.span.class("min-w-0 font-medium").children(options.title),
             AgentStatus(h, { state: states[call.state], label, variant: "plain", class: "text-xs" })
-          )
+          ),
+          // Points to the end while folded, and down once open.
+          Icon(h, { icon: ChevronDown, class: "size-3.5 text-muted-foreground -rotate-90 transition-transform motion-reduce:transition-none rtl:rotate-90 group-open/tool:rotate-0 rtl:group-open/tool:rotate-0" })
         ),
       h.div.class("grid gap-3 border-t px-3 py-3").children(
         section(options.argumentsLabel ?? "Arguments", call.args === "" ? "{}" : formatJson(call.args)),

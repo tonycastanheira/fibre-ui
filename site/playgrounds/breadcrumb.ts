@@ -13,7 +13,7 @@ export default playground({
   ],
   render: (h, values) => {
     const levels = trail.slice(0, Number(values.text("depth")))
-    const separator = () => values.on("slash") ? BreadcrumbSeparator(h).children("/") : BreadcrumbSeparator(h)
+    const separator = () => values.on("slash") ? BreadcrumbSeparator(h, { mark: "/" }) : BreadcrumbSeparator(h)
     return Breadcrumb(h, { label: "Playground path" }).children(
       BreadcrumbList(h).children(
         ...levels.flatMap((level) => [BreadcrumbItem(h).children(BreadcrumbLink(h, { href: "#playground-breadcrumb" }).children(level)), separator()]),
@@ -23,7 +23,7 @@ export default playground({
   },
   code: (values) => {
     const levels = trail.slice(0, Number(values.text("depth")))
-    const separator = values.on("slash") ? `BreadcrumbSeparator(h).children("/")` : "BreadcrumbSeparator(h)"
+    const separator = values.on("slash") ? `BreadcrumbSeparator(h, { mark: "/" })` : "BreadcrumbSeparator(h)"
     const links = levels.map((level) =>
       `    BreadcrumbItem(h).children(BreadcrumbLink(h, { href: "/${level === "Home" ? "" : level.toLowerCase().replace(/ /g, "-")}" }).children(${JSON.stringify(level)})),\n    ${separator},`
     )

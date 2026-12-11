@@ -1,6 +1,8 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
+import { ChevronRight } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
@@ -50,7 +52,7 @@ export const JsonViewer = <Msg>(
     return h.li.children(
       h.details.attrs(depth < openDepth ? { open: "" } : {}).children(
         h.summary.class("cursor-pointer list-none ps-4 marker:hidden hover:bg-accent [&::-webkit-details-marker]:hidden").children(
-          h.span.class("-ms-4 inline-block w-4 text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-90").attr("aria-hidden", "true").children("›"),
+          h.span.class("-ms-4 inline-flex w-4 align-[-2px] text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-90").children(Icon(h, { icon: ChevronRight, class: "size-3" })),
           name,
           h.span.class("text-muted-foreground").children(count(value))
         ),

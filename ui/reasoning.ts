@@ -1,7 +1,9 @@
 import type { Html } from "effect/ui/html"
 import type { Run } from "fibre-ui"
+import { ChevronDown } from "lucide"
 import { cn } from "#lib/cn"
 import { AgentStateIcon } from "#ui/agent-status"
+import { Icon } from "#ui/icon"
 
 /**
  * The agent's reasoning, folded away: a line that says it is thinking, or has
@@ -39,11 +41,13 @@ export const Reasoning = <Msg>(
         h.summary
           .class(
             "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm select-none hover:text-foreground " +
-              "[&::-webkit-details-marker]:hidden after:size-1.5 after:-rotate-45 after:border-r-[1.5px] " +
-              "after:border-b-[1.5px] after:border-current after:transition-transform motion-reduce:after:transition-none rtl:after:rotate-135 " +
-              "group-open/reasoning:after:rotate-45 rtl:group-open/reasoning:after:rotate-45"
+              "[&::-webkit-details-marker]:hidden"
           )
-          .children(line),
+          .children(
+            line,
+            // Points to the end while folded, and down once open.
+            Icon(h, { icon: ChevronDown, class: "size-3 -rotate-90 transition-transform motion-reduce:transition-none rtl:rotate-90 group-open/reasoning:rotate-0 rtl:group-open/reasoning:rotate-0" })
+          ),
         h.div
           .class("mt-2 border-s-2 ps-3 leading-relaxed whitespace-pre-wrap italic")
           .children(reasoning.text)
