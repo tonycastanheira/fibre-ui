@@ -1,7 +1,9 @@
 import { Schema } from "effect"
 import { Command, UiSchema, type View } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
+import { ChevronRight } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** One node. Nodes list their `parent`; roots have none. Children keep the order they're listed in. */
 export const TreeNode = Schema.Struct({
@@ -169,13 +171,14 @@ export const TreeView = Html.component({
                   .attr("aria-hidden", "true")
                   .on("click", Message.ClickedToggle({ id: node.id }))
                   .children(
-                    h.svg.class(cn(
-                      "size-3 transition-transform motion-reduce:transition-none",
-                      rtl && "-scale-x-100",
-                      open && (rtl ? "-rotate-90" : "rotate-90")
-                    )).attrs({ viewBox: "0 0 16 16" }).children(
-                      h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
-                    )
+                    Icon(h, {
+                      icon: ChevronRight,
+                      class: cn(
+                        "size-3 transition-transform motion-reduce:transition-none",
+                        rtl && "-scale-x-100",
+                        open && (rtl ? "-rotate-90" : "rotate-90")
+                      )
+                    })
                   )
                 : h.span.class("size-5"),
               h.span.class("truncate").attr("id", `${treeId}-${node.id}-label`).children(node.label)

@@ -1,7 +1,9 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Select } from "effect/ui/kit"
+import { Check, ChevronDown } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import { PositionerPopup } from "#ui/positioning"
 
 /** What the kit's `Select` hands its `view`: the parts these functions style. */
@@ -23,15 +25,9 @@ const popupSizes: Record<SelectSize, string> = {
   lg: "text-sm [--select-item-height:calc(var(--spacing)*9)]"
 }
 
-const chevron = <Msg>(h: Html.H<Msg>) =>
-  h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d: "M4 6l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
+const chevron = <Msg>(h: Html.H<Msg>) => Icon(h, { icon: ChevronDown, class: "size-3.5" })
 
-const tick = <Msg>(h: Html.H<Msg>) =>
-  h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
+const tick = <Msg>(h: Html.H<Msg>) => Icon(h, { icon: Check, class: "size-3.5" })
 
 /** The label above the trigger. It names the trigger and the list, and a click on it focuses the trigger. */
 export const SelectLabel = <Msg>(

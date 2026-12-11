@@ -54,7 +54,7 @@ ClickedSave: ($) =>
     "A toast with `priority: \"high\"` is read at once from an assertive live region, and is an `alertdialog`. Keep it for failures people need to know about now.",
     "Each toast is a `dialog` named by its title and described by its description. It's focusable, and when a focused toast closes, focus moves to the next toast or back to the page.",
     "Timers pause while the pointer or keyboard focus is on the stack, while it's tapped, and while the window doesn't have focus, so people get time to read and act.",
-    "The icon is hidden from screen readers. Each type has its own shape as well as colour (a tick, a cross, a triangle, an \"i\", a spinner), and the title says what happened, so the meaning doesn't rest on colour.",
+    "The icon is hidden from screen readers. Each type has its own shape as well as colour (a tick or a cross in a circle, a triangle, an \"i\", a spinner), and the title says what happened, so the meaning doesn't rest on colour.",
     "Don't put the only way to do something in a toast. A toast may close before people reach it: an undo should also be available elsewhere.",
     "The close button is named \"Close\" and is 24px square, the minimum target size, around a 14px cross. A loading toast has none in `Toaster`: it closes when its work ends."
   ],

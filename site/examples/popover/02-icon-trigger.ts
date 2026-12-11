@@ -2,7 +2,9 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Popover } from "effect/ui/kit"
+import { Info } from "lucide"
 import { buttonVariants } from "#ui/button"
+import { Icon } from "#ui/icon"
 import { PopoverArrow, PopoverDescription, PopoverPopup, PopoverPositioner, PopoverTitle } from "#ui/popover"
 
 export const meta = { title: "From an icon button", about: "An info button beside a figure explains it on demand. The button has an `aria-label`; the popover's title names the dialog." }
@@ -28,10 +30,7 @@ const Demo = Html.component({
         h.div.class("flex items-center gap-1 text-[13px]").children(
           h.span.children("Bed occupancy: ", h.strong.children("92%")),
           popover.trigger({ element: h.button.class(buttonVariants({ variant: "ghost", size: "icon-sm" })) }).attr("aria-label", "About bed occupancy").children(
-            h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-              h.circle.attrs({ cx: "8", cy: "8", r: "6.25", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }),
-              h.path.attrs({ d: "M8 7.5v3.5M8 5h.01", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-            )
+            Icon(h, { icon: Info })
           ),
           popover.portal(h.div)?.children(
             PopoverPositioner(h, popover).children(

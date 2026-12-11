@@ -2,6 +2,8 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Checkbox } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { Check, Minus } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** What the kit's `Checkbox` gives its `view`: the parts and the resolved state. */
 export type CheckboxParts = Component.Headless.Parts<typeof Checkbox>
@@ -33,19 +35,9 @@ export const CheckboxIndicator = <Msg>(h: Html.H<Msg>, checkbox: CheckboxParts, 
     h.span.class(cn("pointer-events-none grid place-items-center data-unchecked:hidden [&_svg]:size-3", options.class))
   ).children(
     checkbox.indeterminate
-      ? h.svg.attrs({ viewBox: "0 0 16 16", fill: "none" }).children(
-        h.path.attrs({ d: "M4 8h8", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" })
-      )
+      ? Icon(h, { icon: Minus, strokeWidth: 3 })
       : checkbox.checked
-      ? h.svg.attrs({ viewBox: "0 0 16 16", fill: "none" }).children(
-        h.path.attrs({
-          d: "M3.5 8.5l3 3 6-7",
-          stroke: "currentColor",
-          "stroke-width": "2",
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round"
-        })
-      )
+      ? Icon(h, { icon: Check, strokeWidth: 3 })
       : ""
   )
 

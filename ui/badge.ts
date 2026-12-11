@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
+import { X } from "lucide"
+import { Icon } from "#ui/icon"
 
 // The status variants keep their text in the foreground colour, which always
 // meets 4.5:1: the theme only promises 3:1 for success, warning and
@@ -96,7 +98,5 @@ export const BadgeRemove = <Msg>(
     ))
     .attrs({ type: "button", "aria-label": options.label })
     .children(
-      h.svg.class("size-2.5").attrs({ viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }).children(
-        h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" })
-      )
+      Icon(h, { icon: X, strokeWidth: 3, class: "size-2.5" })
     )

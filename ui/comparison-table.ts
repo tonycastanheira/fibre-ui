@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
+import { Check } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** One row: a feature, and per plan either yes/no or a short value such as "10 GB". */
 export interface ComparisonRow {
@@ -42,8 +44,7 @@ export const ComparisonTable = <Msg>(
       ? value
       : value
       ? [
-        h.svg.class("mx-auto size-4 text-brand").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-          .children(h.path.attrs({ d: "M3 8.5l3 3 7-7", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round" })),
+        Icon(h, { icon: Check, class: "mx-auto size-4 text-brand" }),
         h.span.class("sr-only").children(yes)
       ]
       : [h.span.class("text-muted-foreground").attr("aria-hidden", "true").children("—"), h.span.class("sr-only").children(no)]

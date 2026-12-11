@@ -2,15 +2,17 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Tooltip, TooltipProvider } from "effect/ui/kit"
+import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide"
 import { buttonVariants } from "#ui/button"
+import { Icon } from "#ui/icon"
 import { TooltipPopup, TooltipPositioner, TooltipShortcut } from "#ui/tooltip"
 
 export const meta = { title: "A row of buttons", about: "Wrap a row of buttons in `TooltipProvider`: once one tooltip has shown, moving to the next button opens its tooltip at once instead of after the delay." }
 
 const tools = [
-  { value: "left", label: "Align left", keys: "⌘⇧L", d: "M2.5 4h11M2.5 8h7M2.5 12h9" },
-  { value: "centre", label: "Align centre", keys: "⌘⇧E", d: "M2.5 4h11M4.5 8h7M3.5 12h9" },
-  { value: "right", label: "Align right", keys: "⌘⇧R", d: "M2.5 4h11M6.5 8h7M4.5 12h9" }
+  { value: "left", label: "Align left", keys: "⌘⇧L", icon: TextAlignStart },
+  { value: "centre", label: "Align centre", keys: "⌘⇧E", icon: TextAlignCenter },
+  { value: "right", label: "Align right", keys: "⌘⇧R", icon: TextAlignEnd }
 ]
 
 const Message = UiSchema.TaggedEnum({ Opened: { tool: Schema.String }, Closed: { tool: Schema.String } })
@@ -41,9 +43,7 @@ const Demo = Html.component({
               view: (tooltip) =>
                 h.div.children(
                   tooltip.trigger(h.button.class(buttonVariants({ variant: "ghost", size: "icon" })).attr("aria-label", tool.label)).children(
-                    h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                      h.path.attrs({ d: tool.d, fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-                    )
+                    Icon(h, { icon: tool.icon })
                   ),
                   TooltipPositioner(h, tooltip).children(
                     TooltipPopup(h, tooltip).children(tool.label, TooltipShortcut(h).children(tool.keys))

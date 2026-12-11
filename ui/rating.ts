@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
+import { Star } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import type { RadioGroupParts } from "#ui/radio-group"
 
 const sizes = {
@@ -10,9 +12,6 @@ const sizes = {
 
 /** The size of the stars: `sm` is 16px, `default` 20px and `lg` 28px. */
 export type RatingSize = keyof typeof sizes
-
-// A five-pointed star in a 24px box.
-const starPath = "M12 2l2.35 6.76 7.16.15-5.7 4.33 2.07 6.85L12 16l-5.88 4.09 2.07-6.85-5.7-4.33 7.16-.15z"
 
 /**
  * The items of a rating out of `max`, for the kit's `RadioGroup`: values
@@ -79,10 +78,7 @@ export const RatingStar = <Msg>(
       }),
     value: options.value
   }).children(
-    h.svg
-      .class(cn("pointer-events-none stroke-current", filled ? "fill-current" : "fill-transparent"))
-      .attrs({ viewBox: "0 0 24 24", "stroke-width": "1.5", "stroke-linejoin": "round", "aria-hidden": "true" })
-      .children(h.path.attrs({ d: starPath }))
+    Icon(h, { icon: Star, class: cn("pointer-events-none", filled ? "fill-current" : "fill-transparent") })
   )
 }
 
@@ -106,11 +102,7 @@ export const RatingDisplay = <Msg>(
   const max = options.max ?? 5
   const value = Math.min(max, Math.max(0, options.value))
   const star = sizes[options.size ?? "default"].star
-  const icon = (fill: string) =>
-    h.svg
-      .class(cn("stroke-current", star, fill))
-      .attrs({ viewBox: "0 0 24 24", "stroke-width": "1.5", "stroke-linejoin": "round", "aria-hidden": "true" })
-      .children(h.path.attrs({ d: starPath }))
+  const icon = (fill: string) => Icon(h, { icon: Star, class: cn(star, fill) })
   return h.div
     .class(cn("inline-flex items-center gap-0.5", options.class))
     .attrs({ role: "img", "aria-label": `${Math.round(value * 10) / 10} out of ${max}` })

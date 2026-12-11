@@ -1,18 +1,13 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Autocomplete } from "effect/ui/kit"
+import { ChevronDown, Search, X } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import { PositionerPopup } from "#ui/positioning"
 
 /** What the kit's `Autocomplete` hands its `view`: the parts these functions style. */
 export type AutocompleteParts = Component.Headless.Parts<typeof Autocomplete>
-
-const svg = <Msg>(h: Html.H<Msg>, d: string) =>
-  h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
-const chevron = "M4 6l4 4 4-4"
-const cross = "M4.5 4.5l7 7M11.5 4.5l-7 7"
 
 // A 24px square icon button inside the input group. It never takes focus:
 // the kit keeps focus in the input.
@@ -57,12 +52,7 @@ export const AutocompleteInputGroup = <Msg>(
 
 /** A magnifying glass at the start of the input group. It is hidden from screen readers. */
 export const AutocompleteSearchIcon = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
-  h.svg
-    .class(cn("ms-2.5 -me-1.5 size-3.5 shrink-0 text-muted-foreground", options.class))
-    .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-    .children(
-      h.path.attrs({ d: "M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM14.5 14.5l-3.6-3.6", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-    )
+  Icon(h, { icon: Search, class: cn("ms-2.5 -me-1.5 size-3.5 shrink-0 text-muted-foreground", options.class) })
 
 /** The text input, the combobox itself. The input group draws its focus ring. */
 export const AutocompleteInput = <Msg>(
@@ -83,14 +73,14 @@ export const AutocompleteClear = <Msg>(
   h: Html.H<Msg>,
   parts: AutocompleteParts,
   options: { readonly class?: string | undefined } = {}
-) => parts.clear({ element: h.button.class(cn(iconButton, options.class)) })?.children(svg(h, cross))
+) => parts.clear({ element: h.button.class(cn(iconButton, options.class)) })?.children(Icon(h, { icon: X, class: "size-3.5" }))
 
 /** A chevron that opens and closes the suggestions. Name it with `aria-label`; it is "Open popup" otherwise. */
 export const AutocompleteTrigger = <Msg>(
   h: Html.H<Msg>,
   parts: AutocompleteParts,
   options: { readonly class?: string | undefined } = {}
-) => parts.trigger(h.button.class(cn(iconButton, options.class))).children(parts.icon(h.span.class("flex")).children(svg(h, chevron)))
+) => parts.trigger(h.button.class(cn(iconButton, options.class))).children(parts.icon(h.span.class("flex")).children(Icon(h, { icon: ChevronDown, class: "size-3.5" })))
 
 /** The positioner the kit places under the input group, in the top layer. It only holds the popup. */
 export const AutocompletePositioner = <Msg>(

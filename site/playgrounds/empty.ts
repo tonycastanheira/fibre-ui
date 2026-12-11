@@ -1,3 +1,4 @@
+import { Folder } from "lucide"
 import { Button } from "#ui/button"
 import {
   Empty,
@@ -9,12 +10,11 @@ import {
   EmptyTitle,
   type EmptyVariant
 } from "#ui/empty"
+import { Icon } from "#ui/icon"
 import { options, playground } from "../playground.ts"
 
 const variants = ["default", "outline"] as const satisfies ReadonlyArray<EmptyVariant>
 const sizes = ["default", "sm"] as const satisfies ReadonlyArray<EmptySize>
-
-const folder = "M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2.5h9A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"
 
 export default playground({
   name: "empty",
@@ -33,11 +33,7 @@ export default playground({
     }).children(
       EmptyHeader(h).children(
         values.on("media")
-          ? EmptyMedia(h, { variant: "icon" }).children(
-            h.svg.attrs({ viewBox: "0 0 24 24" }).children(
-              h.path.attrs({ d: folder, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" })
-            )
-          )
+          ? EmptyMedia(h, { variant: "icon" }).children(Icon(h, { icon: Folder }))
           : "",
         EmptyTitle(h).children(values.text("title")),
         EmptyDescription(h).children("Projects keep your pages and settings together.")
@@ -52,7 +48,7 @@ export default playground({
   code: (values) => {
     const given = options({ variant: values.text("variant"), size: values.text("size") }, { variant: "default", size: "default" })
     const button = values.text("size") === "sm" ? `size: "sm", ` : ""
-    const media = values.on("media") ? `\n    EmptyMedia(h, { variant: "icon" }).children(folderIcon(h)),` : ""
+    const media = values.on("media") ? `\n    EmptyMedia(h, { variant: "icon" }).children(Icon(h, { icon: Folder })),` : ""
     const actions = values.on("actions")
       ? `,
   EmptyContent(h).children(

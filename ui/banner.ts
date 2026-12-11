@@ -2,6 +2,8 @@ import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { buttonVariants } from "#ui/button"
 import { cn } from "#lib/cn"
+import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide"
+import { Icon } from "#ui/icon"
 
 const tones = {
   info: "border-brand/30 bg-brand-wash",
@@ -10,12 +12,7 @@ const tones = {
   danger: "border-destructive/30 bg-destructive/10"
 } as const
 
-const icons = {
-  info: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 7.5v3.5M8 5h.01",
-  success: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM5.5 8.2l1.8 1.8 3.2-3.5",
-  warning: "M8 2 1.5 13.5h13zM8 6.5v3M8 11.5h.01",
-  danger: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"
-} as const
+const icons = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleX } as const
 
 const iconTone = { info: "text-brand", success: "text-success", warning: "text-warning", danger: "text-destructive" } as const
 
@@ -50,9 +47,7 @@ export const Banner = <Msg>(
     .class(cn("flex flex-wrap items-start gap-3 rounded-lg border px-4 py-3 text-[13px]", tones[tone], options.class))
     .attrs({ "aria-label": options.title, "data-tone": tone })
     .children(
-      h.svg.class(cn("mt-0.5 size-4 shrink-0", iconTone[tone])).attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-        h.path.attrs({ d: icons[tone], fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-      ),
+      Icon(h, { icon: icons[tone], class: cn("mt-0.5 size-4 shrink-0", iconTone[tone]) }),
       // A 14rem basis: on a narrow screen the action and the close button wrap
         // under the text rather than squeezing it into a thin column.
         h.div.class("grid min-w-0 flex-[1_1_14rem] gap-0.5").children(
@@ -66,9 +61,7 @@ export const Banner = <Msg>(
           .attrs({ type: "button", "aria-label": options.dismissLabel ?? `Dismiss: ${options.title}` })
           .on("click", options.onDismiss)
           .children(
-            h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-              h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-            )
+            Icon(h, { icon: X, class: "size-3.5" })
           )
     )
 }

@@ -2,6 +2,8 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { InputElement, NumberField } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { ChevronDown, ChevronUp, Minus, MoveHorizontal, Plus } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** The parts the kit's `NumberField` hands its `view`: what the parts here take after `h`. */
 export type NumberFieldParts = Component.Headless.Parts<typeof NumberField>
@@ -9,19 +11,6 @@ export type NumberFieldParts = Component.Headless.Parts<typeof NumberField>
 /** Where the step buttons sit: either side of the input, or stacked after it. */
 export type NumberFieldVariant = "default" | "stacked"
 
-// A 16px line icon, hidden from screen readers: the button carries the name.
-const icon = <Msg>(h: Html.H<Msg>, d: string) =>
-  h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
-
-const paths = {
-  minus: "M3.5 8h9",
-  plus: "M8 3.5v9M3.5 8h9",
-  up: "M4.5 10l3.5-3.5 3.5 3.5",
-  down: "M4.5 6l3.5 3.5 3.5-3.5",
-  scrub: "M1.5 8h13M4.5 5L1.5 8l3 3M11.5 5l3 3-3 3"
-} as const
 
 const stepButton =
   "inline-flex shrink-0 items-center justify-center text-muted-foreground " +
@@ -121,7 +110,7 @@ export const NumberFieldDecrement = <Msg>(
   options: { readonly class?: string | undefined } = {}
 ) =>
   numberField.decrement({
-    element: h.button.class(cn(stepButton, "w-8 border-e", options.class)).children(icon(h, paths.minus))
+    element: h.button.class(cn(stepButton, "w-8 border-e", options.class)).children(Icon(h, { icon: Minus }))
   })
 
 /**
@@ -135,7 +124,7 @@ export const NumberFieldIncrement = <Msg>(
   options: { readonly class?: string | undefined } = {}
 ) =>
   numberField.increment({
-    element: h.button.class(cn(stepButton, "w-8 border-s", options.class)).children(icon(h, paths.plus))
+    element: h.button.class(cn(stepButton, "w-8 border-s", options.class)).children(Icon(h, { icon: Plus }))
   })
 
 /**
@@ -149,15 +138,15 @@ export const NumberFieldSteppers = <Msg>(
   options: { readonly class?: string | undefined } = {}
 ) =>
   h.div.class(cn("flex w-6 shrink-0 flex-col border-s", options.class)).children(
-    numberField.increment({ element: h.button.class(cn(stepButton, "flex-1")).children(icon(h, paths.up)) }),
-    numberField.decrement({ element: h.button.class(cn(stepButton, "flex-1 border-t")).children(icon(h, paths.down)) })
+    numberField.increment({ element: h.button.class(cn(stepButton, "flex-1")).children(Icon(h, { icon: ChevronUp })) }),
+    numberField.decrement({ element: h.button.class(cn(stepButton, "flex-1 border-t")).children(Icon(h, { icon: ChevronDown })) })
   )
 
 /** A small two-headed arrow for a scrub area or its cursor, hidden from screen readers. */
 export const NumberFieldScrubIcon = <Msg>(
   h: Html.H<Msg>,
   options: { readonly class?: string | undefined } = {}
-) => icon(h, paths.scrub).attr("class", cn("size-4", options.class))
+) => Icon(h, { icon: MoveHorizontal, class: options.class })
 
 /**
  * An area, usually the label, that changes the value when dragged across. It

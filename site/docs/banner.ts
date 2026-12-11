@@ -32,7 +32,7 @@ model.trialBannerShown
     "It takes no keys of its own. The close button and anything in `action` are ordinary buttons and links.",
     "It is a `section` named by `title`, so it is a region landmark: a screen reader lists it with the page's landmarks and says the title when entering it.",
     "It is not a live region, so it is not announced when it appears. Show it when the page loads, not in reply to something the person did.",
-    "The tone is shown by colour and by the icon's shape: a circle with an i, a tick, a triangle or a cross. The icon is hidden from screen readers, so put the meaning in the `title`, such as \"Your card was declined\".",
+    "The tone is shown by colour and by the icon's shape: an i, a tick or a cross in a circle, or a triangle. The icon is hidden from screen readers, so put the meaning in the `title`, such as \"Your card was declined\".",
     "The close button is named \"Dismiss: \" and the title, such as \"Dismiss: Your trial ends in 3 days\". Pass `dismissLabel` to change it.",
     "When the banner is dismissed it leaves the page, and focus with it. Move focus somewhere sensible in the app, such as the page's heading."
   ],

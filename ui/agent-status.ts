@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
+import { Check, LoaderCircle, Pause, X } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /**
  * Where an agent's run, a tool call or a step stands. `waiting` is paused
@@ -21,6 +23,8 @@ const plain = {
   failed: "text-agent-failed"
 } as const
 
+const icons = { working: LoaderCircle, waiting: Pause, done: Check, failed: X } as const
+
 /** The words each state shows. Pass your own to translate them. */
 export const agentStateLabels: Record<AgentState, string> = {
   working: "Working",
@@ -41,32 +45,15 @@ export const AgentStateIcon = <Msg>(
     readonly state: AgentState
     readonly class?: string | undefined
   }
-) => {
-  const stroke = {
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": "2.5",
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round"
-  } as const
-  const shape = {
-    working: [
-      h.circle.attrs({ cx: "8", cy: "8", r: "5.5", ...stroke, opacity: "0.25" }),
-      h.path.attrs({ d: "M8 2.5a5.5 5.5 0 0 1 5.5 5.5", ...stroke })
-    ],
-    waiting: [h.path.attrs({ d: "M6 5v6M10 5v6", ...stroke })],
-    done: [h.path.attrs({ d: "M3.5 8.5l3 3 6-7", ...stroke })],
-    failed: [h.path.attrs({ d: "M4.5 4.5l7 7M11.5 4.5l-7 7", ...stroke })]
-  }[options.state]
-  return h.svg
-    .class(cn(
-      "size-3.5 shrink-0",
+) =>
+  Icon(h, {
+    icon: icons[options.state],
+    class: cn(
+      "size-3.5",
       options.state === "working" && "motion-safe:animate-spin",
       options.class
-    ))
-    .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-    .children(...shape)
-}
+    )
+  })
 
 /**
  * Shows an agent's state as an icon and a word, in the theme's agent colours:

@@ -7,6 +7,7 @@ import { Html } from "effect/ui/html"
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
 import { Checkbox, CheckboxGroup, Meter, Progress, RadioGroup, Slider, VirtualKeyboard } from "effect/ui/kit"
 import { Locator, TestHost } from "effect/ui/testing"
+import { Check } from "lucide"
 import { describe, test } from "vitest"
 import { CheckboxIndicator, CheckboxLabel, CheckboxRoot } from "../ui/checkbox.ts"
 import { CheckboxGroupChip, CheckboxGroupItem, CheckboxGroupLegend, CheckboxGroupMembers, CheckboxGroupRoot } from "../ui/checkbox-group.ts"
@@ -188,7 +189,7 @@ describe("checkbox", () => {
         yield* p.expect(box).toHaveAttribute("aria-checked", "true")
         yield* p.expect(box).toHaveAttribute("data-checked", "")
         // Two ticked boxes, and the chip, which keeps its tick hidden while unticked.
-        yield* p.expect(Locator.and(Locator.tag("path"), Locator.attr("d", "M3.5 8.5l3 3 6-7"))).toHaveCount(3)
+        yield* p.expect(Locator.and(Locator.tag("path"), Locator.attr("d", String(Check[0]?.[1].d)))).toHaveCount(3)
       })
     ))
 })

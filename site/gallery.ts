@@ -3,7 +3,7 @@
 import { Effect, Layer, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
-import { CircleCheck, Download, Sparkles } from "lucide"
+import { CircleCheck, Code, Download, Folder, House, Keyboard, Palette, Sparkles } from "lucide"
 import { AgentStatus } from "#ui/agent-status"
 import { ActivityLog } from "#ui/activity-log"
 import { CopyButton } from "#ui/copy-button"
@@ -286,8 +286,6 @@ const Page = Html.component({
       about,
       entries: entries.map((entry): Entry => ({ ...entry, group: id, source: "fibre" }))
     })
-    const icon = (d: string) =>
-      h.svg.attrs({ viewBox: "0 0 16 16" }).children(h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5" }))
     const call = (state: "running" | "done" | "denied", result?: unknown) => ({
       _tag: "ToolCall" as const,
       id: `call-${state}`,
@@ -865,8 +863,8 @@ const Page = Html.component({
                     groups: [{
                       title: "Project",
                       items: [
-                        { id: "home", label: "Home", href: "#demo", icon: icon("M2.5 7.5L8 3l5.5 4.5V13h-11z") },
-                        { id: "files", label: "Files", href: "#demo", badge: "8", icon: icon("M2.5 4h4l1.5 1.5h5.5V12.5h-11z") }
+                        { id: "home", label: "Home", href: "#demo", icon: Icon(h, { icon: House }) },
+                        { id: "files", label: "Files", href: "#demo", badge: "8", icon: Icon(h, { icon: Folder }) }
                       ]
                     }]
                   }),
@@ -1048,9 +1046,9 @@ const Page = Html.component({
                 FeatureGrid(h, {
                   headingLevel: 3,
                   items: [
-                    { title: "Themes as a Schema", description: "Every colour role, the shape and the motion, checked when the theme is made.", icon: icon("M8 1.5a6.5 6.5 0 1 0 0 13c.8 0 1-.5 1-1s-.5-.8-.5-1.3.5-.7 1-.7h1a3 3 0 0 0 3-3c0-3.9-3-7-5.5-7z") },
-                    { title: "Source you own", description: "Each component lands in your project with the shadcn CLI.", icon: icon("M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4") },
-                    { title: "Keyboard first", description: "Every control works from the keyboard and is scanned in every theme.", icon: icon("M2 4.5h12v7H2zM5 8h.01M8 8h.01M11 8h.01") }
+                    { title: "Themes as a Schema", description: "Every colour role, the shape and the motion, checked when the theme is made.", icon: Icon(h, { icon: Palette }) },
+                    { title: "Source you own", description: "Each component lands in your project with the shadcn CLI.", icon: Icon(h, { icon: Code }) },
+                    { title: "Keyboard first", description: "Every control works from the keyboard and is scanned in every theme.", icon: Icon(h, { icon: Keyboard }) }
                   ]
                 })
               ]

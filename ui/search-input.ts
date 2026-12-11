@@ -2,6 +2,8 @@ import { Html } from "effect/ui/html"
 import { Input, InputAction, InputGroup, InputIcon } from "#ui/input"
 import { KbdGroup } from "#ui/kbd"
 import { cn } from "#lib/cn"
+import { Search, X } from "lucide"
+import { Icon } from "#ui/icon"
 
 const Field = Html.ref("SearchInputField", "input")
 
@@ -47,9 +49,7 @@ export const SearchInput = <Msg>(
 ) =>
   InputGroup(h, { class: cn("pe-1", options.class) }).attrs({ role: "search", "aria-label": options.label }).children(
     InputIcon(h).children(
-      h.svg.attrs({ viewBox: "0 0 16 16" }).children(
-        h.path.attrs({ d: "M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM14.5 14.5l-3.6-3.6", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-      )
+      Icon(h, { icon: Search })
     ),
     Input(h, { props: { value: options.value }, onUpdate: ({ value }) => options.onUpdate(value) }).ref(searchInputRef(options.key)).attrs({
       type: "search",
@@ -62,8 +62,6 @@ export const SearchInput = <Msg>(
     options.value === ""
       ? options.shortcut === undefined ? "" : KbdGroup(h, options.shortcut, { class: "me-1.5 shrink-0" })
       : InputAction(h).attrs({ "aria-label": options.clearLabel ?? "Clear the search" }).on("click", options.onClear).children(
-        h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-          h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-        )
+        Icon(h, { icon: X })
       )
   )

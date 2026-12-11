@@ -4,6 +4,7 @@
 import { Effect, Schema } from "effect"
 import { Command, Mount, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
+import { Check, CircleX, Folder, GitCommitHorizontal, Info, Rocket, TriangleAlert } from "lucide"
 import {
   Accordion,
   AccordionItem,
@@ -52,32 +53,12 @@ import {
   TimelineTime,
   TimelineTitle
 } from "#ui/timeline"
+import { Icon } from "#ui/icon"
 import { Toaster } from "#ui/toast"
 import { VirtualGridBody, VirtualGridCell, VirtualGridHeader, VirtualGridHeaderCell, VirtualGridRow, VirtualGridTable, VirtualGridViewport } from "#ui/virtual-grid"
 import { VirtualListItem, VirtualListItems, VirtualListViewport } from "#ui/virtual-list"
 import type { Entry } from "../catalogue.ts"
 
-const icon = <Msg>(h: Html.H<Msg>, d: string) =>
-  h.svg.attrs({ viewBox: "0 0 24 24", "aria-hidden": "true" }).children(
-    h.path.attrs({
-      d,
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round"
-    })
-  )
-
-const paths = {
-  info: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM12 16v-4.5M12 8h.01",
-  warning: "M10.3 3.9 2.4 17.5a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 16.5h.01",
-  error: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM15 9l-6 6M9 9l6 6",
-  check: "M5 12.5 10 17l9-10",
-  folder: "M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2.5h9A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z",
-  rocket: "M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14.5 4.5c3-1.5 5-1 5-1s.5 2-1 5L12 15l-3-3ZM9 12l-3-.5L8 9h3M12 15l.5 3L15 16v-3",
-  commit: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM2 12h6M16 12h6"
-} as const
 
 const button = <Msg>(
   h: Html.H<Msg>,
@@ -312,8 +293,8 @@ const SwipeDemo = Html.component({
             h.li.key(notice.id).class(swipeCollapseVariants({ class: "pb-2" })).children(
               h.div.class(swipeTrackVariants()).children(
                 h.div.class(swipeUnderlayVariants()).attr("aria-hidden", "true").children(
-                  h.span.class(swipeActionVariants({ tone: "success" })).children(icon(h, paths.check), "Archive"),
-                  h.span.class(swipeActionVariants({ tone: "destructive" })).children("Delete", icon(h, paths.error))
+                  h.span.class(swipeActionVariants({ tone: "success" })).children(Icon(h, { icon: Check }), "Archive"),
+                  h.span.class(swipeActionVariants({ tone: "destructive" })).children("Delete", Icon(h, { icon: CircleX }))
                 ),
                 h.div
                   .class(swipeVariants({ variant: "row", class: "rounded-md border" }))
@@ -388,18 +369,18 @@ export const dataEntries = <Msg>(h: Html.H<Msg>): ReadonlyArray<Entry<Msg>> => [
     children: [
       h.div.class("grid w-full max-w-lg gap-3").children(
         Alert(h, { variant: "info" }).children(
-          icon(h, paths.info),
+          Icon(h, { icon: Info }),
           AlertTitle(h).children("A new version is out"),
           AlertDescription(h).children("Version 4.2 adds swipe gestures and virtual grids.")
         ),
         Alert(h, { variant: "warning" }).children(
-          icon(h, paths.warning),
+          Icon(h, { icon: TriangleAlert }),
           AlertTitle(h).children("Your trial ends in 3 days"),
           AlertDescription(h).children("Add a payment method to keep your projects."),
           AlertActions(h).children(button(h, { variant: "default" }).children("Add a card"), button(h, { variant: "ghost" }).children("Not now"))
         ),
         Alert(h, { variant: "destructive" }).children(
-          icon(h, paths.error),
+          Icon(h, { icon: CircleX }),
           AlertTitle(h).children("The import failed"),
           AlertDescription(h).children("Row 12 has no email address. Fix it and import again.")
         )
@@ -474,7 +455,7 @@ export const dataEntries = <Msg>(h: Html.H<Msg>): ReadonlyArray<Entry<Msg>> => [
     children: [
       Empty(h, { variant: "outline", class: "max-w-lg" }).children(
         EmptyHeader(h).children(
-          EmptyMedia(h, { variant: "icon" }).children(icon(h, paths.folder)),
+          EmptyMedia(h, { variant: "icon" }).children(Icon(h, { icon: Folder })),
           EmptyTitle(h).children("No projects yet"),
           EmptyDescription(h).children("Projects keep your pages and settings together. Start one from scratch or from a template.")
         ),
@@ -766,14 +747,14 @@ export const dataEntries = <Msg>(h: Html.H<Msg>): ReadonlyArray<Entry<Msg>> => [
     children: [
       Timeline(h, { class: "max-w-md" }).attr("aria-label", "Release history").children(
         [
-          { id: "shipped", title: "Released to everyone", time: "2026-12-10T16:00", when: "10 Dec, 16:00", body: "Version 4.2 is live.", tone: "success" as const, path: paths.rocket },
-          { id: "approved", title: "Review approved", time: "2026-12-09T11:20", when: "9 Dec, 11:20", body: "Two approvals, no changes asked for.", tone: "brand" as const, path: paths.check },
-          { id: "flaky", title: "A test failed once", time: "2026-12-08T17:45", when: "8 Dec, 17:45", body: "It passed on the second run.", tone: "warning" as const, path: paths.warning },
-          { id: "opened", title: "Change opened", time: "2026-12-08T09:05", when: "8 Dec, 09:05", body: "Swipe gestures for lists.", tone: "default" as const, path: paths.commit }
+          { id: "shipped", title: "Released to everyone", time: "2026-12-10T16:00", when: "10 Dec, 16:00", body: "Version 4.2 is live.", tone: "success" as const, icon: Rocket },
+          { id: "approved", title: "Review approved", time: "2026-12-09T11:20", when: "9 Dec, 11:20", body: "Two approvals, no changes asked for.", tone: "brand" as const, icon: Check },
+          { id: "flaky", title: "A test failed once", time: "2026-12-08T17:45", when: "8 Dec, 17:45", body: "It passed on the second run.", tone: "warning" as const, icon: TriangleAlert },
+          { id: "opened", title: "Change opened", time: "2026-12-08T09:05", when: "8 Dec, 09:05", body: "Swipe gestures for lists.", tone: "default" as const, icon: GitCommitHorizontal }
         ].map((event) =>
           TimelineItem(h).key(event.id).children(
             TimelineSeparator(h).children(
-              TimelineDot(h, { variant: "icon", tone: event.tone }).children(icon(h, event.path)),
+              TimelineDot(h, { variant: "icon", tone: event.tone }).children(Icon(h, { icon: event.icon })),
               TimelineConnector(h)
             ),
             TimelineContent(h).children(

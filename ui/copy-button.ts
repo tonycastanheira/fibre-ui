@@ -3,6 +3,8 @@ import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { buttonVariants, type ButtonSize, type ButtonVariant } from "#ui/button"
 import { cn } from "#lib/cn"
+import { Check, Copy } from "lucide"
+import { Icon } from "#ui/icon"
 
 const Message = UiSchema.TaggedEnum({
   Clicked: {},
@@ -22,23 +24,6 @@ const WriteText = Command.make("fibre/WriteText", { args: { text: Schema.String 
 // press has made stale.
 const ResetLater = Command.make("fibre/ResetLater", { args: { at: Schema.Number } }, ({ at }) =>
   Effect.sleep("2 seconds").pipe(Effect.as(Message.Reset({ at }))))
-
-const icon = <Msg>(h: Html.H<Msg>, d: string) =>
-  h.svg
-    .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-    .children(
-      h.path.attrs({
-        d,
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.6",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round"
-      })
-    )
-
-const copyIcon = "M5.5 5.5V3.5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M3.5 5.5h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"
-const doneIcon = "M3.5 8.5l3 3 6-7"
 
 /**
  * A button that copies `text` to the clipboard, then shows a tick and says
@@ -107,7 +92,7 @@ export const CopyButton = Html.component({
         })
         .on("click", Message.Clicked())
         .children(
-          icon(h, model.result === "copied" ? doneIcon : copyIcon),
+          Icon(h, { icon: model.result === "copied" ? Check : Copy }),
           showLabel ? h.span.children(said === "" ? h.props.label : said) : ""
         ),
       // Said out loud once, without moving focus. A sibling of the button, not

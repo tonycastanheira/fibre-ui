@@ -2,7 +2,9 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
+import { ChevronDown, ChevronUp } from "lucide"
 import { CollapsiblePanel, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
+import { Icon } from "#ui/icon"
 
 export const meta = { title: "An icon trigger", about: "The `icon` trigger is a square button beside a title. It has no text, so give it an `aria-label`." }
 
@@ -28,9 +30,7 @@ const Demo = Html.component({
               h.span.class("text-muted-foreground").children("18 of 24 beds in use")
             ),
             CollapsibleTrigger(h, collapsible, { variant: "icon" }).attr("aria-label", "Ward 4B details").children(
-              h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                h.path.attrs({ d: model.open ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": "1.5" })
-              )
+              Icon(h, { icon: model.open ? ChevronUp : ChevronDown })
             )
           ),
           CollapsiblePanel(h, collapsible)?.children(

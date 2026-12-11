@@ -2,7 +2,9 @@ import { DateTime } from "effect"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Calendar } from "effect/ui/kit"
+import { ChevronLeft, ChevronRight } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** What the kit's `Calendar` hands its `view`: the parts these functions draw. */
 export type CalendarParts = Component.Headless.Parts<typeof Calendar>
@@ -63,15 +65,7 @@ const stepClass = "inline-flex size-7 shrink-0 items-center justify-center round
 // A chevron that points to the start or the end of the line, so it turns
 // round in a right-to-left layout.
 const chevron = <Msg>(h: Html.H<Msg>, towards: "start" | "end") =>
-  h.svg.class("rtl:-scale-x-100").attrs({
-    viewBox: "0 0 16 16",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": "1.5",
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
-    "aria-hidden": "true"
-  }).children(h.path.attr("d", towards === "start" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"))
+  Icon(h, { icon: towards === "start" ? ChevronLeft : ChevronRight, class: "rtl:-scale-x-100" })
 
 /**
  * The button that shows the month before. It holds only an icon; the kit

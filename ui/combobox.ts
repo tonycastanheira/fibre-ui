@@ -1,19 +1,13 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Combobox } from "effect/ui/kit"
+import { Check, ChevronDown, X } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import { PositionerPopup } from "#ui/positioning"
 
 /** What the kit's `Combobox` hands its `view`: the parts these functions style. */
 export type ComboboxParts = Component.Headless.Parts<typeof Combobox>
-
-const svg = <Msg>(h: Html.H<Msg>, d: string) =>
-  h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
-const chevron = "M4 6l4 4 4-4"
-const cross = "M4.5 4.5l7 7M11.5 4.5l-7 7"
-const tick = "M3.5 8.5l3 3 6-7"
 
 // A 24px square icon button inside the input group. It never takes focus:
 // the kit keeps focus in the input.
@@ -77,7 +71,7 @@ export const ComboboxClear = <Msg>(
   h: Html.H<Msg>,
   parts: ComboboxParts,
   options: { readonly class?: string | undefined } = {}
-) => parts.clear({ element: h.button.class(cn(iconButton, options.class)) })?.children(svg(h, cross))
+) => parts.clear({ element: h.button.class(cn(iconButton, options.class)) })?.children(Icon(h, { icon: X, class: "size-3.5" }))
 
 /**
  * A chevron that opens and closes the list. Name it with `aria-label`, such
@@ -87,7 +81,7 @@ export const ComboboxTrigger = <Msg>(
   h: Html.H<Msg>,
   parts: ComboboxParts,
   options: { readonly class?: string | undefined } = {}
-) => parts.trigger(h.button.class(cn(iconButton, options.class))).children(parts.icon(h.span.class("flex")).children(svg(h, chevron)))
+) => parts.trigger(h.button.class(cn(iconButton, options.class))).children(parts.icon(h.span.class("flex")).children(Icon(h, { icon: ChevronDown, class: "size-3.5" })))
 
 /**
  * With `inputInPopup`, the control itself: a button that shows the picked
@@ -107,7 +101,7 @@ export const ComboboxButton = <Msg>(
     options.class
   ))).children(
     parts.value(h.span.class("min-w-0 truncate text-start data-[placeholder]:text-muted-foreground")),
-    parts.icon(h.span.class("flex shrink-0 text-muted-foreground")).children(svg(h, chevron))
+    parts.icon(h.span.class("flex shrink-0 text-muted-foreground")).children(Icon(h, { icon: ChevronDown, class: "size-3.5" }))
   )
 
 /**
@@ -164,7 +158,7 @@ export const ComboboxChipRemove = <Msg>(
   return parts.chipRemove({
     element: options.label === undefined ? button : button.attr("aria-label", options.label),
     value: options.value
-  }).children(svg(h, cross))
+  }).children(Icon(h, { icon: X, class: "size-3.5" }))
 }
 
 /** The positioner the kit places under the input group, in the top layer. It only holds the popup. */
@@ -249,7 +243,7 @@ export const ComboboxItemIndicator = <Msg>(
   parts.itemIndicator({
     element: h.span.class(cn("absolute end-2 flex size-4 items-center justify-center text-brand", options.class)),
     value: options.value
-  })?.children(svg(h, tick))
+  })?.children(Icon(h, { icon: Check, class: "size-3.5" }))
 
 /** Options that belong together, keyed by their `group`. Put a `ComboboxGroupLabel` first. */
 export const ComboboxGroup = <Msg>(

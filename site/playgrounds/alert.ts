@@ -1,10 +1,10 @@
+import { Info } from "lucide"
 import { Alert, AlertActions, AlertClose, AlertDescription, AlertTitle, type AlertVariant } from "#ui/alert"
 import { Button } from "#ui/button"
+import { Icon } from "#ui/icon"
 import { options, playground } from "../playground.ts"
 
 const variants = ["default", "info", "success", "warning", "destructive"] as const satisfies ReadonlyArray<AlertVariant>
-
-const icon = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM12 16v-4.5M12 8h.01"
 
 export default playground({
   name: "alert",
@@ -18,10 +18,7 @@ export default playground({
   render: (h, values) =>
     Alert(h, { variant: variants.find((each) => each === values.text("variant")) ?? "info", class: "max-w-md" }).children(
       values.on("icon")
-        ? h.svg.attrs({ viewBox: "0 0 24 24", "aria-hidden": "true" }).children(
-          h.path.attrs({ d: icon, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" })
-        )
-        : "",
+        ? Icon(h, { icon: Info }) : "",
       AlertTitle(h).children(values.text("title")),
       AlertDescription(h).children("Version 4.2 adds swipe gestures and virtual grids."),
       values.on("actions")
@@ -35,7 +32,7 @@ export default playground({
   code: (values) => {
     const given = options({ variant: values.text("variant") }, { variant: "default" })
     const lines = [
-      values.on("icon") ? "  infoIcon(h)," : "",
+      values.on("icon") ? "  Icon(h, { icon: Info })," : "",
       `  AlertTitle(h).children(${JSON.stringify(values.text("title"))}),`,
       `  AlertDescription(h).children("Version 4.2 adds swipe gestures and virtual grids."),`,
       values.on("actions")

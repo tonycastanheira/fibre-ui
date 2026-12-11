@@ -1,7 +1,9 @@
 import { Html } from "effect/ui/html"
 import type { View } from "effect/ui"
+import { Paperclip } from "lucide"
 import { cn } from "#lib/cn"
 import { buttonVariants } from "#ui/button"
+import { Icon } from "#ui/icon"
 import { textareaVariants } from "#ui/textarea"
 
 const Field = Html.ref("ChatComposerField", "textarea")
@@ -134,15 +136,7 @@ export const ChatComposer = <Msg>(
                 })
                 .value("")
                 .on("change", ({ files }) => (files.length > 0 ? onFiles(files) : undefined)),
-              h.svg.class("size-4").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                h.path.attrs({
-                  d: "M13 7.5l-5 5a3.2 3.2 0 0 1-4.5-4.5l5.5-5.5a2.1 2.1 0 0 1 3 3L6.5 11a1 1 0 0 1-1.5-1.5L10 4.5",
-                  fill: "none",
-                  stroke: "currentColor",
-                  "stroke-width": "1.3",
-                  "stroke-linecap": "round"
-                })
-              )
+              Icon(h, { icon: Paperclip })
             ),
         stop === undefined
           ? h.button

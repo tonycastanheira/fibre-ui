@@ -2,6 +2,8 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { ToastItem, ToastProvider } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { CircleCheck, CircleX, type IconNode, Info, LoaderCircle, TriangleAlert, X } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** What the kit's `ToastProvider` hands its `view`: the toasts and the parts these functions style. */
 export type ToastProviderParts = Component.Headless.Parts<typeof ToastProvider>
@@ -111,17 +113,15 @@ export const ToastClose = <Msg>(h: Html.H<Msg>, toastProvider: ToastProviderPart
   })
     .attr("aria-label", "Close")
     .children(
-      h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-        h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-      )
+      Icon(h, { icon: X, class: "size-3.5" })
     )
 
 // Each type's icon differs in shape as well as colour.
-const icons: Record<string, { readonly tone: string; readonly d: string }> = {
-  success: { tone: "text-success", d: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM5.5 8.2l1.8 1.8 3.2-3.5" },
-  error: { tone: "text-destructive", d: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" },
-  warning: { tone: "text-warning", d: "M8 2 1.5 13.5h13zM8 6.5v3M8 11.5h.01" },
-  info: { tone: "text-brand", d: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 7.5v3.5M8 5h.01" }
+const icons: Record<string, { readonly tone: string; readonly icon: IconNode }> = {
+  success: { tone: "text-success", icon: CircleCheck },
+  error: { tone: "text-destructive", icon: CircleX },
+  warning: { tone: "text-warning", icon: TriangleAlert },
+  info: { tone: "text-brand", icon: Info }
 }
 
 /**
@@ -139,14 +139,10 @@ export const ToastIcon = <Msg>(h: Html.H<Msg>, toast: ToastItem) => {
     .attrs({ "aria-hidden": "true", "data-type": toast.type })
     .children(
       loading
-        ? h.svg.class("size-4 animate-spin motion-reduce:animate-none").attrs({ viewBox: "0 0 16 16" }).children(
-          h.path.attrs({ d: "M8 1.5a6.5 6.5 0 1 1-6.5 6.5", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-        )
+        ? Icon(h, { icon: LoaderCircle, class: "animate-spin motion-reduce:animate-none" })
         : icon === undefined
         ? ""
-        : h.svg.class("size-4").attrs({ viewBox: "0 0 16 16" }).children(
-          h.path.attrs({ d: icon.d, fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-        )
+        : Icon(h, { icon: icon.icon })
     )
 }
 

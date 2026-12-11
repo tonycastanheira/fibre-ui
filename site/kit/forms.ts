@@ -4,6 +4,7 @@
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
+import { ChevronDown, ChevronLeft, ChevronRight, Pin, Search, TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide"
 import { Checkbox, CheckboxGroup, Field, Fieldset, Form, RadioGroup, Slider, ToggleGroup } from "effect/ui/kit"
 import { Button } from "#ui/button"
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "#ui/button-group"
@@ -12,6 +13,7 @@ import { CheckboxGroupItem, CheckboxGroupLegend, CheckboxGroupMembers, CheckboxG
 import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
 import { FieldsetDescription, FieldsetLegend, FieldsetRoot } from "#ui/fieldset"
 import { FormActions, FormRoot, FormStatus } from "#ui/form"
+import { Icon } from "#ui/icon"
 import { Input, InputAddon, InputGroup, InputIcon } from "#ui/input"
 import { Kbd, KbdGroup } from "#ui/kbd"
 import { RadioGroupIndicator, RadioGroupLabel, RadioGroupLegend, RadioGroupRadio, RadioGroupRoot } from "#ui/radio-group"
@@ -23,31 +25,6 @@ import { Toggle } from "#ui/toggle"
 import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
 import type { Entry } from "../catalogue.ts"
 
-// A 16px line icon, hidden from screen readers: the control beside it carries the name.
-const icon = <M>(h: Html.H<M>, d: string) =>
-  h.svg
-    .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-    .children(
-      h.path.attrs({
-        d,
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.5",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round"
-      })
-    )
-
-const icons = {
-  search: "M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM14.5 14.5l-3.6-3.6",
-  chevronDown: "M4 6l4 4 4-4",
-  chevronLeft: "M10 3.5L5.5 8l4.5 4.5",
-  chevronRight: "M6 3.5L10.5 8 6 12.5",
-  pin: "M5.5 2.5h5M6.5 2.5v4l-2.5 3h8l-2.5-3v-4M8 9.5v4",
-  alignLeft: "M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7",
-  alignCenter: "M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7",
-  alignRight: "M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7"
-} as const
 
 const muted = "m-0 text-[13px] text-muted-foreground"
 
@@ -80,7 +57,7 @@ const InputDemo = Html.component({
       h.div.class("grid gap-1.5").children(
         h.label.class("font-medium").attr("for", "ec-input-search").children("Search"),
         InputGroup(h).children(
-          InputIcon(h).children(icon(h, icons.search)),
+          InputIcon(h).children(Icon(h, { icon: Search })),
           Input(h, { props: { value: model.search }, onUpdate: ({ value }) => InputMessage.TypedSearch({ value }) })
             .attrs({ id: "ec-input-search", type: "search", placeholder: "Find a component" })
         )
@@ -509,16 +486,16 @@ const ToggleDemo = Html.component({
         variant: "outline",
         props: { pressed: model.pinned },
         onToggle: ({ pressed }) => ToggleMessage.ToggledPinned({ pressed })
-      }).children(icon(h, icons.pin), "Pin to sidebar")
+      }).children(Icon(h, { icon: Pin }), "Pin to sidebar")
     )
 })
 
 // ── Toggle group ───────────────────────────────────────────────────────────
 
 const alignments = [
-  { value: "left", label: "Align left", d: icons.alignLeft },
-  { value: "center", label: "Align centre", d: icons.alignCenter },
-  { value: "right", label: "Align right", d: icons.alignRight }
+  { value: "left", label: "Align left", icon: TextAlignStart },
+  { value: "center", label: "Align centre", icon: TextAlignCenter },
+  { value: "right", label: "Align right", icon: TextAlignEnd }
 ] as const
 
 const views = [
@@ -560,7 +537,7 @@ const ToggleGroupDemo = Html.component({
               alignments.map((alignment) =>
                 ToggleGroupItem(h, group, { value: alignment.value })
                   .attr("aria-label", alignment.label)
-                  .children(icon(h, alignment.d))
+                  .children(Icon(h, { icon: alignment.icon }))
               )
             )
         }),
@@ -723,7 +700,7 @@ export const formEntries = <Msg>(h: Html.H<Msg>): ReadonlyArray<Entry<Msg>> => [
       h.div.class("flex flex-wrap items-center gap-2").children(
         Button(h, { size: "sm", variant: "brand" }).children("Invite"),
         Button(h, { size: "lg" }).children("Get started"),
-        Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Search").children(icon(h, icons.search)),
+        Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Search").children(Icon(h, { icon: Search })),
         Button(h, { loading: true }).children("Saving…"),
         Button(h, { variant: "link" }).children("Learn more")
       )
@@ -741,14 +718,14 @@ export const formEntries = <Msg>(h: Html.H<Msg>): ReadonlyArray<Entry<Msg>> => [
           Button(h, { variant: "outline" }).children("Snooze")
         ),
         ButtonGroup(h, { label: "Pages" }).children(
-          Button(h, { variant: "outline", size: "icon" }).attr("aria-label", "Previous page").children(icon(h, icons.chevronLeft)),
+          Button(h, { variant: "outline", size: "icon" }).attr("aria-label", "Previous page").children(Icon(h, { icon: ChevronLeft })),
           ButtonGroupText(h).children("Page 2 of 8"),
-          Button(h, { variant: "outline", size: "icon" }).attr("aria-label", "Next page").children(icon(h, icons.chevronRight))
+          Button(h, { variant: "outline", size: "icon" }).attr("aria-label", "Next page").children(Icon(h, { icon: ChevronRight }))
         ),
         ButtonGroup(h, { label: "Publish" }).children(
           Button(h).children("Publish"),
           ButtonGroupSeparator(h, { class: "bg-primary-foreground/25" }),
-          Button(h, { size: "icon" }).attr("aria-label", "More ways to publish").children(icon(h, icons.chevronDown))
+          Button(h, { size: "icon" }).attr("aria-label", "More ways to publish").children(Icon(h, { icon: ChevronDown }))
         )
       )
     ]

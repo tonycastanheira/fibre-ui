@@ -12,11 +12,12 @@ export default {
     { text: "Where the current page sits in a hierarchy.", instead: "breadcrumb" }
   ],
   usage: `
+import { File, House } from "lucide"
+import { Icon } from "#ui/icon"
 import { Sidebar } from "#ui/sidebar"
 
 // In the model: \`collapsed: Schema.Boolean\`.
 // In the messages: \`Collapsed: {}\`, which flips \`collapsed\`.
-// \`homeIcon\` and \`filesIcon\` are SVGs with \`aria-hidden="true"\`.
 Sidebar(h, {
   label: "Main",
   collapsed: model.collapsed,
@@ -26,8 +27,8 @@ Sidebar(h, {
   groups: [{
     title: "Project",
     items: [
-      { id: "home", label: "Home", href: "/", icon: homeIcon },
-      { id: "files", label: "Files", href: "/files", badge: "8", icon: filesIcon }
+      { id: "home", label: "Home", href: "/", icon: Icon(h, { icon: House }) },
+      { id: "files", label: "Files", href: "/files", badge: "8", icon: Icon(h, { icon: File }) }
     ]
   }]
 })`,
@@ -43,7 +44,7 @@ Sidebar(h, {
     "The collapse button is named \"Collapse sidebar\" or \"Expand sidebar\" (or `collapseLabel` and `expandLabel`), with `aria-expanded`, and `aria-controls` points at the links it shows and hides.",
     "Collapsed, each link keeps its name for screen readers in hidden text. Its name shows as a tooltip on hover, and as a label beside the link while the link has keyboard focus, so someone tabbing through the icons sees where each one goes. Group titles are hidden.",
     "Badges are read as part of the link, such as \"Files 8\", expanded or collapsed. Collapsed, the number is hidden text and a dot on the icon shows there is one. If a number needs explaining, say so in the label.",
-    "Give each icon `aria-hidden=\"true\"`: the label is its name, and the sidebar doesn't hide icons for you."
+    "Keep each icon hidden from screen readers: the label is its name, and the sidebar doesn't hide icons for you. `Icon` is hidden already; give any other icon `aria-hidden=\"true\"`."
   ],
   motion: "It widens or narrows over 150ms as it expands or collapses. With `prefers-reduced-motion: reduce`, it changes size instantly.",
   responsive: "It is 240px wide, or 56px collapsed, and as tall as its container; the links scroll when they don't fit. Each link is 32px tall. It doesn't adapt to a phone by itself: put it in a `drawer` on small screens.",

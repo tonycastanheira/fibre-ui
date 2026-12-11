@@ -2,7 +2,9 @@ import type { DateTime } from "effect"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { DatePicker } from "effect/ui/kit"
+import { Calendar } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import { CalendarGrid, CalendarHeader, CalendarHeading, CalendarRoot } from "#ui/calendar"
 import { type DateFieldSize, dateFieldVariants } from "#ui/date-field"
 import { PositionerPopup } from "#ui/positioning"
@@ -61,17 +63,7 @@ export const DatePickerTrigger = <Msg>(
       options.class
     ))
   ).children(
-    h.svg.attrs({
-      viewBox: "0 0 16 16",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "1.5",
-      "stroke-linecap": "round",
-      "aria-hidden": "true"
-    }).children(
-      h.rect.attrs({ x: "2.5", y: "3.5", width: "11", height: "10", rx: "1.5" }),
-      h.path.attr("d", "M2.5 6.5h11M5.5 2v3M10.5 2v3")
-    )
+    Icon(h, { icon: Calendar })
   )
 
 /**

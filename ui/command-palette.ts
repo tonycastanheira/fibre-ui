@@ -1,6 +1,8 @@
 import type { Html } from "effect/ui/html"
 import { Autocomplete, Dialog } from "effect/ui/kit"
+import { Search } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import { DialogBackdrop } from "#ui/dialog"
 import { KbdGroup } from "#ui/kbd"
 
@@ -116,9 +118,7 @@ export const CommandPalette = <Msg>(
                 }
                 return h.div.class("flex min-h-0 flex-col").children(
                   search.inputGroup(h.div.class("flex items-center gap-2 border-b px-3")).children(
-                    h.svg.class("size-4 shrink-0 text-muted-foreground").attrs({ viewBox: "0 0 24 24", "aria-hidden": "true" }).children(
-                      h.path.attrs({ d: "M21 21l-4.3-4.3M11 18a7 7 0 100-14 7 7 0 000 14z", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" })
-                    ),
+                    Icon(h, { icon: Search, class: "size-4 shrink-0 text-muted-foreground" }),
                     search.input(h.input)
                       .class("h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground")
                       .attrs({ "aria-label": title, placeholder: options.placeholder ?? "Type a command or search" })

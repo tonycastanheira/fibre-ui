@@ -2,7 +2,9 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Positioning, Tooltip } from "effect/ui/kit"
+import { Upload } from "lucide"
 import { buttonVariants } from "#ui/button"
+import { Icon } from "#ui/icon"
 import { TooltipArrow, TooltipPopup, TooltipPositioner, TooltipShortcut, type TooltipVariant } from "#ui/tooltip"
 import { options, playground } from "../playground.ts"
 
@@ -35,9 +37,7 @@ const Demo = Html.component({
       view: (tooltip) =>
         h.div.children(
           tooltip.trigger(h.button.class(buttonVariants({ variant: "outline", size: "icon" })).attr("aria-label", h.props.text)).children(
-            h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-              h.path.attrs({ d: "M8 10.5V2.5M4.5 6 8 2.5 11.5 6M3 10.5v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-            )
+            Icon(h, { icon: Upload })
           ),
           TooltipPositioner(h, tooltip).children(
             TooltipPopup(h, tooltip, { variant: h.props.variant }).children(
@@ -90,7 +90,7 @@ export default playground({
   },
   view: (tooltip) =>
     h.div.children(
-      tooltip.trigger(h.button.class(buttonVariants({ variant: "outline", size: "icon" })).attr("aria-label", ${text})).children(uploadIcon),
+      tooltip.trigger(h.button.class(buttonVariants({ variant: "outline", size: "icon" })).attr("aria-label", ${text})).children(Icon(h, { icon: Upload })),
       TooltipPositioner(h, tooltip).children(
         TooltipPopup(h, tooltip${popup === "" ? "" : `, ${popup}`}).children(${children})
       )

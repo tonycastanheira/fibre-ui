@@ -2,6 +2,8 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Dialog } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { X } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** What the kit's `Dialog` hands its `view`: the parts these functions style. */
 export type DialogParts = Component.Headless.Parts<typeof Dialog>
@@ -154,7 +156,5 @@ export const DialogCloseIcon = <Msg>(
   )))
     .attr("aria-label", options.label ?? "Close")
     .children(
-      h.svg.class("size-4").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-        h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-      )
+      Icon(h, { icon: X })
     )

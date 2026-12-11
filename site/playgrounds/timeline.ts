@@ -1,3 +1,5 @@
+import { Check } from "lucide"
+import { Icon } from "#ui/icon"
 import {
   Timeline,
   type TimelineAlign,
@@ -46,11 +48,7 @@ export default playground({
           TimelineOpposite(h).children(event.when),
           TimelineSeparator(h).children(
             TimelineDot(h, { variant, tone: event.tone }).children(
-              variant === "icon"
-                ? h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                  h.path.attrs({ d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: "currentColor", "stroke-width": "1.5" })
-                )
-                : ""
+              variant === "icon" ? Icon(h, { icon: Check }) : ""
             ),
             TimelineConnector(h)
           ),
@@ -74,7 +72,7 @@ export default playground({
     return `Timeline(h${timeline === "" ? "" : `, ${timeline}`}).attr("aria-label", "Stay in hospital").children(
   events.map((event) =>
     TimelineItem(h).key(event.id).children(${values.text("align") === "alternate" ? "\n      TimelineOpposite(h).children(event.when)," : ""}
-      TimelineSeparator(h).children(TimelineDot(h, ${dot}), TimelineConnector(h)),
+      TimelineSeparator(h).children(TimelineDot(h, ${dot})${values.text("marker") === "icon" ? ".children(Icon(h, { icon: Check }))" : ""}, TimelineConnector(h)),
       TimelineContent(h).children(
         TimelineHeader(h).children(
           TimelineTitle(h).children(event.title),

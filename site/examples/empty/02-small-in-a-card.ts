@@ -1,6 +1,8 @@
 import type { Html } from "effect/ui/html"
+import { Check } from "lucide"
 import { Card, CardContent, CardHeader, CardTitle } from "#ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#ui/empty"
+import { Icon } from "#ui/icon"
 
 export const meta = { title: "Small, in a card", about: "`size: \"sm\"` tightens the spacing and the text for a panel or a dashboard card." }
 
@@ -11,9 +13,7 @@ export default <Msg>(h: Html.H<Msg>) =>
       Empty(h, { size: "sm", variant: "outline" }).children(
         EmptyHeader(h).children(
           EmptyMedia(h, { variant: "icon" }).children(
-            h.svg.attrs({ viewBox: "0 0 24 24" }).children(
-              h.path.attrs({ d: "M5 12.5 10 17l9-10", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
-            )
+            Icon(h, { icon: Check })
           ),
           EmptyTitle(h).children("All caught up"),
           EmptyDescription(h).children("New requests show up here.")

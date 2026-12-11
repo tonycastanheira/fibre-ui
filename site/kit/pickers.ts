@@ -6,6 +6,7 @@
 import { ByteSize, DateTime, Redacted, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
+import { Upload } from "lucide"
 import {
   Autocomplete,
   Calendar,
@@ -52,6 +53,7 @@ import {
 import { DateFieldInput } from "#ui/date-field"
 import { DatePickerCalendar, DatePickerControl, DatePickerInput, DatePickerPopup, DatePickerTrigger } from "#ui/date-picker"
 import { FieldLabel, FieldRoot } from "#ui/field"
+import { Icon } from "#ui/icon"
 import { FileDropHint, FileDropIcon, FileDropTitle, FileDropTrigger, FileDropZone } from "#ui/file-drop"
 import { NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
 import { OTPFieldGroup, OTPFieldInput, OTPFieldRoot, OTPFieldSeparator } from "#ui/otp-field"
@@ -544,8 +546,7 @@ const FileDropDemo = Html.component({
         view: (fileDrop) =>
           FileDropZone(h, fileDrop).children(
             FileDropIcon(h).children(
-              h.svg.attrs({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "aria-hidden": "true" })
-                .children(h.path.attr("d", "M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"))
+              Icon(h, { icon: Upload })
             ),
             FileDropTitle(h).children("Drop files here, or ", FileDropTrigger(h, fileDrop).children("choose files")),
             FileDropHint(h).children("Images or PDFs, up to 5 MiB each.")

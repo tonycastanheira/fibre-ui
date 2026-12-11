@@ -1,6 +1,8 @@
 import { Schema } from "effect"
 import { type Html, Markdown } from "effect/ui/html"
+import { ChevronRight } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /**
  * One source an answer draws on. `url` must be relative or `http(s):`,
@@ -102,9 +104,10 @@ export const Sources = <Msg>(
             "hover:bg-accent hover:text-accent-foreground [&::-webkit-details-marker]:hidden"
         )
         .children(
-          h.svg.class("size-3.5 transition-transform motion-reduce:transition-none rtl:-scale-x-100 group-open/sources:rotate-90 rtl:group-open/sources:-rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-            h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-          ),
+          Icon(h, {
+            icon: ChevronRight,
+            class: "size-3.5 transition-transform motion-reduce:transition-none rtl:-scale-x-100 group-open/sources:rotate-90 rtl:group-open/sources:-rotate-90"
+          }),
           label(count)
         ),
       h.ol.attr("role", "list").class("m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2").children(

@@ -2,12 +2,12 @@ import { ByteSize, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { FileDrop } from "effect/ui/kit"
+import { Upload } from "lucide"
 import { FileDropButton, FileDropHint, FileDropIcon, FileDropTitle, FileDropTrigger, FileDropZone } from "#ui/file-drop"
+import { Icon } from "#ui/icon"
 import { playground } from "../playground.ts"
 
 const looks = ["zone", "button"] as const
-
-const uploadIcon = "M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"
 
 const reasons: Record<string, string> = {
   "too-many-files": "Choose one file at a time.",
@@ -44,10 +44,7 @@ const Demo = Html.component({
           h.props.look === "button"
             ? FileDropButton(h, fileDrop).children(multiple ? "Upload files" : "Upload a file")
             : FileDropZone(h, fileDrop).children(
-              FileDropIcon(h).children(
-                h.svg.attrs({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "aria-hidden": "true" })
-                  .children(h.path.attr("d", uploadIcon))
-              ),
+              FileDropIcon(h).children(Icon(h, { icon: Upload })),
               FileDropTitle(h).children(
                 multiple ? "Drop files here, or " : "Drop a file here, or ",
                 FileDropTrigger(h, fileDrop).children(multiple ? "choose files" : "choose a file")
@@ -88,6 +85,7 @@ export default playground({
     const view = values.text("look") === "button"
       ? `FileDropButton(h, fileDrop).children(${JSON.stringify(multiple ? "Upload files" : "Upload a file")})`
       : `FileDropZone(h, fileDrop).children(
+      FileDropIcon(h).children(Icon(h, { icon: Upload })),
       FileDropTitle(h).children(${JSON.stringify(multiple ? "Drop files here, or " : "Drop a file here, or ")}, FileDropTrigger(h, fileDrop).children(${JSON.stringify(multiple ? "choose files" : "choose a file")})),
       FileDropHint(h).children(${JSON.stringify(values.text("hint"))})
     )`

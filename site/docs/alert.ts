@@ -16,10 +16,12 @@ export default {
   usage: `
 import { Alert, AlertActions, AlertClose, AlertDescription, AlertTitle } from "#ui/alert"
 import { Button } from "#ui/button"
+import { Icon } from "#ui/icon"
+import { TriangleAlert } from "lucide"
 
 // In the messages: \`AddedCard: {}\` and \`DismissedTrialAlert: {}\`.
 Alert(h, { variant: "warning" }).children(
-  warningIcon, // an <svg>, drawn first
+  Icon(h, { icon: TriangleAlert }), // an <svg>, drawn first
   AlertTitle(h).children("Your trial ends in 3 days"),
   AlertDescription(h).children("Add a payment method to keep your projects."),
   AlertActions(h).children(Button(h, { onPress: Msg.AddedCard() }).children("Add a card")),
@@ -31,7 +33,7 @@ Alert(h, { variant: "warning" }).children(
     "For an alert that appears in response to something, such as a failed save, chain `.attr(\"role\", \"alert\")` so it's announced as it appears. Don't add the role to an alert that is there when the page loads.",
     "`AlertTitle` is a paragraph, not a heading. If people need to find the alert from a list of headings, put a heading inside it.",
     "Each variant has its own border, background and icon colour. Colour alone doesn't say what kind of message it is, so start with an icon whose shape differs, and say it in the title, such as \"The import failed\".",
-    "The icon is drawn by the app. Give it `aria-hidden=\"true\"` when the title already says the same.",
+    "The icon comes from the app, such as `Icon(h, { icon: TriangleAlert })`, which is hidden from screen readers. Give it a `label` only when the title doesn't already say the same.",
     "`AlertClose` is a native button named by `label`, \"Dismiss\" by default. Name what it dismisses when there is more than one alert on the page. When it removes the alert, move focus somewhere sensible, such as the heading of the section, or it is lost.",
     "Links in `AlertDescription` are underlined, so they don't rely on colour."
   ],

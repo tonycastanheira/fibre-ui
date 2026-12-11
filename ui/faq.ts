@@ -1,6 +1,8 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
+import { Plus } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** One question and its answer. */
 export interface Question<Msg> {
@@ -49,8 +51,10 @@ export const Faq = <Msg>(
             "flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 hover:bg-accent/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
           ).children(
             heading.class("m-0 text-sm font-medium").children(item.question),
-            h.svg.class("size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-45").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-              .children(h.path.attrs({ d: "M8 3v10M3 8h10", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" }))
+            Icon(h, {
+              icon: Plus,
+              class: "size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none [details[open]>summary>&]:rotate-45"
+            })
           ),
           h.div.class("px-5 pb-5 text-[13px] leading-relaxed text-muted-foreground").children(item.answer)
         )

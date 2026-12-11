@@ -1,7 +1,9 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { NavigationMenu } from "effect/ui/kit"
+import { ChevronDown } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import { PositionerPopup } from "#ui/positioning"
 
 /** What the kit's `NavigationMenu` hands to `view`. */
@@ -98,17 +100,15 @@ export const NavigationMenuTrigger = <Msg>(
  * hidden from screen readers.
  */
 export const NavigationMenuChevron = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
-  h.svg
-    .class(cn(
+  Icon(h, {
+    icon: ChevronDown,
+    class: cn(
       "size-3 shrink-0 opacity-60 transition-transform duration-(--duration-fast) motion-reduce:transition-none " +
         "group-data-[orientation=horizontal]/navigation-menu:group-data-[popup-open]/navigation-trigger:rotate-180 " +
         "group-data-[orientation=vertical]/navigation-menu:-rotate-90 group-data-[orientation=vertical]/navigation-menu:rtl:rotate-90",
       options.class
-    ))
-    .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-    .children(
-      h.path.attrs({ d: "M4 6l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
     )
+  })
 
 /**
  * A link in the list, beside the triggers. The link to the page being shown

@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
+import { ArrowDown, ArrowUp, ChevronsUpDown, type IconNode } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** How dense a table is: `default`, or `sm` with 12px text and tighter cells. */
 export type TableSize = "default" | "sm"
@@ -146,10 +148,10 @@ export const TableCaption = <Msg>(h: Html.H<Msg>, options: { readonly class?: st
     options.class
   ))
 
-const arrows: Record<TableSortDirection, string> = {
-  ascending: "M8 13V3M4 7l4-4 4 4",
-  descending: "M8 3v10M4 9l4 4 4-4",
-  none: "M5 6l3-3 3 3M5 10l3 3 3-3"
+const arrows: Record<TableSortDirection, IconNode> = {
+  ascending: ArrowUp,
+  descending: ArrowDown,
+  none: ChevronsUpDown
 }
 
 /**
@@ -176,18 +178,6 @@ export const TableSortButton = <Msg>(
       options.class
     ))
     .children(
-      h.svg
-        .class(cn("order-last size-3.5 shrink-0", direction === "none" ? "opacity-50" : ""))
-        .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-        .children(
-          h.path.attrs({
-            d: arrows[direction],
-            fill: "none",
-            stroke: "currentColor",
-            "stroke-width": "1.5",
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-          })
-        )
+      Icon(h, { icon: arrows[direction], class: cn("order-last size-3.5 shrink-0", direction === "none" ? "opacity-50" : "") })
     )
 }

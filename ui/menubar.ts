@@ -1,7 +1,9 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Menubar } from "effect/ui/kit"
+import { ChevronRight } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import type { MenuParts } from "#ui/menu"
 
 type MenubarParts = Component.Headless.Parts<typeof Menubar>
@@ -62,11 +64,10 @@ export const MenubarTrigger = <Msg>(
       ))
       .children(
         // Only in a vertical bar; `order-last` keeps it after the label the caller adds.
-        h.svg.class("order-last hidden opacity-60 group-data-[orientation=vertical]/menubar:block rtl:-scale-x-100")
-          .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-          .children(
-            h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-          )
+        Icon(h, {
+          icon: ChevronRight,
+          class: "order-last hidden opacity-60 group-data-[orientation=vertical]/menubar:block rtl:-scale-x-100"
+        })
       ),
     disabled: options.disabled,
     openOnHover: options.openOnHover,

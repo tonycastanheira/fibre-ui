@@ -3,6 +3,8 @@ import type { Html } from "effect/ui/html"
 import type { CheckboxGroup } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import type { CheckboxParts } from "#ui/checkbox"
+import { Check, Minus } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** What the kit's `CheckboxGroup` gives its `view`. */
 export type CheckboxGroupParts = Component.Headless.Parts<typeof CheckboxGroup>
@@ -61,15 +63,7 @@ export const CheckboxGroupChip = <Msg>(h: Html.H<Msg>, checkbox: CheckboxParts, 
       options.class
     )).children(
       checkbox.indicator(h.span.class("grid place-items-center data-unchecked:hidden [&_svg]:size-3.5")).children(
-        h.svg.attrs({ viewBox: "0 0 16 16", fill: "none" }).children(
-          h.path.attrs({
-            d: checkbox.indeterminate ? "M4 8h8" : "M3.5 8.5l3 3 6-7",
-            stroke: "currentColor",
-            "stroke-width": "2",
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-          })
-        )
+        Icon(h, { icon: checkbox.indeterminate ? Minus : Check, strokeWidth: 3 })
       )
     )
   )

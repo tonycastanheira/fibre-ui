@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
+import { Check, ExclamationMark, type IconNode } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** Where a step stands. */
 export type StepperStatus = "complete" | "current" | "upcoming" | "error"
@@ -86,10 +88,8 @@ export const StepperTrigger = <Msg>(
       options.class
     ))
 
-const mark = <Msg>(h: Html.H<Msg>, d: string, className: string) =>
-  h.svg.class(cn("hidden size-4", className)).attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
+const mark = <Msg>(h: Html.H<Msg>, icon: IconNode, className: string) =>
+  Icon(h, { icon, class: cn("hidden size-4", className) })
 
 /**
  * The circle with the step's number. A complete step shows a tick on the
@@ -123,8 +123,8 @@ export const StepperIndicator = <Msg>(
         .class("group-data-[status=complete]/step:hidden group-data-[status=error]/step:hidden")
         .attr("aria-hidden", "true")
         .children(String(options.step)),
-      mark(h, "M3.5 8.5l3 3 6-7", "group-data-[status=complete]/step:block"),
-      mark(h, "M8 4v5M8 12v.01", "group-data-[status=error]/step:block"),
+      mark(h, Check, "group-data-[status=complete]/step:block"),
+      mark(h, ExclamationMark, "group-data-[status=error]/step:block"),
       // Read with the step's name; CSS gives the word, so it follows `status` with no option.
       h.span.class(
         "sr-only group-data-[status=complete]/step:after:content-['Completed:'] " +

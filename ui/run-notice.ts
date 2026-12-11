@@ -1,7 +1,9 @@
 import type { Html } from "effect/ui/html"
+import { CircleStop, type IconNode, Info, TriangleAlert } from "lucide"
 import type { Run } from "fibre-ui"
 import { cn } from "#lib/cn"
 import { buttonVariants } from "#ui/button"
+import { Icon } from "#ui/icon"
 
 export type NoticeKind = "error" | "stopped" | "info"
 
@@ -21,10 +23,10 @@ export const noticeOf = (
     ? { kind: "stopped", title: labels.stopped ?? "Stopped" }
     : undefined
 
-const icons: Record<NoticeKind, string> = {
-  error: "M8 2.5l6 10.5H2zM8 6.5v3M8 11.5v.01",
-  stopped: "M5 5h6v6H5z",
-  info: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM8 7.5v4M8 5v.01"
+const icons: Record<NoticeKind, IconNode> = {
+  error: TriangleAlert,
+  stopped: CircleStop,
+  info: Info
 }
 
 /**
@@ -55,12 +57,10 @@ export const RunNotice = <Msg>(
     ))
     .attr("data-notice", kind)
     .children(
-      h.svg
-        .class(cn("mt-0.5 size-4 shrink-0", kind === "error" ? "text-agent-failed" : "text-muted-foreground"))
-        .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-        .children(
-          h.path.attrs({ d: icons[kind], fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-        ),
+      Icon(h, {
+        icon: icons[kind],
+        class: cn("mt-0.5 size-4 shrink-0", kind === "error" ? "text-agent-failed" : "text-muted-foreground")
+      }),
       h.div.class("grid min-w-0 flex-1 gap-0.5").children(
         h.span.class("font-medium").children(options.notice.title),
         options.notice.description === undefined

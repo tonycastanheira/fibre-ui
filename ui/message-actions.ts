@@ -1,24 +1,11 @@
 import type { Html } from "effect/ui/html"
+import { RotateCw, ThumbsDown, ThumbsUp } from "lucide"
 import { cn } from "#lib/cn"
 import { buttonVariants } from "#ui/button"
 import { CopyButton } from "#ui/copy-button"
+import { Icon } from "#ui/icon"
 
 export type Feedback = "good" | "bad"
-
-const icon = <Msg>(h: Html.H<Msg>, d: string, filled = false) =>
-  h.svg.class("size-4").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({
-      d,
-      fill: filled ? "currentColor" : "none",
-      stroke: "currentColor",
-      "stroke-width": "1.4",
-      "stroke-linejoin": "round",
-      "stroke-linecap": "round"
-    })
-  )
-
-const thumb = "M5 7l2.5-4.5c.8 0 1.5.7 1.5 1.5V6h3.2a1 1 0 0 1 1 1.2l-.9 4.6a1.5 1.5 0 0 1-1.5 1.2H5zM2.5 7H5v6H2.5z"
-const retry = "M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5"
 
 /**
  * What can be done with a finished reply: copy it, ask again, and say
@@ -65,7 +52,7 @@ export const MessageActions = <Msg>(
         .attrs({ "aria-pressed": options.feedback === value ? "true" : "false", "data-feedback": value })
         .on("click", () => onFeedback(options.feedback === value ? undefined : value))
         .children(
-          h.span.class(value === "bad" ? "rotate-180" : "").children(icon(h, thumb, options.feedback === value))
+          Icon(h, { icon: value === "bad" ? ThumbsDown : ThumbsUp, class: options.feedback === value ? "fill-current" : undefined })
         )
   return h.div
     .class(cn("flex items-center gap-0.5", options.class))
@@ -74,7 +61,7 @@ export const MessageActions = <Msg>(
       CopyButton(h, { key: `${options.key}-copy`, props: { text: options.text, label: labels.copy, title: labels.copy, variant: "ghost", size: "icon-sm" } }),
       options.onRegenerate === undefined
         ? ""
-        : button(labels.regenerate).attr("data-regenerate", "").on("click", options.onRegenerate).children(icon(h, retry)),
+        : button(labels.regenerate).attr("data-regenerate", "").on("click", options.onRegenerate).children(Icon(h, { icon: RotateCw })),
       vote("good"),
       vote("bad")
     )

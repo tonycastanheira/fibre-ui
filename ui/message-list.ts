@@ -2,8 +2,10 @@ import type { View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { VirtualList } from "effect/ui/kit"
 import { Virtualizer } from "effect/ui"
+import { ArrowDown } from "lucide"
 import { buttonVariants } from "#ui/button"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 const Viewport = Html.ref("MessageListViewport", "div")
 
@@ -127,16 +129,7 @@ export const MessageList = <Msg>(
             .attrs({ type: "button", "data-jump": "" })
             .on("click", options.onJump)
             .children(
-              h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                h.path.attrs({
-                  d: "M8 3v10M4 9l4 4 4-4",
-                  fill: "none",
-                  stroke: "currentColor",
-                  "stroke-width": "1.8",
-                  "stroke-linecap": "round",
-                  "stroke-linejoin": "round"
-                })
-              ),
+              Icon(h, { icon: ArrowDown }),
               options.jumpLabel ?? "Jump to latest"
             )
       )

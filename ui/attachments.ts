@@ -1,7 +1,9 @@
 import { Schema } from "effect"
 import type { Html } from "effect/ui/html"
+import { File, Image, X } from "lucide"
 import { cn } from "#lib/cn"
 import { buttonVariants } from "#ui/button"
+import { Icon } from "#ui/icon"
 
 /**
  * What the model keeps about one file: plain facts, not the `File`. Send the
@@ -38,10 +40,7 @@ export const attachmentOf = (file: { readonly name: string; readonly size: numbe
   state: "uploading"
 })
 
-const iconPath = (type: string | undefined) =>
-  type?.startsWith("image/") === true
-    ? "M3 3.5h10v9H3zM3 10.5l3-3 3 3 1.5-1.5 2.5 2.5M10.5 6.5v.01"
-    : "M4 2.5h5l3 3v8H4zM9 2.5v3h3"
+const iconOf = (type: string | undefined) => (type?.startsWith("image/") === true ? Image : File)
 
 /**
  * Files attached to a message, as chips: an icon for the kind, the name and
@@ -85,10 +84,10 @@ export const Attachments = <Msg>(
             ))
             .attrs({ "data-attachment": item.id, "data-state": item.state })
             .children(
-              h.svg
-                .class(cn("size-4 shrink-0", item.state === "failed" ? "text-agent-failed" : "text-muted-foreground"))
-                .attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" })
-                .children(h.path.attrs({ d: iconPath(item.type), fill: "none", stroke: "currentColor", "stroke-width": "1.3", "stroke-linejoin": "round" })),
+              Icon(h, {
+                icon: iconOf(item.type),
+                class: cn("size-4 shrink-0", item.state === "failed" ? "text-agent-failed" : "text-muted-foreground")
+              }),
               h.span.class("grid min-w-0").children(
                 h.span.class("truncate font-medium").attr("title", item.name).children(item.name),
                 h.span.class(item.state === "failed" ? "text-foreground/80" : "text-muted-foreground").children(
@@ -102,9 +101,7 @@ export const Attachments = <Msg>(
                   .attrs({ type: "button", "aria-label": remove(item.name), title: remove(item.name) })
                   .on("click", () => onRemove(item.id))
                   .children(
-                    h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                      h.path.attrs({ d: "M4.5 4.5l7 7M11.5 4.5l-7 7", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-                    )
+                    Icon(h, { icon: X, class: "size-3.5" })
                   ),
               item.state === "uploading"
                 ? h.span

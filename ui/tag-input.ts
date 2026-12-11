@@ -1,5 +1,7 @@
 import { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
+import { X } from "lucide"
+import { Icon } from "#ui/icon"
 
 const Field = Html.ref("TagInputField", "input")
 
@@ -79,9 +81,7 @@ export const TagInput = <Msg>(
               .attrs({ type: "button", "aria-label": removeLabel(each), ...(disabled ? { disabled: "" } : {}) })
               .on("click", () => options.onRemove(each))
               .children(
-                h.svg.class("size-3").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                  h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" })
-                )
+                Icon(h, { icon: X, strokeWidth: 3, class: "size-3" })
               )
           )
         )

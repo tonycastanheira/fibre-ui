@@ -55,7 +55,7 @@ Field(h, {
   accessibility: [
     "The input is a text `input`, so a screen reader says its label, \"edit text\", and the number as it is shown, such as \"6\" or \"€1,234.50\".",
     "It has no label of its own. Draw it with `field.control` and a `FieldLabel`, as in the example, or give the input an `id` and point a `NumberFieldLabel` at it with `for`.",
-    "The minus and plus buttons are drawn with lines and have no text. The kit names them \"Decrease\" and \"Increase\" and points them at the input with `aria-controls`. Set `aria-label` on them to translate those names.",
+    "The minus and plus buttons show only an icon and have no text. The kit names them \"Decrease\" and \"Increase\" and points them at the input with `aria-controls`. Set `aria-label` on them to translate those names.",
     "The input and buttons sit in an element with `role=\"group\"`. At a bound, the button for that direction greys out but stays in place, so a held press isn't lost.",
     "Only characters the locale can write in a number can be typed. Other keys are refused silently, so say in a `FieldDescription` what is expected when it isn't obvious.",
     "A `Field` marked `invalid` writes `aria-invalid` on the input, which turns the group's border red and twice as thick. Also show an error message, so the state doesn't rely on colour.",

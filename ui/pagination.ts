@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
+import { ChevronLeft, ChevronRight, type IconNode } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** `default` is 34px tall, `sm` 28px with smaller text. */
 export type PaginationSize = "default" | "sm"
@@ -116,11 +118,6 @@ export const PaginationLink = <Msg>(
     .attr("aria-current", options.active === true ? "page" : undefined)
     .class(paginationItemVariants(options))
 
-const arrow = <Msg>(h: Html.H<Msg>, d: string) =>
-  h.svg.attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
-
 type StepOptions = {
   readonly class?: string | undefined
   /** `default` or `sm`. `default` by default. */
@@ -133,7 +130,7 @@ type StepOptions = {
   readonly disabled?: boolean | undefined
 }
 
-const step = <Msg>(h: Html.H<Msg>, options: StepOptions, edge: string, label: string, d: string) =>
+const step = <Msg>(h: Html.H<Msg>, options: StepOptions, edge: string, label: string, icon: IconNode) =>
   h.button
     .attrs({
       type: "button",
@@ -141,7 +138,7 @@ const step = <Msg>(h: Html.H<Msg>, options: StepOptions, edge: string, label: st
       "aria-disabled": options.disabled === true ? "true" : undefined
     })
     .class(paginationItemVariants({ ...options, class: cn(options.iconOnly === true ? "px-0" : edge, options.class) }))
-    .children(arrow(h, d))
+    .children(Icon(h, { icon }))
 
 /**
  * The button to the previous page, a chevron before the text you give it,
@@ -167,7 +164,7 @@ export const PaginationPrevious = <Msg>(
      */
     readonly disabled?: boolean | undefined
   } = {}
-) => step(h, options, "ps-2 pe-2.5", "Previous page", "M10 4l-4 4 4 4")
+) => step(h, options, "ps-2 pe-2.5", "Previous page", ChevronLeft)
 
 /**
  * The button to the next page, the text you give it, "Next", then a
@@ -195,7 +192,7 @@ export const PaginationNext = <Msg>(
   } = {}
 ) =>
   // The chevron is the first child; `order-last` puts it after the text.
-  step(h, { ...options, class: cn("[&>svg]:order-last", options.class) }, "ps-2.5 pe-2", "Next page", "M6 4l4 4-4 4")
+  step(h, { ...options, class: cn("[&>svg]:order-last", options.class) }, "ps-2.5 pe-2", "Next page", ChevronRight)
 
 /** "…" for pages left out. Hidden from screen readers: say how many pages there are elsewhere. */
 export const PaginationEllipsis = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>

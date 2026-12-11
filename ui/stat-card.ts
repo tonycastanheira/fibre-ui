@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
+import { ArrowDown, ArrowUp, Minus } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** Whether a change is good news. A fall in errors is `up`'s colour with a down arrow: pass `good: "down"`. */
 export type StatTrend = "up" | "down" | "flat"
@@ -32,7 +34,7 @@ export const StatCard = <Msg>(
   const trend = options.trend ?? "flat"
   const words = { up: "Up", down: "Down", flat: "No change", ...options.trendLabels }[trend]
   const tone = trend === "flat" ? "text-muted-foreground" : trend === (options.good ?? "up") ? "text-success" : "text-destructive"
-  const arrow = { up: "M8 13V3M4 7l4-4 4 4", down: "M8 3v10M4 9l4 4 4-4", flat: "M3 8h10" }[trend]
+  const arrow = { up: ArrowUp, down: ArrowDown, flat: Minus }[trend]
   return h.div
     .class(cn("grid gap-1 rounded-lg border bg-card p-4 text-[13px]", options.class))
     .attrs({ role: "group", "aria-label": options.label, "data-trend": trend })
@@ -41,9 +43,7 @@ export const StatCard = <Msg>(
       h.div.class("text-2xl font-semibold tracking-tight tabular-nums").children(options.value),
       options.change === undefined ? "" : h.div.class("flex flex-wrap items-center gap-1.5 text-xs").children(
         h.span.class(cn("inline-flex items-center gap-0.5 font-medium tabular-nums", tone)).children(
-          h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-            h.path.attrs({ d: arrow, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
-          ),
+          Icon(h, { icon: arrow, class: "size-3.5" }),
           h.span.class("sr-only").children(`${words}:`),
           options.change
         ),

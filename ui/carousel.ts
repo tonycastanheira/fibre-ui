@@ -1,6 +1,8 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
+import { ChevronLeft, ChevronRight, type IconNode } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** The words the carousel uses. Pass your own to translate them. */
 export type CarouselLabels = {
@@ -17,11 +19,9 @@ export const carouselLabels: CarouselLabels = {
   picker: "Choose a slide"
 }
 
-const arrow = <Msg>(h: Html.H<Msg>, d: string) =>
+const arrow = <Msg>(h: Html.H<Msg>, icon: IconNode) =>
   // Right to left the previous button is on the right, so the arrows turn round.
-  h.svg.class("size-4 rtl:-scale-x-100").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
+  Icon(h, { icon, class: "size-4 rtl:-scale-x-100" })
 
 /**
  * Slides shown one at a time, with buttons for the previous and next and a
@@ -59,7 +59,7 @@ export const Carousel = <Msg>(
   const previous = index > 0 ? index - 1 : loop ? count - 1 : undefined
   const next = index < count - 1 ? index + 1 : loop ? 0 : undefined
   const position = labels.slide({ position: index + 1, count })
-  const control = (label: string, target: number | undefined, d: string) =>
+  const control = (label: string, target: number | undefined, icon: IconNode) =>
     h.button
       .class(
         "grid size-8 place-items-center rounded-full border bg-background text-foreground shadow-sm hover:bg-accent " +
@@ -67,7 +67,7 @@ export const Carousel = <Msg>(
       )
       .attrs({ type: "button", "aria-label": label, ...(target === undefined ? { "aria-disabled": "true" } : {}) })
       .on("click", () => (target === undefined ? undefined : options.onIndex(target)))
-      .children(arrow(h, d))
+      .children(arrow(h, icon))
   return h.section
     .class(cn("grid gap-3", options.class))
     .attrs({ "aria-roledescription": "carousel", "aria-label": options.label })
@@ -77,7 +77,7 @@ export const Carousel = <Msg>(
         .attrs({ role: "group", "aria-roledescription": "slide", "aria-label": position, "data-slide": String(index) })
         .children(count === 0 ? "" : options.slide(index)),
       h.div.class("flex items-center justify-between gap-3").children(
-        control(labels.previous, previous, "M10 3L5 8l5 5"),
+        control(labels.previous, previous, ChevronLeft),
         h.div.class("flex flex-wrap justify-center").attrs({ role: "group", "aria-label": labels.picker }).children(
           ...Array.from({ length: count }, (_, each) =>
             // The button is a 24px target; the dot drawn inside it stays 8px tall.
@@ -100,7 +100,7 @@ export const Carousel = <Msg>(
               )
           )
         ),
-        control(labels.next, next, "M6 3l5 5-5 5")
+        control(labels.next, next, ChevronRight)
       ),
       h.div.class("sr-only").attrs({ "aria-live": "polite", "aria-atomic": "true" }).children(position)
     )

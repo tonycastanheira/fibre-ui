@@ -1,7 +1,9 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { SortableList as KitSortableList } from "effect/ui/kit"
+import { GripVertical } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** What the list says to a screen reader as a row moves. Pass your own to translate it. */
 export type SortableListLabels = {
@@ -21,10 +23,7 @@ export const sortableListLabels: SortableListLabels = {
   cancelled: ({ count, label, position }) => `Move cancelled. ${label} is back at ${position} of ${count}.`
 }
 
-const Grip = <Msg>(h: Html.H<Msg>) =>
-  h.svg.class("size-4").attrs({ viewBox: "0 0 16 16", fill: "currentColor", "aria-hidden": "true" }).children(
-    ...[4, 8, 12].flatMap((y) => [6, 10].map((x) => h.circle.attrs({ cx: String(x), cy: String(y), r: "1.25" })))
-  )
+const Grip = <Msg>(h: Html.H<Msg>) => Icon(h, { icon: GripVertical, class: "size-4" })
 
 /**
  * Rows a person can put in order, on the kit's `SortableList`: drag a row, or

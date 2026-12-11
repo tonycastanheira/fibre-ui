@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
+import { X } from "lucide"
+import { Icon } from "#ui/icon"
 
 /** The kind of message: sets the border, background and icon colour. */
 export type AlertVariant = "default" | "info" | "success" | "warning" | "destructive"
@@ -75,7 +77,5 @@ export const AlertClose = <Msg>(
     ))
     .attrs({ type: "button", "aria-label": options.label ?? "Dismiss", "data-alert-close": "" })
     .children(
-      h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-        h.path.attrs({ d: "M4 4l8 8M12 4l-8 8", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-      )
+      Icon(h, { icon: X, class: "size-3.5" })
     )

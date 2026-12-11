@@ -79,7 +79,11 @@
       "type": "registry:ui",
       "title": "Agent Status",
       "description": "Where an agent's run, a tool call or a step stands: working, waiting for you, done or failed, as an icon and a word in the theme's agent colours.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -95,7 +99,11 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "A callout in the flow of the page. It is plain text to a screen reader, so add role=\\\"alert\\\" only when it appears in response to something.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -183,8 +191,12 @@
       "type": "registry:ui",
       "title": "Attachments",
       "description": "Files attached to a message, as chips with a kind icon, size, upload bar and remove button; the composer gains an attach button and file paste.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/button",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -200,7 +212,11 @@
       "type": "registry:ui",
       "title": "Autocomplete",
       "description": "A text input that suggests what to type; the arrow keys move through the suggestions and Enter puts one in the input.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/positioning",
         "@fibre/utils"
       ],
@@ -233,7 +249,11 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "A short label for a status or a count. It is plain text, so its words carry the meaning, not only its colour.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -249,8 +269,12 @@
       "type": "registry:ui",
       "title": "Banner",
       "description": "A page or section message in four tones, with an optional action and dismiss button; a labelled region, not a live one.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/button",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -331,7 +355,11 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A month of days as a grid; the arrow keys move by day and week, Page Up and Page Down by month.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -379,7 +407,11 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Slides one at a time with previous, next and a dot for each; it never moves by itself and says the new position to a screen reader.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -441,8 +473,12 @@
       "type": "registry:ui",
       "title": "Chat Composer",
       "description": "A growing field where Enter sends and Shift+Enter starts a line, with a send button that becomes stop while the agent works.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/button",
+        "@fibre/icon",
         "@fibre/textarea",
         "@fibre/utils"
       ],
@@ -479,7 +515,11 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A box that is ticked or not; Space or a click on its label toggles it.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -495,8 +535,12 @@
       "type": "registry:ui",
       "title": "Checkbox group",
       "description": "A named set of checkboxes, with a parent box that ticks them all and shows as mixed when only some are.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/checkbox",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -577,7 +621,11 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "A text input that filters a list as you type; the arrow keys move through the matches and screen readers hear the one highlighted.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/positioning",
         "@fibre/utils"
       ],
@@ -594,8 +642,12 @@
       "type": "registry:ui",
       "title": "Command Palette",
       "description": "A searchable list of commands in a dialog: type to filter, arrows to move, Enter to run, on the kit's Dialog and an inline Autocomplete.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/dialog",
+        "@fibre/icon",
         "@fibre/kbd",
         "@fibre/utils"
       ],
@@ -612,7 +664,11 @@
       "type": "registry:ui",
       "title": "Comparison Table",
       "description": "Plans compared feature by feature in a real table; ticks are read as Included.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -645,8 +701,12 @@
       "type": "registry:ui",
       "title": "Copy Button",
       "description": "A button that copies text to the clipboard, shows a tick and says so to a screen reader.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/button",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -694,9 +754,13 @@
       "type": "registry:ui",
       "title": "Date picker",
       "description": "A date field with a button that opens a calendar; focus moves into the calendar, and Escape brings it back.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/calendar",
         "@fibre/date-field",
+        "@fibre/icon",
         "@fibre/positioning",
         "@fibre/utils"
       ],
@@ -729,7 +793,11 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A window over the page: focus goes in, Escape closes it, and focus comes back.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -842,7 +910,11 @@
       "type": "registry:ui",
       "title": "FAQ",
       "description": "Questions that open to their answers on native details, optionally one open at a time.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1170,8 +1242,12 @@
       "type": "registry:ui",
       "title": "Menu",
       "description": "A list of actions behind a button: the arrow keys move, typing jumps to an item, Enter picks, Escape closes.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/button",
+        "@fibre/icon",
         "@fibre/positioning",
         "@fibre/utils"
       ],
@@ -1188,7 +1264,11 @@
       "type": "registry:ui",
       "title": "Menubar",
       "description": "A row of menus, like a desktop app's: one Tab stop, the arrow keys move between menus and through their items.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/menu",
         "@fibre/utils"
       ],
@@ -1205,9 +1285,13 @@
       "type": "registry:ui",
       "title": "Message Actions",
       "description": "Copy, ask again, and thumbs up or down for a finished reply: icon buttons with names, the thumbs as toggles.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/button",
         "@fibre/copy-button",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1223,8 +1307,12 @@
       "type": "registry:ui",
       "title": "Message List",
       "description": "A conversation's messages on the kit's VirtualList: it follows a streaming reply while the reader is at the bottom, stops when they scroll up, and offers a jump back.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/button",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1272,7 +1360,11 @@
       "type": "registry:ui",
       "title": "Navigation menu",
       "description": "A site's main links, some opening a panel of links: the buttons say if they're open, and Escape closes the panel.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/positioning",
         "@fibre/utils"
       ],
@@ -1323,7 +1415,11 @@
       "type": "registry:ui",
       "title": "Number field",
       "description": "A number input with minus and plus buttons; the arrow keys step it, and it stays within its range.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1371,7 +1467,11 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "Buttons for moving between pages of results: the current page is marked, and the ends can't be passed.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1387,7 +1487,11 @@
       "type": "registry:ui",
       "title": "Password Input",
       "description": "A password field with a show/hide toggle button, the right autocomplete, and spellcheck off.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/input",
         "@fibre/utils"
       ],
@@ -1404,8 +1508,12 @@
       "type": "registry:ui",
       "title": "Plan",
       "description": "An agent's plan as a checklist that fills in as it works: each task's state as an icon and in words, and a count of what's done.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
         "@fibre/agent-status",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1471,7 +1579,11 @@
       "type": "registry:ui",
       "title": "Pricing Table",
       "description": "Plans side by side with price, features and a button; one can be featured with a badge in words.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1568,7 +1680,11 @@
       "type": "registry:ui",
       "title": "Rating",
       "description": "Stars to give a score, built as a radio group so the arrow keys pick one, or to show an average.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/radio-group",
         "@fibre/utils"
       ],
@@ -1622,10 +1738,12 @@
       "title": "Run Notice",
       "description": "A row in the conversation for a run that failed or stopped, with a retry button for an error, and noticeOf(run) to pick it.",
       "dependencies": [
-        "fibre-ui"
+        "fibre-ui",
+        "lucide"
       ],
       "registryDependencies": [
         "@fibre/button",
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1673,7 +1791,11 @@
       "type": "registry:ui",
       "title": "Search Input",
       "description": "A search field with a magnifier, a clear button that hands focus back, and an optional shortcut hint.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/input",
         "@fibre/kbd",
         "@fibre/utils"
@@ -1707,7 +1829,11 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "A button that opens a list of options; the arrow keys move through them, typing jumps to a match, and Escape closes it.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/positioning",
         "@fibre/utils"
       ],
@@ -1789,7 +1915,11 @@
       "type": "registry:ui",
       "title": "Sidebar",
       "description": "An app's main navigation down the side: titled groups of links, the current page marked, collapsing to icons with names kept for screen readers.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1856,7 +1986,11 @@
       "type": "registry:ui",
       "title": "Sortable List",
       "description": "Rows to put in order on the kit's SortableList: drag, or press a handle and use the arrow keys, with a landing line and every move said to a screen reader.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1872,7 +2006,11 @@
       "type": "registry:ui",
       "title": "Sources",
       "description": "The sources an answer used, folded under a count as numbered cards, and Citation, the numbered marker in the text that links to one.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1920,7 +2058,11 @@
       "type": "registry:ui",
       "title": "Stat Card",
       "description": "A number with its name and how it changed, with an arrow and words so the trend never rests on colour alone.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -1968,7 +2110,11 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "The steps of a task in order, as a list: each says if it's done, and the current one is marked for screen readers.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -2032,7 +2178,11 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "Rows and columns of records in a real HTML table, with a caption, so screen readers announce each cell with its column.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -2080,7 +2230,11 @@
       "type": "registry:ui",
       "title": "Tag Input",
       "description": "A field that collects tags: Enter or a comma adds one, Backspace removes the last, and each tag has its own remove button.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -2177,7 +2331,11 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "A short notice in the corner that leaves on its own. Screen readers announce it, F6 moves focus into the stack, and Escape closes the focused toast.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [
@@ -2279,7 +2437,11 @@
       "type": "registry:ui",
       "title": "Tree View",
       "description": "Nested nodes such as files and folders, with the WAI-ARIA tree keyboard: one tab stop, arrows to move, open, close and go up, Enter to select.",
+      "dependencies": [
+        "lucide"
+      ],
       "registryDependencies": [
+        "@fibre/icon",
         "@fibre/utils"
       ],
       "files": [

@@ -1,6 +1,8 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
+import { PanelLeft } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** One link of the sidebar. `icon` is an SVG; collapsed, the sidebar shows only it. */
 export type SidebarItem<Msg = never> = {
@@ -72,10 +74,7 @@ export const Sidebar = <Msg>(
           })
           .on("click", () => options.onToggle)
           .children(
-            h.svg.class("size-4").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-              h.rect.attrs({ x: "2", y: "2.5", width: "12", height: "11", rx: "2", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }),
-              h.path.attrs({ d: "M6 2.5v11", stroke: "currentColor", "stroke-width": "1.5" })
-            )
+            Icon(h, { icon: PanelLeft, class: "size-4" })
           )
       ),
       h.div.class("grid min-h-0 flex-1 content-start gap-4 overflow-y-auto").attr("id", links).children(

@@ -1,7 +1,9 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Menu } from "effect/ui/kit"
+import { Check, ChevronDown, ChevronRight, type IconNode } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 import { type ButtonSize, type ButtonVariant, buttonVariants } from "#ui/button"
 import { PositionerPopup } from "#ui/positioning"
 
@@ -32,10 +34,7 @@ const variants = {
 // Checkbox and radio items keep room at the start for their mark.
 const markedClass = "ps-8"
 
-const chevron = <Msg>(h: Html.H<Msg>, d: string, className: string) =>
-  h.svg.class(className).attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-    h.path.attrs({ d, fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" })
-  )
+const chevron = <Msg>(h: Html.H<Msg>, icon: IconNode, className: string) => Icon(h, { icon, class: className })
 
 /**
  * The button that opens the menu, drawn as a Fibre `Button` (`outline` by
@@ -80,7 +79,7 @@ export const MenuTrigger = <Msg>(
 export const MenuChevron = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>
   chevron(
     h,
-    "M4 6l4 4 4-4",
+    ChevronDown,
     cn(
       "size-3.5 shrink-0 opacity-60 transition-transform duration-(--duration-fast) motion-reduce:transition-none " +
         "group-data-[popup-open]/menu-trigger:rotate-180",
@@ -185,7 +184,7 @@ export const MenuCheckboxItem = <Msg>(
   menu.checkboxItem({
     element: h.div.class(cn(itemClass, markedClass, options.class)).children(
       h.span.class("pointer-events-none absolute start-2 grid size-4 place-items-center").attr("aria-hidden", "true").children(
-        chevron(h, "M3.5 8.5l3 3 6-7", "invisible group-data-[checked]/menu-item:visible")
+        chevron(h, Check, "invisible group-data-[checked]/menu-item:visible")
       )
     ),
     value: options.value,
@@ -256,7 +255,7 @@ export const MenuSubTrigger = <Msg>(
         options.class
       )).children(
         // `order-last` puts it after the label the caller adds.
-        chevron(h, "M6 4l4 4-4 4", "order-last ms-auto opacity-60 rtl:-scale-x-100")
+        chevron(h, ChevronRight, "order-last ms-auto opacity-60 rtl:-scale-x-100")
       )
     ),
     value: options.value

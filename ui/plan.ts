@@ -1,7 +1,9 @@
 import { Schema } from "effect"
 import type { Html } from "effect/ui/html"
+import { ChevronRight, Circle, CircleDashed } from "lucide"
 import { cn } from "#lib/cn"
 import { AgentStateIcon } from "#ui/agent-status"
+import { Icon } from "#ui/icon"
 
 export const TaskState = Schema.Literals(["pending", "working", "done", "failed", "skipped"])
 export type TaskState = typeof TaskState.Type
@@ -72,9 +74,10 @@ export const Plan = <Msg>(
       h.summary
         .class("flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 [&::-webkit-details-marker]:hidden")
         .children(
-          h.svg.class("size-3.5 text-muted-foreground transition-transform motion-reduce:transition-none rtl:-scale-x-100 group-open/plan:rotate-90 rtl:group-open/plan:-rotate-90").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-            h.path.attrs({ d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" })
-          ),
+          Icon(h, {
+            icon: ChevronRight,
+            class: "size-3.5 text-muted-foreground transition-transform motion-reduce:transition-none rtl:-scale-x-100 group-open/plan:rotate-90 rtl:group-open/plan:-rotate-90"
+          }),
           h.span.class("font-medium").children(options.title),
           h.span.class("ms-auto text-muted-foreground tabular-nums").children(progress(done, total))
         ),
@@ -83,9 +86,7 @@ export const Plan = <Msg>(
           h.li.class("flex items-start gap-2 py-1").attrs({ "data-task": task.id, "data-state": task.state }).children(
             h.span.class(cn("mt-0.5 grid size-4 shrink-0 place-items-center", colour[task.state])).children(
               task.state === "pending" || task.state === "skipped"
-                ? h.svg.class("size-3.5").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                  h.circle.attrs({ cx: "8", cy: "8", r: "5.5", fill: "none", stroke: "currentColor", "stroke-width": "1.5", ...(task.state === "skipped" ? { "stroke-dasharray": "2 2" } : {}) })
-                )
+                ? Icon(h, { icon: task.state === "skipped" ? CircleDashed : Circle, class: "size-3.5" })
                 : AgentStateIcon(h, { state: task.state })
             ),
             h.div.class("grid min-w-0 gap-0.5").children(

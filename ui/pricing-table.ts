@@ -1,6 +1,8 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
+import { Check } from "lucide"
 import { cn } from "#lib/cn"
+import { Icon } from "#ui/icon"
 
 /** One plan. `action` is its button or link, such as the `Button` or an `<a>` with `buttonVariants`. */
 export interface Plan<Msg> {
@@ -59,9 +61,7 @@ export const PricingTable = <Msg>(
         h.ul.attr("role", "list").class("m-0 grid list-none gap-2 border-t p-0 pt-4").children(
           ...plan.features.map((feature) =>
             h.li.key(feature).class("flex gap-2").children(
-              h.svg.class("mt-0.5 size-3.5 shrink-0 text-brand").attrs({ viewBox: "0 0 16 16", "aria-hidden": "true" }).children(
-                h.path.attrs({ d: "M3 8.5l3 3L13 4.5", fill: "none", stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" })
-              ),
+              Icon(h, { icon: Check, class: "mt-0.5 size-3.5 shrink-0 text-brand" }),
               feature
             )
           )
