@@ -1,8 +1,8 @@
-import { Schema } from "effect"
-import { Command, UiSchema } from "effect/ui"
+import { Effect, Queue, Schema, Stream } from "effect"
+import { Command, Mount, UiSchema } from "effect/ui"
 import type { View } from "effect/ui"
 import { Html, HtmlCommand, type HtmlKeyboard, HtmlSubscription } from "effect/ui/html"
-import { Drawer } from "effect/ui/kit"
+import { Dismissal, Drawer } from "effect/ui/kit"
 import { Run } from "fibre-ui"
 import { X } from "lucide"
 import { cn } from "#lib/cn"
@@ -162,6 +162,38 @@ const Events = UiSchema.TaggedEnum({
   Resized: { width: Schema.Number }
 })
 
+/**
+ * Escape beside the content: a request each time Escape is pressed while
+ * focus is inside the panel. The panel joins the kit's dismissal stack, the
+ * one dialogs, popovers and previews share, so a citation's open preview
+ * takes Escape first. With focus outside, the panel takes no Escape, and the
+ * page keeps its own.
+ */
+const TrackEscape = Mount.makeStream(
+  "fibre/TutorPanelTrackEscape",
+  { args: {} },
+  (node: HTMLElement) => {
+    const argsOf = (inside: boolean): Dismissal.TrackDismissalArgs => ({ reasons: inside ? ["escape-key"] : [] })
+    const focus = Stream.callback<Dismissal.TrackDismissalArgs>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const focusIn = () => Queue.offerUnsafe(queue, argsOf(true))
+          // Focus moving between the panel's own parts stays inside.
+          const focusOut = (event: FocusEvent) => Queue.offerUnsafe(queue, argsOf(node.contains(event.relatedTarget as Node | null)))
+          node.addEventListener("focusin", focusIn)
+          node.addEventListener("focusout", focusOut)
+          return () => {
+            node.removeEventListener("focusin", focusIn)
+            node.removeEventListener("focusout", focusOut)
+          }
+        }),
+        (stop) => Effect.sync(stop)
+      )
+    )
+    return Dismissal.trackDismissal(node, argsOf(node.contains(node.ownerDocument.activeElement)), focus)
+  }
+)
+
 const focusOn = (ref: Parameters<typeof HtmlCommand.Focus.make>[0]["ref"]) => HtmlCommand.Focus.make({ ref }).pipe(Command.asNoop)
 
 // The person's and the tutor's messages: reasoning, tool calls and system
@@ -209,6 +241,7 @@ const Component = Html.component({
     width: Schema.Number,
     layout: Schema.Literals(["auto", "side", "drawer"]),
     role: Schema.Literals(["complementary", "region"]),
+    dir: Schema.Literals(["ltr", "rtl"]),
     labels: Labels,
     locale: Schema.optionalKey(Schema.String),
     class: Schema.optionalKey(Schema.String)
@@ -267,10 +300,12 @@ const Component = Html.component({
     Jumped: ($) => $.set({ ...$.model, jump: $.model.jump + 1 }).run(focusOn(messageListRef(`tutor-${$.props.id}`))),
     Pressed: ($, { x }) => ({ ...$.model, drag: { x, width: clamp($.props.width) } }),
     // The panel sits at the end of the line: dragging the bar towards the
-    // start makes it wider.
+    // start makes it wider. Right to left, the start is on the right.
     Moved: ($, { x }) => {
       const drag = $.model.drag
-      return drag === undefined ? $.model : $.emit(Events.Resized({ width: clamp(drag.width + drag.x - x) }))
+      if (drag === undefined) return $.model
+      const towardsStart = $.props.dir === "rtl" ? x - drag.x : drag.x - x
+      return $.emit(Events.Resized({ width: clamp(drag.width + towardsStart) }))
     },
     Released: ($) => {
       const { drag: _, ...model } = $.model
@@ -278,9 +313,11 @@ const Component = Html.component({
     },
     Key: ($, { key }) => {
       const width = clamp($.props.width)
-      const next = key === "ArrowLeft"
+      // The arrow towards the line's start widens the panel.
+      const [wider, narrower] = $.props.dir === "rtl" ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"]
+      const next = key === wider
         ? width + step
-        : key === "ArrowRight"
+        : key === narrower
         ? width - step
         : key === "Home"
         ? tutorPanelMinWidth
@@ -404,6 +441,8 @@ const Component = Html.component({
         // Never wider than its container, so a narrow one doesn't clip it.
         .class("relative flex h-full min-h-0 max-w-full border-s bg-background")
         .style({ width: `${width}px` })
+        // Escape closes it while focus is inside, as the close button does.
+        .onMount(TrackEscape().pipe(Mount.map(() => Message.Closed())))
         .children(
           // The bar on the start edge: drag it, or focus it and use the arrow keys.
           h.div
@@ -525,7 +564,7 @@ export const TutorPanel = <Msg>(
     readonly onSuggestion: (text: string) => Msg
     /** Sent with a cited source when its citation, its preview's button or its card is pressed. Open it, such as in a PDF viewer at its page. */
     readonly onOpenSource: (source: Source) => Msg
-    /** Sent by the close button, and by Escape, a press outside or a swipe in the drawer. Set `open` to false and run `tutorPanelReturnFocus(id)`. */
+    /** Sent by the close button; by Escape while focus is in the panel beside the content; and by Escape, a press outside or a swipe in the drawer. Set `open` to false and run `tutorPanelReturnFocus(id)`. */
     readonly onClose: () => Msg
     /** Sent with the new width in pixels as the bar is dragged or moved with a key. It is already within 280 to 560. */
     readonly onResize: (width: number) => Msg
@@ -537,6 +576,8 @@ export const TutorPanel = <Msg>(
     readonly layout?: "auto" | "side" | "drawer" | undefined
     /** `complementary`, the default, makes the panel a landmark. Use `region` when it sits inside another landmark, such as a page's `main`. */
     readonly role?: "complementary" | "region" | undefined
+    /** `rtl` when the page reads right to left: the panel is then on the left, and dragging the bar or pressing Right Arrow widens it. `ltr` by default. */
+    readonly dir?: "ltr" | "rtl" | undefined
     readonly class?: string | undefined
   }
 ) =>
@@ -553,6 +594,7 @@ export const TutorPanel = <Msg>(
       width: options.width,
       layout: options.layout ?? "auto",
       role: options.role ?? "complementary",
+      dir: options.dir ?? "ltr",
       labels: {
         ...tutorPanelLabels,
         ...options.labels,

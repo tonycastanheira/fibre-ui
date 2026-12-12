@@ -55,7 +55,7 @@ const Msg = UiSchema.TaggedEnum({
 
 const Page = Html.component({
   name: "TutorPanelPage",
-  props: Schema.Struct({ open: Schema.Boolean }),
+  props: Schema.Struct({ open: Schema.Boolean, dir: Schema.Literals(["ltr", "rtl"]) }),
   model: Schema.Struct({
     open: Schema.Boolean,
     width: Schema.Number,
@@ -107,6 +107,7 @@ const Page = Html.component({
         sources,
         open: model.open,
         width: model.width,
+        dir: h.props.dir,
         onInput: (value) => Msg.Typed({ value }),
         onSend: Msg.Sent(),
         onStop: Msg.Stopped(),
@@ -119,14 +120,14 @@ const Page = Html.component({
 })
 
 const play = (
-  options: { readonly open: boolean; readonly wide: boolean },
+  options: { readonly open: boolean; readonly wide: boolean; readonly dir?: "ltr" | "rtl" },
   steps: (p: HtmlPlay.HtmlPlay<any, any, any, any>) => Effect.Effect<void, unknown>
 ) =>
   Effect.runPromise(
     Effect.gen(function*() {
       const media = yield* TestMediaQueries.TestMediaQueries
       media.set(tutorPanelWideQuery, options.wide)
-      const p = yield* HtmlPlay.make(Page, { open: options.open })
+      const p = yield* HtmlPlay.make(Page, { open: options.open, dir: options.dir ?? "ltr" })
       yield* steps(p)
     }).pipe(
       Effect.scoped,
@@ -243,6 +244,21 @@ describe("TutorPanel", () => {
         yield* p.expect(width).toHaveAttribute("data-width", "560")
         yield* p.keydown(separator, "Home")
         yield* p.expect(width).toHaveAttribute("data-width", "280")
+      })
+    ))
+
+  test("right to left, the panel is at the left: Right Arrow and dragging right widen it", () =>
+    play({ open: true, wide: true, dir: "rtl" }, (p) =>
+      Effect.gen(function*() {
+        const width = Locator.attr("data-width")
+        yield* p.keydown(separator, "ArrowRight")
+        yield* p.expect(width).toHaveAttribute("data-width", "336")
+        yield* p.keydown(separator, "ArrowLeft")
+        yield* p.expect(width).toHaveAttribute("data-width", "320")
+        const at = (x: number) => ({ x, y: 10, button: 0, pointerType: "mouse" })
+        yield* p.fire(separator, "pointerdown", at(300))
+        yield* p.fire(separator, "pointermove", at(400))
+        yield* p.expect(width).toHaveAttribute("data-width", "420")
       })
     ))
 

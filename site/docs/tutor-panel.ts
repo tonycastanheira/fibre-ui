@@ -52,10 +52,10 @@ h.div.class("flex h-dvh").children(
     { keys: ["Tab"], action: "Moves through the resize bar, the close button, the conversation, citations and the field." },
     { keys: ["ArrowLeft", "ArrowRight"], action: "On the resize bar: makes the panel 16px wider or narrower, within 280 to 560px." },
     { keys: ["Home", "End"], action: "On the resize bar: makes the panel its narrowest or its widest." },
-    { keys: ["Escape"], action: "Closes the drawer on a narrow screen, and a citation's preview." }
+    { keys: ["Escape"], action: "Closes a citation's open preview first. Otherwise it closes the panel: the drawer on a narrow screen, and the panel beside the content while focus is inside it." }
   ],
   accessibility: [
-    "Beside the content the panel is a `complementary` landmark named by its title, so a screen reader can jump to it. Pass `role: \"region\"` when it sits inside another landmark, such as a page's `main`.",
+    "Beside the content the panel is a `complementary` landmark named by its title, so a screen reader can jump to it. Pass `role: \"region\"` when it sits inside another landmark, such as a page's `main`. It isn't modal: Tab moves out of it, and Escape closes it only while focus is inside it, through `onClose`, so the page keeps Escape for itself.",
     "On a narrow screen it is a modal drawer: a dialog named by the title, with the page behind it inert. Escape, a press outside and a swipe down close it, and focus goes back where it was.",
     "Opening the panel moves focus to the question field. The panel can't reach the app's own button, so run `tutorPanelReturnFocus(id)` as you close it, and focus goes back to the button with `tutorPanelOpenerRef(id)`.",
     "Each finished answer is said once through a polite live region, without its citation markers. The conversation is a log that a screen reader can browse, but it doesn't read the answer word by word as it streams. Starting, stopping and failing are said too.",
