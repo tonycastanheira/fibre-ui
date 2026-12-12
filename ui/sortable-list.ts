@@ -7,15 +7,21 @@ import { Icon } from "#ui/icon"
 
 /** What the list says to a screen reader as a row moves. Pass your own to translate it. */
 export type SortableListLabels = {
-  readonly handle: (label: string) => string
-  readonly pickedUp: (options: { label: string; position: number; count: number }) => string
-  readonly moved: (options: { label: string; position: number; count: number }) => string
-  readonly dropped: (options: { label: string; position: number; count: number }) => string
-  readonly cancelled: (options: { label: string; position: number; count: number }) => string
+  /** Names a row's handle, such as "Move Safety", from the row's `label`. */
+  readonly handle: (options: { readonly label: string }) => string
+  /** Said when a row is picked up with the keyboard: the row, where it is (from 1) and how many rows there are, and how to move it. */
+  readonly pickedUp: (options: { readonly label: string; readonly position: number; readonly count: number }) => string
+  /** Said at each step of a move: where the row is now (from 1) and how many rows there are. */
+  readonly moved: (options: { readonly label: string; readonly position: number; readonly count: number }) => string
+  /** Said when the row is dropped: the row, where it landed (from 1) and how many rows there are. */
+  readonly dropped: (options: { readonly label: string; readonly position: number; readonly count: number }) => string
+  /** Said when a move is cancelled: the row, the place it went back to (from 1) and how many rows there are. */
+  readonly cancelled: (options: { readonly label: string; readonly position: number; readonly count: number }) => string
 }
 
+/** The English defaults. */
 export const sortableListLabels: SortableListLabels = {
-  handle: (label) => `Move ${label}`,
+  handle: ({ label }) => `Move ${label}`,
   pickedUp: ({ count, label, position }) =>
     `${label} picked up, ${position} of ${count}. Use the arrow keys to move it, Enter to drop it, Escape to cancel.`,
   moved: ({ count, position }) => `${position} of ${count}.`,
@@ -96,7 +102,7 @@ export const SortableList = <Msg>(
                       "grid size-7 shrink-0 cursor-grab place-items-center rounded-sm text-muted-foreground hover:bg-accent " +
                         "hover:text-foreground aria-pressed:bg-accent aria-pressed:text-foreground data-[disabled]:cursor-not-allowed"
                     )
-                    .attr("aria-label", labels.handle(row.label))
+                    .attr("aria-label", labels.handle({ label: row.label }))
                     .children(Grip(h)),
                   h.div.class("min-w-0 flex-1").children(options.row === undefined ? row.label : options.row(row.id))
                 )
