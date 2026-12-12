@@ -131,7 +131,8 @@ export const formatFileSize = (options: {
   return new Intl.NumberFormat(options.locale, {
     style: "unit",
     unit: units[step],
-    unitDisplay: "short",
+    // The short form of a byte is "byte" whatever the count, so bytes are spelt out.
+    unitDisplay: step === 0 ? "long" : "short",
     maximumFractionDigits: step === 0 ? 0 : 1
   }).format(options.bytes / 1000 ** step)
 }

@@ -16,6 +16,9 @@ const start: ReadonlyArray<FileListItem> = [
   { id: "scan", name: "Scanned consent form.png", kind: "image", size: 812_000, state: "failed", error: "The picture has no text we can read." }
 ]
 
+// With no row left, focus goes to the note that says so, not to the page.
+const Note = Html.ref("ExampleFileListNote", "p")
+
 const Message = UiSchema.TaggedEnum({ Removed: { id: Schema.String }, Retried: { id: Schema.String } })
 
 const Demo = Html.component({
@@ -29,7 +32,8 @@ const Demo = Html.component({
       const shown = start.filter((item) => !$.model.removed.includes(item.id))
       const next = fileListFocusAfterRemove({ key: "example-queue", items: shown, id })
       const model = { ...$.model, removed: [...$.model.removed, id] }
-      return next === undefined ? model : $.set(model).run(HtmlCommand.Focus.make({ ref: next }).pipe(Command.asNoop))
+      const ref = next ?? (model.removed.length === start.length ? Note.at("example-queue") : undefined)
+      return ref === undefined ? model : $.set(model).run(HtmlCommand.Focus.make({ ref }).pipe(Command.asNoop))
     },
     Retried: ($, { id }) => ({ ...$.model, retried: [...$.model.retried, id] })
   },
@@ -45,7 +49,7 @@ const Demo = Html.component({
         onRetry: (id) => Message.Retried({ id })
       }),
       model.removed.length === start.length
-        ? h.p.class("m-0 text-[13px] text-muted-foreground").children("Every file was removed.")
+        ? h.p.ref(Note.at("example-queue")).attr("tabindex", "-1").class("m-0 text-[13px] text-muted-foreground focus:outline-none").children("Every file was removed.")
         : null
     )
 })

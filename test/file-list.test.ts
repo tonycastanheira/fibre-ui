@@ -230,8 +230,9 @@ describe("FileList", () => {
   test("formats sizes in English with a point", () => {
     expect(formatFileSize({ bytes: 2_400_000, locale: "en" })).toBe("2.4 MB")
     expect(formatFileSize({ bytes: 2_400_000, locale: "pt-BR" })).toBe("2,4 MB")
-    expect(formatFileSize({ bytes: 812, locale: "en" })).toBe("812 byte")
-    expect(formatFileSize({ bytes: 0, locale: "en" })).toBe("0 byte")
+    expect(formatFileSize({ bytes: 812, locale: "en" })).toBe("812 bytes")
+    expect(formatFileSize({ bytes: 0, locale: "en" })).toBe("0 bytes")
+    expect(formatFileSize({ bytes: 1, locale: "en" })).toBe("1 byte")
   })
 
   test("a 120-character name is cut short in its row, and whole in its tooltip", () =>

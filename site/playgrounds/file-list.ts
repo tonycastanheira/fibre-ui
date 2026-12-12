@@ -24,6 +24,9 @@ const itemsFor = (options: { readonly state: FileListItemState; readonly known: 
   { id: "page", name: "Hand hygiene guidance", kind: "url", state: "ready" }
 ]
 
+// With no row left, focus goes to the note that says so, not to the page.
+const Note = Html.ref("PlaygroundFileListNote", "p")
+
 // The preview removes and retries rows as the code says, and moves focus
 // after a removal.
 const Demo = Html.component({
@@ -44,12 +47,13 @@ const Demo = Html.component({
       const shown = itemsFor($.props).filter((item) => !$.model.removed.includes(item.id))
       const next = fileListFocusAfterRemove({ key: "playground", items: shown, id })
       const model = { ...$.model, removed: [...$.model.removed, id] }
-      return next === undefined ? model : $.set(model).run(HtmlCommand.Focus.make({ ref: next }).pipe(Command.asNoop))
+      const ref = next ?? (shown.length === 1 ? Note.at("playground") : undefined)
+      return ref === undefined ? model : $.set(model).run(HtmlCommand.Focus.make({ ref }).pipe(Command.asNoop))
     },
     Retried: ($, { id }) => ({ ...$.model, retried: [...$.model.retried, id] })
   },
   view: (h, model) =>
-    h.div.class("w-full max-w-md").children(
+    h.div.class("grid w-full max-w-md gap-2").children(
       FileList(h, {
         key: "playground",
         label: "Sources",
@@ -58,7 +62,10 @@ const Demo = Html.component({
           .map((item) => (model.retried.includes(item.id) ? { ...item, state: "queued" as const, error: undefined } : item)),
         onRemove: h.props.removable ? (id) => Message.Removed({ id }) : undefined,
         onRetry: h.props.retry ? (id) => Message.Retried({ id }) : undefined
-      })
+      }),
+      itemsFor(h.props).every((item) => model.removed.includes(item.id))
+        ? h.p.ref(Note.at("playground")).attr("tabindex", "-1").class("m-0 text-[13px] text-muted-foreground focus:outline-none").children("Every file was removed.")
+        : null
     )
 })
 
