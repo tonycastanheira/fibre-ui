@@ -233,15 +233,19 @@ const Component = Html.component({
       .children(
         ...props.presets.map((preset) => {
           const pressed = range !== null && sameRange(range, preset)
-          return h.button
+          // A preset reaching past `min` or `max` is disabled, not cut to fit: cut, "Last 30 days"
+          // would fill in fewer days than it says.
+          const outside = (props.min !== undefined && DateTime.isLessThan(preset.start, props.min)) ||
+            (props.max !== undefined && DateTime.isGreaterThan(preset.end, props.max))
+          const button = h.button
             .key(preset.id)
-            .attrs({ type: "button", "aria-pressed": pressed ? "true" : "false", "data-preset": preset.id })
+            .attrs({ type: "button", "aria-pressed": pressed ? "true" : "false", "data-preset": preset.id, ...(outside ? { disabled: "" } : {}) })
             .class(buttonVariants({
               variant: "ghost",
               size: "sm",
               class: "justify-start aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-accent-foreground"
             }))
-            .on("click", () => Message.Picked({ start: preset.start, end: preset.end }))
+          return (outside ? button : button.on("click", () => Message.Picked({ start: preset.start, end: preset.end })))
             .children(
               // The tick says which preset is chosen without relying on colour.
               Icon(h, { icon: Check, class: pressed ? "" : "invisible" }),
@@ -348,7 +352,7 @@ export const DateRangePicker = <Msg>(
     readonly value?: DateRange | undefined
     /** The message to send with the new range when Apply is pressed. */
     readonly onChange: (range: DateRange) => Msg
-    /** The preset buttons. `dateRangePresets` (last 7 and 30 days, this month, last month, this year) when left out; pass `[]` for none. */
+    /** The preset buttons. `dateRangePresets` (last 7 and 30 days, this month, last month, this year) when left out; pass `[]` for none. A preset that starts before `min` or ends after `max` is disabled. */
     readonly presets?: ReadonlyArray<DateRangePreset> | undefined
     /** The first day that can be picked or typed. */
     readonly min?: Date | undefined

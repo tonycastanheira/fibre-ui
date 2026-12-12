@@ -44,6 +44,7 @@ DateRangePicker(h, {
     "Pass the applied range as `value` and store what `onChange` sends. The picker keeps the popover's state itself, so don't track whether it is open.",
     "Give every picker on a page its own `id` and a `label` that says what the range is for.",
     "The presets default to last 7 days, last 30 days, this month, last month and this year, counted from `now`. Pass `now` in tests so the ranges don't move with the clock. Pass `presets: []` for none.",
+    "A preset that starts before `min` or ends after `max` is disabled rather than cut to fit, so it never fills in fewer days than its name says.",
     "For another language, pass `locale` (such as `\"pt-BR\"`) for the dates and `labels` for every word, the default presets' names included.",
     "Values are `Date`s, but only their day in the browser's time zone counts. The range sent includes both its first and its last day."
   ],

@@ -170,6 +170,20 @@ describe("DateRangePicker", () => {
       })
     ))
 
+  test("a preset that reaches past min or max is disabled; one inside them still picks", () =>
+    play({ min: "2026-11-01", max: "2026-11-30" }, (p) =>
+      Effect.gen(function*() {
+        yield* open(p)
+        // Last 30 days, last month and this year start before min; last 7 days and this month fit.
+        yield* p.expect(button("Last 30 days")).toHaveAttribute("disabled", "")
+        yield* p.expect(button("Last month")).toHaveAttribute("disabled", "")
+        yield* p.expect(button("This year")).toHaveAttribute("disabled", "")
+        yield* p.expect(Locator.and(Locator.attr("data-preset"), Locator.attr("disabled"))).toHaveCount(3)
+        yield* p.click(button("This month"))
+        yield* p.expect(button("This month")).toHaveAttribute("aria-pressed", "true")
+      })
+    ))
+
   test("typed dates set the range, in order", () =>
     play({}, (p) =>
       Effect.gen(function*() {
