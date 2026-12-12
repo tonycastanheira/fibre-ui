@@ -10,6 +10,36 @@ release of Fibre UI, because Effect UI's APIs are still marked unstable.
 
 ## Unreleased
 
+- **Changes from reviewing every component.** Where an option or label changed shape, the new one is shown here.
+  - `attachments`: `labels.remove` and `labels.uploading` take `{ name }` instead of a bare string.
+  - `sortable-list`: `labels.handle` takes `{ label }` instead of a bare string (also `block-editor`'s `labels.reorder.handle` and `quiz-question`'s `labels.sortable.handle`).
+  - `sources`: `Citation`'s default key is now `citation-<source id>-<index>`, and an external citation's name ends "(opens in a new tab)".
+  - `sidebar`: the `nav` id keeps non-Latin letters and loses leading and trailing dashes.
+  - `video-player`: caption tracks are identified by their position, not their language, so two tracks in one language work; `VideoPlayerParts.Playback`'s `captions` arg is now a track index (-1 for off).
+  - `tabs`: `TabsLink` with `follow: false` renders the link without its `href`, so clicking it no longer navigates.
+  - `stepper`: `StepperItem` takes `current`, so a current step whose status is `"error"` keeps `aria-current="step"`.
+  - `video-player`: K, J, L, M, C and F work while focus is on the sliders and the Captions and Speed menu buttons.
+  - `comparison-table`: `labels.recommended` is now `({ plan }) => string` and words the highlighted plan's whole header ("Team, Recommended").
+  - `flashcard`: new `locale`; `labels.position`, `labels.card` and `labels.remove` get their numbers as text written for it.
+  - `course-outline`: new label `section({ title, progress })` names each section's toggle; the outline no longer scrolls the page on load.
+  - `color-picker`: three-digit hex is written out in full (`onPick` sends `#ffffff` for `#fff`), and a repeated swatch value is offered once.
+  - `date-range-picker`: presets that reach past `min` or `max` are disabled.
+  - `data-table`: a click or key on a link or button in a cell no longer opens or selects the row; the selection count is read out.
+  - `course-player`: no "Exit course" button without `onExit` or `exitHref`.
+  - `pagination`: `paginationRange` takes one object: `paginationRange({ page, total, siblings })`.
+  - `kbd`: `KbdGroup` takes its keys as an option: `KbdGroup(h, { keys, size })`.
+  - `plan`: the `progress` option takes one object: `progress: ({ done, total }) => …`.
+  - `pdf-viewer`: labels `of`, `matches` and `loading` take one object with numbers written for `locale`; `PdfPageField` reads the new `ofCount` part; going to a match scrolls it into view.
+  - `members-list`: new `membersListLabels`; `labels.role` is replaced by `roleFor({ name })`, and `removeMember({ name })` names the Remove button.
+  - `number-field`: stacked steppers are 24×24px, so a stacked group is 50px tall (was 34px).
+  - `quiz`: new `labels.empty`, shown when there are no questions.
+  - `chart` and the charts built on it: text stays 12px on screen at any width, with axis labels in gutters outside the drawing; new `ChartFigure` options `above`, `gutters` and `minWidth`, and the `growText` helper is gone.
+  - `relative-time`: counts round to the nearest unit, stepping up when they reach the next one (59.6 minutes reads "in 1 hour").
+  - `calendar` and `range-calendar`: disabled days outside the month fade; in dark mode the days inside a range are a tint, so its first and last days stand out.
+  - `tutor-panel`: Escape inside the side panel closes it; new `dir` option, so the resize bar works on right-to-left pages.
+  - `billing`: an unknown currency code is written after the amount instead of breaking the block.
+  - `course-card`, `log-viewer`, `changelog`: an unreadable date is left out or shown as given instead of breaking the view.
+  - `funnel-chart`, `color-picker`, `pricing-table`, `stacked-bar-chart`, `video-player`: repeated labels, values or languages no longer blank the view.
 - **Every component speaks your language.** Each component takes all its text through a `labels` option, with the English defaults exported beside it (`sortableListLabels`, `toastLabels`…), and those that show numbers or dates take a `locale` and format them with `Intl`. Text with values in it is a function, so a translation can reorder the words. `test/labels.test.ts` draws every component with every label replaced and fails if any English is left.
 - **Learning components.** `file-list` (files and how far each has got, with retry and remove), `quiz-question` (one multiple-choice question, and its editor), `quiz` (several questions, then the score), `flashcard` (a deck to flip and swipe through, and its editor), `block-editor` (a lesson's blocks to add, move, delete and rewrite, with the block types registered by the app), `video-player` (an MP4 or HLS video with Fibre's own controls, captions and a transcript, reporting how much was really watched; `hls.js` loads only where the browser can't play HLS), `course-outline`, `tutor-panel` (the course's AI tutor beside the lesson, or in a drawer), `course-player` (outline, lesson and tutor as one page), `review-bar`, `course-card` and `onboarding`.
 - **Admin components.** `data-table` (search, filters, sorting, paging and bulk actions, with the server doing the work), `multi-select` (people and groups as chips), `assign-dialog`, `invite-form` (typed emails or a CSV, read by its own small parser), `date-range-picker`, `stacked-bar-chart`, `billing`, `language-switcher` (each language named in itself) and `relative-time`.
