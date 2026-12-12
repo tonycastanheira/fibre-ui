@@ -36,7 +36,7 @@ Gauge(h, {
   motion: "Nothing moves. When the value changes, the needle jumps to it.",
   responsive: "It is 192px wide whatever the screen, and sits inline, so several wrap onto new lines in a flex row. Keep the label short, as it is not cut.",
   aiNotes: [
-    "`label`, `value` and `max` are required. `min` is 0 unless you set it.",
+    "`label`, `value` and `max` are required. `min` is 0 unless you set it. Any range works, including one narrower than 1, such as 0 to 0.5. When `max` isn't above `min`, a value at or past `min` fills the arc.",
     "Give `bands` in order, each `to` larger than the last, and end the last at `max`. A value above every band is named by the last one.",
     "Put the unit in `format`, not in `label`: \"Response time\" with `(value) => value + \" ms\"`.",
     "The needle stops at the ends of the scale, but `aria-valuenow` is the value as given. Keep `value` between `min` and `max`.",

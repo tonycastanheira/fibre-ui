@@ -53,8 +53,9 @@ export const Gauge = <Msg>(
   const format = options.format ?? ((value: number) => numbers.format(value))
   const labels = { ...gaugeLabels, ...options.labels }
   const min = options.min ?? 0
-  const span = Math.max(1, options.max - min)
-  const share = (value: number) => Math.min(1, Math.max(0, (value - min) / span))
+  const span = options.max - min
+  // With no range to share out, anything at or past `min` fills the arc.
+  const share = (value: number) => span > 0 ? Math.min(1, Math.max(0, (value - min) / span)) : value >= min ? 1 : 0
   const band = options.bands?.find((each) => options.value <= each.to) ?? options.bands?.[options.bands.length - 1]
   const width = 200
   const radius = 80
