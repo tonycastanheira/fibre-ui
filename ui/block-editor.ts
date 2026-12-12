@@ -358,12 +358,28 @@ const KeepPlace = Mount.makeStream(
     Stream.callback<never>(() =>
       Effect.gen(function*() {
         let moved: BlockEditorLabels["moved"] = initial.moved
+        const page = node.ownerDocument
         const blocks = () => [...node.querySelectorAll<HTMLElement>("[data-block]")]
         const later = (run: () => void) => requestAnimationFrame(() => requestAnimationFrame(run))
         const keydown = (event: KeyboardEvent) => {
           if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return
-          const block = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-block]") : null
-          if (block === null || !node.contains(block)) return
+          const target = event.target instanceof Element ? event.target : null
+          const block = target?.closest<HTMLElement>("[data-block]") ?? null
+          if (target === null || block === null || !node.contains(block)) return
+          // Effect UI hands a key only to the innermost element that listens
+          // for keys, so the toolbar's buttons, "More" and the + button, which
+          // answer arrow keys of their own, keep Alt+Arrow from the block. It
+          // is handed to the block instead, which moves itself; an open menu
+          // keeps its keys.
+          const control = target.closest("[role=toolbar], [data-block-add-menu]") !== null && target.closest("[role=menu]") === null
+          if (control && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+            const view = page.defaultView
+            if (view === null) return
+            event.stopPropagation()
+            event.preventDefault()
+            block.dispatchEvent(new view.KeyboardEvent("keydown", { key: event.key, code: event.code, altKey: true, bubbles: true, cancelable: true }))
+            return
+          }
           const active = document.activeElement
           const before = blocks().indexOf(block)
           later(() => {
@@ -400,7 +416,6 @@ const KeepPlace = Mount.makeStream(
         // Keys are heard on the document, on the way down, before Effect UI
         // hands them to the block, whose move redraws the page at once: so the
         // place the block started from is read first.
-        const page = node.ownerDocument
         yield* Effect.acquireRelease(
           Effect.sync(() => {
             page.addEventListener("keydown", keydown, { capture: true })
@@ -635,7 +650,7 @@ export const BlockEditor = <Msg>(
                   .children(
                     sortable.handle({ element: h.button, id: block.id })
                       .class(handleClass)
-                      .attr("aria-label", reorder.handle(block.label))
+                      .attr("aria-label", reorder.handle({ label: block.label }))
                       .children(Icon(h, { icon: GripVertical, class: "size-4" })),
                     content(block),
                     h.div

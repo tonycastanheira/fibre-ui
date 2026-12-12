@@ -54,7 +54,7 @@ BlockEditor(h, {
     { keys: ["Space", "Enter"], action: "On a handle, picks the block up; again, drops it." },
     { keys: ["ArrowUp", "ArrowDown"], action: "With a block picked up, moves where it will land." },
     { keys: ["Escape"], action: "With a block picked up, puts it back. In a menu, closes it." },
-    { keys: ["Alt+ArrowUp", "Alt+ArrowDown"], action: "With focus anywhere in a block, moves the block up or down one place." },
+    { keys: ["Alt+ArrowUp", "Alt+ArrowDown"], action: "With focus anywhere in a block, its toolbar and \"More\" included, or on the + button after it, moves the block up or down one place. In an open menu, the arrow keys stay the menu's." },
     { keys: ["/"], action: "At the start of an empty paragraph in a text block with `slashMenu`, opens the add menu after that block." },
     { keys: ["F6"], action: "Moves into the \"Block deleted\" toast, to reach Undo, and back." }
   ],

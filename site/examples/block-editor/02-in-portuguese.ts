@@ -29,7 +29,7 @@ const labels: BlockEditorLabels = {
   generating: ({ label }) => `Reescrevendo ${label}…`,
   moved: ({ count, label, position }) => `${label} movido para ${position} de ${count}.`,
   reorder: {
-    handle: (label) => `Mover ${label}`,
+    handle: ({ label }) => `Mover ${label}`,
     pickedUp: ({ count, label, position }) =>
       `${label} selecionado, ${position} de ${count}. Use as setas para movê-lo, Enter para soltar, Esc para cancelar.`,
     moved: ({ count, position }) => `${position} de ${count}.`,
