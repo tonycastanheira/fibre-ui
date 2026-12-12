@@ -22,3 +22,13 @@ test("on a phone the invoices fit without scrolling sideways", async ({ page }) 
   await expect(preview.getByRole("link", { name: "Download invoice of 9 Dec 2026" })).toBeVisible()
   expect(await box.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
 })
+
+test("on a phone every invoices table fits, the Portuguese one with \"Pagamento recusado\" too", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto("components/billing.html")
+  const tables = page.locator("main table").filter({ has: page.locator("[data-invoice]") })
+  await expect(page.getByText("Pagamento recusado").first()).toBeVisible()
+  const overflows = await tables.evaluateAll((all) => all.map((table) => table.parentElement!.scrollWidth - table.parentElement!.clientWidth))
+  expect(overflows.length).toBeGreaterThanOrEqual(3)
+  expect(overflows.filter((overflow) => overflow > 0)).toEqual([])
+})

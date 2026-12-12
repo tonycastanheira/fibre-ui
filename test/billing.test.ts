@@ -65,6 +65,8 @@ describe("Billing", () => {
   test("writes the price in the locale's currency style", () => {
     expect(formatBillingMoney({ amount: 4, currency: "USD", locale: "en" })).toBe("$4.00")
     expect(plain(formatBillingMoney({ amount: 4, currency: "BRL", locale: "pt-BR" }))).toBe("R$ 4,00")
+    // A code Intl refuses is written after the amount instead of throwing.
+    expect(formatBillingMoney({ amount: 4, currency: "dollars", locale: "en" })).toBe("4.00 dollars")
   })
 
   test("the plan card shows the price per learner per month and the renewal date", () =>

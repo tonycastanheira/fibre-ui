@@ -169,8 +169,15 @@ const meterLevel: Record<BillingUsageLevel, MeterLevel | undefined> = { normal: 
 const statusVariant: Record<BillingInvoiceStatus, BadgeVariant> = { paid: "success", open: "warning", failed: "destructive" }
 
 /** A price written for `locale` in the currency's style, such as `$4.00` in English or `R$ 4,00` in `pt-BR`. */
-export const formatBillingMoney = (options: BillingMoney & { readonly locale?: string | undefined }): string =>
-  new Intl.NumberFormat(options.locale, { style: "currency", currency: options.currency }).format(options.amount)
+export const formatBillingMoney = (options: BillingMoney & { readonly locale?: string | undefined }): string => {
+  // Intl throws on a code that isn't three letters, which would blank the block:
+  // the amount is then written as a number followed by the code as given.
+  try {
+    return new Intl.NumberFormat(options.locale, { style: "currency", currency: options.currency }).format(options.amount)
+  } catch {
+    return `${new Intl.NumberFormat(options.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(options.amount)} ${options.currency}`
+  }
+}
 
 /**
  * The Plan and billing block: the current plan in a card with its price,
@@ -307,8 +314,9 @@ export const Billing = <Msg>(
   )
 
   // Tighter cells on a phone, and a date and status that may wrap, so the
-  // four columns fit without scrolling.
-  const narrow = "max-sm:px-2"
+  // four columns fit without scrolling, even with a long status such as
+  // "Pagamento recusado" and a currency written in full, such as "R$ 100,00".
+  const narrow = "max-sm:px-1.5"
   const invoicesCard = Card(h, { class: "pb-2" }).children(
     CardHeader(h).children(CardTitle(h, { headingLevel }).children(labels.invoices)),
     options.invoices.length === 0
@@ -326,10 +334,10 @@ export const Billing = <Msg>(
           TableBody(h).children(
             ...options.invoices.map((invoice) =>
               TableRow(h).key(invoice.id).attr("data-invoice", invoice.id).children(
-                TableCell(h, { class: cn(narrow, "ps-5 max-sm:ps-3 max-sm:min-w-18 max-sm:whitespace-normal") }).children(shortDate.format(invoice.date)),
+                TableCell(h, { class: cn(narrow, "ps-5 max-sm:ps-3 max-sm:min-w-16 max-sm:whitespace-normal") }).children(shortDate.format(invoice.date)),
                 TableCell(h, { class: cn(narrow, "text-end") }).children(money(invoice)),
                 TableCell(h, { class: narrow }).children(
-                  Badge(h, { variant: statusVariant[invoice.status], class: "max-sm:h-auto max-sm:min-h-5 max-sm:py-0.5 max-sm:whitespace-normal" }).attr("data-status", invoice.status).children(
+                  Badge(h, { variant: statusVariant[invoice.status], class: "max-sm:h-auto max-sm:min-h-5 max-sm:px-1.5 max-sm:py-0.5 max-sm:whitespace-normal" }).attr("data-status", invoice.status).children(
                     // The dot is decoration; on a phone its room goes to the status's words.
                     BadgeDot(h, { class: "max-sm:hidden" }),
                     labels.statuses[invoice.status]
