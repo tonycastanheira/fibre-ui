@@ -7,8 +7,8 @@ import { Html } from "effect/ui/html"
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
 import { Locator, TestHost } from "effect/ui/testing"
 import { Image, Sparkles, Type } from "lucide"
-import { describe, test } from "vitest"
-import { BlockEditor, BlockEditorAddMenu, type BlockOperation, type EditorBlock } from "../ui/block-editor.ts"
+import { describe, expect, test } from "vitest"
+import { BlockEditor, BlockEditorAddMenu, blockEditorLabels, type BlockOperation, type EditorBlock } from "../ui/block-editor.ts"
 
 const Block = Schema.Struct({ id: Schema.String, type: Schema.String, label: Schema.String, generating: Schema.optional(Schema.Boolean) })
 
@@ -239,6 +239,13 @@ describe("BlockEditor", () => {
         yield* p.click(role("menuitem", { name: "Quiz question" }))
         yield* p.expect(output).toHaveAttribute("data-log", operation({ op: "insert", type: "quiz", index: 1 }))
       })))
+})
+
+describe("blockEditorLabels", () => {
+  test("a label cut short with an ellipsis isn't given a second one", () => {
+    expect(blockEditorLabels.generating({ label: "Text: Clean hands stop…" })).toBe("Rewriting Text: Clean hands stop…")
+    expect(blockEditorLabels.generating({ label: "Image: Ward map" })).toBe("Rewriting Image: Ward map…")
+  })
 })
 
 describe("the lesson example", () => {

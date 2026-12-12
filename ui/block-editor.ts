@@ -109,7 +109,7 @@ export const blockEditorLabels: BlockEditorLabels = {
   notices: ({ label }) => `Changes to ${label}`,
   empty: "This lesson has no blocks yet",
   addFirst: "Add the first block",
-  generating: ({ label }) => `Rewriting ${label}…`,
+  generating: ({ label }) => (label.endsWith("…") ? `Rewriting ${label}` : `Rewriting ${label}…`),
   moved: ({ count, label, position }) => `${label} moved to ${position} of ${count}.`,
   reorder: sortableListLabels
 }
@@ -188,7 +188,7 @@ const AddMenu = Html.component({
         Settled: () => undefined
       },
       view: (menu) =>
-        h.div.class(look === "between" ? "absolute inset-x-0 -bottom-3.5 z-10 mx-auto w-fit" : "contents").children(
+        h.div.class(look === "between" ? "absolute inset-x-0 -bottom-3.5 z-10 mx-auto w-fit" : "contents").attr("data-block-add-menu", look).children(
           look === "between"
             ? MenuTrigger(h, menu, {
               variant: "outline",
@@ -348,7 +348,9 @@ const Controls = Html.component({
 // Keeps the keyboard's place when a block moves or goes. A block moved with
 // Alt+Arrow can lose focus as the page puts it in its new place: it gets it
 // back, and its new place is said. When the focused block is deleted, focus
-// goes to the block that took its place, or the one before.
+// goes to the block that took its place, or the one before. When the empty
+// lesson's add button goes because a block was added, or Undo brings back
+// the last block, focus goes to the block.
 const KeepPlace = Mount.makeStream(
   "fibre/BlockEditorKeepPlace",
   { args: { moved: Schema.Any } },
@@ -361,7 +363,7 @@ const KeepPlace = Mount.makeStream(
         const keydown = (event: KeyboardEvent) => {
           if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return
           const block = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-block]") : null
-          if (block === null) return
+          if (block === null || !node.contains(block)) return
           const active = document.activeElement
           const before = blocks().indexOf(block)
           later(() => {
@@ -374,12 +376,20 @@ const KeepPlace = Mount.makeStream(
             }
           })
         }
+        // Where the last focused block was, for Undo to bring focus back to.
+        let place = 0
         const focusout = (event: FocusEvent) => {
-          const block = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-block]") : null
-          if (block === null || event.relatedTarget !== null) return
-          const index = blocks().indexOf(block)
+          if (event.relatedTarget !== null || !(event.target instanceof Element)) return
+          const block = event.target.closest<HTMLElement>("[data-block]")
+          // Undo closes its toast, which gives focus back to where it was: if
+          // that was the empty lesson's add button, it is gone.
+          const undo = event.target.closest<HTMLElement>("[data-block-undo]")
+          const left = block ?? event.target.closest<HTMLElement>("[data-block-add-menu=first]") ?? undo
+          if (left === null) return
+          if (block !== null) place = blocks().indexOf(block)
+          const index = block === null ? place : blocks().indexOf(block)
           later(() => {
-            if (block.isConnected || !node.isConnected) return
+            if ((left !== undo && left.isConnected) || !node.isConnected) return
             const focused = document.activeElement
             if (focused !== null && focused !== document.body) return
             const rest = blocks()
@@ -387,14 +397,18 @@ const KeepPlace = Mount.makeStream(
             next?.focus()
           })
         }
+        // Keys are heard on the document, on the way down, before Effect UI
+        // hands them to the block, whose move redraws the page at once: so the
+        // place the block started from is read first.
+        const page = node.ownerDocument
         yield* Effect.acquireRelease(
           Effect.sync(() => {
-            node.addEventListener("keydown", keydown)
+            page.addEventListener("keydown", keydown, { capture: true })
             node.addEventListener("focusout", focusout)
           }),
           () =>
             Effect.sync(() => {
-              node.removeEventListener("keydown", keydown)
+              page.removeEventListener("keydown", keydown, { capture: true })
               node.removeEventListener("focusout", focusout)
             })
         )
@@ -413,8 +427,10 @@ const KeepPlace = Mount.makeStream(
 /** The editor's moving parts, for tests: the mount that keeps focus in place. */
 export const BlockEditorParts = { KeepPlace }
 
+// In a narrow editor the handle and the toolbar share the top line and the
+// content takes the full width under them, so it isn't squeezed between them.
 const rowClass =
-  "group/block relative flex items-start gap-2 rounded-md border bg-card p-2 outline-none " +
+  "group/block relative flex items-start gap-2 rounded-md border bg-card p-2 outline-none @max-md/blocks:flex-wrap " +
   "data-[dragging]:z-10 data-[dragging]:shadow-lg data-[dragging]:[translate:var(--sortable-drag-x)_var(--sortable-drag-y)] " +
   "data-[moving]:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
   // The landing line, just outside the block it lands next to.
@@ -475,7 +491,7 @@ export const BlockEditor = <Msg>(
   const content = (block: EditorBlock): View.Content<Msg> => {
     const type = options.types[block.type]
     const generating = block.generating === true
-    return h.div.class("relative min-w-0 flex-1").children(
+    return h.div.class("relative min-w-0 flex-1 @max-md/blocks:order-last @max-md/blocks:basis-full").children(
       h.div
         .class(cn("min-w-0", generating && "opacity-40"))
         .attr("inert", generating ? "" : undefined)
@@ -491,7 +507,8 @@ export const BlockEditor = <Msg>(
 
   const addMenu = (options_: { readonly after: string; readonly index: number; readonly label: string; readonly look: "between" | "end" | "first" }) =>
     AddMenu(h, {
-      key: `${key}-add-${options_.look}-${options_.after}`,
+      // The button after the last block keeps its key as blocks come and go, so it keeps focus.
+      key: options_.look === "end" ? `${key}-add-end` : `${key}-add-${options_.look}-${options_.after}`,
       props: { editor: key, after: options_.after, label: options_.label, look: options_.look, types },
       onEmit: { Picked: ({ type }) => options.onOperation({ op: "insert", type, index: options_.index }) }
     })
@@ -502,7 +519,7 @@ export const BlockEditor = <Msg>(
     .children(blocks.filter((block) => block.generating === true).map((block) => labels.generating({ label: block.label })).join(" "))
 
   const shell = <R>(children: ReadonlyArray<View.Content<Msg, R>>) =>
-    h.section.class(cn("grid w-full gap-3", options.class)).attr("data-block-editor", key).onMount(KeepPlace({ moved: labels.moved })).children(
+    h.section.class(cn("@container/blocks grid w-full gap-3", options.class)).attr("data-block-editor", key).onMount(KeepPlace({ moved: labels.moved })).children(
       ...children,
       announcements,
       // Written by the mount after an Alt+Arrow move: the page doesn't redraw it.
@@ -623,7 +640,7 @@ export const BlockEditor = <Msg>(
                     content(block),
                     h.div
                       .class(
-                        "shrink-0 opacity-0 transition-opacity duration-(--duration-fast) motion-reduce:transition-none " +
+                        "shrink-0 opacity-0 transition-opacity duration-(--duration-fast) motion-reduce:transition-none @max-md/blocks:ms-auto " +
                           "group-hover/block:opacity-100 group-focus-within/block:opacity-100 has-[[data-popup-open]]:opacity-100 " +
                           "[@media(hover:none)]:opacity-100"
                       )
