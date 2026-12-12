@@ -24,3 +24,17 @@ test("focus returns to the opener when the dialog closes", async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(opener).toBeFocused()
 })
+
+// An error coming in above the buttons must not move them, or the pressed
+// Assign button would lose focus to the dialog.
+test("Assign keeps focus when the error shows", async ({ page }) => {
+  await page.goto("components/assign-dialog.html")
+  const example = page.locator("div.mt-8", { has: page.locator("#example-portuguese") })
+  await example.getByRole("button", { name: "Atribuir Higiene das mãos" }).click()
+  const dialog = page.getByRole("dialog", { name: "Atribuir Higiene das mãos" })
+  const assign = dialog.getByRole("button", { name: "Atribuir", exact: true })
+
+  await assign.click()
+  await expect(dialog.getByRole("alert")).toBeVisible()
+  await expect(assign).toBeFocused()
+})

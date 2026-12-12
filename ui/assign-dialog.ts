@@ -320,15 +320,19 @@ export const AssignDialog = <Msg>(
                 h.p.class("m-0 ps-[42px] text-xs text-muted-foreground").attr("id", hint).children(labels.remindersHint)
               )
             ),
-            summary === undefined
-              ? ""
-              : h.p.class("m-0 font-medium").attr("data-assign-summary", "").children(summary),
-            options.error === undefined
-              ? ""
-              : Alert(h, { variant: "destructive" }).attr("role", "alert").children(
-                Icon(h, { icon: CircleAlert }),
-                AlertDescription(h).children(options.error)
-              ),
+            // Always there, so the summary and the error coming and going
+            // never move the buttons: a moved button loses focus.
+            h.div.class("contents").children(
+              summary === undefined
+                ? ""
+                : h.p.class("m-0 font-medium").attr("data-assign-summary", "").children(summary),
+              options.error === undefined
+                ? ""
+                : Alert(h, { variant: "destructive" }).attr("role", "alert").children(
+                  Icon(h, { icon: CircleAlert }),
+                  AlertDescription(h).children(options.error)
+                )
+            ),
             DialogFooter(h).children(
               dialog.close(h.button.class(buttonVariants({ variant: "outline" }))).children(labels.cancel),
               Button(h, {

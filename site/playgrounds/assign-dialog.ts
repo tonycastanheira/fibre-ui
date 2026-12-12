@@ -88,7 +88,7 @@ const Demo = Html.component({
         .on("click", Message.Opened())
         .children("Open the assign dialog"),
       AssignDialog(h, {
-        id: "playground-assign-dialog",
+        id: "playground-assign",
         open: model.open,
         course: { title: h.props.title },
         people: {
