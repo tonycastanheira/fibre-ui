@@ -1,6 +1,6 @@
 // The components gallery: every Fibre UI component, live, with the command
 // that installs it.
-import { Effect, Layer, Schema } from "effect"
+import { Clock, Effect, Layer, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { BrowserHost, Html, HtmlCommand } from "effect/ui/html"
 import { CircleCheck, Code, Download, Folder, House, Image, Keyboard, ListChecks, Palette, Scissors, Sparkles, Type } from "lucide"
@@ -88,11 +88,80 @@ import { QuizQuestion, QuizQuestionData, QuizQuestionEditor } from "#ui/quiz-que
 import { BlockEditor, BlockEditorAddMenu, type EditorBlock } from "#ui/block-editor"
 import { Input } from "#ui/input"
 import { Quiz, QuizResult } from "#ui/quiz"
+import type { AgUiSchema } from "effect/ai"
+import { Field } from "effect/ui/kit"
+import { Run } from "fibre-ui"
+import { Billing } from "#ui/billing"
+import { Button } from "#ui/button"
+import { CourseCard } from "#ui/course-card"
+import { CourseOutline, type OutlineSection } from "#ui/course-outline"
+import { type Column, DataTable, TableQuery } from "#ui/data-table"
+import { DateRangePicker } from "#ui/date-range-picker"
+import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
+import { LanguageSwitcher } from "#ui/language-switcher"
+import { MultiSelect, type MultiSelectOption } from "#ui/multi-select"
+import { Onboarding } from "#ui/onboarding"
+import { RelativeTime } from "#ui/relative-time"
+import { ReviewBar, type ReviewBarAction, type ReviewBarState } from "#ui/review-bar"
+import type { Source } from "#ui/sources"
+import { StackedBarChart } from "#ui/stacked-bar-chart"
+import { TutorPanel, tutorPanelOpenerRef, tutorPanelReturnFocus } from "#ui/tutor-panel"
+import { AssignDialog } from "#ui/assign-dialog"
+import { InviteForm } from "#ui/invite-form"
+import { VideoPlayer } from "#ui/video-player"
+import type { LessonState } from "#ui/course-outline"
+import { CoursePlayer } from "#ui/course-player"
+import lessonVideo from "./assets/hand-hygiene.mp4?url&no-inline"
+import lessonPoster from "./assets/hand-hygiene-poster.webp?url&no-inline"
+import lessonEnglish from "./assets/hand-hygiene.en.vtt?url&no-inline"
+import lessonPortuguese from "./assets/hand-hygiene.pt-BR.vtt?url&no-inline"
 import { componentCount } from "./count.ts"
 import { type Entry as CatalogueEntry, type GroupId, render } from "./catalogue.ts"
 
+// A person or group the multi-select demo can pick.
+const PersonOption = Schema.Struct({
+  value: Schema.String,
+  label: Schema.String,
+  group: Schema.optional(Schema.String),
+  description: Schema.optional(Schema.String),
+  avatar: Schema.optional(Schema.String)
+})
+
+const ReviewState = Schema.Literals(["draft", "in-review", "published", "published-with-changes"])
 
 const Msg = UiSchema.TaggedEnum({
+  OutlineToggled: { id: Schema.String },
+  OutlineSelected: { id: Schema.String },
+  TutorToggled: {},
+  TutorClosed: {},
+  TutorTyped: { value: Schema.String },
+  TutorSent: {},
+  TutorAsked: { text: Schema.String },
+  TutorStopped: {},
+  TutorStreamed: { epoch: Schema.Number, index: Schema.Number },
+  TutorResized: { width: Schema.Number },
+  TutorOpenedSource: { title: Schema.String },
+  ReviewEdited: {},
+  ReviewSaved: { at: Schema.Number },
+  ReviewActed: { id: Schema.String },
+  DraftSave: {},
+  DraftSaved: { at: Schema.Number },
+  TableQueried: { query: TableQuery },
+  TableSelected: { ids: Schema.Array(Schema.String), all: Schema.Boolean },
+  TableHid: { ids: Schema.Array(Schema.String) },
+  TableReminded: { count: Schema.Number },
+  PeopleQueried: { query: Schema.String },
+  PeopleChanged: { selected: Schema.Array(PersonOption) },
+  RangePicked: { start: Schema.Date, end: Schema.Date },
+  SharesToggled: {},
+  SetupNamed: { value: Schema.String },
+  SetupWard: { value: Schema.String },
+  SetupWent: { index: Schema.Number },
+  SetupFinished: {},
+  SetupRestarted: {},
+  PlanUpgraded: {},
+  PaymentManaged: {},
+  LanguagePicked: { tag: Schema.String },
   Reordered: { from: Schema.Number, to: Schema.Number },
   Drafted: { value: Schema.String },
   Added: { tag: Schema.String },
@@ -151,7 +220,33 @@ const Msg = UiSchema.TaggedEnum({
   BlockAsked: { id: Schema.String },
   BlockShorten: { id: Schema.String },
   BlockShortened: { id: Schema.String },
-  BlockUndone: {}
+  BlockUndone: {},
+  VideoWatched: { watched: Schema.Number },
+  VideoFinished: {},
+  VideoFailed: {},
+  AssignOpened: {},
+  AssignClosed: {},
+  AssignQueried: { query: Schema.String },
+  AssignChanged: { selected: Schema.Array(PersonOption) },
+  AssignDated: { due: Schema.NullOr(Schema.Date) },
+  AssignReminded: { reminders: Schema.Boolean },
+  AssignSubmitted: {},
+  AssignSent: {},
+  InviteGroupsQueried: { query: Schema.String },
+  InviteSubmitted: { count: Schema.Number },
+  InviteSent: {},
+  CourseWent: { lesson: Schema.String },
+  CourseSectionToggled: { id: Schema.String },
+  CourseMarkedDone: {},
+  CourseExited: {},
+  CourseTutorToggled: {},
+  CourseTutorClosed: {},
+  CourseTyped: { value: Schema.String },
+  CourseSent: {},
+  CourseAsked: { text: Schema.String },
+  CourseAnswered: { turn: Schema.Number },
+  CourseStopped: {},
+  CourseResized: { width: Schema.Number }
 })
 
 const LessonBlock = Schema.Struct({
@@ -269,6 +364,225 @@ const scoreQuiz = (answers: Readonly<Record<string, ReadonlyArray<string>>>): Qu
 
 const quizStart = { answers: {}, current: 0, result: null, done: false }
 
+const outlineSections: ReadonlyArray<OutlineSection> = [
+  {
+    id: "demo-hands",
+    title: "Clean hands",
+    lessons: [
+      { id: "demo-moments", title: "The five moments", kind: "video", state: "done", minutes: 5 },
+      { id: "demo-gel", title: "Gel or soap and water", kind: "lesson", state: "done", minutes: 8 },
+      { id: "demo-hands-quiz", title: "Clean hands quiz", kind: "quiz", state: "in-progress", minutes: 4 }
+    ]
+  },
+  {
+    id: "demo-protection",
+    title: "Protective equipment",
+    lessons: [
+      { id: "demo-gloves", title: "Gloves and aprons", kind: "lesson", state: "not-started", minutes: 10 },
+      { id: "demo-masks", title: "Putting on a mask", kind: "video", state: "locked", minutes: 6, lockedReason: "Pass the clean hands quiz first" }
+    ]
+  }
+]
+
+// The tutor demo's course documents, by the id its answer cites them with.
+const tutorSources: Readonly<Record<string, Source>> = {
+  "1": {
+    id: "demo-falls",
+    title: "Falls prevention guide",
+    url: "#demo-falls",
+    page: 4,
+    passage: "Check lying and standing blood pressure for every patient over 65 on admission."
+  },
+  "2": {
+    id: "demo-checklist",
+    title: "Bedside checklist",
+    url: "#demo-checklist",
+    page: 1,
+    passage: "Keep the call bell, glasses and a drink within reach before you leave the bedside."
+  }
+}
+
+const tutorReply =
+  "Check the patient's blood pressure lying and standing when they arrive [1]. Before you leave, put the call bell, their glasses and a drink within reach [2]."
+
+// The mock tutor's answer, as the AG-UI events a server would send.
+const tutorScript = (turn: number): ReadonlyArray<AgUiSchema.Event> => [
+  { type: "RUN_STARTED", threadId: "demo-tutor", runId: `demo-r${turn}` },
+  { type: "TEXT_MESSAGE_START", messageId: `demo-a${turn}`, role: "assistant" },
+  ...tutorReply.split(/(?<= )/).map((delta): AgUiSchema.Event => ({ type: "TEXT_MESSAGE_CONTENT", messageId: `demo-a${turn}`, delta })),
+  { type: "TEXT_MESSAGE_END", messageId: `demo-a${turn}` },
+  { type: "RUN_FINISHED", threadId: "demo-tutor", runId: `demo-r${turn}` }
+]
+
+// Waits a little, then hands the tutor's next event to `update`.
+const TutorNext = Command.make("gallery/TutorNext", { args: { epoch: Schema.Number, index: Schema.Number } }, ({ epoch, index }) =>
+  Effect.sleep(index === 0 ? "600 millis" : "40 millis").pipe(Effect.as(Msg.TutorStreamed({ epoch, index }))))
+
+// Stands in for the server's save: a second, then the time it finished.
+const ReviewSave = Command.make("gallery/ReviewSave", {}, () =>
+  Effect.sleep("1 second").pipe(Effect.andThen(Clock.currentTimeMillis), Effect.map((at) => Msg.ReviewSaved({ at }))))
+
+// Stands in for the server: a second, then the assignment is saved.
+const AssignSend = Command.make("gallery/AssignSend", {}, () => Effect.sleep("1 second").pipe(Effect.as(Msg.AssignSent())))
+
+// Stands in for the server: a second, then the invites are sent.
+const InviteSend = Command.make("gallery/InviteSend", {}, () => Effect.sleep("1 second").pipe(Effect.as(Msg.InviteSent())))
+
+// Stands in for the course tutor: a moment, then its whole answer.
+const CourseAnswer = Command.make("gallery/CourseAnswer", { args: { turn: Schema.Number } }, ({ turn }) =>
+  Effect.sleep("600 millis").pipe(Effect.as(Msg.CourseAnswered({ turn }))))
+
+const DraftStamp = Command.make("gallery/DraftStamp", {}, () => Clock.currentTimeMillis.pipe(Effect.map((at) => Msg.DraftSaved({ at }))))
+
+const reviewActions = (state: ReviewBarState): ReadonlyArray<ReviewBarAction> =>
+  state === "draft"
+    ? [{ id: "review", label: "Send for review" }]
+    : state === "in-review"
+    ? [{ id: "draft", label: "Back to draft", variant: "ghost" }, { id: "publish", label: "Publish" }]
+    : state === "published"
+    ? [{ id: "publish", label: "Publish changes", disabled: true, reason: "Nothing has changed since it was published." }]
+    : [{ id: "discard", label: "Discard changes", variant: "outline" }, { id: "publish", label: "Publish changes" }]
+
+const reviewNext: Readonly<Record<string, ReviewBarState>> = { review: "in-review", draft: "draft", publish: "published", discard: "published" }
+
+type StaffMember = { readonly id: string; readonly name: string; readonly ward: string; readonly status: string; readonly score: number }
+
+const staffFirst = ["Abi", "Bram", "Cleo", "Dara", "Eli", "Fen", "Gus", "Hana", "Ivo", "Jada"]
+const staffLast = ["Ash", "Brook", "Cole", "Dale", "Ford", "Glen"]
+const staffWards = ["Acute medicine", "Day surgery", "Outpatients", "Stroke unit"]
+const staffStatuses = ["Not started", "In progress", "Completed"]
+
+const staff: ReadonlyArray<StaffMember> = Array.from({ length: 60 }, (_, index) => ({
+  id: `demo-staff-${index + 1}`,
+  name: `${staffFirst[index % staffFirst.length]} ${staffLast[(index * 5) % staffLast.length]}`,
+  ward: staffWards[(index * 3) % staffWards.length] ?? "",
+  status: staffStatuses[(index * 7) % staffStatuses.length] ?? "",
+  score: (index * 29) % 101
+}))
+
+// The demo has no server: this searches, filters, sorts and pages in memory.
+const staffPage = (query: TableQuery) => {
+  const chosen = query.filters["status"] ?? []
+  const matching = staff
+    .filter((member) => member.name.toLowerCase().includes(query.search.trim().toLowerCase()))
+    .filter((member) => chosen.length === 0 || chosen.includes(member.status))
+  const sort = query.sort
+  const sorted = sort === undefined ? matching : [...matching].sort((a, b) => {
+    const order = sort.column === "score" ? a.score - b.score : a.name.localeCompare(b.name)
+    return sort.direction === "ascending" ? order : -order
+  })
+  return { rows: sorted.slice((query.page - 1) * query.pageSize, query.page * query.pageSize), total: matching.length }
+}
+
+const staffStart: TableQuery = { search: "", filters: {}, page: 1, pageSize: 25 }
+
+const directory: ReadonlyArray<MultiSelectOption> = [
+  { value: "demo-u-abi", label: "Abi Ash", group: "People", description: "abi.ash@example.com" },
+  { value: "demo-u-bram", label: "Bram Brook", group: "People", description: "bram.brook@example.com" },
+  { value: "demo-u-cleo", label: "Cleo Cole", group: "People", description: "cleo.cole@example.com" },
+  { value: "demo-u-dara", label: "Dara Dale", group: "People", description: "dara.dale@example.com" },
+  { value: "demo-g-stroke", label: "Stroke unit", group: "Groups", description: "26 members" },
+  { value: "demo-g-day", label: "Day surgery", group: "Groups", description: "14 members" }
+]
+
+// How many people each choice reaches: one for a person, the members for a group.
+const directoryReach: Readonly<Record<string, number>> = { "demo-g-stroke": 26, "demo-g-day": 14 }
+const reachOf = (selected: ReadonlyArray<MultiSelectOption>) =>
+  selected.reduce((sum, option) => sum + (directoryReach[option.value] ?? 1), 0)
+
+const inviteGroups: ReadonlyArray<MultiSelectOption> = [
+  { value: "demo-g-stroke", label: "Stroke unit", description: "26 members" },
+  { value: "demo-g-day", label: "Day surgery", description: "14 members" },
+  { value: "demo-g-bank", label: "Bank staff", description: "31 members" }
+]
+
+const inviteCsv = {
+  name: "demo-day-surgery.csv",
+  text: [
+    "Name,Email,Shift",
+    "Eli Ford,eli.ford@example.com,Early",
+    "Fen Glen,fen.glen@example.com,Late",
+    "Gus Ash,,Early",
+    "Hana Brook,hana.brook@example,Late",
+    "Ivo Cole,ivo.cole@example.com,Night",
+    "Eli again,ELI.FORD@example.com,Late"
+  ].join("\n")
+}
+
+const lessonTranscript = [
+  { start: 0, end: 2, text: "Clean your hands before you touch a patient." },
+  { start: 2, end: 4, text: "Clean them again before a clean or aseptic task." },
+  { start: 4, end: 6, text: "And after any risk of contact with body fluids." },
+  { start: 6, end: 8, text: "Last, clean them when you leave the patient's bedside." }
+]
+
+const courseSections: ReadonlyArray<{
+  readonly id: string
+  readonly title: string
+  readonly lessons: ReadonlyArray<{ readonly id: string; readonly title: string; readonly minutes: number; readonly text: string }>
+}> = [
+  {
+    id: "demo-course-risk",
+    title: "Spotting the risk",
+    lessons: [
+      { id: "demo-course-who", title: "Who is at risk", minutes: 3, text: "Patients who can't move much, eat little or are incontinent are most at risk of pressure ulcers." },
+      { id: "demo-course-skin", title: "Checking the skin", minutes: 4, text: "Look at the heels, hips and the base of the spine every day, and note any redness that doesn't fade." }
+    ]
+  },
+  {
+    id: "demo-course-care",
+    title: "Caring for the skin",
+    lessons: [
+      { id: "demo-course-turns", title: "Moving and repositioning", minutes: 5, text: "Help patients change position at least every few hours, and lift rather than drag them across the sheet." }
+    ]
+  }
+]
+
+const courseLessons = courseSections.flatMap((section) => section.lessons)
+
+const courseStart = { lesson: "demo-course-who", open: ["demo-course-risk"], done: [], exited: false, tutorOpen: false, width: 320, draft: "", run: Run.initial, turn: 0 }
+
+// Adds the learner's question to the course tutor's run.
+const askCourse = (options: { readonly run: Run.Run; readonly turn: number; readonly question: string }) => Run.applyAll([
+  { type: "TEXT_MESSAGE_START", messageId: `demo-course-u${options.turn}`, role: "user" },
+  { type: "TEXT_MESSAGE_CONTENT", messageId: `demo-course-u${options.turn}`, delta: options.question },
+  { type: "TEXT_MESSAGE_END", messageId: `demo-course-u${options.turn}` },
+  { type: "RUN_STARTED", threadId: "demo-course-tutor", runId: `demo-course-r${options.turn}` }
+], options.run)
+
+const greetings: Readonly<Record<string, string>> = {
+  "en": "Your next lesson is ready.",
+  "pt-BR": "Sua próxima aula está pronta.",
+  "es": "Tu próxima lección está lista.",
+  "fr": "Votre prochaine leçon est prête."
+}
+
+type TutorDemo = {
+  readonly open: boolean
+  readonly width: number
+  readonly draft: string
+  readonly run: Run.Run
+  readonly turn: number
+  readonly epoch: number
+  readonly opened: string
+}
+
+// Adds the question and starts the mock tutor, unless it is already answering.
+const askTutor = (options: { readonly tutor: TutorDemo; readonly question: string }): TutorDemo | undefined => {
+  const { tutor } = options
+  const text = options.question.trim()
+  if (text === "" || tutor.run.status === "working") return undefined
+  const turn = tutor.turn + 1
+  const run = Run.applyAll([
+    { type: "TEXT_MESSAGE_START", messageId: `demo-u${turn}`, role: "user" },
+    { type: "TEXT_MESSAGE_CONTENT", messageId: `demo-u${turn}`, delta: text },
+    { type: "TEXT_MESSAGE_END", messageId: `demo-u${turn}` }
+  ], tutor.run)
+  return { ...tutor, run, draft: "", turn, epoch: tutor.epoch + 1 }
+}
+
+const setupStart = { current: 0, name: "", ward: "", finished: false }
+
 const Member = Schema.Struct({ id: Schema.String, name: Schema.String, email: Schema.String, role: Schema.String, invited: Schema.optionalKey(Schema.Boolean) })
 
 const gallerySources = [
@@ -333,6 +647,54 @@ const Page = Html.component({
       made: Schema.Number,
       // The last deleted block and where it was, for Undo.
       deleted: Schema.NullOr(Schema.Struct({ block: LessonBlock, index: Schema.Number }))
+    }),
+    outline: Schema.Struct({ open: Schema.Array(Schema.String), current: Schema.String }),
+    tutor: Schema.Struct({
+      open: Schema.Boolean,
+      width: Schema.Number,
+      draft: Schema.String,
+      run: Run.Run,
+      turn: Schema.Number,
+      // Each question gets a new epoch, so Stop drops the events still on their way.
+      epoch: Schema.Number,
+      opened: Schema.String
+    }),
+    review: Schema.Struct({ state: ReviewState, saving: Schema.Boolean, savedAt: Schema.Number }),
+    draftSavedAt: Schema.Number,
+    table: Schema.Struct({
+      query: TableQuery,
+      selected: Schema.Array(Schema.String),
+      all: Schema.Boolean,
+      hidden: Schema.Array(Schema.String),
+      done: Schema.String
+    }),
+    people: Schema.Struct({ query: Schema.String, selected: Schema.Array(PersonOption) }),
+    range: Schema.Struct({ start: Schema.Date, end: Schema.Date }),
+    shares: Schema.Boolean,
+    setup: Schema.Struct({ current: Schema.Number, name: Schema.String, ward: Schema.String, finished: Schema.Boolean }),
+    plan: Schema.Struct({ upgraded: Schema.Boolean, managed: Schema.Boolean }),
+    language: Schema.String,
+    video: Schema.Struct({ watched: Schema.Number, finished: Schema.Boolean, failed: Schema.Boolean }),
+    assign: Schema.Struct({
+      open: Schema.Boolean,
+      selected: Schema.Array(PersonOption),
+      query: Schema.String,
+      due: Schema.NullOr(Schema.Date),
+      reminders: Schema.Boolean,
+      submitting: Schema.Boolean,
+      done: Schema.String
+    }),
+    invite: Schema.Struct({ query: Schema.String, sends: Schema.Number, submitting: Schema.Boolean, count: Schema.Number }),
+    course: Schema.Struct({
+      lesson: Schema.String,
+      open: Schema.Array(Schema.String),
+      done: Schema.Array(Schema.String),
+      exited: Schema.Boolean,
+      tutorOpen: Schema.Boolean,
+      width: Schema.Number,
+      draft: Schema.String,
+      run: Run.Run,
+      turn: Schema.Number
     })
   }),
   message: Msg
@@ -380,9 +742,91 @@ const Page = Html.component({
       ],
       made: 0,
       deleted: null
-    }
+    },
+    outline: { open: ["demo-hands"], current: "demo-hands-quiz" },
+    tutor: { open: false, width: 320, draft: "", run: Run.initial, turn: 0, epoch: 0, opened: "" },
+    review: { state: "draft", saving: false, savedAt: Date.now() - 180_000 },
+    draftSavedAt: Date.now() - 4 * 60_000,
+    table: { query: staffStart, selected: [], all: false, hidden: [], done: "" },
+    people: { query: "", selected: [directory[0]!, directory[4]!] },
+    range: { start: new Date(new Date().getFullYear(), new Date().getMonth(), 1), end: new Date() },
+    shares: false,
+    setup: setupStart,
+    plan: { upgraded: false, managed: false },
+    language: "en",
+    video: { watched: 0, finished: false, failed: false },
+    assign: { open: false, selected: [], query: "", due: null, reminders: true, submitting: false, done: "" },
+    invite: { query: "", sends: 0, submitting: false, count: 0 },
+    course: courseStart
   }),
   update: {
+    OutlineToggled: ($, { id }) => {
+      const { open } = $.model.outline
+      return { ...$.model, outline: { ...$.model.outline, open: open.includes(id) ? open.filter((each) => each !== id) : [...open, id] } }
+    },
+    OutlineSelected: ($, { id }) => ({ ...$.model, outline: { ...$.model.outline, current: id } }),
+    TutorToggled: ($) =>
+      $.model.tutor.open
+        ? $.set({ ...$.model, tutor: { ...$.model.tutor, open: false } }).run(tutorPanelReturnFocus("demo-tutor"))
+        : { ...$.model, tutor: { ...$.model.tutor, open: true } },
+    TutorClosed: ($) => $.set({ ...$.model, tutor: { ...$.model.tutor, open: false } }).run(tutorPanelReturnFocus("demo-tutor")),
+    TutorTyped: ($, { value }) => ({ ...$.model, tutor: { ...$.model.tutor, draft: value } }),
+    TutorSent: ($) => {
+      const next = askTutor({ tutor: $.model.tutor, question: $.model.tutor.draft })
+      return next === undefined ? $.model : $.set({ ...$.model, tutor: next }).run(TutorNext.make({ epoch: next.epoch, index: 0 }))
+    },
+    TutorAsked: ($, { text }) => {
+      const next = askTutor({ tutor: $.model.tutor, question: text })
+      return next === undefined ? $.model : $.set({ ...$.model, tutor: next }).run(TutorNext.make({ epoch: next.epoch, index: 0 }))
+    },
+    TutorStopped: ($) => ({
+      ...$.model,
+      tutor: {
+        ...$.model.tutor,
+        epoch: $.model.tutor.epoch + 1,
+        run: Run.apply($.model.tutor.run, { type: "RUN_FINISHED", threadId: "demo-tutor", runId: "demo-stop", outcome: { type: "cancelled" } })
+      }
+    }),
+    TutorStreamed: ($, { epoch, index }) => {
+      const event = tutorScript($.model.tutor.turn)[index]
+      if (epoch !== $.model.tutor.epoch || event === undefined) return $.model
+      return $.set({ ...$.model, tutor: { ...$.model.tutor, run: Run.apply($.model.tutor.run, event) } }).run(TutorNext.make({ epoch, index: index + 1 }))
+    },
+    TutorResized: ($, { width }) => ({ ...$.model, tutor: { ...$.model.tutor, width } }),
+    TutorOpenedSource: ($, { title }) => ({ ...$.model, tutor: { ...$.model.tutor, opened: title } }),
+    ReviewEdited: ($) =>
+      $.set({
+        ...$.model,
+        review: { ...$.model.review, saving: true, state: $.model.review.state === "published" ? "published-with-changes" : $.model.review.state }
+      }).run(ReviewSave.make({})),
+    ReviewSaved: ($, { at }) => ({ ...$.model, review: { ...$.model.review, saving: false, savedAt: at } }),
+    ReviewActed: ($, { id }) => ({ ...$.model, review: { ...$.model.review, state: reviewNext[id] ?? $.model.review.state } }),
+    DraftSave: ($) => $.set($.model).run(DraftStamp.make({})),
+    DraftSaved: ($, { at }) => ({ ...$.model, draftSavedAt: at }),
+    // A new search or filter starts the selection again; a new page or sort keeps it.
+    TableQueried: ($, { query }) => {
+      const { table } = $.model
+      const narrowed = query.search !== table.query.search || JSON.stringify(query.filters) !== JSON.stringify(table.query.filters)
+      return { ...$.model, table: { ...table, query, ...(narrowed ? { selected: [], all: false } : {}) } }
+    },
+    TableSelected: ($, { all, ids }) => ({ ...$.model, table: { ...$.model.table, selected: ids, all } }),
+    TableHid: ($, { ids }) => ({ ...$.model, table: { ...$.model.table, hidden: ids } }),
+    TableReminded: ($, { count }) => ({
+      ...$.model,
+      table: { ...$.model.table, selected: [], all: false, done: count === 1 ? "Sent 1 reminder." : `Sent ${count} reminders.` }
+    }),
+    PeopleQueried: ($, { query }) => ({ ...$.model, people: { ...$.model.people, query } }),
+    PeopleChanged: ($, { selected }) => ({ ...$.model, people: { ...$.model.people, selected } }),
+    RangePicked: ($, { end, start }) => ({ ...$.model, range: { start, end } }),
+    SharesToggled: ($) => ({ ...$.model, shares: !$.model.shares }),
+    SetupNamed: ($, { value }) => ({ ...$.model, setup: { ...$.model.setup, name: value } }),
+    SetupWard: ($, { value }) => ({ ...$.model, setup: { ...$.model.setup, ward: value } }),
+    SetupWent: ($, { index }) => ({ ...$.model, setup: { ...$.model.setup, current: index } }),
+    SetupFinished: ($) => ({ ...$.model, setup: { ...$.model.setup, finished: true } }),
+    SetupRestarted: ($) => ({ ...$.model, setup: setupStart }),
+    PlanUpgraded: ($) => ({ ...$.model, plan: { ...$.model.plan, upgraded: true } }),
+    PaymentManaged: ($) => ({ ...$.model, plan: { ...$.model.plan, managed: true } }),
+    LanguagePicked: ($, { tag }) => ({ ...$.model, language: tag }),
     Opened: ($, { open }) => ({ ...$.model, open }),
     ViewPicked: ($, { value }) => ({ ...$.model, view: value }),
     ShippingPicked: ($, { value }) => ({ ...$.model, shipping: value }),
@@ -489,6 +933,94 @@ const Page = Html.component({
         ? $.model
         : { ...$.model, lesson: { ...$.model.lesson, deleted: null, blocks: [...blocks.slice(0, deleted.index), deleted.block, ...blocks.slice(deleted.index)] } }
     },
+    // Keep the most ever watched: a later report never takes it back.
+    VideoWatched: ($, { watched }) => ({ ...$.model, video: { ...$.model.video, watched: Math.max($.model.video.watched, watched) } }),
+    VideoFinished: ($) => ({ ...$.model, video: { ...$.model.video, finished: true } }),
+    VideoFailed: ($) => ({ ...$.model, video: { ...$.model.video, failed: true } }),
+    AssignOpened: ($) => ({ ...$.model, assign: { ...$.model.assign, open: true, done: "" } }),
+    AssignClosed: ($) => ({ ...$.model, assign: { ...$.model.assign, open: false, submitting: false } }),
+    AssignQueried: ($, { query }) => ({ ...$.model, assign: { ...$.model.assign, query } }),
+    AssignChanged: ($, { selected }) => ({ ...$.model, assign: { ...$.model.assign, selected } }),
+    AssignDated: ($, { due }) => ({ ...$.model, assign: { ...$.model.assign, due } }),
+    AssignReminded: ($, { reminders }) => ({ ...$.model, assign: { ...$.model.assign, reminders } }),
+    AssignSubmitted: ($) =>
+      $.model.assign.submitting ? $.model : $.set({ ...$.model, assign: { ...$.model.assign, submitting: true } }).run(AssignSend.make({})),
+    // Closed while it was sending: the assignment is dropped, as a cancelled request would be.
+    AssignSent: ($) => {
+      const { assign } = $.model
+      if (!assign.submitting) return $.model
+      const count = reachOf(assign.selected)
+      return {
+        ...$.model,
+        assign: { ...assign, open: false, submitting: false, selected: [], query: "", due: null, done: count === 1 ? "Assigned to 1 person." : `Assigned to ${count} people.` }
+      }
+    },
+    InviteGroupsQueried: ($, { query }) => ({ ...$.model, invite: { ...$.model.invite, query } }),
+    InviteSubmitted: ($, { count }) =>
+      $.model.invite.submitting ? $.model : $.set({ ...$.model, invite: { ...$.model.invite, submitting: true, count } }).run(InviteSend.make({})),
+    // A new id starts the form empty again, as after a real send.
+    InviteSent: ($) => ({ ...$.model, invite: { query: "", sends: $.model.invite.sends + 1, submitting: false, count: $.model.invite.count } }),
+    CourseWent: ($, { lesson }) => ({ ...$.model, course: { ...$.model.course, lesson, exited: false } }),
+    CourseSectionToggled: ($, { id }) => {
+      const { open } = $.model.course
+      return { ...$.model, course: { ...$.model.course, open: open.includes(id) ? open.filter((each) => each !== id) : [...open, id] } }
+    },
+    CourseMarkedDone: ($) => {
+      const { course } = $.model
+      return course.done.includes(course.lesson) ? $.model : { ...$.model, course: { ...course, done: [...course.done, course.lesson] } }
+    },
+    CourseExited: ($) => ({ ...$.model, course: { ...$.model.course, exited: true } }),
+    CourseTutorToggled: ($) => ({ ...$.model, course: { ...$.model.course, tutorOpen: !$.model.course.tutorOpen } }),
+    CourseTutorClosed: ($) => ({ ...$.model, course: { ...$.model.course, tutorOpen: false } }),
+    CourseTyped: ($, { value }) => ({ ...$.model, course: { ...$.model.course, draft: value } }),
+    CourseSent: ($) => {
+      const { course } = $.model
+      const question = course.draft.trim()
+      if (question === "" || course.run.status === "working") return $.model
+      const turn = course.turn + 1
+      return $.set({ ...$.model, course: { ...course, draft: "", turn, run: askCourse({ run: course.run, turn, question }) } })
+        .run(CourseAnswer.make({ turn }))
+    },
+    CourseAsked: ($, { text }) => {
+      const { course } = $.model
+      if (course.run.status === "working") return $.model
+      const turn = course.turn + 1
+      return $.set({ ...$.model, course: { ...course, turn, run: askCourse({ run: course.run, turn, question: text }) } })
+        .run(CourseAnswer.make({ turn }))
+    },
+    // Stop gives up on the answer: the turn moves on, so a late answer is dropped.
+    CourseStopped: ($) => {
+      const { course } = $.model
+      return {
+        ...$.model,
+        course: {
+          ...course,
+          turn: course.turn + 1,
+          run: Run.apply(course.run, { type: "RUN_FINISHED", threadId: "demo-course-tutor", runId: "demo-course-stop", outcome: { type: "cancelled" } })
+        }
+      }
+    },
+    CourseAnswered: ($, { turn }) => {
+      const { course } = $.model
+      if (turn !== course.turn) return $.model
+      return {
+        ...$.model,
+        course: {
+          ...course,
+          run: Run.applyAll([
+            { type: "TEXT_MESSAGE_START", messageId: `demo-course-a${turn}`, role: "assistant" },
+            {
+              type: "TEXT_MESSAGE_CONTENT",
+              messageId: `demo-course-a${turn}`,
+              delta: "Check the heels, hips and the base of the spine each day, and help the patient change position every few hours."
+            },
+            { type: "TEXT_MESSAGE_END", messageId: `demo-course-a${turn}` },
+            { type: "RUN_FINISHED", threadId: "demo-course-tutor", runId: `demo-course-r${turn}` }
+          ], course.run)
+        }
+      }
+    },
+    CourseResized: ($, { width }) => ({ ...$.model, course: { ...$.model.course, width } }),
     Queried: ($, { query }) => ({ ...$.model, query }),
     Ran: ($, { value }) => ({ ...$.model, ran: value, open: false }),
     Collapsed: ($) => ({ ...$.model, collapsed: !$.model.collapsed }),
@@ -840,6 +1372,63 @@ const Page = Html.component({
                     : null
                 )
               ]
+            }),
+            demo({
+              name: "multi-select",
+              title: "Multi-select",
+              about: "Type to find people and groups, pick several as chips, and remove any with its button or Backspace.",
+              children: [
+                h.div.class("w-full max-w-md").children(
+                  MultiSelect(h, {
+                    id: "demo-multi-select",
+                    label: "Share the course with",
+                    selected: model.people.selected,
+                    query: model.people.query,
+                    results: model.people.query.trim() === ""
+                      ? []
+                      : directory.filter((option) => option.label.toLowerCase().includes(model.people.query.trim().toLowerCase())),
+                    onQuery: (query) => Msg.PeopleQueried({ query }),
+                    onChange: (selected) => Msg.PeopleChanged({ selected })
+                  })
+                )
+              ]
+            }),
+            demo({
+              name: "date-range-picker",
+              title: "Date range picker",
+              about: "Pick a quick range such as the last 7 days, or two days in the calendar, and press Apply to use it.",
+              children: [
+                h.div.class("grid justify-items-start gap-3").children(
+                  DateRangePicker(h, {
+                    id: "demo-date-range",
+                    label: "Completed between",
+                    value: model.range,
+                    onChange: ({ end, start }) => Msg.RangePicked({ start, end }),
+                    max: new Date(),
+                    locale: "en-GB"
+                  }),
+                  h.p.class("m-0 text-[13px] text-muted-foreground").children(
+                    `Courses completed from ${model.range.start.toLocaleDateString("en-GB")} to ${model.range.end.toLocaleDateString("en-GB")}.`
+                  )
+                )
+              ]
+            }),
+            demo({
+              name: "language-switcher",
+              title: "Language switcher",
+              about: "Each language is named in itself, and the sentence below changes to the one you pick.",
+              children: [
+                h.div.class("grid gap-3").children(
+                  LanguageSwitcher(h, {
+                    key: "demo-language",
+                    value: model.language,
+                    languages: [{ tag: "en" }, { tag: "pt-BR" }, { tag: "es" }, { tag: "fr" }],
+                    onChange: (tag) => Msg.LanguagePicked({ tag }),
+                    labels: { label: "Course language" }
+                  }),
+                  h.p.class("m-0 text-[13px] text-foreground").attr("lang", model.language).children(greetings[model.language] ?? "")
+                )
+              ]
             })
           ),
           group(
@@ -1042,6 +1631,123 @@ const Page = Html.component({
                   onGo: (index) => Msg.CardWent({ index })
                 })
               ]
+            }),
+            demo({
+              name: "course-card",
+              title: "Course card",
+              about: "Each card is one link to its course, with its progress, its length and when it is due.",
+              wide: true,
+              children: [
+                h.ul.class("m-0 grid w-full list-none gap-4 p-0 sm:grid-cols-3").attr("aria-label", "Courses assigned to you").children(
+                  ...([
+                    { title: "Preventing falls on the ward", lessons: 5, minutes: 25, progress: 0, state: "not-started", days: 6 },
+                    { title: "Recording fluid balance", lessons: 4, minutes: 20, progress: 0.5, state: "in-progress", days: -1 },
+                    { title: "Fire safety", lessons: 3, minutes: 15, progress: 1, state: "done", days: -30 }
+                  ] as const).map((course, index) =>
+                    h.li.key(`demo-course-${index + 1}`).children(
+                      CourseCard(h, {
+                        id: `demo-course-${index + 1}`,
+                        title: course.title,
+                        href: `#demo-course-${index + 1}`,
+                        lessons: course.lessons,
+                        minutes: course.minutes,
+                        progress: course.progress,
+                        state: course.state,
+                        due: new Date(Date.now() + course.days * 86_400_000)
+                      })
+                    )
+                  )
+                )
+              ]
+            }),
+            demo({
+              name: "relative-time",
+              title: "Relative time",
+              about: "Press Save the draft and the time below says \"now\", then moves on by itself each minute.",
+              children: [
+                h.div.class("grid justify-items-start gap-3 text-sm text-foreground").children(
+                  h.p.class("m-0").children("Draft saved ", RelativeTime(h, { key: "demo-relative-saved", date: new Date(model.draftSavedAt), refresh: true })),
+                  Button(h, { variant: "outline", size: "sm", onPress: Msg.DraftSave() }).children("Save the draft")
+                )
+              ]
+            }),
+            demo({
+              name: "video-player",
+              title: "Video player",
+              about: "Play the video with the buttons or the keyboard, turn on captions in two languages, and search or press a line of the transcript to jump there.",
+              wide: true,
+              children: [
+                h.div.class("grid w-full gap-2").children(
+                  VideoPlayer(h, {
+                    key: "demo-video",
+                    props: {
+                      src: lessonVideo,
+                      title: "Clean hands at the bedside",
+                      poster: lessonPoster,
+                      captions: [
+                        { src: lessonEnglish, language: "en", label: "English" },
+                        { src: lessonPortuguese, language: "pt-BR", label: "Português" }
+                      ],
+                      transcript: lessonTranscript,
+                      reportEvery: 2,
+                      locale: "en-GB"
+                    },
+                    onEmit: {
+                      Progress: ({ watched }) => Msg.VideoWatched({ watched }),
+                      Ended: () => Msg.VideoFinished(),
+                      Failed: () => Msg.VideoFailed()
+                    }
+                  }),
+                  h.p.class("m-0 text-[13px] text-muted-foreground tabular-nums").children(
+                    model.video.failed
+                      ? "The video couldn't be played."
+                      : `Watched ${new Intl.NumberFormat("en-GB", { style: "percent" }).format(model.video.watched)}${model.video.finished ? ", to the end" : ""}`
+                  )
+                )
+              ]
+            }),
+            demo({
+              name: "data-table",
+              title: "Data table",
+              about: "Search, sort, filter by status, page through 60 people and send a reminder to the ones you select.",
+              wide: true,
+              children: [
+                (() => {
+                  const page = staffPage(model.table.query)
+                  const count = model.table.all ? page.total : model.table.selected.length
+                  const columns: ReadonlyArray<Column<StaffMember, typeof Msg.Type>> = [
+                    { id: "name", header: "Name", cell: (member) => member.name, sortable: true },
+                    { id: "ward", header: "Ward", cell: (member) => member.ward, hideable: true },
+                    { id: "status", header: "Status", cell: (member) => member.status, hideable: true },
+                    { id: "score", header: "Score", cell: (member) => `${member.score}%`, sortable: true, align: "end", width: "6rem" }
+                  ]
+                  return h.div.class("grid w-full gap-3").children(
+                    DataTable(h, {
+                      id: "demo-staff",
+                      label: "Ward staff training",
+                      columns,
+                      rows: page.rows,
+                      rowId: (member) => member.id,
+                      rowLabel: (member) => member.name,
+                      total: page.total,
+                      query: model.table.query,
+                      loading: false,
+                      onQuery: (query) => Msg.TableQueried({ query }),
+                      filters: [{ id: "status", label: "Status", options: staffStatuses.map((status) => ({ value: status, label: status })) }],
+                      selected: model.table.selected,
+                      allSelected: model.table.all,
+                      onSelect: (ids, all) => Msg.TableSelected({ ids, all }),
+                      bulkActions: [{ id: "remind", label: "Send a reminder" }],
+                      onBulkAction: () => Msg.TableReminded({ count }),
+                      hidden: model.table.hidden,
+                      onHidden: (ids) => Msg.TableHid({ ids }),
+                      labels: { search: () => "Search ward staff" },
+                      class: "max-h-80"
+                    }),
+                    h.p.class("m-0 min-h-5 text-[13px] text-muted-foreground").attr("role", "status").children(model.table.done)
+                  )
+                })()
+              ]
             })
           ),
           group(
@@ -1207,6 +1913,35 @@ const Page = Html.component({
                   })
                 })
               ]
+            }),
+            demo({
+              name: "stacked-bar-chart",
+              title: "Stacked bar chart",
+              about: "Each bar splits a shift's staff by where they are with a course; switch to shares to compare shifts of different sizes.",
+              children: [
+                h.div.class("grid w-full gap-3").children(
+                  h.button
+                    .class(buttonVariants({ variant: "outline", size: "sm", class: "w-fit" }))
+                    .attrs({ type: "button", "aria-pressed": model.shares ? "true" : "false" })
+                    .on("click", Msg.SharesToggled())
+                    .children("Show as shares"),
+                  StackedBarChart(h, {
+                    label: "Fire safety training by shift",
+                    summary: "The night shift has the most staff still to start.",
+                    percent: model.shares,
+                    categories: [
+                      { id: "demo-early", label: "Early shift" },
+                      { id: "demo-late", label: "Late shift" },
+                      { id: "demo-night", label: "Night shift" }
+                    ],
+                    series: [
+                      { id: "demo-not-started", label: "Not started", values: [3, 5, 11] },
+                      { id: "demo-in-progress", label: "In progress", values: [8, 6, 9] },
+                      { id: "demo-done", label: "Done", values: [30, 22, 12] }
+                    ]
+                  })
+                )
+              ]
             })
           ),
           group(
@@ -1309,6 +2044,24 @@ const Page = Html.component({
                 }),
                 h.p.class("m-0 text-[13px] text-muted-foreground").children(
                   model.selected === undefined ? "Nothing selected." : `Selected: ${files.find((file) => file.id === model.selected)?.label}`
+                )
+              ]
+            }),
+            demo({
+              name: "course-outline",
+              title: "Course outline",
+              about: "Fold and unfold each section, and press a lesson to make it the current one.",
+              children: [
+                h.div.class("grid w-full max-w-sm gap-3 rounded-lg border bg-card p-4").children(
+                  CourseOutline(h, {
+                    id: "demo-course-outline",
+                    title: "Infection prevention essentials",
+                    sections: outlineSections,
+                    current: model.outline.current,
+                    open: model.outline.open,
+                    onToggle: (id) => Msg.OutlineToggled({ id }),
+                    onSelect: (id) => Msg.OutlineSelected({ id })
+                  })
                 )
               ]
             })
@@ -1437,6 +2190,104 @@ const Page = Html.component({
                     h.div.class("grid h-32 place-items-center text-lg font-semibold text-background").style({ background: `var(--chart-${index + 1})` })
                       .children(`Slide ${index + 1}`)
                 })
+              ]
+            }),
+            demo({
+              name: "course-player",
+              title: "Course player",
+              about: "Open the outline to pick a lesson, use Previous, Next and Mark as done to work through the course, and open the tutor to ask a question.",
+              wide: true,
+              children: [
+                (() => {
+                  const { course } = model
+                  const index = Math.max(0, courseLessons.findIndex((lesson) => lesson.id === course.lesson))
+                  const lesson = courseLessons[index]!
+                  const before = courseLessons[index - 1]
+                  const after = courseLessons[index + 1]
+                  const state = (id: string): LessonState => (course.done.includes(id) ? "done" : id === lesson.id ? "in-progress" : "not-started")
+                  return h.div.class("h-[36rem] w-full overflow-hidden rounded-lg border").children(
+                    CoursePlayer(h, {
+                      id: "demo-course-player",
+                      role: "region",
+                      headingLevel: 2,
+                      layout: "narrow",
+                      lesson: {
+                        id: lesson.id,
+                        title: lesson.title,
+                        content: h.div.class("grid gap-3").children(
+                          course.exited
+                            ? h.p.class("m-0 rounded-md border bg-muted px-3 py-2").attr("role", "status").children(
+                              "You chose Exit course. A real app goes back to the course list."
+                            )
+                            : "",
+                          h.p.class("m-0 text-[14px] leading-relaxed").children(lesson.text)
+                        )
+                      },
+                      outline: {
+                        title: "Preventing pressure ulcers",
+                        sections: courseSections.map((section) => ({
+                          id: section.id,
+                          title: section.title,
+                          lessons: section.lessons.map((each) => ({ id: each.id, title: each.title, kind: "lesson" as const, minutes: each.minutes, state: state(each.id) }))
+                        })),
+                        current: lesson.id,
+                        open: course.open,
+                        onToggle: (id) => Msg.CourseSectionToggled({ id }),
+                        onSelect: (id) => Msg.CourseWent({ lesson: id }),
+                        locale: "en-GB"
+                      },
+                      tutor: {
+                        id: "demo-course-tutor",
+                        title: "Ask about pressure care",
+                        run: course.run,
+                        draft: course.draft,
+                        suggestions: ["Where should I check the skin?"],
+                        sources: {},
+                        open: course.tutorOpen,
+                        width: course.width,
+                        onInput: (value) => Msg.CourseTyped({ value }),
+                        onSend: Msg.CourseSent(),
+                        onStop: Msg.CourseStopped(),
+                        onSuggestion: (text) => Msg.CourseAsked({ text }),
+                        // The mock answer cites nothing, so there is no source to open.
+                        onOpenSource: () => Msg.CourseResized({ width: course.width }),
+                        onClose: () => Msg.CourseTutorClosed(),
+                        onResize: (width) => Msg.CourseResized({ width })
+                      },
+                      onToggleTutor: Msg.CourseTutorToggled(),
+                      ...(before === undefined ? {} : { previous: { title: before.title, onPress: Msg.CourseWent({ lesson: before.id }) } }),
+                      ...(after === undefined ? {} : { next: { title: after.title, onPress: Msg.CourseWent({ lesson: after.id }) } }),
+                      completion: course.done.includes(lesson.id) ? "done" : "mark-done",
+                      onMarkDone: Msg.CourseMarkedDone(),
+                      onExit: Msg.CourseExited()
+                    })
+                  )
+                })()
+              ]
+            }),
+            demo({
+              name: "review-bar",
+              title: "Review bar",
+              about: "Press Edit the lesson to watch it save, then send it for review and publish it with the bar's own buttons.",
+              wide: true,
+              children: [
+                h.div.class("h-56 w-full max-w-2xl overflow-auto rounded-lg border bg-card").children(
+                  h.div.class("grid justify-items-start gap-3 p-4 text-sm").children(
+                    h.p.class("m-0 font-medium text-foreground").children("Preventing falls on the ward"),
+                    h.p.class("m-0 text-muted-foreground").children("Lesson 1: Who is at risk. Lesson 2: Checks on admission. Lesson 3: At the bedside."),
+                    Button(h, { variant: "outline", size: "sm", onPress: Msg.ReviewEdited() }).children("Edit the lesson"),
+                    h.div.class("h-32").attr("aria-hidden", "true")
+                  ),
+                  ReviewBar(h, {
+                    key: "demo-review-bar",
+                    state: model.review.state,
+                    saving: model.review.saving,
+                    savedAt: new Date(model.review.savedAt),
+                    actions: reviewActions(model.review.state),
+                    onAction: (id) => Msg.ReviewActed({ id }),
+                    labels: { region: "Falls course status" }
+                  })
+                )
               ]
             })
           ),
@@ -1689,6 +2540,60 @@ const Page = Html.component({
               ]
             }),
             demo({
+              name: "assign-dialog",
+              title: "Assign dialog",
+              about: "Press Assign Fire safety, choose people and groups, pick a due date if you like, and press Assign to see the summary come back.",
+              children: [
+                h.div.class("grid justify-items-start gap-2").children(
+                  Button(h, { onPress: Msg.AssignOpened() }).children("Assign Fire safety"),
+                  h.p.class("m-0 min-h-5 text-[13px] text-muted-foreground").attr("role", "status").children(model.assign.done),
+                  AssignDialog(h, {
+                    id: "demo-assign-dialog",
+                    open: model.assign.open,
+                    course: { title: "Fire safety" },
+                    people: {
+                      selected: model.assign.selected,
+                      query: model.assign.query,
+                      results: directory.filter((option) => option.label.toLowerCase().includes(model.assign.query.trim().toLowerCase())),
+                      onQuery: (query) => Msg.AssignQueried({ query }),
+                      onChange: (selected) => Msg.AssignChanged({ selected })
+                    },
+                    due: model.assign.due ?? undefined,
+                    onDue: (due) => Msg.AssignDated({ due: due ?? null }),
+                    reminders: model.assign.reminders,
+                    onReminders: (reminders) => Msg.AssignReminded({ reminders }),
+                    summary: { people: reachOf(model.assign.selected) },
+                    submitting: model.assign.submitting,
+                    onSubmit: () => Msg.AssignSubmitted(),
+                    onClose: () => Msg.AssignClosed(),
+                    locale: "en-GB"
+                  })
+                )
+              ]
+            }),
+            demo({
+              name: "invite-form",
+              title: "Invite form",
+              about: "Type or paste emails, or switch to the CSV tab where a sample file is already read, then pick a role and groups and send the invites.",
+              wide: true,
+              children: [
+                h.div.class("grid w-full max-w-2xl gap-3").children(
+                  InviteForm(h, {
+                    id: `demo-invite-form-${model.invite.sends}`,
+                    initial: { text: "eli.ford@example.com; fen.glen@example.com\ngus.ash@example", file: inviteCsv },
+                    onSubmit: (submission) => Msg.InviteSubmitted({ count: submission.emails.length }),
+                    onGroupQuery: (query) => Msg.InviteGroupsQueried({ query }),
+                    groupResults: inviteGroups.filter((group) => group.label.toLowerCase().includes(model.invite.query.trim().toLowerCase())),
+                    submitting: model.invite.submitting,
+                    locale: "en-GB"
+                  }),
+                  h.p.class("m-0 min-h-5 text-[13px] text-muted-foreground").attr("role", "status").children(
+                    model.invite.sends === 0 ? "" : model.invite.count === 1 ? "1 invite sent." : `${model.invite.count} invites sent.`
+                  )
+                )
+              ]
+            }),
+            demo({
               name: "notification-settings",
               title: "Notification settings",
               about: "Topics by channels; each checkbox is named by both.",
@@ -1769,6 +2674,99 @@ const Page = Html.component({
                   model.quiz.done
                     ? h.p.class("m-0 text-[13px] text-muted-foreground").attr("role", "status").children("On to the next lesson.")
                     : null
+                )
+              ]
+            }),
+            demo({
+              name: "onboarding",
+              title: "Onboarding",
+              about: "Fill in each step and press Continue, go Back to change an answer, or skip the last step, which is optional.",
+              wide: true,
+              children: [
+                model.setup.finished
+                  ? h.div.class("grid w-full max-w-xl justify-items-start gap-3 rounded-lg border bg-card p-5 text-[13px]").children(
+                    h.p.class("m-0 font-medium text-foreground").attr("role", "status").children("Your profile is set up."),
+                    Button(h, { variant: "link", onPress: Msg.SetupRestarted() }).children("Start again")
+                  )
+                  : Onboarding(h, {
+                    id: "demo-onboarding",
+                    current: model.setup.current,
+                    onGo: (index) => Msg.SetupWent({ index }),
+                    onSkip: () => Msg.SetupFinished(),
+                    onFinish: () => Msg.SetupFinished(),
+                    class: "max-w-xl rounded-lg border bg-card p-5",
+                    steps: [
+                      {
+                        id: "demo-name",
+                        title: "Add your name",
+                        description: "Your manager sees it next to your progress.",
+                        canContinue: model.setup.name.trim() !== "",
+                        content: Field(h, {
+                          props: { described: false, filled: model.setup.name !== "" },
+                          view: (field) =>
+                            FieldRoot(h, field).children(
+                              FieldLabel(h, field).children("Your name"),
+                              Input(h, { element: field.control(h.input), props: { value: model.setup.name }, onUpdate: ({ value }) => Msg.SetupNamed({ value }) })
+                                .attrs({ name: "demo-name", autocomplete: "name" })
+                            )
+                        })
+                      },
+                      {
+                        id: "demo-ward",
+                        title: "Name your ward",
+                        description: "Courses for your ward come first.",
+                        canContinue: model.setup.ward.trim() !== "",
+                        content: Field(h, {
+                          props: { described: true, filled: model.setup.ward !== "" },
+                          view: (field) =>
+                            FieldRoot(h, field).children(
+                              FieldLabel(h, field).children("Ward"),
+                              Input(h, { element: field.control(h.input), props: { value: model.setup.ward }, onUpdate: ({ value }) => Msg.SetupWard({ value }) })
+                                .attrs({ name: "demo-ward", autocomplete: "off" }),
+                              FieldDescription(h, field).children("Such as Stroke unit.")
+                            )
+                        })
+                      },
+                      {
+                        id: "demo-reminders",
+                        title: "Get reminders",
+                        description: "We email you a week before a course is due.",
+                        optional: true,
+                        canContinue: true,
+                        content: h.p.class("m-0 text-muted-foreground").children("You can turn reminders off in your settings.")
+                      }
+                    ]
+                  })
+              ]
+            }),
+            demo({
+              name: "billing",
+              title: "Billing",
+              about: "The plan, what it counts and past invoices; press Upgrade to move to a larger plan.",
+              wide: true,
+              children: [
+                h.div.class("grid w-full max-w-3xl gap-3").children(
+                  Billing(h, {
+                    key: "demo-billing",
+                    plan: model.plan.upgraded
+                      ? { name: "Hospital", price: { amount: 5, currency: "GBP", per: "learner-month" }, renews: new Date(2027, 2, 1) }
+                      : { name: "Clinic", price: { amount: 3, currency: "GBP", per: "learner-month" }, renews: new Date(2027, 0, 9) },
+                    usage: [
+                      { label: "Enrolled learners", used: 18, limit: model.plan.upgraded ? 200 : 20 },
+                      { label: "Live courses", used: 4, limit: model.plan.upgraded ? 50 : 10 },
+                      { label: "Course builders", used: 2 }
+                    ],
+                    invoices: [
+                      { id: "demo-inv-12", date: new Date(2026, 11, 9), amount: 54, currency: "GBP", status: "open", href: "#demo-invoice-12" },
+                      { id: "demo-inv-11", date: new Date(2026, 10, 9), amount: 48, currency: "GBP", status: "paid", href: "#demo-invoice-11" }
+                    ],
+                    onUpgrade: () => Msg.PlanUpgraded(),
+                    onManage: () => Msg.PaymentManaged(),
+                    locale: "en-GB"
+                  }),
+                  h.p.class("m-0 min-h-5 text-[13px] text-muted-foreground").attr("role", "status").children(
+                    model.plan.managed ? "An app would open its payment provider here." : ""
+                  )
                 )
               ]
             })
@@ -1978,6 +2976,51 @@ const Page = Html.component({
                   language: "ts",
                   code: 'const { run, resume } = Run.answer(model.run, { interruptId, approved: true })\nyield* agent.resume(resume)'
                 })
+              ]
+            }),
+            demo({
+              name: "tutor-panel",
+              title: "Tutor panel",
+              about: "Open the tutor, ask a question or pick a suggestion, and watch a mock answer stream in with citations you can preview.",
+              wide: true,
+              children: [
+                h.div.class("flex h-[30rem] w-full overflow-hidden rounded-lg border bg-card").children(
+                  h.div.class("grid min-w-0 flex-1 content-start gap-3 overflow-y-auto p-6 text-[14px]").children(
+                    h.div.class("flex items-center justify-between gap-3").children(
+                      h.p.class("m-0 text-base font-semibold").children("Preventing falls"),
+                      h.button
+                        .ref(tutorPanelOpenerRef("demo-tutor"))
+                        .class(buttonVariants({ variant: "outline", size: "sm" }))
+                        .attrs({ type: "button", "aria-expanded": model.tutor.open ? "true" : "false" })
+                        .on("click", Msg.TutorToggled())
+                        .children(model.tutor.open ? "Close the tutor" : "Ask a question")
+                    ),
+                    h.p.class("m-0 leading-relaxed").children(
+                      "Most falls happen when a patient gets up alone. This lesson covers the checks to make on admission and what to leave within reach."
+                    ),
+                    model.tutor.opened === ""
+                      ? ""
+                      : h.p.class("m-0 text-muted-foreground").attr("role", "status").children(`Opened "${model.tutor.opened}".`)
+                  ),
+                  TutorPanel(h, {
+                    id: "demo-tutor",
+                    title: "Falls lesson tutor",
+                    role: "region",
+                    run: model.tutor.run,
+                    draft: model.tutor.draft,
+                    suggestions: ["What should I check on admission?", "What goes within reach?"],
+                    sources: tutorSources,
+                    open: model.tutor.open,
+                    width: model.tutor.width,
+                    onInput: (value) => Msg.TutorTyped({ value }),
+                    onSend: Msg.TutorSent(),
+                    onStop: Msg.TutorStopped(),
+                    onSuggestion: (text) => Msg.TutorAsked({ text }),
+                    onOpenSource: (source) => Msg.TutorOpenedSource({ title: source.title }),
+                    onClose: () => Msg.TutorClosed(),
+                    onResize: (width) => Msg.TutorResized({ width })
+                  })
+                )
               ]
             })
           )

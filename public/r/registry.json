@@ -191,6 +191,31 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "assign-dialog",
+      "type": "registry:ui",
+      "title": "Assign dialog",
+      "description": "Assign a course to people and groups in one dialog: who, an optional due date that refuses past days, reminder emails on by default, a summary line such as \"42 people, due 20 January 2027\", and Assign disabled until someone is chosen.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/alert",
+        "@fibre/button",
+        "@fibre/date-picker",
+        "@fibre/dialog",
+        "@fibre/icon",
+        "@fibre/multi-select",
+        "@fibre/switch"
+      ],
+      "files": [
+        {
+          "path": "ui/assign-dialog.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "attachments",
       "type": "registry:ui",
       "title": "Attachments",
@@ -284,6 +309,32 @@
       "files": [
         {
           "path": "ui/banner.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "billing",
+      "type": "registry:ui",
+      "title": "Billing",
+      "description": "The plan, its usage and its invoices: the price and dates written for the locale, a meter per limit with a banner at 80% and a stronger one at the limit, and each invoice's status in words with a Download link.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/badge",
+        "@fibre/banner",
+        "@fibre/button",
+        "@fibre/card",
+        "@fibre/icon",
+        "@fibre/meter",
+        "@fibre/table",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/billing.ts",
           "type": "registry:ui"
         }
       ]
@@ -757,6 +808,76 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "course-card",
+      "type": "registry:ui",
+      "title": "Course card",
+      "description": "One course on a learner's home page as a single link named by its title: the cover or its initials, lessons and minutes, a bar, the due date with overdue in words and an icon, and Start, Continue or Review.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/card",
+        "@fibre/icon",
+        "@fibre/progress",
+        "@fibre/relative-time",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/course-card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "course-outline",
+      "type": "registry:ui",
+      "title": "Course outline",
+      "description": "A course's sections and lessons in a nav named after it: how many lessons are done with a bar, sections that fold, each lesson's kind, minutes and state as an icon and words, the current lesson marked and scrolled to, and locked lessons with the reason in a tooltip.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/accordion",
+        "@fibre/icon",
+        "@fibre/progress",
+        "@fibre/tooltip",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/course-outline.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "course-player",
+      "type": "registry:ui",
+      "title": "Course player",
+      "description": "A learner's course screen: the outline as a column that folds, the lesson in main under its h1 with Previous, Next and the completion button, and the tutor beside it; under 1024px the outline and the tutor are drawers from the top bar, and a new lesson moves focus to its heading.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/course-outline",
+        "@fibre/drawer",
+        "@fibre/icon",
+        "@fibre/tutor-panel",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/course-player.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cta-band",
       "type": "registry:ui",
       "title": "CTA Band",
@@ -767,6 +888,38 @@
       "files": [
         {
           "path": "ui/cta-band.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data table",
+      "description": "A table of records the server sorts, filters, searches and pages: sortable headers, filter menus, row selection across pages with bulk actions, and the row count said after each search.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/alert-dialog",
+        "@fibre/badge",
+        "@fibre/button",
+        "@fibre/checkbox",
+        "@fibre/empty",
+        "@fibre/icon",
+        "@fibre/menu",
+        "@fibre/pagination",
+        "@fibre/search-input",
+        "@fibre/select",
+        "@fibre/skeleton",
+        "@fibre/spinner",
+        "@fibre/table",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/data-table.ts",
           "type": "registry:ui"
         }
       ]
@@ -806,6 +959,31 @@
       "files": [
         {
           "path": "ui/date-picker.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "date-range-picker",
+      "type": "registry:ui",
+      "title": "Date range picker",
+      "description": "A button showing a range of dates that opens presets, two months of calendar and two typed fields; the range changes only on Apply.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/calendar",
+        "@fibre/date-field",
+        "@fibre/icon",
+        "@fibre/popover",
+        "@fibre/range-calendar",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/date-range-picker.ts",
           "type": "registry:ui"
         }
       ]
@@ -1208,6 +1386,34 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "invite-form",
+      "type": "registry:ui",
+      "title": "Invite form",
+      "description": "Invite people by typed emails or a CSV file: emails shown as chips with invalid ones marked, a CSV with commas or semicolons read in the browser, its columns guessed and its first rows previewed, skipped rows listed with why, then a role and groups.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/badge",
+        "@fibre/button",
+        "@fibre/file-drop",
+        "@fibre/icon",
+        "@fibre/multi-select",
+        "@fibre/select",
+        "@fibre/table",
+        "@fibre/tabs",
+        "@fibre/textarea",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/invite-form.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "json-viewer",
       "type": "registry:ui",
       "title": "JSON Viewer",
@@ -1238,6 +1444,28 @@
       "files": [
         {
           "path": "ui/kbd.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "language-switcher",
+      "type": "registry:ui",
+      "title": "Language switcher",
+      "description": "A select for a form or a menu for a header to pick the app's language, each language named in itself and marked with its lang so a screen reader says it right; the app changes the language.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/icon",
+        "@fibre/menu",
+        "@fibre/select",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/language-switcher.ts",
           "type": "registry:ui"
         }
       ]
@@ -1430,6 +1658,25 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "multi-select",
+      "type": "registry:ui",
+      "title": "Multi-select",
+      "description": "Choose several people and groups from search results the app passes in: chips in a list named \"Selected\", results under headings, Backspace to reach the last chip, a pasted list of emails sent to the app, and each add and remove said once.",
+      "registryDependencies": [
+        "@fibre/avatar",
+        "@fibre/badge",
+        "@fibre/combobox",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/multi-select.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "navigation-links",
       "type": "registry:ui",
       "title": "Navigation links",
@@ -1515,6 +1762,25 @@
       "files": [
         {
           "path": "ui/number-field.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "onboarding",
+      "type": "registry:ui",
+      "title": "Onboarding",
+      "description": "A new workspace's first-run setup, one step at a time: the steps in a row or stacked on a phone, Back, Skip on optional steps, and Continue that waits until the step is done and says Finish at the end; focus moves to each step's heading, which says Step 2 of 4.",
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/form",
+        "@fibre/stepper",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/onboarding.ts",
           "type": "registry:ui"
         }
       ]
@@ -1885,6 +2151,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "Relative time",
+      "description": "A moment as words such as 3 days ago or em 2 horas, from Intl in any locale, in a time element with the full date on hover; it can move on every minute while on the page.",
+      "registryDependencies": [
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/relative-time.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "resizable-panels",
       "type": "registry:ui",
       "title": "Resizable Panels",
@@ -1895,6 +2177,32 @@
       "files": [
         {
           "path": "ui/resizable-panels.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "review-bar",
+      "type": "registry:ui",
+      "title": "Review bar",
+      "description": "The bar at the bottom of a course editor: the state as a badge, the save status, the problems to fix and the actions, folded into a menu on a narrow bar; a screen reader hears \\\"Saved\\\" at most once a minute.",
+      "dependencies": [
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/badge",
+        "@fibre/button",
+        "@fibre/chat-announcer",
+        "@fibre/icon",
+        "@fibre/menu",
+        "@fibre/relative-time",
+        "@fibre/tooltip",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/review-bar.ts",
           "type": "registry:ui"
         }
       ]
@@ -2245,6 +2553,23 @@
       "files": [
         {
           "path": "ui/spinner.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "stacked-bar-chart",
+      "type": "registry:ui",
+      "title": "Stacked Bar Chart",
+      "description": "Bars split into parts, to 100% or by value, with a tooltip per part by hover or keyboard and the numbers in a table.",
+      "registryDependencies": [
+        "@fibre/chart",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/stacked-bar-chart.ts",
           "type": "registry:ui"
         }
       ]
@@ -2652,6 +2977,36 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tutor-panel",
+      "type": "registry:ui",
+      "title": "Tutor panel",
+      "description": "A chat with a course's tutor in one panel, a landmark named by its title: starter questions, answers streamed with citations that preview their passage, Stop while it answers, and a finished answer said once; resizable beside the content on a wide screen, a drawer from the bottom on a narrow one.",
+      "dependencies": [
+        "fibre-ui",
+        "lucide"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/chat-announcer",
+        "@fibre/chat-composer",
+        "@fibre/chat-message",
+        "@fibre/drawer",
+        "@fibre/empty",
+        "@fibre/icon",
+        "@fibre/message-list",
+        "@fibre/sources",
+        "@fibre/suggestions",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/tutor-panel.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "user-card",
       "type": "registry:ui",
       "title": "User Card",
@@ -2662,6 +3017,34 @@
       "files": [
         {
           "path": "ui/user-card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "video-player",
+      "type": "registry:ui",
+      "title": "Video player",
+      "description": "An MP4 or HLS video with Fibre's own controls, captions, playback speed and a transcript that follows and seeks, which tells the app how much was actually watched; hls.js loads only where the browser can't play HLS itself.",
+      "dependencies": [
+        "lucide",
+        "hls.js@^1.7.5"
+      ],
+      "registryDependencies": [
+        "@fibre/button",
+        "@fibre/icon",
+        "@fibre/input",
+        "@fibre/menu",
+        "@fibre/scroll-area",
+        "@fibre/slider",
+        "@fibre/spinner",
+        "@fibre/tooltip",
+        "@fibre/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/video-player.ts",
           "type": "registry:ui"
         }
       ]
