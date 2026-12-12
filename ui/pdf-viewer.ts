@@ -153,7 +153,8 @@ const Message = UiSchema.TaggedEnum({
   Rotated: {},
   ToggledOutline: {},
   OpenedSearch: {},
-  ClosedSearch: {},
+  // `refocus` when the control that closed it goes with the bar: Escape in the field, or its close button.
+  ClosedSearch: { refocus: Schema.Boolean },
   TypedQuery: { value: Schema.String },
   Searched: { load: Schema.Number, query: Schema.String, matches: Schema.Array(Match) },
   SteppedMatch: { step: Schema.Number },
@@ -436,6 +437,7 @@ const Find = Command.make(
 
 const PageBox = Html.ref("PdfPage", "div")
 const SearchField = Html.ref("PdfSearch", "input")
+const Viewport = Html.ref("PdfViewport", "div")
 const PasswordField = Html.ref("PdfPassword", "input")
 
 const Model = Schema.Struct({
@@ -728,7 +730,12 @@ export const Pdf = Html.component({
       $.set({ ...$.model, searching: true }).run(
         HtmlCommand.Focus.make({ ref: SearchField }).pipe(Command.asNoop)
       ),
-    ClosedSearch: ($) => ({ ...$.model, searching: false, query: "", matches: [], matchIndex: 0, searchedFor: "" }),
+    // Closing from inside the bar removes the focused control with it, so
+    // focus goes to the pages, where the keyboard can go on reading.
+    ClosedSearch: ($, { refocus }) => {
+      const next = { ...$.model, searching: false, query: "", matches: [], matchIndex: 0, searchedFor: "" }
+      return refocus ? $.set(next).run(HtmlCommand.Focus.make({ ref: Viewport }).pipe(Command.asNoop)) : next
+    },
     TypedQuery: ($, { value }) =>
       $.set({ ...$.model, query: value }).run(Find.make({ id: $.model.document, load: $.model.load, query: value })),
     Searched: ($, { load, matches, query }) => {
@@ -872,7 +879,7 @@ export const Pdf = Html.component({
       findToggle: p.part("button", (b) =>
         b
           .attrs({ type: "button", "aria-label": labels.search, "aria-expanded": model.searching ? "true" : "false" })
-          .on("click", model.searching ? Message.ClosedSearch() : Message.OpenedSearch())),
+          .on("click", model.searching ? Message.ClosedSearch({ refocus: false }) : Message.OpenedSearch())),
       /** Downloads `src`, under `downloadName` when there is one. */
       download: p.part("a", (b) => b.attrs({ href: p.props.src, download: p.props.downloadName ?? "", "aria-label": labels.download })),
       /** Find's bar, a `search` landmark. Draw it only while `searching`. */
@@ -887,7 +894,7 @@ export const Pdf = Html.component({
           .on(
             "keydown",
             ({ key, shift }) =>
-              key === "Enter" ? Message.SteppedMatch({ step: shift ? -1 : 1 }) : key === "Escape" ? Message.ClosedSearch() : undefined
+              key === "Enter" ? Message.SteppedMatch({ step: shift ? -1 : 1 }) : key === "Escape" ? Message.ClosedSearch({ refocus: true }) : undefined
           )),
       /** Says `findStatus`, politely. */
       findCount: p.part("span", (b) => b.attrs({ role: "status" }).children(model.searchedFor === "" ? "" : model.matches.length === 0 ? labels.noMatches : labels.matches(model.matchIndex + 1, model.matches.length))),
@@ -896,7 +903,7 @@ export const Pdf = Html.component({
       /** Goes to the next match. */
       nextMatch: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.nextMatch }).on("click", Message.SteppedMatch({ step: 1 }))),
       /** Closes find. */
-      closeFind: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.closeSearch }).on("click", Message.ClosedSearch())),
+      closeFind: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.closeSearch }).on("click", Message.ClosedSearch({ refocus: true }))),
       /** The contents panel, a `navigation` landmark named by `labels.outline`. Draw it only while `showOutline`. */
       outlineNav: p.part("nav", (b) => b.attrs({ "aria-label": labels.outline })),
       /** One entry of the contents, given its index in `outline`: goes to its page, and is `aria-current` while that page is. */
@@ -908,7 +915,7 @@ export const Pdf = Html.component({
           .on("click", Message.WentToPage({ page: entry.page }))
       }),
       /** The box the pages scroll in: a region named by `name`, which takes focus so the keyboard can scroll it. */
-      viewport: p.part("div", (b) => b.attrs({ role: "region", "aria-label": name, tabindex: "0" }).onMount(WatchBox())),
+      viewport: p.part("div", (b) => b.ref(Viewport).attrs({ role: "region", "aria-label": name, tabindex: "0" }).onMount(WatchBox())),
       /** One page, given its number: a region named after it, sized to the zoom and rotation. */
       page: p.part("div", (b, number: number) => {
         const info = model.pages[number - 1]

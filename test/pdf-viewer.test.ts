@@ -249,6 +249,12 @@ describe("PdfViewer", () => {
         yield* p.expect(Locator.inside(HtmlLocator.role("search"), HtmlLocator.role("status"))).toHaveText("No matches")
         yield* p.keydown(field, "Escape")
         yield* p.expect(HtmlLocator.role("search")).toHaveCount(0)
+        // The field went with the bar, so focus goes to the pages, not the body.
+        yield* p.expect(HtmlLocator.role("region", { name: "Ward handbook" })).toBeFocused()
+        // The close button does the same; the toggle keeps focus on itself.
+        yield* p.click(toggle)
+        yield* p.click(HtmlLocator.role("button", { name: "Close find" }))
+        yield* p.expect(HtmlLocator.role("region", { name: "Ward handbook" })).toBeFocused()
       })
     ))
 
