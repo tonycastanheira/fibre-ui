@@ -111,7 +111,8 @@ const Message = UiSchema.TaggedEnum({
   PressedChipKey: { value: Schema.String, key: Schema.String },
   PressedMoreKey: { key: Schema.String },
   Expanded: { keyboard: Schema.Boolean },
-  Pasted: { text: Schema.String }
+  Pasted: { text: Schema.String },
+  Said: { text: Schema.String }
 })
 
 const initials = (label: string) =>
@@ -152,13 +153,26 @@ const Internal = Html.component({
   events: Events
 }).make({
   init: () => ({ open: false, expanded: false, said: "" }),
+  // What was added and removed is said from the chips the app passes back, so
+  // people the app adds itself, as from a paste, are said too.
+  onPropsChange: (props, previous) => {
+    const values = (options: ReadonlyArray<MultiSelectOption>) => options.map((option) => option.value)
+    const added = props.selected.filter((option) => !values(previous.selected).includes(option.value))
+    const removed = previous.selected.filter((option) => !values(props.selected).includes(option.value))
+    const said = [
+      ...added.map((option) => props.labels.added({ label: option.label })),
+      ...removed.map((option) => props.labels.removed({ label: option.label }))
+    ]
+    return said.length === 0 ? undefined : Message.Said({ text: said.join(". ") })
+  },
   update: {
+    Said: ($, { text }) => ({ ...$.model, said: text }),
     RequestedOpen: ($) => ({ ...$.model, open: true }),
     RequestedClose: ($) => ({ ...$.model, open: false }),
     Typed: ($, { text }) => $.emit(Events.Queried({ query: text })),
     Pasted: ($, { text }) => $.emit(Events.Pasted({ text })),
     Picked: ($, { values }) => {
-      const { labels, max, results, selected } = $.props
+      const { max, results, selected } = $.props
       const kept = selected.filter((option) => values.includes(option.value))
       const removed = selected.filter((option) => !values.includes(option.value))
       const room = max === undefined ? values.length : Math.max(0, max - kept.length)
@@ -166,20 +180,16 @@ const Internal = Html.component({
         .filter((value) => !selected.some((option) => option.value === value))
         .flatMap((value) => results.filter((option) => option.value === value).slice(0, 1))
         .slice(0, room)
-      const first = added[0]
-      const gone = removed[0]
-      if (first === undefined && gone === undefined) return $.model
-      const said = first !== undefined ? labels.added({ label: first.label }) : labels.removed({ label: gone?.label ?? "" })
-      return $.set({ ...$.model, said }).emit(Events.Changed({ selected: [...kept, ...added] }))
+      if (added.length === 0 && removed.length === 0) return $.model
+      return $.emit(Events.Changed({ selected: [...kept, ...added] }))
     },
     Removed: ($, { keyboard, value }) => {
-      const { id, labels, selected } = $.props
+      const { id, selected } = $.props
       const index = selected.findIndex((option) => option.value === value)
       const option = selected[index]
       if (option === undefined) return $.model
       const next = selected.filter((each) => each.value !== value)
-      const changed = $.set({ ...$.model, said: labels.removed({ label: option.label }) })
-        .emit(Events.Changed({ selected: next }))
+      const changed = $.emit(Events.Changed({ selected: next }))
       if (!keyboard) return changed
       // Focus the chip that takes its place, or the one before, or the field.
       const neighbour = selected[index + 1] ?? selected[index - 1]

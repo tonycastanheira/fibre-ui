@@ -57,7 +57,7 @@ const Demo = Html.component({
     const found = h.props.loading ? [] : everyone.filter((option) => option.label.toLowerCase().includes(query))
     return h.div.class("grid w-full max-w-md gap-2").children(
       MultiSelect(h, {
-        id: "playground-multi-select",
+        id: "playground-assignees",
         label: "Assign to",
         selected: model.selected,
         query: model.query,

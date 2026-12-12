@@ -75,7 +75,7 @@ const Demo = Html.component({
   view: (h, model) =>
     h.div.class("w-full max-w-md").children(
       MultiSelect(h, {
-        id: "example-people-and-groups",
+        id: "example-multi-select-people",
         label: "Assign to",
         selected: model.selected,
         query: model.query,

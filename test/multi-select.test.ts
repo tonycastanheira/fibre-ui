@@ -43,7 +43,15 @@ const Page = Html.component({
   update: {
     Queried: ($, { query }) => ({ ...$.model, query }),
     Changed: ($, { selected }) => ({ ...$.model, selected }),
-    Pasted: ($, { text }) => ({ ...$.model, pasted: [...$.model.pasted, text] })
+    // The app adds the people whose email was pasted, as a real one would.
+    Pasted: ($, { text }) => ({
+      ...$.model,
+      pasted: [...$.model.pasted, text],
+      selected: [
+        ...$.model.selected,
+        ...everyone.filter((option) => option.description !== undefined && text.includes(option.description) && !$.model.selected.includes(option))
+      ]
+    })
   },
   view: (h, model) =>
     h.main.children(
@@ -281,6 +289,14 @@ describe("MultiSelect", () => {
       Effect.gen(function*() {
         yield* p.type(input, "zzz")
         yield* p.expect(Locator.and(HtmlLocator.role("status"), Locator.text("No results"))).toHaveCount(1)
+      })))
+
+  test("people the app adds from a paste are said too", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.fire(input, "paste", { text: "ben@example.com, cai@example.com", files: [] })
+        yield* p.expect(chips).toHaveCount(2)
+        yield* p.expect(status).toHaveText("Ben Okafor added. Cai Lin added")
       })))
 
   test("each chip shows the option's initials beside its name", () =>
