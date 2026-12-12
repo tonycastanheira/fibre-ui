@@ -74,6 +74,19 @@ test("links the selection, refuses a script address and removes a link", async (
   await expect(text.locator('a[href="https://example.org"]')).toHaveCount(0)
 })
 
+test("a link asked for with nothing selected goes in as its own linked text", async ({ page }) => {
+  const { demo, text } = await open(page)
+  await text.click()
+  await page.keyboard.press(`${mod}+End`)
+  await page.keyboard.press("Enter")
+  await page.keyboard.press(`${mod}+k`)
+  const field = demo.getByRole("textbox", { name: "Link address" })
+  await field.fill("example.org")
+  await page.keyboard.press("Enter")
+  await expect(text.locator('a[href="https://example.org"]')).toHaveText("https://example.org")
+  await expect(text).toBeFocused()
+})
+
 test("a visible label names the text, and each edit reaches the app's model", async ({ page }) => {
   await page.goto("components/rich-text-editor.html")
   const text = page.getByRole("textbox", { name: "Care plan" })

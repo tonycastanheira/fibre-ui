@@ -311,7 +311,11 @@ const Run = Command.make(
         : action === "redo"
         ? chain.redo()
         : action === "setLink"
-        ? chain.extendMarkRange("link").setLink({ href })
+        // With nothing selected and no link to extend, there's no text to link:
+        // the address goes in as its own linked text, rather than nothing happening.
+        ? editor.state.selection.empty && !editor.isActive("link")
+          ? chain.insertContent({ type: "text", text: href, marks: [{ type: "link", attrs: { href } }] })
+          : chain.extendMarkRange("link").setLink({ href })
         : action === "unsetLink"
         ? chain.extendMarkRange("link").unsetLink()
         : chain
