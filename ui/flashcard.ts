@@ -27,8 +27,8 @@ export type FlashcardLabels = {
   readonly previous: string
   /** The button that goes on one card. */
   readonly next: string
-  /** Where the deck is, under the card. */
-  readonly position: (options: { readonly current: number; readonly count: number }) => string
+  /** Where the deck is, under the card, from numbers already written for the locale, such as "2 of 12". */
+  readonly position: (options: { readonly current: string; readonly count: string }) => string
   /** The front's caption, and the editor's label for the front field. */
   readonly front: string
   /** The back's caption, and the editor's label for the back field. */
@@ -41,12 +41,12 @@ export type FlashcardLabels = {
   readonly empty: string
   /** The name of the editor's list of cards. */
   readonly cards: string
-  /** A card's name in the editor, for its handle and what is said as it moves. `front` is empty until it is typed. */
-  readonly card: (options: { readonly position: number; readonly front: string }) => string
+  /** A card's name in the editor, for its handle and what is said as it moves. `position` is already written for the locale; `front` is empty until it is typed. */
+  readonly card: (options: { readonly position: string; readonly front: string }) => string
   /** The editor's button that adds a card at the end. */
   readonly add: string
-  /** The name of a card's remove button in the editor. */
-  readonly remove: (options: { readonly position: number }) => string
+  /** The name of a card's remove button in the editor, from its place already written for the locale. */
+  readonly remove: (options: { readonly position: string }) => string
   /** What the editor shows when there are no cards. */
   readonly noCards: string
   /** The editor's words for moving a card, passed to `sortable-list`. */
@@ -164,10 +164,13 @@ export const FlashcardDeck = <Msg>(
     readonly onGo: (index: number) => Msg
     /** Your own wording, such as a translation. */
     readonly labels?: Partial<FlashcardLabels> | undefined
+    /** The language the position under the card is written in, as a BCP 47 tag such as "ar-EG". The browser's when left out. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) => {
   const labels = { ...flashcardLabels, ...options.labels }
+  const numbers = new Intl.NumberFormat(options.locale)
   const count = options.cards.length
   const index = Math.min(Math.max(0, options.current), Math.max(0, count - 1))
   const card = options.cards[index]
@@ -247,7 +250,7 @@ export const FlashcardDeck = <Msg>(
     h.div.class("flex items-center justify-between gap-3").children(
       step({ label: labels.previous, target: index - 1, enabled: hasPrevious, forward: false }),
       h.p.class("m-0 text-[13px] text-muted-foreground tabular-nums").attr("data-position", "").children(
-        labels.position({ current: index + 1, count })
+        labels.position({ current: numbers.format(index + 1), count: numbers.format(count) })
       ),
       step({ label: labels.next, target: index + 1, enabled: hasNext, forward: true })
     ),
@@ -295,6 +298,7 @@ const Editor = Html.component({
     cards: Schema.Array(Card),
     labels: Labels,
     newId: NewId,
+    locale: Schema.optionalKey(Schema.String),
     class: Schema.optionalKey(Schema.String)
   }),
   model: Schema.Struct({}),
@@ -326,6 +330,7 @@ const Editor = Html.component({
   },
   view: (h) => {
     const { cards, id, labels } = h.props
+    const numbers = new Intl.NumberFormat(h.props.locale)
     const fields = (cardId: string): View.Content<typeof EditorMessage.Type> => {
       const position = cards.findIndex((card) => card.id === cardId) + 1
       const card = cards[position - 1]
@@ -351,7 +356,7 @@ const Editor = Html.component({
           )
         ),
         Button(h, { variant: "ghost", size: "icon-sm", class: "mt-5", onPress: EditorMessage.Removed({ id: card.id }) })
-          .attrs({ "aria-label": labels.remove({ position }), "data-remove": card.id })
+          .attrs({ "aria-label": labels.remove({ position: numbers.format(position) }), "data-remove": card.id })
           .children(Icon(h, { icon: Trash2 }))
       )
     }
@@ -361,7 +366,7 @@ const Editor = Html.component({
         : SortableList(h, {
           key: id,
           label: labels.cards,
-          rows: cards.map((card, each) => ({ id: card.id, label: labels.card({ position: each + 1, front: card.front }) })),
+          rows: cards.map((card, each) => ({ id: card.id, label: labels.card({ position: numbers.format(each + 1), front: card.front }) })),
           row: fields,
           onReorder: ({ from, to }) => EditorMessage.Reordered({ from, to }),
           labels: labels.reorder
@@ -396,6 +401,8 @@ export const FlashcardDeckEditor = <Msg>(
     readonly onNewCardId: () => string
     /** Your own wording, such as a translation. */
     readonly labels?: Partial<FlashcardLabels> | undefined
+    /** The language the cards' numbers are written in, as a BCP 47 tag such as "ar-EG". The browser's when left out. */
+    readonly locale?: string | undefined
     readonly class?: string | undefined
   }
 ) =>
@@ -406,6 +413,7 @@ export const FlashcardDeckEditor = <Msg>(
       cards: options.cards,
       labels: { ...flashcardLabels, ...options.labels },
       newId: options.onNewCardId,
+      ...(options.locale === undefined ? {} : { locale: options.locale }),
       ...(options.class === undefined ? {} : { class: options.class })
     },
     onEmit: { Changed: ({ cards }) => options.onChange(cards) }

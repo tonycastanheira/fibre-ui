@@ -157,6 +157,44 @@ describe("FlashcardDeck", () => {
     ))
 })
 
+// Numbers in Eastern Arabic digits, to show `locale` reaches every number.
+const ArabicPage = Html.component({ name: "FlashcardArabicPage", model: Schema.Struct({}), message: Msg }).make({
+  init: () => ({}),
+  update: { Flip: ($) => $.model, Go: ($) => $.model, Changed: ($) => $.model },
+  view: (h) =>
+    h.main.children(
+      FlashcardDeck(h, {
+        id: "arabic",
+        label: "Arabic deck",
+        cards: deck,
+        current: 1,
+        flipped: false,
+        onFlip: () => Msg.Flip(),
+        onGo: (index) => Msg.Go({ index }),
+        locale: "ar-EG"
+      }),
+      FlashcardDeckEditor(h, {
+        id: "arabic-editor",
+        cards: deck.slice(0, 2),
+        onChange: (cards) => Msg.Changed({ cards }),
+        onNewCardId: () => "unused",
+        locale: "ar-EG"
+      })
+    )
+})
+const mountArabic = HtmlPlay.make(ArabicPage, {})
+
+describe("locale", () => {
+  test("writes the position and the editor's card numbers for the locale", () =>
+    Effect.runPromise(mountArabic.pipe(Effect.flatMap((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.inside(Locator.attr("id", "arabic"), position)).toHaveText("٢ of ٣")
+        yield* p.expect(button("Remove card ٢")).toHaveCount(1)
+        yield* p.expect(Locator.inside(Locator.attr("id", "arabic-editor"), Locator.attr("data-remove"))).toHaveCount(2)
+      })
+    ), Effect.scoped, Effect.provide(TestHost.layer())) as Effect.Effect<void>))
+})
+
 describe("flashcardLabels", () => {
   test("the card's name ends the side's text with one full stop", () => {
     expect(flashcardLabels.flip({ text: "Too little oxygen.", flipped: true })).toBe("Meaning: Too little oxygen. Press to show the term")

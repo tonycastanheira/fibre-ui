@@ -5,7 +5,7 @@ import { type FlashcardData, FlashcardDeck, type FlashcardLabels } from "#ui/fla
 
 export const meta = {
   title: "In Portuguese",
-  about: "`labels` replaces every word the deck shows or says, including the card button's name and what a screen reader hears when a side comes into view."
+  about: "`labels` replaces every word the deck shows or says, including the card button's name and what a screen reader hears when a side comes into view. `locale` writes the position's numbers for the language."
 }
 
 const labels: Partial<FlashcardLabels> = {
@@ -48,7 +48,8 @@ const Demo = Html.component({
         flipped: model.flipped,
         onFlip: () => Message.Flipped(),
         onGo: (index) => Message.Went({ index }),
-        labels
+        labels,
+        locale: "pt-BR"
       })
     )
 })

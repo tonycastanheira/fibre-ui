@@ -60,7 +60,8 @@ FlashcardDeckEditor(h, {
     "`onChange` sends the whole list after every edit, addition, removal or move. Save it as it is; don't merge it with the old list.",
     "`onNewCardId` is called only when Add card is pressed, and must return an id no other card has.",
     "Give every card a stable `id`: the deck draws each card under its id, so a new card never turns from its back.",
-    "To translate, pass `labels`. `flip` gets the text and whether the back shows, so a translation can word each side in full."
+    "To translate, pass `labels`. `flip` gets the text and whether the back shows, so a translation can word each side in full.",
+    "Pass `locale` to the deck and the editor so the card numbers in `position`, `card` and `remove` are written for the reader's language; those labels get the numbers as text."
   ],
   related: ["carousel", "sortable-list", "card", "swipe", "button"]
 } satisfies Doc
