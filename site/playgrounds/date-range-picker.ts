@@ -19,7 +19,7 @@ const Preview = Html.component({
   update: { Changed: (_, { end, start }) => ({ range: { start, end } }) },
   view: (h, model) =>
     DateRangePicker(h, {
-      id: "playground-date-range-picker",
+      id: "playground-report-range",
       label: h.props.label,
       ...(model.range === null ? {} : { value: model.range }),
       onChange: ({ end, start }) => Message.Changed({ start, end }),
