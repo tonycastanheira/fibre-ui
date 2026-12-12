@@ -323,14 +323,18 @@ export const CourseOutline = <Msg>(
                 view: (item) =>
                   AccordionItemRoot(h, item).attr("data-section", section.id).children(
                     AccordionHeader(h, item).children(
-                      AccordionTrigger(h, item, { class: "gap-3" }).children(
-                        h.span.class("min-w-0 flex-1 break-words").children(section.title),
-                        h.span
-                          .class("shrink-0 text-xs font-normal text-muted-foreground tabular-nums")
-                          .attrs({ "aria-hidden": "true", "data-section-progress": "" })
-                          .children(labels.sectionProgress({ done: sectionDone, count: section.lessons.length })),
-                        h.span.class("sr-only").children(", ", labels.done({ done: sectionDone, count: section.lessons.length }))
-                      )
+                      // Named in full, as "Clean hands, 2 of 3 lessons done": built from its
+                      // parts, the name would get a space before the comma, since the button
+                      // lays them out as a row.
+                      AccordionTrigger(h, item, { class: "gap-3" })
+                        .attr("aria-label", `${section.title}, ${labels.done({ done: sectionDone, count: section.lessons.length })}`)
+                        .children(
+                          h.span.class("min-w-0 flex-1 break-words").children(section.title),
+                          h.span
+                            .class("shrink-0 text-xs font-normal text-muted-foreground tabular-nums")
+                            .attrs({ "aria-hidden": "true", "data-section-progress": "" })
+                            .children(labels.sectionProgress({ done: sectionDone, count: section.lessons.length }))
+                        )
                     ),
                     AccordionPanel(h, item)?.children(
                       h.ol.class("m-0 grid list-none gap-0.5 p-0 pb-2").attr("role", "list").children(...section.lessons.map(lesson))

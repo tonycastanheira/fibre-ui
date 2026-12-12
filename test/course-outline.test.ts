@@ -101,7 +101,8 @@ describe("CourseOutline", () => {
         const toggle = HtmlLocator.role("button", { name: /Triage basics/ })
         yield* p.expect(toggle).toHaveAttribute("aria-expanded", "true")
         yield* p.expect(toggle).toHaveText(contains("1/3"))
-        yield* p.expect(toggle).toHaveText(contains("1 of 3 lessons done"))
+        // Named in full, with no space before the comma.
+        yield* p.expect(HtmlLocator.role("button", { name: "Triage basics, 1 of 3 lessons done" })).toHaveCount(1)
         yield* p.expect(HtmlLocator.role("button", { name: /In practice/ })).toHaveText(contains("0/2"))
       })
     ))
