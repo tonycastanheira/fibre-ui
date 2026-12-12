@@ -75,7 +75,7 @@ Pdf(h, {
     "A password-protected PDF asks for its password in a labelled field; a wrong one is announced and the field is marked invalid.",
     "The page picture itself is hidden from screen readers. A PDF's images, charts and diagrams have no text alternative unless the PDF itself is tagged with one, which this viewer doesn't read yet."
   ],
-  motion: "Nothing animates. Going to a page, a match or a highlighted passage scrolls the pages there straight away.",
+  motion: "Nothing animates. Going to a page, a match or a highlighted passage scrolls the pages there straight away; a match or passage is scrolled to the middle of the view, so it shows even when zoomed in.",
   responsive: "The toolbar wraps onto two lines in a narrow box. `page-width`, the default zoom, fits the widest page to the box, so on a phone the pages shrink to the screen. Pinch zoom on touch screens isn't handled yet: use the zoom buttons. The contents open beside the pages, 224px wide, so on a phone close them again to read.",
   aiNotes: [
     "`PdfViewer` is the ready-made viewer with every tool: call it with `key` and `props`. `src` and `workerSrc` are required. Reach for `Pdf` and the parts only to leave tools out, move them or add your own; the parts are drawn inside `Pdf`'s `view`, each taking `(h, pdf)`.",
@@ -90,7 +90,7 @@ Pdf(h, {
     "Pages are drawn only near the screen and dropped when you scroll away, so long documents stay light. Don't wrap it in something that draws everything up front.",
     "`zoom` is a number (1 is 100%, as big as on paper), `page-width` (the default) or `page-fit`.",
     "`highlight` marks text on the current page, or on `page` when you pass both, and scrolls it into view: pass the passage a citation quotes, so opening a source lands on its words. It's found ignoring case and spaces, across lines. Only a change counts, as with `page`; `undefined` clears it.",
-    "To translate it, pass `labels`, with only the words you change; `pdfViewerLabels` holds the English ones. Some are functions, such as `of: (count) => \\`de ${count}\\``. `locale` formats the zoom's percentages."
+    "To translate it, pass `labels`, with only the words you change; `pdfViewerLabels` holds the English ones. Some are functions that take one object, such as `of: ({ count }) => \\`de ${count}\\``; the numbers they get are already written for `locale`, which also formats the zoom's percentages."
   ],
   related: ["file-drop", "toolbar", "scroll-area", "tree-view", "sources"]
 } satisfies Doc

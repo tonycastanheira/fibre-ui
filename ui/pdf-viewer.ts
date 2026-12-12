@@ -31,6 +31,10 @@ const pdfjs = () => import("pdfjs-dist")
 // here when it opens and takes it out when it closes, so a page mount finds
 // the document its viewer has open, and never one that has gone.
 const documents = new Map<string, PDFDocumentProxy>()
+// Per open document, the last find step whose match was scrolled into view.
+// It outlives a page's text layer, so a page drawn again after scrolling
+// away doesn't pull the view back to its match.
+const revealed = new Map<string, number>()
 
 // pdf.js measures in points (1/72 inch); a CSS pixel is 1/96 inch. At 100%, a
 // page is as big on screen as on paper.
@@ -59,32 +63,59 @@ const Match = Schema.Struct({ page: Schema.Number, item: Schema.Number })
 
 /** The words the viewer uses. Pass any of them as `labels` to translate it. */
 export type PdfViewerLabels = {
+  /** The viewer's name when it has no `label` and the PDF has no title. */
   readonly document: string
+  /** Names the toolbar. */
   readonly toolbar: string
+  /** Names the contents panel. */
   readonly outline: string
+  /** Names the button that shows or hides the contents. */
   readonly showOutline: string
+  /** Names the previous page button. */
   readonly previousPage: string
+  /** Names the next page button. */
   readonly nextPage: string
+  /** Names the page box. */
   readonly page: string
-  readonly of: (count: number) => string
+  /** After the page box, such as "of 12". `count` is already written for the `locale`. */
+  readonly of: (options: { readonly count: string }) => string
+  /** Names the zoom out button. */
   readonly zoomOut: string
+  /** Names the zoom in button. */
   readonly zoomIn: string
+  /** Names the zoom menu. */
   readonly zoom: string
+  /** The zoom menu's choice that fits the page's width. */
   readonly pageWidth: string
+  /** The zoom menu's choice that fits the whole page. */
   readonly pageFit: string
+  /** Names the rotate button. */
   readonly rotate: string
+  /** Names the button that opens find. */
   readonly search: string
+  /** Names the find field. */
   readonly searchField: string
+  /** Names the previous match button. */
   readonly previousMatch: string
+  /** Names the next match button. */
   readonly nextMatch: string
+  /** Names the button that closes find. */
   readonly closeSearch: string
-  readonly matches: (index: number, count: number) => string
+  /** Where find is, such as "3 of 17". `current` counts from 1; both are already written for the `locale`. */
+  readonly matches: (options: { readonly current: string; readonly count: string }) => string
+  /** What find says when nothing matches. */
   readonly noMatches: string
+  /** Names the download link. */
   readonly download: string
-  readonly loading: (percent: number | undefined) => string
+  /** The loading screen's words. `percent` is already written for the `locale`, such as "45%", and `undefined` until pdf.js knows it. */
+  readonly loading: (options: { readonly percent: string | undefined }) => string
+  /** Asks for the document's password. */
   readonly password: string
+  /** Says the password given was wrong. */
   readonly wrongPassword: string
+  /** The password form's button. */
   readonly open: string
+  /** Says the document couldn't be opened. */
   readonly failed: string
   /** A page's name. `label` is the PDF's own label for it, such as "iv", which is often not its number. */
   readonly pageName: (page: { readonly label: string; readonly number: number; readonly count: number }) => string
@@ -103,7 +134,7 @@ export const pdfViewerLabels: PdfViewerLabels = {
   previousPage: "Previous page",
   nextPage: "Next page",
   page: "Page",
-  of: (count) => `of ${count}`,
+  of: ({ count }) => `of ${count}`,
   zoomOut: "Zoom out",
   zoomIn: "Zoom in",
   zoom: "Zoom",
@@ -115,10 +146,10 @@ export const pdfViewerLabels: PdfViewerLabels = {
   previousMatch: "Previous match",
   nextMatch: "Next match",
   closeSearch: "Close find",
-  matches: (index, count) => `${index} of ${count}`,
+  matches: ({ count, current }) => `${current} of ${count}`,
   noMatches: "No matches",
   download: "Download",
-  loading: (percent) => (percent === undefined ? "Opening the document…" : `Opening the document, ${percent}%`),
+  loading: ({ percent }) => (percent === undefined ? "Opening the document…" : `Opening the document, ${percent}`),
   password: "This document needs a password.",
   wrongPassword: "That password is wrong. Try again.",
   open: "Open",
@@ -184,7 +215,12 @@ const OpenDocument = Mount.makeStream(
             if (lib.GlobalWorkerOptions.workerSrc !== workerSrc) lib.GlobalWorkerOptions.workerSrc = workerSrc
             const task = lib.getDocument({ url: src, ...(password === "" ? {} : { password }) })
             yield* Effect.addFinalizer(() => Effect.promise(() => task.destroy()).pipe(Effect.ignore))
-            yield* Effect.addFinalizer(() => Effect.sync(() => documents.delete(id)))
+            yield* Effect.addFinalizer(() =>
+              Effect.sync(() => {
+                documents.delete(id)
+                revealed.delete(id)
+              })
+            )
             task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
               if (total > 0) send(Message.Progressed({ load, percent: Math.min(100, Math.round((loaded / total) * 100)) }))
             }
@@ -340,14 +376,15 @@ const passageRuns = (options: { readonly runs: ReadonlyArray<string>; readonly p
 // Lays the page's text over its canvas, invisible but selectable, so text can
 // be selected, copied, found and read by a screen reader. Text that matches
 // the search is marked, and so is the passage asked for by `highlight`, which
-// is scrolled into view the first time it's found.
+// is scrolled into view the first time it's found. The current match is
+// scrolled into view once for each find step, `step`.
 const LayText = Mount.makeStream(
   "fibre/PdfText",
-  { args: { ...PageArgs, query: Schema.String, current: Schema.Number, highlight: Schema.String } },
+  { args: { ...PageArgs, query: Schema.String, current: Schema.Number, step: Schema.Number, highlight: Schema.String } },
   (layer: HTMLElement, _initial, changes) => {
     let shown = ""
     return changes.pipe(
-      Stream.switchMap(({ current, highlight, id, page: number, query, rotation, scale }) =>
+      Stream.switchMap(({ current, highlight, id, page: number, query, rotation, scale, step }) =>
         Stream.fromEffectDrain(Effect.gen(function*() {
           const doc = documents.get(id)
           if (doc === undefined) return
@@ -367,6 +404,11 @@ const LayText = Mount.makeStream(
             div.toggleAttribute("data-match", hit)
             div.toggleAttribute("data-current", hit && index === current)
           })
+          const currentMatch = text.textDivs.find((div, index) => index === current && div.hasAttribute("data-current"))
+          if (currentMatch !== undefined && revealed.get(id) !== step) {
+            revealed.set(id, step)
+            currentMatch.scrollIntoView({ block: "center" })
+          }
           const marked = new Set(passageRuns({ runs: text.textDivs.map((div) => div.textContent ?? ""), passage: highlight }))
           text.textDivs.forEach((div, index) => div.toggleAttribute("data-highlight", marked.has(index)))
           const first = text.textDivs.find((_, index) => marked.has(index))
@@ -465,6 +507,9 @@ const Model = Schema.Struct({
   query: Schema.String,
   matches: Schema.Array(Match),
   matchIndex: Schema.Number,
+  // Counts the find steps, each a search or a move to another match, so each
+  // scrolls its match into view once.
+  findStep: Schema.Number,
   searchedFor: Schema.String,
   // The passage the \`highlight\` prop asked for, and the page it's marked on.
   highlight: Schema.NullOr(Schema.Struct({ page: Schema.Number, text: Schema.String }))
@@ -548,6 +593,7 @@ const empty = (load: number, document: string): Omit<Model, "zoom" | "rotation" 
   query: "",
   matches: [],
   matchIndex: 0,
+  findStep: 0,
   searchedFor: ""
 })
 
@@ -632,7 +678,7 @@ export const Pdf = Html.component({
    * finds, ignoring case, and across lines, and scrolled into view.
    */
   highlight: Schema.optionalKey(Schema.String),
-  /** Formats the zoom's percentages, as a BCP 47 tag such as "pt-BR". The browser's language when left out. */
+  /** Formats the zoom's percentages and the numbers in the words, as a BCP 47 tag such as "pt-BR". The browser's language when left out. */
   locale: Schema.optionalKey(Schema.String)
 }),
   model: Model,
@@ -741,7 +787,14 @@ export const Pdf = Html.component({
     Searched: ($, { load, matches, query }) => {
       if (load !== $.model.load || query !== $.model.query) return $.model
       const first = matches[0]
-      const next = { ...$.model, matches, matchIndex: 0, searchedFor: query, ...(first === undefined ? {} : { page: first.page }) }
+      const next = {
+        ...$.model,
+        matches,
+        matchIndex: 0,
+        findStep: $.model.findStep + 1,
+        searchedFor: query,
+        ...(first === undefined ? {} : { page: first.page })
+      }
       return first === undefined ? next : announce($.set(next).run(scrollTo(first.page)), $.model, next)
     },
     SteppedMatch: ($, { step }) => {
@@ -749,7 +802,7 @@ export const Pdf = Html.component({
       if (count === 0) return $.model
       const matchIndex = ($.model.matchIndex + step + count) % count
       const match = $.model.matches[matchIndex]!
-      const next = { ...$.model, matchIndex, page: match.page }
+      const next = { ...$.model, matchIndex, findStep: $.model.findStep + 1, page: match.page }
       return announce($.set(next).run(scrollTo(match.page)), $.model, next)
     },
     Pressed: ($, { key }) =>
@@ -774,6 +827,12 @@ export const Pdf = Html.component({
     const pageName = (number: number) => labels.pageName({ label: model.pages[number - 1]?.label ?? String(number), number, count })
     const passwordErrorId = p.id("password-error")
     const percent = new Intl.NumberFormat(p.props.locale, { style: "percent", maximumFractionDigits: 0 })
+    const numbers = new Intl.NumberFormat(p.props.locale)
+    const findStatus = model.searchedFor === ""
+      ? ""
+      : model.matches.length === 0
+      ? labels.noMatches
+      : labels.matches({ current: numbers.format(model.matchIndex + 1), count: numbers.format(model.matches.length) })
     const zoomChoices = [
       { value: "page-width", label: labels.pageWidth, selected: model.zoom === "page-width" },
       { value: "page-fit", label: labels.pageFit, selected: model.zoom === "page-fit" },
@@ -796,6 +855,8 @@ export const Pdf = Html.component({
       pageLabel,
       /** How many pages the document has; 0 until it opens. */
       count,
+      /** What follows the page box, such as "of 12", with the count written for the `locale`. */
+      ofCount: labels.of({ count: numbers.format(count) }),
       /** The PDF's contents, flattened: each entry's title, page and depth. Empty when it has none. */
       outline: model.outline,
       /** The contents are shown. */
@@ -805,9 +866,9 @@ export const Pdf = Html.component({
       /** The choices of the zoom menu, in order, one marked `selected`. */
       zoomChoices,
       /** What find says: "3 of 17", "No matches", or nothing before a search. */
-      findStatus: model.searchedFor === "" ? "" : model.matches.length === 0 ? labels.noMatches : labels.matches(model.matchIndex + 1, model.matches.length),
+      findStatus,
       /** What the loading screen says, with the percentage once pdf.js knows it. */
-      loadingText: labels.loading(model.percent),
+      loadingText: labels.loading({ percent: model.percent === undefined ? undefined : percent.format(model.percent / 100) }),
       /** The last password was wrong. */
       wrongPassword: model.wrongPassword,
       /** The id `passwordError` needs, which the password field names with `aria-describedby`. */
@@ -897,7 +958,7 @@ export const Pdf = Html.component({
               key === "Enter" ? Message.SteppedMatch({ step: shift ? -1 : 1 }) : key === "Escape" ? Message.ClosedSearch({ refocus: true }) : undefined
           )),
       /** Says `findStatus`, politely. */
-      findCount: p.part("span", (b) => b.attrs({ role: "status" }).children(model.searchedFor === "" ? "" : model.matches.length === 0 ? labels.noMatches : labels.matches(model.matchIndex + 1, model.matches.length))),
+      findCount: p.part("span", (b) => b.attrs({ role: "status" }).children(findStatus)),
       /** Goes to the match before. */
       previousMatch: p.part("button", (b) => b.attrs({ type: "button", "aria-label": labels.previousMatch }).on("click", Message.SteppedMatch({ step: -1 }))),
       /** Goes to the next match. */
@@ -945,6 +1006,8 @@ export const Pdf = Html.component({
             rotation: model.rotation,
             query: model.searchedFor,
             current: match !== undefined && match.page === number ? match.item : -1,
+            // Only the match's page gets the step, so a step redraws no other page's text.
+            step: match !== undefined && match.page === number ? model.findStep : -1,
             highlight: model.highlight !== null && model.highlight.page === number ? model.highlight.text : ""
           })
         )),
@@ -1048,13 +1111,13 @@ export const PdfNextPage = <Msg>(h: Html.H<Msg>, pdf: Pick<PdfParts, "nextPage">
  */
 export const PdfPageField = <Msg>(
   h: Html.H<Msg>,
-  pdf: Pick<PdfParts, "pageInput" | "labels" | "ready" | "count">,
+  pdf: Pick<PdfParts, "pageInput" | "labels" | "ready" | "ofCount">,
   options: { readonly class?: string | undefined } = {}
 ) =>
   h.label.class(cn("flex items-center gap-1.5 text-xs text-muted-foreground", options.class)).children(
     h.span.class("sr-only").children(pdf.labels.page),
     pdf.pageInput(h.input.class(inputVariants({ size: "sm", class: "w-14 text-center tabular-nums" }))),
-    h.span.class("tabular-nums whitespace-nowrap").children(pdf.ready ? pdf.labels.of(pdf.count) : "")
+    h.span.class("tabular-nums whitespace-nowrap").children(pdf.ready ? pdf.ofCount : "")
   )
 
 /** Zooms out a step. */
@@ -1260,7 +1323,7 @@ export const PdfViewer = Html.component({
    * finds, ignoring case, and across lines, and scrolled into view.
    */
   highlight: Schema.optionalKey(Schema.String),
-  /** Formats the zoom's percentages, as a BCP 47 tag such as "pt-BR". The browser's language when left out. */
+  /** Formats the zoom's percentages and the numbers in the words, as a BCP 47 tag such as "pt-BR". The browser's language when left out. */
   locale: Schema.optionalKey(Schema.String),
     class: Schema.optionalKey(Schema.String)
   }),

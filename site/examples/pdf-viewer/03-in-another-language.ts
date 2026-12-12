@@ -20,7 +20,7 @@ export default <Msg>(h: Html.H<Msg>) =>
         previousPage: "Página anterior",
         nextPage: "Página seguinte",
         page: "Página",
-        of: (count) => `de ${count}`,
+        of: ({ count }) => `de ${count}`,
         zoomOut: "Diminuir",
         zoomIn: "Aumentar",
         zoom: "Zoom",
@@ -32,7 +32,7 @@ export default <Msg>(h: Html.H<Msg>) =>
         previousMatch: "Resultado anterior",
         nextMatch: "Resultado seguinte",
         closeSearch: "Fechar a pesquisa",
-        matches: (index, count) => `${index} de ${count}`,
+        matches: ({ count, current }) => `${current} de ${count}`,
         noMatches: "Sem resultados",
         loading: () => "A abrir o documento…",
         pageName: ({ count, label, number }) =>

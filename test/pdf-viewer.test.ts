@@ -81,6 +81,22 @@ describe("PdfViewer", () => {
       })
     ))
 
+  test("writes the numbers in its words for the locale, and hands each label function one object", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        const numbers = new Intl.NumberFormat("ar-EG")
+        const percent = new Intl.NumberFormat("ar-EG", { style: "percent" })
+        yield* p.mounted(OpenDocument, Message.Started({ load: 1, document: "doc#1" }))
+        yield* p.mounted(OpenDocument, Message.Progressed({ load: 1, percent: 40 }))
+        yield* p.expect(loading(`Abrindo, ${percent.format(0.4)}`)).toHaveCount(1)
+        yield* open(p)
+        yield* p.expect(Locator.and(Locator.tag("span"), Locator.text(`de ${numbers.format(3)}`))).toHaveCount(1)
+        yield* p.expect(Locator.inside(HtmlLocator.role("toolbar"), Locator.text("3"))).toHaveCount(0)
+      }), {
+      locale: "ar-EG",
+      labels: { of: ({ count }) => `de ${count}`, loading: ({ percent }) => (percent === undefined ? "Abrindo" : `Abrindo, ${percent}`) }
+    }))
+
   test("names the viewer by the PDF's title and each page by its label and number", () =>
     run((p) =>
       Effect.gen(function*() {
@@ -359,7 +375,7 @@ describe("PdfViewer events and page", () => {
 describe("PdfViewer highlight", () => {
   // The text layer's mount for a page, as the viewer asks for it at 100% with nothing found.
   const textOf = (page: number, highlight: string) =>
-    LayText({ id: "doc#1", page, scale: 1, rotation: 0, query: "", current: -1, highlight })
+    LayText({ id: "doc#1", page, scale: 1, rotation: 0, query: "", current: -1, step: -1, highlight })
 
   test("finds a passage across the text runs it spans, ignoring spaces and case", () => {
     const runs = ["Shift pattern", "", "Day shifts run from 07:30 to 20:00.", "Night shifts run from 19:30 to 08:00.", "Handover takes thirty minutes."]

@@ -46,6 +46,35 @@ test("finds text across pages and steps through the matches", async ({ page }) =
   await expect(demo.getByRole("search")).toHaveCount(0)
 })
 
+test("scrolls each match into view as find steps through them, even zoomed in", async ({ page }) => {
+  const demo = await open(page)
+  await demo.getByRole("combobox", { name: "Zoom" }).selectOption("4")
+  const pages = demo.getByRole("region", { name: "Ward handbook" })
+  await pages.focus()
+  await page.keyboard.press("Control+f")
+  const field = demo.getByRole("searchbox", { name: "Find" })
+  await field.fill("extension")
+  const count = demo.getByRole("search").getByRole("status")
+  // The current match's line is inside the scroll box's view, top to bottom,
+  // and it starts in view: at 400% a line can be wider than the box.
+  const shown = () =>
+    pages.evaluate((box) => {
+      const match = box.querySelector("[data-current]")
+      if (match === null) return false
+      const outer = box.getBoundingClientRect()
+      const inner = match.getBoundingClientRect()
+      return inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1 && inner.left >= outer.left - 1 && inner.left < outer.right
+    })
+  await expect(count).toHaveText("1 of 2")
+  await expect.poll(shown).toBe(true)
+  await field.press("Enter")
+  await expect(count).toHaveText("2 of 2")
+  await expect.poll(shown).toBe(true)
+  await field.press("Enter")
+  await expect(count).toHaveText("1 of 2")
+  await expect.poll(shown).toBe(true)
+})
+
 test("goes to a section from the contents, and through a link on a page", async ({ page }) => {
   const demo = await open(page)
   await demo.getByRole("button", { name: "Contents" }).click()
