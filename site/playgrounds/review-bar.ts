@@ -1,5 +1,5 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
+import { Clock, Effect, Schema } from "effect"
+import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { ReviewBar, type ReviewBarAction, type ReviewBarState } from "#ui/review-bar"
 import { playground } from "../playground.ts"
@@ -7,7 +7,10 @@ import { playground } from "../playground.ts"
 const states = ["draft", "in-review", "published", "published-with-changes"] as const satisfies ReadonlyArray<ReviewBarState>
 const counts = ["0", "1", "3"] as const
 
-const Message = UiSchema.TaggedEnum({ Acted: { id: Schema.String }, ShowedProblems: {} })
+const Message = UiSchema.TaggedEnum({ Acted: { id: Schema.String }, ShowedProblems: {}, Finished: {}, Saved: { at: Schema.Number } })
+
+// Reads the clock when a save finishes, so the bar says "Saved now".
+const Now = Command.make("playground/ReviewBarNow", {}, () => Clock.currentTimeMillis.pipe(Effect.map((at) => Message.Saved({ at }))))
 
 const actionsFor = (options: { readonly problems: number; readonly blocked: boolean }): ReadonlyArray<ReviewBarAction> => [
   { id: "save", label: "Save draft" },
@@ -29,13 +32,17 @@ const Demo = Html.component({
     problems: Schema.Number,
     blocked: Schema.Boolean
   }),
-  model: Schema.Struct({ pressed: Schema.String }),
+  // `savedAt` starts two minutes ago, and moves to now when Saving is turned off.
+  model: Schema.Struct({ pressed: Schema.String, savedAt: Schema.Number }),
   message: Message
 }).make({
-  init: () => ({ pressed: "" }),
+  init: () => ({ pressed: "", savedAt: Date.now() - 120_000 }),
+  onPropsChange: (props, previous) => (previous.saving && !props.saving ? Message.Finished() : undefined),
   update: {
-    Acted: (_, { id }) => ({ pressed: id }),
-    ShowedProblems: () => ({ pressed: "problems" })
+    Acted: ($, { id }) => ({ ...$.model, pressed: id }),
+    ShowedProblems: ($) => ({ ...$.model, pressed: "problems" }),
+    Finished: ($) => $.set($.model).run(Now.make({})),
+    Saved: ($, { at }) => ({ ...$.model, savedAt: at })
   },
   view: (h, model) =>
     h.div.class("h-56 w-full max-w-2xl overflow-auto rounded-lg border bg-card").children(
@@ -48,7 +55,7 @@ const Demo = Html.component({
         key: "playground",
         state: h.props.state,
         saving: h.props.saving,
-        savedAt: new Date(Date.now() - 120_000),
+        savedAt: new Date(model.savedAt),
         problems: h.props.problems,
         onShowProblems: () => Message.ShowedProblems(),
         actions: actionsFor(h.props),
