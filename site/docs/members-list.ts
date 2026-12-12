@@ -47,7 +47,7 @@ MembersList(h, {
     "Pass `you` with the signed-in person's `id`, so they can't demote or remove themselves here.",
     "`onRemove` fires at once. Ask before removing, and don't remove the last owner; the component doesn't check either.",
     "It doesn't check permissions, and every row but `you`'s always has a picker and Remove. For people who may not change roles, show the members another way, such as with `description-list`. Check permissions on the server too.",
-    "Use `labels` to translate \"Invited\", \"(you)\", \"Remove\" and \"Role for\". `remove` and `role` are followed by the person's name."
+    "Use `labels` to translate it, with only the words you change; `membersListLabels` holds the English ones. `removeMember` and `roleFor` are functions given `{ name }`, the person's name, so the name can go wherever the language puts it."
   ],
   related: ["team-grid", "user-card", "table", "alert-dialog", "settings-section"]
 } satisfies Doc

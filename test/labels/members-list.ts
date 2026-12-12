@@ -1,10 +1,9 @@
-import { MembersList } from "../../ui/members-list.ts"
+import { MembersList, membersListLabels } from "../../ui/members-list.ts"
 import { type LabelFixture, noop } from "./fixture.ts"
 
-// It takes its words as a plain object, with these English defaults.
 export default {
   component: "members-list",
-  english: { invited: "Invited", you: "(you)", remove: "Remove", role: "Role for" },
+  english: membersListLabels,
   view: (h, labels) =>
     MembersList(h, {
       label: "Membros",

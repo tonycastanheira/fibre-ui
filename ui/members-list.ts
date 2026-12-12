@@ -13,6 +13,29 @@ export interface Member {
   readonly invited?: boolean | undefined
 }
 
+/** Every piece of text the members list shows or says to a screen reader. */
+export type MembersListLabels = {
+  /** The tag on someone invited who hasn't joined yet. */
+  readonly invited: string
+  /** After the signed-in person's name. */
+  readonly you: string
+  /** The remove button's visible text. */
+  readonly remove: string
+  /** The remove button's accessible name, with the person's name, such as "Remove Ada Lee". */
+  readonly removeMember: (options: { readonly name: string }) => string
+  /** The role picker's accessible name, with the person's name, such as "Role for Ada Lee". */
+  readonly roleFor: (options: { readonly name: string }) => string
+}
+
+/** The English defaults. */
+export const membersListLabels: MembersListLabels = {
+  invited: "Invited",
+  you: "(you)",
+  remove: "Remove",
+  removeMember: ({ name }) => `Remove ${name}`,
+  roleFor: ({ name }) => `Role for ${name}`
+}
+
 /**
  * A team's members with their roles: a list, each row a person with a
  * native role picker and a remove button, both named for the person ("Role
@@ -35,15 +58,12 @@ export const MembersList = <Msg>(
     readonly onRemove: (id: string) => Msg
     /** The signed-in person's `id`. Their row shows "(you)" and their role as text, with no picker or Remove. */
     readonly you?: string | undefined
-    /**
-     * Words to replace "Invited", "(you)", "Remove" and "Role for", such as for
-     * another language. `remove` and `role` come before the person's name in
-     * the buttons' and pickers' names: "Remove Ada Lee", "Role for Ada Lee".
-     */
-    readonly labels?: { readonly invited?: string; readonly you?: string; readonly remove?: string; readonly role?: string } | undefined
+    /** Replaces the list's own words, such as for another language. English by default. */
+    readonly labels?: Partial<MembersListLabels> | undefined
     readonly class?: string | undefined
   }
 ) => {
+  const labels = { ...membersListLabels, ...options.labels }
   const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
   return h.ul.attr("role", "list").class(cn("m-0 grid list-none divide-y rounded-xl border bg-card p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
     ...options.members.map((member) => {
@@ -56,9 +76,9 @@ export const MembersList = <Msg>(
         h.span.class("grid min-w-0 flex-1").children(
           h.span.class("flex flex-wrap items-center gap-2 font-medium").children(
             member.name,
-            self ? h.span.class("text-muted-foreground font-normal").children(options.labels?.you ?? "(you)") : "",
+            self ? h.span.class("text-muted-foreground font-normal").children(labels.you) : "",
             member.invited === true
-              ? h.span.class("rounded-full border px-1.5 py-px text-[11px] font-normal text-muted-foreground").children(options.labels?.invited ?? "Invited")
+              ? h.span.class("rounded-full border px-1.5 py-px text-[11px] font-normal text-muted-foreground").children(labels.invited)
               : ""
           ),
           h.span.class("truncate text-muted-foreground").children(member.email)
@@ -67,7 +87,7 @@ export const MembersList = <Msg>(
           ? h.span.class("px-2 text-muted-foreground").children(roleLabel)
           : h.select
             .class(inputVariants({ class: "w-36" }))
-            .attrs({ "aria-label": `${options.labels?.role ?? "Role for"} ${member.name}`, name: `role-${member.id}` })
+            .attrs({ "aria-label": labels.roleFor({ name: member.name }), name: `role-${member.id}` })
             .on("change", ({ value }) => options.onRole({ id: member.id, role: value }))
             .children(
               ...options.roles.map((role) =>
@@ -76,9 +96,9 @@ export const MembersList = <Msg>(
             ),
         self
           ? ""
-          : h.button.class(buttonVariants({ variant: "ghost", size: "sm" })).attrs({ type: "button", "aria-label": `${options.labels?.remove ?? "Remove"} ${member.name}` })
+          : h.button.class(buttonVariants({ variant: "ghost", size: "sm" })).attrs({ type: "button", "aria-label": labels.removeMember({ name: member.name }) })
             .on("click", () => options.onRemove(member.id))
-            .children(options.labels?.remove ?? "Remove")
+            .children(labels.remove)
       )
     })
   )
