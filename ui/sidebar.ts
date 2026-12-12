@@ -63,7 +63,10 @@ export const Sidebar = <Msg>(
 ) => {
   const collapsed = options.collapsed
   const labels = { ...sidebarLabels, ...options.labels }
-  const id = `sidebar-${options.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+  // Letters and digits of any script, so labels in Greek or Japanese get ids of their own; a label
+  // with none, such as only symbols, is spelt out by its characters' code points.
+  const slug = options.label.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "")
+  const id = `sidebar-${slug === "" ? [...options.label].map((char) => char.codePointAt(0)?.toString(36)).join("-") : slug}`
   const links = `${id}-links`
   return h.nav
     .class(cn(
