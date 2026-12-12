@@ -73,6 +73,7 @@ CoursePlayer(h, {
     "`completion: \"quiz\"` sends `onTakeQuiz`; `\"mark-done\"` sends `onMarkDone`; `\"done\"` shows a tick and no button.",
     "The outline and the tutor take their own options, labels and locale as `CourseOutline` and `TutorPanel` do. Don't set the outline's `id` or the tutor's `layout` and `role` unless you mean to: the player sets them.",
     "Pass `onToggleTutor` to flip the tutor's `open`; there is no need to run `tutorPanelReturnFocus`.",
+    "Pass `onExit`, `exitHref` or both for \"Exit course\". With neither, the bar has no exit.",
     "For another language, pass `labels` to the player and to the outline and the tutor in their options."
   ],
   related: ["course-outline", "tutor-panel", "video-player", "app-shell", "drawer"]

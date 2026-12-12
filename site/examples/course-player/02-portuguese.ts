@@ -33,7 +33,8 @@ const outlineLabels: CourseOutlineLabels = {
   locked: "Bloqueada",
   minutes: ({ formatted }) => formatted,
   sectionProgress: ({ count, done }) => `${done}/${count}`,
-  kinds: { lesson: "Aula", video: "Vídeo", quiz: "Questionário" }
+  kinds: { lesson: "Aula", video: "Vídeo", quiz: "Questionário" },
+  section: ({ progress, title }) => `${title}, ${progress}`
 }
 
 const tutorLabels: Partial<TutorPanelLabels> = {

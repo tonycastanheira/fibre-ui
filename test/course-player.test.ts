@@ -42,7 +42,8 @@ const Page = Html.component({
   name: "CoursePlayerPage",
   props: Schema.Struct({
     completion: Schema.Literals(["mark-done", "quiz", "done"]),
-    canComplete: Schema.Boolean
+    canComplete: Schema.Boolean,
+    exit: Schema.Boolean
   }),
   model: Schema.Struct({ lesson: Schema.String, tutorOpen: Schema.Boolean, done: Schema.Boolean, log: Schema.Array(Schema.String) }),
   message: Msg
@@ -99,21 +100,21 @@ const Page = Html.component({
         canComplete: h.props.canComplete,
         onMarkDone: Msg.MarkedDone(),
         onTakeQuiz: Msg.TookQuiz(),
-        onExit: Msg.Exited()
+        ...(h.props.exit ? { onExit: Msg.Exited() } : {})
       })
     )
   }
 })
 
 const play = (
-  options: { readonly wide: boolean; readonly completion?: "mark-done" | "quiz" | "done"; readonly canComplete?: boolean },
+  options: { readonly wide: boolean; readonly completion?: "mark-done" | "quiz" | "done"; readonly canComplete?: boolean; readonly exit?: boolean },
   steps: (p: HtmlPlay.HtmlPlay<any, any, any, any>) => Effect.Effect<void, unknown>
 ) =>
   Effect.runPromise(
     Effect.gen(function*() {
       const media = yield* TestMediaQueries.TestMediaQueries
       media.set(tutorPanelWideQuery, options.wide)
-      const p = yield* HtmlPlay.make(Page, { completion: options.completion ?? "mark-done", canComplete: options.canComplete ?? true })
+      const p = yield* HtmlPlay.make(Page, { completion: options.completion ?? "mark-done", canComplete: options.canComplete ?? true, exit: options.exit ?? true })
       yield* steps(p)
     }).pipe(
       Effect.scoped,
@@ -251,6 +252,14 @@ describe("CoursePlayer", () => {
       Effect.gen(function*() {
         yield* p.click(button("Exit course"))
         yield* p.expect(log).toHaveAttribute("data-log", "exit")
+      })
+    ))
+
+  test("with neither onExit nor exitHref, there is no Exit course button", () =>
+    play({ wide: true, exit: false }, (p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.attr("data-exit")).toHaveCount(0)
+        yield* p.expect(button("Exit course")).toHaveCount(0)
       })
     ))
 })

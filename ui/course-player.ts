@@ -379,7 +379,7 @@ export const CoursePlayer = <Msg>(
     readonly onTakeQuiz?: Msg | undefined
     /** `false` blocks the completion button, such as until the video has been watched: it stays focusable with `aria-disabled`. `true` by default. */
     readonly canComplete?: boolean | undefined
-    /** Sent by "Exit course". */
+    /** Sent by "Exit course". With neither this nor `exitHref`, there is no "Exit course". */
     readonly onExit?: Msg | undefined
     /** Makes "Exit course" a link to this address. With `onExit` too, a click sends it instead of following the link. */
     readonly exitHref?: string | undefined
@@ -417,7 +417,10 @@ export const CoursePlayer = <Msg>(
       ? h.a.attr("href", options.exitHref)
       : h.a.attr("href", options.exitHref).on("click", options.onExit, { preventDefault: true }))
       .class(exitClass).attr("data-exit", "").children(...exitContent)
-    : (options.onExit === undefined ? h.button : h.button.on("click", options.onExit))
+    : options.onExit === undefined
+    // With nowhere to go, no button: one that does nothing would only mislead.
+    ? ""
+    : h.button.on("click", options.onExit)
       .attrs({ type: "button", "data-exit": "" })
       .class(exitClass)
       .children(...exitContent)
