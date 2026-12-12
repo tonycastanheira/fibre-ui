@@ -114,7 +114,9 @@ describe("QuizQuestion", () => {
       Effect.gen(function*() {
         yield* p.click(within("q1", HtmlLocator.role("radio", { name: "Maple" })))
         yield* p.click(within("q1", button("Check answer")))
-        yield* p.expect(within("q1", button("Check answer"))).toHaveCount(0)
+        // The button stays, locked, so focus on it isn't lost to the page.
+        yield* p.expect(within("q1", button("Check answer"))).toHaveAttribute("aria-disabled", "true")
+        yield* p.expect(within("q1", button("Check answer"))).toBeFocused()
         yield* p.expect(within("q1", HtmlLocator.role("radio", { name: /Maple/ }))).toHaveAttribute("disabled", "")
         yield* p.expect(within("q1", Locator.attr("data-feedback", "incorrect"))).toHaveText("Incorrect")
         yield* p.expect(within("q1", Locator.attr("data-feedback", "missed"))).toHaveText("Correct answer")

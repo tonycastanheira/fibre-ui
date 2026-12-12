@@ -43,7 +43,8 @@ const Message = UiSchema.TaggedEnum({ Selected: { selected: Schema.Array(Schema.
 let made = 0
 
 // The learner's choice and the edited question live here, so the preview
-// can be answered and edited. A new kind from the controls starts again.
+// can be answered and edited. Its key holds the kind and the Checked
+// control, so changing either starts again.
 const Preview = Html.component({
   name: "PlaygroundQuizQuestionPreview",
   props: Schema.Struct({ editor: Schema.Boolean, kind: Kind, numbered: Schema.Boolean, practice: Schema.Boolean, checked: Schema.Boolean }),
@@ -88,17 +89,20 @@ export default playground({
     { kind: "toggle", name: "practice", label: "Check button", initial: true },
     { kind: "toggle", name: "checked", label: "Checked", initial: false }
   ],
-  render: (h, values) =>
-    Preview(h, {
-      key: "quiz-question-playground-preview",
+  render: (h, values) => {
+    const kind = kinds.find((each) => each === values.text("kind")) ?? "single"
+    return Preview(h, {
+      // A new kind, or turning Checked off, starts the learner's answer again.
+      key: `quiz-question-playground-preview-${kind}-${values.on("checked") ? "checked" : "open"}`,
       props: {
         editor: values.text("mode") === "editor",
-        kind: kinds.find((each) => each === values.text("kind")) ?? "single",
+        kind,
         numbered: values.on("numbered"),
         practice: values.on("practice"),
         checked: values.on("checked")
       }
-    }),
+    })
+  },
   code: (values) => {
     const kind = values.text("kind")
     if (values.text("mode") === "editor") {

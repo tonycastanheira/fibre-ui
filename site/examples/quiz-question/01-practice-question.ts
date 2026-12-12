@@ -1,8 +1,8 @@
 import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Command, UiSchema } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { Button } from "#ui/button"
-import { QuizQuestion, type QuizQuestionData } from "#ui/quiz-question"
+import { QuizQuestion, type QuizQuestionData, quizQuestionRefs } from "#ui/quiz-question"
 
 export const meta = {
   title: "A practice question",
@@ -34,7 +34,10 @@ const Demo = Html.component({
   update: {
     Selected: ($, { selected }) => ({ ...$.model, selected }),
     Checked: ($) => ({ ...$.model, checked: true }),
-    Retried: () => ({ selected: [], checked: false })
+    // Try again goes away, so focus moves to the question to answer it again.
+    Retried: ($) =>
+      $.set({ selected: [], checked: false })
+        .run(HtmlCommand.Focus.make({ ref: quizQuestionRefs("quiz-question-practice").legend }).pipe(Command.asNoop))
   },
   view: (h, model) =>
     h.div.class("grid w-full max-w-md gap-3").children(

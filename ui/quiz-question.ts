@@ -303,12 +303,14 @@ export const QuizQuestion = <Msg>(
     checked && question.citation !== undefined
       ? h.p.class("m-0 text-xs text-muted-foreground").children(labels.from({ title: question.citation.title, page: question.citation.page }))
       : "",
-    options.onCheck === undefined || checked
+    // The button stays once the answer is checked, locked, so focus on it
+    // isn't lost to the page when it is pressed.
+    options.onCheck === undefined
       ? ""
       : h.div.children(
         Button(h, {
           variant: "outline",
-          props: { disabled: options.selected.length === 0, focusableWhenDisabled: true },
+          props: { disabled: checked || options.selected.length === 0, focusableWhenDisabled: true },
           onPress: options.onCheck()
         }).children(labels.check)
       ),
@@ -433,7 +435,9 @@ const Editor = Html.component({
       multiple: labels.kindMultiple,
       "true-false": labels.kindTrueFalse
     }
-    const field = "grid gap-1.5"
+    // One column that can't grow past the editor, so a narrow screen
+    // squeezes the fields instead of pushing them off the side.
+    const field = "grid grid-cols-[minmax(0,1fr)] gap-1.5"
     const label = "text-[13px] font-medium text-foreground"
     const emptyOption = (optionId: string) =>
       problems.some((problem) => problem.code === "empty-option" && problem.optionId === optionId)
@@ -462,7 +466,11 @@ const Editor = Html.component({
             "duration-(--duration-fast) aria-pressed:border-success aria-pressed:text-success"
           ))
           .on("click", () => EditorMessage.ToggledCorrect({ id: option.id }))
-          .children(Icon(h, { icon: on ? CircleCheck : Check, class: on ? "" : "opacity-40" }), labels.markCorrect),
+          // In a narrow editor the word goes and the icon stays, so the option's field keeps its room.
+          .children(
+            Icon(h, { icon: on ? CircleCheck : Check, class: on ? "" : "opacity-40" }),
+            h.span.class("@max-sm/question:sr-only").children(labels.markCorrect)
+          ),
         trueOrFalse
           ? ""
           : h.button
@@ -482,13 +490,14 @@ const Editor = Html.component({
         : problem.code === "no-correct"
         ? labels.problemNoCorrect
         : labels.problemSeveralCorrect
-    return h.div.class(cn("grid min-w-0 gap-4 text-[13px]", h.props.class)).attr("id", id).children(
+    return h.div.class(cn("@container/question grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-[13px]", h.props.class)).attr("id", id).children(
       h.div.class(field).children(
         h.span.attr("id", `${id}-kind-label`).class(label).children(labels.kind),
         h.div
           .ref(KindField.at(id))
           .attrs({ role: "group", "aria-labelledby": `${id}-kind-label`, tabindex: "-1" })
-          .class("w-fit max-w-full rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")
+          // Scrolls sideways when the kinds don't fit on a narrow screen.
+          .class("w-fit max-w-full overflow-x-auto rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")
           .children(
             SegmentedControl(h, {
               key: `${id}-kind`,
