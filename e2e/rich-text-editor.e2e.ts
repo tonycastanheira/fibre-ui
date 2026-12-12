@@ -157,3 +157,37 @@ test("the playground's custom tool switch adds the tool, and its code uses the p
   await expect(text.locator("p", { hasText: "Seen on the ward round." })).toHaveCount(1)
   await expect(page.getByText("RichTextToolbar(h, editor, { tools: [...RichTextTools, signOff] })")).toBeVisible()
 })
+
+test("with `slashMenu`, \"/\" in an empty paragraph opens the example's block menu, and a pick or Escape goes back to the text", async ({ page }) => {
+  const errors: Array<string> = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.goto("components/rich-text-editor.html")
+  const text = page.getByRole("textbox", { name: "Shift notes" })
+  await expect(text).toBeVisible({ timeout: 15_000 })
+  await text.click()
+  await page.keyboard.press("/")
+  const menu = page.getByRole("menu")
+  await expect(menu).toBeVisible()
+  // Opened as from the keyboard: the first block is highlighted, and the "/" wasn't typed.
+  await expect(menu.getByRole("menuitem", { name: "Heading" })).toBeFocused()
+  // While the menu is open the page behind it is hidden from the accessibility tree, so find the text by its element.
+  await expect(page.locator("[contenteditable][aria-label='Shift notes']")).not.toContainText("/")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await expect(menu).toHaveCount(0)
+  await expect(text).toBeFocused()
+  await page.keyboard.type("Fluids")
+  await expect(text.locator("ul li", { hasText: "Fluids" })).toHaveCount(1)
+  // A new empty paragraph after the list: "/" again, then Escape.
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("/")
+  await expect(menu).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(menu).toHaveCount(0)
+  await expect(text).toBeFocused()
+  // Anywhere but the start of an empty paragraph, "/" is typed as usual.
+  await page.keyboard.type("IV 1/2 hourly")
+  await expect(text).toContainText("IV 1/2 hourly")
+  expect(errors).toEqual([])
+})
