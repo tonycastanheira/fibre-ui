@@ -63,11 +63,13 @@ export const NumberFieldLabel = <Msg>(
 
 const groupVariants: Record<NumberFieldVariant, string> = {
   default: "",
-  stacked: "[&>input]:text-start"
+  // As tall as the two 24px steppers, so each meets the 24px target size.
+  stacked: "h-auto [&>input]:text-start"
 }
 
 /**
- * The 34px box, `role="group"`, around the input and its step buttons. Focus
+ * The 34px box, `role="group"`, around the input and its step buttons; 50px
+ * at `variant: "stacked"`, to fit two 24px steppers. Focus
  * in the input rings the whole box, and an invalid input turns its border red
  * and thicker.
  */
@@ -159,8 +161,8 @@ export const NumberFieldIncrement = <Msg>(
 
 /**
  * Plus over minus, stacked after the input in a `stacked` group. Each is 24px
- * wide and half the group's height, under the 24px target size, so prefer the
- * default buttons on touch screens.
+ * square, the WCAG 2.5.8 target size, so the group is 50px tall. The default
+ * buttons are larger, so prefer them on touch screens.
  */
 export const NumberFieldSteppers = <Msg>(
   h: Html.H<Msg>,
@@ -172,12 +174,13 @@ export const NumberFieldSteppers = <Msg>(
   } = {}
 ) => {
   const labels = { ...numberFieldLabels, ...options.labels }
-  return h.div.class(cn("flex w-6 shrink-0 flex-col border-s", options.class)).children(
+  // 25px: its 1px border and a 24px button.
+  return h.div.class(cn("flex w-[25px] shrink-0 flex-col border-s", options.class)).children(
     numberField.increment({
-      element: h.button.class(cn(stepButton, "flex-1")).attr("aria-label", labels.increase).children(Icon(h, { icon: ChevronUp }))
+      element: h.button.class(cn(stepButton, "h-6")).attr("aria-label", labels.increase).children(Icon(h, { icon: ChevronUp }))
     }),
     numberField.decrement({
-      element: h.button.class(cn(stepButton, "flex-1 border-t")).attr("aria-label", labels.decrease).children(Icon(h, { icon: ChevronDown }))
+      element: h.button.class(cn(stepButton, "h-6 border-t")).attr("aria-label", labels.decrease).children(Icon(h, { icon: ChevronDown }))
     })
   )
 }
