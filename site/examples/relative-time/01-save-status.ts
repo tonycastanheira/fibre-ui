@@ -10,11 +10,12 @@ export const meta = {
 const saved = ({ when }: { readonly when: string }) => `Draft saved ${when}`
 
 export default <Msg>(h: Html.H<Msg>) => {
+  // Every date counts from this one moment, so "in 2 weeks" isn't cut to 1 by the time it draws.
   const now = Date.now()
   return h.ul.class("grid gap-2 text-sm text-foreground").children(
-    h.li.children("Last edited ", RelativeTime(h, { key: "example-edited", date: new Date(now - 4 * 60_000), refresh: true })),
-    h.li.children("Report sent ", RelativeTime(h, { date: new Date(now - 3 * 86_400_000) })),
-    h.li.children("Due ", RelativeTime(h, { date: new Date(now + 2 * 7 * 86_400_000) })),
-    h.li.class("text-muted-foreground").children(saved({ when: relativeTime({ date: new Date(now - 45_000) }) }))
+    h.li.children("Last edited ", RelativeTime(h, { key: "example-edited", date: new Date(now - 4 * 60_000), now: new Date(now), refresh: true })),
+    h.li.children("Report sent ", RelativeTime(h, { date: new Date(now - 3 * 86_400_000), now: new Date(now) })),
+    h.li.children("Due ", RelativeTime(h, { date: new Date(now + 2 * 7 * 86_400_000), now: new Date(now) })),
+    h.li.class("text-muted-foreground").children(saved({ when: relativeTime({ date: new Date(now - 45_000), now: new Date(now) }) }))
   )
 }

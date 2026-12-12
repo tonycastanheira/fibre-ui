@@ -15,10 +15,10 @@ const locales = ["en", "pt-BR"] as const
 const styles: ReadonlyArray<RelativeTimeStyle> = ["long", "short"]
 
 // The date sits the chosen distance from the moment the controls were set.
-const dateFor = (values: { readonly distance: string; readonly direction: string }) => {
+const dateFor = (values: { readonly distance: string; readonly direction: string; readonly now: number }) => {
   const distance = distances.find((each) => each === values.distance) ?? "3 days"
   const sign = values.direction === "future" ? 1 : -1
-  return new Date(Date.now() + sign * seconds[distance] * 1000)
+  return new Date(values.now + sign * seconds[distance] * 1000)
 }
 
 export default playground({
@@ -30,16 +30,20 @@ export default playground({
     { kind: "choice", name: "style", label: "Style", options: styles, initial: "long" },
     { kind: "toggle", name: "refresh", label: "Refresh", initial: true }
   ],
-  render: (h, values) =>
-    h.p.class("text-sm text-foreground").attr("lang", values.text("locale")).children(
+  render: (h, values) => {
+    // The date and the words count from the same moment, so "in 3 days" isn't cut to 2.
+    const now = Date.now()
+    return h.p.class("text-sm text-foreground").attr("lang", values.text("locale")).children(
       RelativeTime(h, {
         key: "relative-time-playground",
-        date: dateFor({ distance: values.text("distance"), direction: values.text("direction") }),
+        date: dateFor({ distance: values.text("distance"), direction: values.text("direction"), now }),
+        now: new Date(now),
         locale: values.text("locale"),
         style: styles.find((each) => each === values.text("style")) ?? "long",
         refresh: values.on("refresh")
       })
-    ),
+    )
+  },
   code: (values) => {
     const sign = values.text("direction") === "future" ? "+" : "-"
     const distance = distances.find((each) => each === values.text("distance")) ?? "3 days"

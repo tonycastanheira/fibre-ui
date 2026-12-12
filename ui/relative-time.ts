@@ -77,8 +77,13 @@ const timeClass = (extra: string | undefined) => cn("tabular-nums", extra)
 
 const Message = UiSchema.TaggedEnum({ Ticked: { at: Schema.Number } })
 
-// Holds the clock's time once a minute has passed. Before that it shows
-// `props.now`, the time the page was drawn at.
+// The later of the last tick and the time the parent drew at: a redraw with a
+// new date and a newer \`now\` must not count from an older tick.
+const nowOf = (options: { readonly ticked: number | null; readonly drawn: number }) =>
+  options.ticked === null ? options.drawn : Math.max(options.ticked, options.drawn)
+
+// Holds the clock's time once a minute has passed. Before that, and whenever
+// the parent draws again later, it counts from `props.now`.
 const Refreshing = Html.component({
   name: "RelativeTimeRefreshing",
   props: Schema.Struct({
@@ -110,7 +115,7 @@ const Refreshing = Html.component({
       datetime: date.toISOString(),
       title: relativeTimeFull({ date, locale: h.props.locale })
     }).children(
-      relativeTime({ date, now: new Date(model.now ?? h.props.now), locale: h.props.locale, style: h.props.style })
+      relativeTime({ date, now: new Date(nowOf({ ticked: model.now, drawn: h.props.now })), locale: h.props.locale, style: h.props.style })
     )
   }
 })

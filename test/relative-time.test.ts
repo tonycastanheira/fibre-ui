@@ -143,4 +143,45 @@ describe("RelativeTime", () => {
         // The ticker's Stream is closed: nothing is pending on the clock any more.
         expect(yield* pendingSleeps).toBe(0)
       }), true))
+
+  test("with refresh, a redraw with a newer now counts from it, not from an older tick", () =>
+    Effect.runPromise(
+      Effect.gen(function*() {
+        yield* TestClock.setTime(now.getTime())
+        const p = yield* HtmlPlay.make(Redrawn, {})
+        yield* p.expect(Locator.tag("time")).toHaveText("5 minutes ago")
+        // One tick, at 12:01; then the parent draws at 12:03 a date 30 seconds before that.
+        yield* TestClock.adjust("1 minute")
+        yield* p.expect(Locator.tag("time")).toHaveText("6 minutes ago")
+        yield* p.click(HtmlLocator.role("button", { name: "redraw" }))
+        yield* p.expect(Locator.tag("time")).toHaveText("30 seconds ago")
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(TestHost.layer()),
+        Effect.provide(TestClock.layer())
+      ) as Effect.Effect<void>
+    ))
+})
+
+const RedrawMsg = UiSchema.TaggedEnum({ Redraw: {} })
+
+// Draws a refreshing time, then on "redraw" a new date and a newer `now`, as a page that recomputes both does.
+const Redrawn = Html.component({
+  name: "RelativeTimeRedrawn",
+  model: Schema.Struct({ drawn: Schema.Number }),
+  message: RedrawMsg
+}).make({
+  init: () => ({ drawn: now.getTime() }),
+  update: { Redraw: ($) => ({ ...$.model, drawn: now.getTime() + 3 * minute }) },
+  view: (h, model) =>
+    h.main.children(
+      h.button.on("click", RedrawMsg.Redraw()).children("redraw"),
+      RelativeTime(h, {
+        key: "redrawn",
+        date: new Date(model.drawn === now.getTime() ? at(-5 * minute).getTime() : model.drawn - 30_000),
+        now: new Date(model.drawn),
+        locale: "en",
+        refresh: true
+      })
+    )
 })
