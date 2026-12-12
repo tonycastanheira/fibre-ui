@@ -107,3 +107,16 @@ test("says in the player when the video can't be played", async ({ page }) => {
   await expect(preview.getByRole("alert")).toHaveText("The video couldn't be played.", { timeout: 15_000 })
   await expect(preview.locator("[data-playground-status]")).toHaveText(/^Failed: /)
 })
+
+test("in a narrow column the transcript goes under the video, whatever the screen's width", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto("components/video-player.html")
+  const player = page.locator("#playground-video-player").getByRole("group", { name: "Hand hygiene, playground" })
+  await expect(player).toBeVisible({ timeout: 15_000 })
+  const search = page.locator("#playground-video-player").getByRole("searchbox", { name: "Search the transcript" })
+  const frame = await player.boundingBox()
+  const field = await search.boundingBox()
+  // The playground's preview is under 640px wide, so the video keeps its full width.
+  expect(frame?.width).toBeGreaterThan(300)
+  expect(field?.y).toBeGreaterThan((frame?.y ?? 0) + (frame?.height ?? 0))
+})

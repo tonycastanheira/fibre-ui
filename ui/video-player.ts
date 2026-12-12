@@ -173,6 +173,9 @@ const cueText = (video: HTMLVideoElement) =>
 
 const frameOf = (video: HTMLVideoElement) => video.closest<HTMLElement>("[data-video-player]") ?? video
 
+// How far short of the end a seek stops, in seconds.
+const endMargin = 0.05
+
 const PlaybackArgs = {
   src: Schema.String,
   playing: Schema.Boolean,
@@ -270,7 +273,10 @@ const Playback = Mount.makeStream(
             if (video.playbackRate !== next.rate) video.playbackRate = next.rate
             if (next.seeks !== seeks) {
               seeks = next.seeks
-              video.currentTime = next.seekTo
+              // A seek to the very end of a stream can break it (Chromium's own
+              // HLS reports a parse error), so it stops just short of the end.
+              const end = Number.isFinite(video.duration) && video.duration > 0 ? video.duration - endMargin : Number.POSITIVE_INFINITY
+              video.currentTime = Math.min(next.seekTo, end)
             }
             showCaptions(video, next.captions)
             if (next.playing && video.paused) {
@@ -693,7 +699,7 @@ export const VideoPlayer = Html.component({
         Committed: () => undefined
       },
       view: (slider) =>
-        SliderRoot(h, slider, { class: "w-20 min-w-16 max-sm:hidden" }).children(
+        SliderRoot(h, slider, { class: "w-20 min-w-16 @max-[28rem]/frame:hidden" }).children(
           SliderControl(h, slider).children(
             SliderTrack(h, slider).children(
               SliderIndicator(h, slider),
@@ -788,7 +794,8 @@ export const VideoPlayer = Html.component({
         "data-fullscreen": model.fullscreen ? "" : undefined
       })
       .class(cn(
-        "group/video flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card",
+        // A container, so the volume slider and the captions' size follow the frame's width, in full screen too.
+        "group/video @container/frame flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-fullscreen:rounded-none data-fullscreen:border-0"
       ))
@@ -823,7 +830,7 @@ export const VideoPlayer = Html.component({
               .attr("lang", model.captions)
               .children(
                 h.p.class(
-                  "m-0 max-w-[90%] rounded-sm bg-black/80 px-2 py-0.5 text-center text-sm leading-snug whitespace-pre-line text-white sm:text-base " +
+                  "m-0 max-w-[90%] rounded-sm bg-black/80 px-2 py-0.5 text-center text-sm leading-snug whitespace-pre-line text-white @min-[40rem]/frame:text-base " +
                     "[forced-color-adjust:none]"
                 ).children(model.cue)
               ),
@@ -899,7 +906,7 @@ export const VideoPlayer = Html.component({
     }
 
     const transcript = lines.length === 0 || !model.showTranscript ? "" : h.div
-      .class("flex min-h-0 min-w-0 flex-col gap-2 rounded-lg border bg-card p-2 max-sm:max-h-72 sm:max-h-full")
+      .class("flex min-h-0 min-w-0 flex-col gap-2 rounded-lg border bg-card p-2 @max-[40rem]/player:max-h-72 @min-[40rem]/player:max-h-full")
       .children(
         h.input
           .class(inputVariants({ size: "sm" }))
@@ -947,13 +954,13 @@ export const VideoPlayer = Html.component({
         })
       )
 
-    return h.div
-      .class(cn(
-        "grid w-full gap-3",
-        transcript === "" ? "" : "sm:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)]",
-        props.class
-      ))
-      .children(frame, transcript)
+    // The player's own width, not the screen's, puts the transcript beside the
+    // video or under it, so a player in a narrow column isn't squeezed.
+    return h.div.class(cn("@container/player w-full", props.class)).children(
+      h.div
+        .class(cn("grid w-full gap-3", transcript === "" ? "" : "@min-[40rem]/player:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)]"))
+        .children(frame, transcript)
+    )
   }
 })
 
