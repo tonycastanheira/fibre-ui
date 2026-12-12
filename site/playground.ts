@@ -11,7 +11,11 @@ import { Input } from "#ui/input"
 import { SegmentedControl } from "#ui/segmented-control"
 import { Switch } from "#ui/switch"
 
-/** One control: a choice between a few values, an on/off switch, or a line of text. */
+/**
+ * One control: a choice between a few values, an on/off switch, or a line of
+ * text. A choice is a segmented control while its options fit side by side,
+ * and a select otherwise.
+ */
 export type Control =
   | {
     readonly kind: "choice"
@@ -50,6 +54,13 @@ export const options = (
 const Value = Schema.Union([Schema.String, Schema.Boolean])
 
 const Message = UiSchema.TaggedEnum({ Set: { name: Schema.String, value: Value } })
+
+// Whether a choice's options fit side by side in a segmented control in the
+// 16rem controls panel. Measured at 13px: about 6.3px a character and 25px a
+// segment, against the panel's 221px, which is 37 characters with 4 for each
+// segment. Up to four options; more, or longer ones, get a select.
+const fitsInARow = (options: ReadonlyArray<string>) =>
+  options.length <= 4 && options.join("").length + 4 * options.length <= 37
 
 const select =
   "h-8.5 rounded-md border bg-background px-2 text-[13px] text-foreground transition-colors motion-reduce:transition-none"
@@ -105,11 +116,12 @@ export const playground = (spec: {
             }).attr("id", id)
           )
         }
+        const segmented = fitsInARow(each.options)
         return h.div.key(each.name).class("grid gap-1.5").children(
-          each.options.length <= 4
+          segmented
             ? h.span.class("text-[13px] font-medium").attr("id", `${id}-label`).children(each.label)
             : h.label.attr("for", id).class("text-[13px] font-medium").children(each.label),
-          each.options.length <= 4
+          segmented
             ? SegmentedControl(h, {
               key: id,
               label: each.label,
