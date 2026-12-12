@@ -43,7 +43,8 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
 - `public/r/` — the registry the shadcn CLI reads, written by `bun run registry:build`
 - `scripts/` — `registry.mjs` and `registry-items.mjs` build the registry; `install-check.mjs` installs it into a new project
 - `site/` — the showcase site: `bun run dev` serves it on port 5200, `bun run site:build` writes
-  `dist-site/`, and `.github/workflows/site.yml` puts it on GitHub Pages with the registry's JSON at `r/`.
+  `dist-site/` with the registry's JSON at `r/`. The repository is private for now, so nothing deploys it:
+  the Pages, npm release and CodeQL workflows were removed, and come back from history when it goes public.
   `index.html` is the home page (a live chat against a mock agent, the theme's colours, install steps);
   `components.html` the gallery. A new file under `site/` needs a dev server restart before Tailwind
   sees its classes. A component page reads: the live preview, a playground (`site/playgrounds/<name>.ts`,
