@@ -40,8 +40,9 @@ export const ChoiceCards = <Msg>(
     readonly class?: string | undefined
   }
 ) => {
-  const base = options.id ?? options.key ?? options.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")
-  const idOf = (value: string, part: string) => `${base}-${value}-${part}`
+  // An id is one token in `aria-labelledby`, so no spaces: the cards are told apart by place, not by value.
+  const base = (options.id ?? options.key ?? options.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")).replace(/\s+/g, "-")
+  const idOf = (index: number, part: string) => `${base}-${index}-${part}`
   return RadioGroup(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
@@ -58,7 +59,7 @@ export const ChoiceCards = <Msg>(
           options.class
         )).attr("aria-label", options.label)
       ).children(
-        ...options.items.map((item) =>
+        ...options.items.map((item, index) =>
           group.radio({
             element: h.button.key(item.value).class(
               "group/choice relative grid gap-1 rounded-lg border bg-card p-4 pe-10 text-start text-[13px] transition-colors motion-reduce:transition-none " +
@@ -68,8 +69,8 @@ export const ChoiceCards = <Msg>(
             ),
             value: item.value
           }).attrs({
-            "aria-labelledby": idOf(item.value, "title"),
-            ...(item.description === undefined && item.meta === undefined ? {} : { "aria-describedby": idOf(item.value, "description") })
+            "aria-labelledby": idOf(index, "title"),
+            ...(item.description === undefined && item.meta === undefined ? {} : { "aria-describedby": idOf(index, "description") })
           }).children(
             h.span.class(
               "absolute top-4 end-4 grid size-4 place-items-center rounded-full border border-input bg-background " +
@@ -77,8 +78,8 @@ export const ChoiceCards = <Msg>(
             ).attr("aria-hidden", "true").children(
               h.span.class("size-2 scale-0 rounded-full bg-brand transition-[scale] motion-reduce:transition-none group-data-[checked]/choice:scale-100")
             ),
-            h.span.attr("id", idOf(item.value, "title")).class("font-medium").children(item.title),
-            item.description === undefined && item.meta === undefined ? "" : h.span.attr("id", idOf(item.value, "description")).class("grid gap-1").children(
+            h.span.attr("id", idOf(index, "title")).class("font-medium").children(item.title),
+            item.description === undefined && item.meta === undefined ? "" : h.span.attr("id", idOf(index, "description")).class("grid gap-1").children(
               item.description === undefined ? "" : h.span.class("text-muted-foreground").children(item.description),
               item.meta === undefined ? "" : h.span.class("mt-1 font-medium").children(item.meta)
             )

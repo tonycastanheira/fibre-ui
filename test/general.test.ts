@@ -147,7 +147,7 @@ describe("choices", () => {
         yield* p.click(radio("Team"))
         yield* p.expect(output).toHaveAttribute("data-plan", "team")
         yield* p.expect(radio("Free")).toHaveAttribute("aria-checked", "false")
-        yield* p.expect(radio("Free")).toHaveAttribute("aria-describedby", "plan-free-description")
+        yield* p.expect(radio("Free")).toHaveAttribute("aria-describedby", "plan-0-description")
       })
     ))
 
