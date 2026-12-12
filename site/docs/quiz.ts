@@ -58,6 +58,7 @@ Quiz(h, {
     "`result.wrong` lists question ids; each is shown again, checked, with its explanation. Leave it empty to show no review.",
     "On `onRetry`, clear `answers`, set `current` to 0 and drop `result`.",
     "Leave `onContinue` out when there is nothing after the quiz: no Continue button is shown.",
+    "With no `questions`, the quiz shows its title and `labels.empty`, \"This quiz has no questions yet.\", with no progress bar or buttons.",
     "Don't move focus yourself when `current` or `result` changes: the quiz does it.",
     "Translate with `labels`, including `labels.question` for each question's own text, and set `locale` so the percentages and plurals follow the language."
   ],

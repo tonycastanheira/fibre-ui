@@ -39,6 +39,8 @@ export type QuizLabels = {
   readonly goToQuestion: (options: { readonly position: number }) => string
   /** The heading over the questions answered wrongly, after the result. */
   readonly review: string
+  /** Shown in place of the questions and buttons when there are no questions. */
+  readonly empty: string
   /** The text of each question: its number, "Choose all that apply", the feedback. See `QuizQuestionLabels`. */
   readonly question: Partial<QuizQuestionLabels>
 }
@@ -60,6 +62,7 @@ export const quizLabels: QuizLabels = {
     plural === "one" ? `${count} question has no answer yet:` : `${count} questions have no answer yet:`,
   goToQuestion: ({ position }) => `Question ${position}`,
   review: "Review your answers",
+  empty: "This quiz has no questions yet.",
   question: quizQuestionLabels
 }
 
@@ -254,6 +257,14 @@ const Component = Html.component({
             passed && props.continues ? Button(h, { onPress: Message.Continued() }).children(labels.continue) : ""
           )
         )
+    }
+
+    // With nothing to answer there is nothing to step through or submit.
+    if (count === 0) {
+      return h.section.class(cn("grid min-w-0 gap-4 text-[13px]", props.class)).attr("id", id).children(
+        title,
+        h.p.class("m-0 text-muted-foreground").attr("data-empty", "").children(labels.empty)
+      )
     }
 
     if (props.layout === "all") {

@@ -181,13 +181,16 @@ describe("Quiz, one at a time", () => {
     ))
 
   test("the score is written by Intl.NumberFormat for the locale", () =>
-    play({ layout: "one-at-a-time", locale: "pt-BR" }, (p) =>
+    play({ layout: "one-at-a-time", locale: "fr" }, (p) =>
       Effect.gen(function*() {
-        const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 })
+        // French puts a space before the sign ("80 %"), so English formatting fails this. The
+        // space is a narrow no-break one, which the text match reads as a plain space.
+        const percent = (value: number) =>
+          new Intl.NumberFormat("fr", { style: "percent", maximumFractionDigits: 0 }).format(value).replace(/\s/g, " ")
+        expect(percent(0.8)).toBe("80 %")
         yield* p.click(Locator.attr("data-score", "pass"))
-        expect(percent.format(0.8)).toBe("80%")
-        yield* p.expect(Locator.attr("data-score", "")).toHaveText(`Your score: ${percent.format(0.8)}`)
-        yield* p.expect(Locator.text(`Pass mark: ${percent.format(0.7)}`)).toHaveCount(1)
+        yield* p.expect(Locator.attr("data-score", "")).toHaveText(`Your score: ${percent(0.8)}`)
+        yield* p.expect(Locator.and(Locator.tag("p"), Locator.text("Pass mark: 70"))).toHaveText(`Pass mark: ${percent(0.7)}`)
       })
     ))
 })
@@ -222,4 +225,53 @@ describe("quizLabels", () => {
     expect(quizLabels.unanswered({ count: 1, plural: new Intl.PluralRules("en").select(1) })).toBe("1 question has no answer yet:")
     expect(quizLabels.unanswered({ count: 4, plural: new Intl.PluralRules("en").select(4) })).toBe("4 questions have no answer yet:")
   })
+})
+
+const EmptyMsg = UiSchema.TaggedEnum({ Noop: {} })
+
+const Empty = Html.component({
+  name: "QuizEmptyPage",
+  props: Schema.Struct({ layout: Schema.Literals(["one-at-a-time", "all"]) }),
+  model: Schema.Struct({}),
+  message: EmptyMsg
+}).make({
+  init: () => ({}),
+  update: { Noop: ($) => $.model },
+  view: (h) =>
+    h.main.children(
+      Quiz(h, {
+        id: "empty",
+        title: "Ward safety",
+        questions: [],
+        layout: h.props.layout,
+        current: 0,
+        answers: {},
+        onAnswer: () => EmptyMsg.Noop(),
+        onGo: () => EmptyMsg.Noop(),
+        onSubmit: () => EmptyMsg.Noop(),
+        onRetry: () => EmptyMsg.Noop(),
+        locale: "en"
+      })
+    )
+})
+
+describe("Quiz, with no questions", () => {
+  for (const layout of ["one-at-a-time", "all"] as const) {
+    test(`says so in the ${layout} layout, with nothing to step through or submit`, () =>
+      Effect.runPromise(
+        HtmlPlay.make(Empty, { layout }).pipe(
+          Effect.flatMap((p) =>
+            Effect.gen(function*() {
+              yield* p.expect(Locator.attr("data-empty", "")).toHaveText(quizLabels.empty)
+              yield* p.expect(Locator.text("of 0")).toHaveCount(0)
+              yield* p.expect(HtmlLocator.role("progressbar")).toHaveCount(0)
+              yield* p.expect(Locator.tag("button")).toHaveCount(0)
+            })
+          ),
+          Effect.scoped,
+          Effect.provide(TestHost.layer()),
+          Effect.provide(TestClock.layer())
+        ) as Effect.Effect<void>
+      ))
+  }
 })
