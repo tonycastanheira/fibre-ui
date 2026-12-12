@@ -6,7 +6,7 @@ export type LogLevel = "debug" | "info" | "warn" | "error"
 
 /** One line of a log: when, how serious, and what it says. */
 export interface LogLine {
-  /** Shown as it is when a string; a `Date` is written as a time in the viewer's `locale`. */
+  /** Shown as it is when a string; a `Date` is written as a time in the viewer's `locale`, and an invalid one is left blank. */
   readonly time: string | Date
   readonly level: LogLevel
   readonly message: string
@@ -75,7 +75,7 @@ export const LogViewer = <Msg>(
               "grid grid-cols-[auto_3.5rem_1fr] gap-3 px-3 hover:bg-accent",
               line.level === "error" ? "bg-destructive/5" : ""
             )).attr("data-level", line.level).children(
-              h.span.class("text-muted-foreground tabular-nums").children(typeof line.time === "string" ? line.time : times.format(line.time)),
+              h.span.class("text-muted-foreground tabular-nums").children(typeof line.time === "string" ? line.time : Number.isNaN(line.time.getTime()) ? "" : times.format(line.time)),
               h.span.class(cn("font-semibold uppercase", levelClass[line.level])).children(labels.levels[line.level]),
               h.span.class(options.wrap === false ? "whitespace-pre" : "break-words whitespace-pre-wrap").children(line.message)
             )
