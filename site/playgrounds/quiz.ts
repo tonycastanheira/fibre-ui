@@ -1,7 +1,7 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
+import { Effect, Schema } from "effect"
+import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Quiz, type QuizResult } from "#ui/quiz"
+import { Quiz, QuizResult } from "#ui/quiz"
 import type { QuizQuestionData } from "#ui/quiz-question"
 import { playground } from "../playground.ts"
 
@@ -45,41 +45,61 @@ const Message = UiSchema.TaggedEnum({
   Answered: { question: Schema.String, selected: Schema.Array(Schema.String) },
   Went: { index: Schema.Number },
   Submitted: {},
+  Scored: {},
   Retried: {},
   Continued: {}
 })
 
+// Stands in for the server, which scores the answers in a real app.
+const score = (answers: Readonly<Record<string, ReadonlyArray<string>>>): QuizResult => {
+  const wrong = questions
+    .filter((question) => {
+      const given = answers[question.id] ?? []
+      return given.length !== question.correct.length || given.some((id) => !question.correct.includes(id))
+    })
+    .map((question) => question.id)
+  return { score: (questions.length - wrong.length) / questions.length, passMark: 0.6, wrong }
+}
+
+// The server's stand-in: a second of "Submitting", then the score.
+const Score = Command.make("playground/QuizScore", {}, () => Effect.sleep("1 second").pipe(Effect.as(Message.Scored())))
+
 // The answers and the place in the quiz live here, so the preview can be
-// taken. Submit stays "submitting": there is no server to score it.
+// taken: Submit shows "Submitting" for a second, then the score. A result
+// picked in the controls shows until Retry.
 const Preview = Html.component({
   name: "PlaygroundQuizPreview",
   props: Schema.Struct({ layout: Schema.Literals(layouts), result: Schema.Literals(results), continues: Schema.Boolean }),
   model: Schema.Struct({
     answers: Schema.Record(Schema.String, Schema.Array(Schema.String)),
     current: Schema.Number,
-    submitting: Schema.Boolean
+    submitting: Schema.Boolean,
+    scored: Schema.NullOr(QuizResult),
+    retried: Schema.Boolean
   }),
   message: Message
 }).make({
-  init: () => ({ answers: {}, current: 0, submitting: false }),
+  init: () => ({ answers: {}, current: 0, submitting: false, scored: null, retried: false }),
   update: {
     Answered: ($, { question, selected }) => ({ ...$.model, answers: { ...$.model.answers, [question]: selected } }),
     Went: ($, { index }) => ({ ...$.model, current: index }),
-    Submitted: ($) => ({ ...$.model, submitting: true }),
-    Retried: () => ({ answers: {}, current: 0, submitting: false }),
+    Submitted: ($) => $.set({ ...$.model, submitting: true }).run(Score.make({})),
+    Scored: ($) => ({ ...$.model, submitting: false, scored: score($.model.answers) }),
+    Retried: () => ({ answers: {}, current: 0, submitting: false, scored: null, retried: true }),
     Continued: ($) => $.model
   },
   view: (h, model) => {
-    const result = h.props.result
+    const picked = h.props.result === "none" || model.retried ? undefined : h.props.result
+    const result = picked === undefined ? model.scored ?? undefined : scored[picked]
     return Quiz(h, {
       id: `quiz-playground-${h.props.layout}`,
       title: "Ward safety quiz",
       questions,
       layout: h.props.layout,
       current: model.current,
-      answers: result === "none" ? model.answers : { gel: ["a"], sepsis: ["a"], doors: ["t"] },
-      ...(result === "none" ? {} : { result: scored[result] }),
-      submitting: result === "none" && model.submitting,
+      answers: picked === undefined ? model.answers : { gel: ["a"], sepsis: ["a"], doors: ["t"] },
+      ...(result === undefined ? {} : { result }),
+      submitting: model.submitting,
       onAnswer: ({ questionId, selected }) => Message.Answered({ question: questionId, selected }),
       onGo: (index) => Message.Went({ index }),
       onSubmit: () => Message.Submitted(),
@@ -97,15 +117,12 @@ export default playground({
     { kind: "choice", name: "result", label: "Result", options: results, initial: "none" },
     { kind: "toggle", name: "continues", label: "Continue button", initial: true }
   ],
-  render: (h, values) =>
-    Preview(h, {
-      key: "quiz-playground-preview",
-      props: {
-        layout: layouts.find((each) => each === values.text("layout")) ?? "one-at-a-time",
-        result: results.find((each) => each === values.text("result")) ?? "none",
-        continues: values.on("continues")
-      }
-    }),
+  render: (h, values) => {
+    const layout = layouts.find((each) => each === values.text("layout")) ?? "one-at-a-time"
+    const result = results.find((each) => each === values.text("result")) ?? "none"
+    // A new layout or result starts the quiz again.
+    return Preview(h, { key: `quiz-playground-preview-${layout}-${result}`, props: { layout, result, continues: values.on("continues") } })
+  },
   code: (values) => {
     const result = values.text("result")
     return `Quiz(h, {
