@@ -15,7 +15,7 @@ export default playground({
   render: (h, values) => {
     const size = sizes.find((each) => each === values.text("size")) ?? "default"
     const keys = keysOf(values.text("keys"))
-    const drawn = keys.length === 1 ? Kbd(h, { size }).children(keys[0] ?? "") : KbdGroup(h, keys, { size })
+    const drawn = keys.length === 1 ? Kbd(h, { size }).children(keys[0] ?? "") : KbdGroup(h, { keys, size })
     return values.on("sentence")
       ? h.p.class("m-0 text-[13px]").children("Press ", drawn, " to open the command palette.")
       : drawn
@@ -25,7 +25,7 @@ export default playground({
     const keys = keysOf(values.text("keys"))
     const drawn = keys.length === 1
       ? `Kbd(h${given === "" ? "" : `, ${given}`}).children(${JSON.stringify(keys[0] ?? "")})`
-      : `KbdGroup(h, ${JSON.stringify(keys).replaceAll(",", ", ")}${given === "" ? "" : `, ${given}`})`
+      : `KbdGroup(h, { keys: ${JSON.stringify(keys).replaceAll(",", ", ")}${given === "" ? "" : `, ${given.slice(2, -2)}`} })`
     return values.on("sentence")
       ? `h.p.children("Press ", ${drawn}, " to open the command palette.")`
       : drawn

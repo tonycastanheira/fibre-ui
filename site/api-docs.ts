@@ -112,7 +112,7 @@ const exportsOf = (options: { readonly file: ts.SourceFile; readonly checker: ts
         const partsParams = rest.filter((param, index) => rest.slice(0, index + 1).every((each) => /Parts\b/.test(each.type?.getText() ?? "")))
         const parts = partsParams.map((param) => squash(param.type!.getText())).join(", ")
         const optionsParam = rest[partsParams.length]
-        // A part whose options aren't an object, such as `KbdGroup(h, keys)`, is shown by its signature.
+        // A part whose options aren't an object, such as an array, is shown by its signature.
         const optionsType = optionsParam === undefined ? undefined : options.checker.getNonNullableType(options.checker.getTypeAtLocation(optionsParam))
         if (optionsType !== undefined && (options.checker.isArrayType(optionsType) || options.checker.getPropertiesOfType(optionsType).length === 0)) {
           const params = init.parameters.map((param) => squash(param.getText())).join(", ")

@@ -113,7 +113,7 @@ export const CommandPalette = <Msg>(
                     value: item.value
                   }).children(
                     h.span.children(item.label),
-                    keys === undefined ? "" : KbdGroup(h, keys, { size: "sm" }).attr("aria-hidden", "true")
+                    keys === undefined ? "" : KbdGroup(h, { keys, size: "sm" }).attr("aria-hidden", "true")
                   )
                 }
                 return h.div.class("flex min-h-0 flex-col").children(

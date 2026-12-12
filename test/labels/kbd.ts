@@ -5,5 +5,5 @@ import type { LabelFixture } from "./fixture.ts"
 export default {
   component: "kbd",
   english: {},
-  view: (h) => h.p.children(Kbd(h).children("Esc"), KbdGroup(h, ["Ctrl", "K"]))
+  view: (h) => h.p.children(Kbd(h).children("Esc"), KbdGroup(h, { keys: ["Ctrl", "K"] }))
 } satisfies LabelFixture

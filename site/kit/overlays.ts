@@ -801,7 +801,7 @@ const PaginationDemo = Html.component({
               .on("click", PaginationMsg.Went({ page: model.page - 1 }))
               .children("Previous")
           ),
-          ...paginationRange(model.page, pageCount).map((entry) =>
+          ...paginationRange({ page: model.page, total: pageCount }).map((entry) =>
             PaginationItem(h).children(
               typeof entry === "number"
                 ? PaginationButton(h, { active: entry === model.page })

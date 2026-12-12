@@ -74,7 +74,7 @@ const Page = Html.component({
       }),
       MembersList(h, {
         label: "Membros",
-        labels: { remove: "Remover", role: "Função de" },
+        labels: { remove: "Remover", removeMember: ({ name }) => `Remover ${name}`, roleFor: ({ name }) => `Função de ${name}` },
         members: [{ id: "p1", name: "Tiago", email: "tiago@example.com", role: "member" }],
         roles: [{ value: "member", label: "Membro" }],
         onRole: () => Msg.Noop(),

@@ -66,7 +66,7 @@ const Page = Html.component({
             styles.map((value) => ToggleGroupItem(h, group, { variant: "outline", value }).attr("aria-label", value))
           )
       }),
-      h.p.children("Press ", KbdGroup(h, ["Ctrl", "K"]), " or ", Kbd(h).children("Esc")),
+      h.p.children("Press ", KbdGroup(h, { keys: ["Ctrl", "K"] }), " or ", Kbd(h).children("Esc")),
       Badge(h, { variant: "success" }).children(BadgeDot(h), "Paid"),
       model.tag
         ? Badge(h, { variant: "secondary" }).children("design", BadgeRemove(h, { label: "Remove design" }).on("click", Msg.Removed()))

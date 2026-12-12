@@ -16,7 +16,7 @@ export default {
 import { Kbd, KbdGroup } from "#ui/kbd"
 
 h.p.children(
-  "Press ", KbdGroup(h, ["Ctrl", "K"]), " to search, or ", Kbd(h).children("Esc"), " to close."
+  "Press ", KbdGroup(h, { keys: ["Ctrl", "K"] }), " to search, or ", Kbd(h).children("Esc"), " to close."
 )`,
   keyboard: [],
   accessibility: [
@@ -28,7 +28,7 @@ h.p.children(
   motion: "Nothing moves.",
   responsive: "It's an inline box that stays on one line. It is 20px tall, 18px at `size: \"sm\"` and 24px at `size: \"lg\"`, and grows wider for longer names. `KbdGroup` can break onto the next line between keys in a narrow paragraph.",
   aiNotes: [
-    "`KbdGroup` takes the keys as its second argument, an array of strings: `KbdGroup(h, [\"Ctrl\", \"K\"])`. Its options come third.",
+    "`KbdGroup` takes the keys as its `keys` option, an array of strings: `KbdGroup(h, { keys: [\"Ctrl\", \"K\"] })`.",
     "Give `Kbd` its key as children: `Kbd(h).children(\"Esc\")`.",
     "Don't put `.on(\"click\", ...)` on a key. It isn't focusable, so keyboard users can't press it.",
     "Show the shortcut for the platform the user is on, such as \"Ctrl\" or \"⌘\", but keep the words the same elsewhere on the page.",

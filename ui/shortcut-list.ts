@@ -70,7 +70,7 @@ export const ShortcutList = <Msg>(
               h.dt.children(shortcut.action),
               h.dd.class("m-0").children(
                 h.span.class("sr-only").children(labels.keys({ keys: shortcut.keys.map((key) => word(labels.spoken, key)) })),
-                KbdGroup(h, shortcut.keys.map((key) => word(labels.shown, key))).attr("aria-hidden", "true")
+                KbdGroup(h, { keys: shortcut.keys.map((key) => word(labels.shown, key)) }).attr("aria-hidden", "true")
               )
             )
           )

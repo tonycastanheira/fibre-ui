@@ -43,18 +43,19 @@ export const Kbd = <Msg>(
 ) => h.kbd.class(kbdVariants(options))
 
 /**
- * Keys pressed together, side by side: `KbdGroup(h, ["Ctrl", "K"])`. Each
- * is its own `<kbd>`, in a `<span>` that can wrap between keys.
+ * Keys pressed together, side by side: `KbdGroup(h, { keys: ["Ctrl", "K"] })`.
+ * Each is its own `<kbd>`, in a `<span>` that can wrap between keys.
  */
 export const KbdGroup = <Msg>(
   h: Html.H<Msg>,
-  keys: ReadonlyArray<string>,
   options: {
+    /** The keys, in the order they are pressed, such as `["Ctrl", "K"]`. */
+    readonly keys: ReadonlyArray<string>
     /** Every key's size. `default` when left out. */
     readonly size?: KbdSize | undefined
     readonly class?: string | undefined
-  } = {}
+  }
 ) =>
   h.span
     .class(cn("inline-flex flex-wrap items-center gap-1 align-middle", options.class))
-    .children(...keys.map((key) => Kbd(h, { size: options.size }).children(key)))
+    .children(...options.keys.map((key) => Kbd(h, { size: options.size }).children(key)))

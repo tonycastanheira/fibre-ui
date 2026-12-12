@@ -14,7 +14,7 @@ export default <Msg>(h: Html.H<Msg>) =>
     actions.map((action) =>
       h.li.key(action.label).class("flex items-center justify-between gap-4 rounded-sm px-2 py-1.5").children(
         h.span.children(action.label),
-        KbdGroup(h, action.keys, { size: "sm" })
+        KbdGroup(h, { keys: action.keys, size: "sm" })
       )
     )
   )

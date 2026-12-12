@@ -813,7 +813,7 @@ export const formEntries = <Msg>(h: Html.H<Msg>): ReadonlyArray<Entry<Msg>> => [
     title: "Kbd",
     about: "A key on the keyboard, drawn as a key, for shortcuts in help text and menus.",
     children: [
-      h.p.class("m-0 text-[13px]").children("Press ", KbdGroup(h, ["Ctrl", "K"]), " to open the command palette."),
+      h.p.class("m-0 text-[13px]").children("Press ", KbdGroup(h, { keys: ["Ctrl", "K"] }), " to open the command palette."),
       h.dl.class("m-0 grid w-full max-w-64 grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-[13px]").children(
         [
           { action: "Save", keys: ["Ctrl", "S"] },
@@ -821,7 +821,7 @@ export const formEntries = <Msg>(h: Html.H<Msg>): ReadonlyArray<Entry<Msg>> => [
           { action: "Close the dialog", keys: ["Esc"] }
         ].flatMap(({ action, keys }) => [
           h.dt.class("text-muted-foreground").children(action),
-          h.dd.class("m-0").children(keys.length === 1 ? Kbd(h).children(keys[0] ?? "") : KbdGroup(h, keys))
+          h.dd.class("m-0").children(keys.length === 1 ? Kbd(h).children(keys[0] ?? "") : KbdGroup(h, { keys }))
         ])
       )
     ]

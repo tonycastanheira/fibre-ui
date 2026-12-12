@@ -71,7 +71,7 @@ export const SearchInput = <Msg>(
       ...(options.name === undefined ? {} : { name: options.name })
     }).class("[&::-webkit-search-cancel-button]:appearance-none"),
     options.value === ""
-      ? options.shortcut === undefined ? "" : KbdGroup(h, options.shortcut, { class: "me-1.5 shrink-0" })
+      ? options.shortcut === undefined ? "" : KbdGroup(h, { keys: options.shortcut, class: "me-1.5 shrink-0" })
       : InputAction(h).attrs({ "aria-label": options.clearLabel ?? { ...searchInputLabels, ...options.labels }.clear }).on("click", options.onClear).children(
         Icon(h, { icon: X })
       )
