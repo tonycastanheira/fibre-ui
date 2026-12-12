@@ -259,4 +259,15 @@ describe("QuizQuestionEditor", () => {
         yield* p.expect(option(3)).toBeFocused()
       })
     ))
+
+  test("removing the last option left moves focus to Add option", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.click(editor(button("Remove option 3")))
+        yield* p.click(editor(button("Remove option 2")))
+        yield* p.click(editor(button("Remove option 1")))
+        yield* p.expect(output).toHaveAttribute("data-options", "")
+        yield* p.expect(editor(button("Add option"))).toBeFocused()
+      })
+    ))
 })

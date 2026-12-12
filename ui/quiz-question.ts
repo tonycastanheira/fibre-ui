@@ -321,6 +321,7 @@ export const QuizQuestion = <Msg>(
 
 const OptionField = Html.ref("QuizQuestionOption", "input")
 const KindField = Html.ref("QuizQuestionKind", "div")
+const AddOptionButton = Html.ref("QuizQuestionAddOption", "button")
 
 // Labels and the id maker hold functions, which a Schema can't describe:
 // these check only their shape.
@@ -404,12 +405,12 @@ const Editor = Html.component({
       const at = question.options.findIndex((option) => option.id === id)
       const options = question.options.filter((option) => option.id !== id)
       // Focus goes to the option that takes its place, or the one before it,
-      // so it isn't lost with the removed button.
+      // or, with none left, to Add option, so it isn't lost with the removed button.
       const next = options[Math.min(at, options.length - 1)]
       const changed = $.emit(EditorEvents.Changed({
         question: { ...question, options, correct: question.correct.filter((each) => each !== id) }
       }))
-      return next === undefined ? changed : changed.run(focusOn(OptionField.at(`${$.props.id}:${next.id}`)))
+      return changed.run(focusOn(next === undefined ? AddOptionButton.at($.props.id) : OptionField.at(`${$.props.id}:${next.id}`)))
     },
     // Adds an empty option at the end and moves focus into it.
     AddedOption: ($) => {
@@ -554,7 +555,7 @@ const Editor = Html.component({
         trueOrFalse
           ? ""
           : h.div.children(
-            Button(h, { variant: "ghost", size: "sm", onPress: EditorMessage.AddedOption() }).children(
+            Button(h, { variant: "ghost", size: "sm", element: h.button.ref(AddOptionButton.at(id)), onPress: EditorMessage.AddedOption() }).children(
               Icon(h, { icon: Plus }),
               labels.addOption
             )
