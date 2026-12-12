@@ -51,9 +51,9 @@ export type AttachmentsLabels = {
   /** Names the list. Not shown. */
   readonly list: string
   /** A file's remove button, named for the file. */
-  readonly remove: (name: string) => string
+  readonly remove: (options: { readonly name: string }) => string
   /** A file's upload bar, named for the file. */
-  readonly uploading: (name: string) => string
+  readonly uploading: (options: { readonly name: string }) => string
   /** Shown in place of the size when an upload failed. */
   readonly failed: string
 }
@@ -61,8 +61,8 @@ export type AttachmentsLabels = {
 /** The English defaults. */
 export const attachmentsLabels: AttachmentsLabels = {
   list: "Attachments",
-  remove: (name) => `Remove ${name}`,
-  uploading: (name) => `Uploading ${name}`,
+  remove: ({ name }) => `Remove ${name}`,
+  uploading: ({ name }) => `Uploading ${name}`,
   failed: "Upload failed"
 }
 
@@ -121,7 +121,7 @@ export const Attachments = <Msg>(
                 ? ""
                 : h.button
                   .class(buttonVariants({ variant: "ghost", size: "icon-sm", class: "ms-auto size-6 shrink-0" }))
-                  .attrs({ type: "button", "aria-label": labels.remove(item.name), title: labels.remove(item.name) })
+                  .attrs({ type: "button", "aria-label": labels.remove({ name: item.name }), title: labels.remove({ name: item.name }) })
                   .on("click", () => onRemove(item.id))
                   .children(
                     Icon(h, { icon: X, class: "size-3.5" })
@@ -131,7 +131,7 @@ export const Attachments = <Msg>(
                   .class("absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-muted")
                   .attrs({
                     role: "progressbar",
-                    "aria-label": labels.uploading(item.name),
+                    "aria-label": labels.uploading({ name: item.name }),
                     ...(item.progress === undefined ? {} : { "aria-valuenow": String(Math.round(item.progress * 100)), "aria-valuemin": "0", "aria-valuemax": "100" })
                   })
                   .children(
