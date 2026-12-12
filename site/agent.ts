@@ -109,7 +109,16 @@ const post = (
     context: [],
     ...(options.resume === undefined ? {} : { resume: options.resume })
   }
-  return { model: { ...model, run: options.run, turn, epoch, draft: "", jump: model.jump + 1 }, command: Post.make({ epoch, input }) }
+  // The run starts working as it's posted, not when the server first answers,
+  // so Stop shows at once, and a server that can't be reached is a change
+  // from working to failed: "Failed: …" is said again on every try.
+  const run = Run.apply(options.run, { type: "RUN_STARTED", threadId: model.threadId, runId: input.runId })
+  const said = Run.announcement({ before: model.run, after: run })
+  const { announced: _, ...rest } = model
+  return {
+    model: { ...rest, run, turn, epoch, draft: "", jump: model.jump + 1, ...(said === undefined ? {} : { announced: said }) },
+    command: Post.make({ epoch, input })
+  }
 }
 
 const Agent = Html.component({ name: "RealAgent", model: Model, message: Msg }).make({
@@ -244,7 +253,7 @@ const RealModel = Html.component({ name: "RealModelPage", model: Schema.Struct({
         ),
         h.section.class("border-b px-5 py-12 sm:px-10").attr("aria-labelledby", "run-it").children(
           h.h2.class("m-0 text-lg font-semibold tracking-tight").attr("id", "run-it").children("Start the server"),
-          h.ol.class("m-0 mt-4 grid max-w-2xl gap-2 pl-5 text-[15px]").children(
+          h.ol.class("m-0 mt-4 grid max-w-2xl list-decimal gap-2 pl-5 text-[15px]").children(
             ...steps.map((step) => h.li.key(step).children(...prose(h, step)))
           ),
           h.div.class("mt-6 max-w-2xl").children(CodeBlock(h, { key: "start", code: start, title: "Terminal" })),
