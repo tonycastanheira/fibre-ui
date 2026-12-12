@@ -1,6 +1,6 @@
 import { Effect, Schema } from "effect"
-import { Command, UiSchema } from "effect/ui"
-import { Html, HtmlFiles } from "effect/ui/html"
+import { Command, Component, Mount, UiSchema } from "effect/ui"
+import { Html, HtmlCommand, HtmlFiles } from "effect/ui/html"
 import { FileDrop, Select, Tabs } from "effect/ui/kit"
 import { CircleAlert, FileSpreadsheet } from "lucide"
 import { cn } from "#lib/cn"
@@ -339,6 +339,9 @@ const Model = Schema.Struct({
 type Model = typeof Model.Type
 
 // A file's columns, guessed from its header.
+// The "choose one" button, which takes focus when the file is removed.
+const ChooseRef = Html.ref("InviteFormChoose", "button")
+
 const withFile = (model: Model, file: typeof CsvFile.Type | null): Model => {
   const guess = guessColumns(file === null ? [] : parseCsv(file.text)[0] ?? [])
   return { ...model, file, problem: "", emailColumn: guess.email ?? null, nameColumn: guess.name ?? null }
@@ -398,7 +401,9 @@ const Internal = Html.component({
     Refused: ($, { reason }) => ({ ...$.model, problem: reason }),
     Read: ($, { name, text }) => withFile($.model, { name, text }),
     ReadFailed: ($) => ({ ...$.model, problem: "unreadable" }),
-    RemovedFile: ($) => withFile($.model, null),
+    // The Remove button goes with the file: focus goes to "choose one".
+    RemovedFile: ($) =>
+      $.set(withFile($.model, null)).run(HtmlCommand.Focus.make({ ref: ChooseRef.at($.props.id) }).pipe(Command.asNoop)),
     Opened: ($, { open, select }) => ({ ...$.model, open: open ? select : "" }),
     PickedRole: ($, { role }) => ({ ...$.model, role, open: "" }),
     PickedEmailColumn: ($, { index }) => ({ ...$.model, emailColumn: index, open: "" }),
@@ -521,7 +526,7 @@ const Internal = Html.component({
         view: (fileDrop) =>
           FileDropZone(h, fileDrop, { class: "py-6" }).children(
             FileDropIcon(h).children(Icon(h, { icon: FileSpreadsheet })),
-            FileDropTitle(h).children(labels.dropTitle, " ", FileDropTrigger(h, fileDrop).children(labels.choose)),
+            FileDropTitle(h).children(labels.dropTitle, " ", FileDropTrigger(h, fileDrop).ref(ChooseRef.at(id)).children(labels.choose)),
             FileDropHint(h).children(labels.dropHint)
           )
       }),
@@ -595,6 +600,7 @@ const Internal = Html.component({
       .class(cn("grid w-full max-w-2xl gap-5 text-[13px]", h.props.class))
       .attrs({ novalidate: "", "aria-busy": h.props.submitting ? "true" : "false", "data-invite-form": id })
       .on("submit", () => Message.Submitted())
+      .onMount(KeepFocus())
       .children(
         Tabs(h, {
           key: `${id}-tabs`,
@@ -634,12 +640,16 @@ const Internal = Html.component({
             })
             : ""
         ),
-        h.props.error === undefined
-          ? ""
-          : h.p
-            .class("m-0 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-foreground")
-            .attrs({ id: ids.error, role: "alert" })
-            .children(h.props.error),
+        // Always there, so the error coming and going never moves the
+        // button: a moved button loses focus.
+        h.div.class("contents").children(
+          h.props.error === undefined
+            ? ""
+            : h.p
+              .class("m-0 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-foreground")
+              .attrs({ id: ids.error, role: "alert" })
+              .children(h.props.error)
+        ),
         h.div.class("flex justify-end").children(
           Button(h, {
             loading: h.props.submitting,
@@ -649,6 +659,26 @@ const Internal = Html.component({
       )
   }
 })
+
+// After a send the app gives the form a new `id`, so the pressed button goes
+// with the old form and focus would go to the page. It goes to the new
+// form's tab instead, ready for the next invites.
+const KeepFocus = Mount.make("fibre/InviteFormKeepFocus", {}, (form: HTMLElement) =>
+  Effect.acquireRelease(
+    Effect.sync(() => form.parentElement),
+    (parent) =>
+      Effect.sync(() => {
+        const focused = document.activeElement
+        if (parent === null || (focused !== null && focused !== document.body && !form.contains(focused))) return
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const now = document.activeElement
+            if (now !== null && now !== document.body) return
+            parent.querySelector<HTMLElement>("[data-invite-form] [role=tab][aria-selected=true]")?.focus()
+          })
+        )
+      })
+  ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)))
 
 /**
  * A form to invite people to the workspace, two ways, as tabs. **Type

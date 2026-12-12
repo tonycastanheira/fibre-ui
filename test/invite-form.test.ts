@@ -231,6 +231,8 @@ describe("InviteForm", () => {
         yield* p.click(HtmlLocator.role("button", { name: "Remove team.csv" }))
         yield* p.expect(Locator.text("Using team.csv")).toHaveCount(0)
         yield* p.expect(HtmlLocator.role("table")).toHaveCount(0)
+        // The Remove button went with the file, so focus goes to "choose one".
+        yield* p.expect(chooseFile).toBeFocused()
       }), { initial: { tab: "csv", file: { name: "team.csv", text: "email\nana@example.com" } } }))
 
   test("the summary and skipped rows in Portuguese, with numbers for the locale", () =>
