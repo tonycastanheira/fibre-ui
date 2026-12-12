@@ -79,7 +79,12 @@ const rangeDay = "data-[range-start]:bg-brand data-[range-start]:font-semibold d
   "[&[data-in-range]:not([data-range-start],[data-range-end])]:rounded-none " +
   "[&[data-in-range]:not([data-range-start],[data-range-end])]:bg-brand-soft " +
   "[&[data-in-range]:not([data-range-start],[data-range-end])]:text-brand-soft-foreground " +
-  "[&[data-in-range]:not([data-range-start],[data-range-end])]:shadow-[inset_0_1px_0_var(--color-brand),inset_0_-1px_0_var(--color-brand)]"
+  "[&[data-in-range]:not([data-range-start],[data-range-end])]:shadow-[inset_0_1px_0_var(--color-brand),inset_0_-1px_0_var(--color-brand)] " +
+  // A dark theme's soft brand can be as strong as the brand itself, so the
+  // ends would melt into the band: there the band is the brand mixed with
+  // what is behind it, darker than the ends, under the page's own text.
+  "dark:[&[data-in-range]:not([data-range-start],[data-range-end])]:bg-[color-mix(in_oklab,var(--color-brand)_30%,transparent)] " +
+  "dark:[&[data-in-range]:not([data-range-start],[data-range-end])]:text-foreground"
 
 /**
  * The month's days as a grid, drawn as `#ui/calendar`'s grid with the

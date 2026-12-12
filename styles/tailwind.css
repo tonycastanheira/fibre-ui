@@ -166,9 +166,10 @@
 
   /*
    * A calendar day outside the month is a real, focusable day: keep it at full
-   * muted strength, which meets AA, rather than faded below it.
+   * muted strength, which meets AA, rather than faded below it. A disabled one,
+   * such as a day before `min`, can't be picked, so it fades like any other.
    */
-  :where([data-outside-month]:not([data-selected])) {
+  :where([data-outside-month]:not([data-selected], :disabled, [data-disabled])) {
     opacity: 1 !important;
   }
 

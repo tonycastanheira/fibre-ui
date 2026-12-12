@@ -47,7 +47,7 @@ Calendar(h, {
     "The previous and next buttons hold only an icon. Without a name of your own they are called \"Previous month\" and \"Next month\" in English; chain an `aria-label` for another language.",
     "The selected day is filled with the brand colour and set in bold. Today has heavier text and a small dot under its number, so neither state rests on colour alone.",
     "An `unavailable` day is struck through and has `aria-disabled=\"true\"`: it stays focusable so people can hear why it's skipped. Days before `min` or after `max` are disabled and skipped entirely.",
-    "Days outside the shown month are drawn in the full muted text colour, which meets 4.5:1. They are not faded, so they stay readable without any help from the stylesheet."
+    "Days outside the shown month are drawn in the full muted text colour, which meets 4.5:1. They are not faded, so they stay readable without any help from the stylesheet. One that is disabled, such as a day before `min`, fades like the month's own disabled days."
   ],
   motion: "The day and month buttons change colour on hover over the theme's fast duration. Moving between months has no animation. With `prefers-reduced-motion: reduce`, the colour change is instant.",
   responsive: "The grid is a fixed seven columns of 32px days, about 250px wide with the card's padding, so it fits a 320px screen. Each day is a 32px square and the month buttons 28px, which work by touch. It doesn't stretch to fill a wider column. To show two months, draw a grid for each with `month` in a wrapping row: they sit side by side where there is room for both and stack where there isn't, with the month buttons staying beside the first.",

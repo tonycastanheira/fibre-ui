@@ -49,7 +49,7 @@ RangeCalendar(h, {
     "Today has `aria-current=\"date\"`. The month heading is a polite live region, so moving to another month is announced.",
     "The previous and next buttons get an accessible name from the kit when they have none of their own.",
     "Unavailable days stay focusable with `aria-disabled=\"true\"` and are struck through, so their state doesn't rest on colour. Days outside `min` and `max` are disabled and can't be focused.",
-    "The ends of the range are filled with the brand colour and set in bold. The days between sit on a soft brand band with a brand rule along its top and bottom edges, so the range shows by shape as well as colour. Still say the range in text nearby, such as \"Leave from 12 to 15 November\".",
+    "The ends of the range are filled with the brand colour and set in bold. The days between sit on a soft brand band with a brand rule along its top and bottom edges, so the range shows by shape as well as colour. In dark mode the band is the brand mixed with the background, darker than the ends, since a dark theme's soft brand can be as bright as the brand. Still say the range in text nearby, such as \"Leave from 12 to 15 November\".",
     "A range may span unavailable days. Check that in your own code and say why if you refuse it."
   ],
   motion: "A day's background changes over the theme's fast duration on hover and when it joins or leaves the range, and so do the month buttons. With `prefers-reduced-motion: reduce`, every change is instant.",

@@ -78,4 +78,9 @@ describe("fibre-ui/tailwind.css", () => {
   it("writes nothing for themes with no custom tokens", () => {
     expect(Theme.toTailwindCss({ themes: [Theme.fibre, Theme.effect] })).toBe("")
   })
+
+  it("keeps a calendar's outside days at full strength, unless they are disabled", async () => {
+    const css = await readFile(ours, "utf8")
+    expect(css).toContain(":where([data-outside-month]:not([data-selected], :disabled, [data-disabled]))")
+  })
 })
