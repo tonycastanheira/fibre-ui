@@ -44,16 +44,16 @@ const Page = Html.component({
     completion: Schema.Literals(["mark-done", "quiz", "done"]),
     canComplete: Schema.Boolean
   }),
-  model: Schema.Struct({ lesson: Schema.String, tutorOpen: Schema.Boolean, log: Schema.Array(Schema.String) }),
+  model: Schema.Struct({ lesson: Schema.String, tutorOpen: Schema.Boolean, done: Schema.Boolean, log: Schema.Array(Schema.String) }),
   message: Msg
 }).make({
-  init: () => ({ lesson: "l2", tutorOpen: false, log: [] }),
+  init: () => ({ lesson: "l2", tutorOpen: false, done: false, log: [] }),
   update: {
     Went: ($, { lesson }) => ({ ...$.model, lesson }),
     ToggledSection: ($) => $.model,
     ToggledTutor: ($) => ({ ...$.model, tutorOpen: !$.model.tutorOpen }),
     ClosedTutor: ($) => ({ ...$.model, tutorOpen: false }),
-    MarkedDone: ($) => ({ ...$.model, log: [...$.model.log, "done"] }),
+    MarkedDone: ($) => ({ ...$.model, done: true, log: [...$.model.log, "done"] }),
     TookQuiz: ($) => ({ ...$.model, log: [...$.model.log, "quiz"] }),
     Exited: ($) => ({ ...$.model, log: [...$.model.log, "exit"] }),
     Ignored: ($) => $.model
@@ -95,7 +95,7 @@ const Page = Html.component({
         onToggleTutor: Msg.ToggledTutor(),
         ...(before === undefined ? {} : { previous: { title: before.title, onPress: Msg.Went({ lesson: before.id }) } }),
         ...(after === undefined ? {} : { next: { title: after.title, onPress: Msg.Went({ lesson: after.id }) } }),
-        completion: h.props.completion,
+        completion: model.done ? "done" : h.props.completion,
         canComplete: h.props.canComplete,
         onMarkDone: Msg.MarkedDone(),
         onTakeQuiz: Msg.TookQuiz(),
@@ -211,6 +211,8 @@ describe("CoursePlayer", () => {
       Effect.gen(function*() {
         yield* p.click(button("Mark as done"))
         yield* p.expect(log).toHaveAttribute("data-log", "done")
+        // "Done" takes the button's place, and focus with it, so it isn't lost to the page.
+        yield* p.expect(Locator.attr("data-completion", "done")).toBeFocused()
       })
     ))
 

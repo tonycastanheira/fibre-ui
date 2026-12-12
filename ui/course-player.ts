@@ -67,6 +67,7 @@ export type CoursePlayerLayout = "auto" | "wide" | "narrow"
 const outlineWidth = 280
 
 const Heading = Html.ref("CoursePlayerHeading", "h1")
+const DoneMark = Html.ref("CoursePlayerDone", "p")
 const OutlineToggle = Html.ref("CoursePlayerOutlineToggle", "button")
 
 const focusOn = (ref: Parameters<typeof HtmlCommand.Focus.make>[0]["ref"]) => HtmlCommand.Focus.make({ ref }).pipe(Command.asNoop)
@@ -79,10 +80,11 @@ const Message = UiSchema.TaggedEnum({
   ToggledOutline: {},
   ClosedOutline: {},
   ToggledTutor: {},
-  Changed: { lesson: Schema.Boolean, tutorClosed: Schema.Boolean }
+  Completed: {},
+  Changed: { lesson: Schema.Boolean, tutorClosed: Schema.Boolean, done: Schema.Boolean }
 })
 
-const Events = UiSchema.TaggedEnum({ ToggledTutor: {} })
+const Events = UiSchema.TaggedEnum({ ToggledTutor: {}, Completed: {} })
 
 // The frame: the top bar, the outline as a column or a drawer, the lesson in
 // `main` with its heading, and the tutor. It keeps what is only the frame's
@@ -99,6 +101,8 @@ const Frame = Html.component({
     tutorId: Schema.String,
     tutorOpen: Schema.Boolean,
     layout: Schema.Literals(["auto", "wide", "narrow"]),
+    completion: Schema.Literals(["mark-done", "quiz", "done"]),
+    canComplete: Schema.Boolean,
     role: Schema.Literals(["main", "region"]),
     headingLevel: Schema.Literals([1, 2, 3, 4, 5, 6]),
     labels: Labels,
@@ -110,19 +114,24 @@ const Frame = Html.component({
     drawer: Schema.Boolean,
     // True when the drawer closed because a lesson was picked in it: focus
     // goes to the new lesson's heading, not back to the top bar's button.
-    toHeading: Schema.Boolean
+    toHeading: Schema.Boolean,
+    // True from a press on the completion button until the lesson is done:
+    // then focus goes to "Done", which takes the button's place. A lesson the
+    // app marks done by itself leaves focus where it is.
+    completing: Schema.Boolean
   }),
   message: Message,
   events: Events,
   slots: ["outline", "lesson", "footer", "tutor", "exit"]
 }).make({
-  init: () => ({ wide: true, collapsed: false, drawer: false, toHeading: false }),
+  init: () => ({ wide: true, collapsed: false, drawer: false, toHeading: false, completing: false }),
   subscriptions: ({ props }) =>
     props.layout === "auto" ? [HtmlSubscription.onMediaQuery(tutorPanelWideQuery, (wide) => Message.Widened({ wide }))] : [],
   onPropsChange: (props, previous) => {
     const lesson = props.lessonId !== previous.lessonId
     const tutorClosed = previous.tutorOpen && !props.tutorOpen
-    return lesson || tutorClosed ? Message.Changed({ lesson, tutorClosed }) : undefined
+    const done = props.completion === "done" && previous.completion !== "done"
+    return lesson || tutorClosed || done ? Message.Changed({ lesson, tutorClosed, done }) : undefined
   },
   update: {
     Widened: ($, { wide }) => ({ ...$.model, wide, drawer: false }),
@@ -134,14 +143,19 @@ const Frame = Html.component({
     },
     ClosedOutline: ($) => ({ ...$.model, drawer: false }),
     ToggledTutor: ($) => $.emit(Events.ToggledTutor()),
+    Completed: ($) => $.set({ ...$.model, completing: true }).emit(Events.Completed()),
     // A new lesson moves focus to its heading, and closes the outline drawer
-    // it was picked in. A closed tutor gives focus back to its button.
-    Changed: ($, { lesson, tutorClosed }) => {
-      const model = lesson && $.model.drawer ? { ...$.model, drawer: false, toHeading: true } : $.model
+    // it was picked in. A closed tutor gives focus back to its button. A
+    // lesson done from its button moves focus to "Done".
+    Changed: ($, { done, lesson, tutorClosed }) => {
+      const drawer = lesson && $.model.drawer ? { ...$.model, drawer: false, toHeading: true } : $.model
+      const model = { ...drawer, completing: false }
       return lesson
         ? $.set(model).run(focusOn(Heading.at($.props.id)))
         : tutorClosed
         ? $.set(model).run(focusOn(tutorPanelOpenerRef($.props.tutorId)))
+        : done && $.model.completing
+        ? $.set(model).run(focusOn(DoneMark.at($.props.id)))
         : model
     }
   },
@@ -186,6 +200,26 @@ const Frame = Html.component({
       h.slots.exit
     )
 
+    const blocked = !props.canComplete
+    const completionButton = props.completion === "done"
+      ? h.p
+        .ref(DoneMark.at(id))
+        .attr("tabindex", "-1")
+        .class("m-0 inline-flex h-8.5 items-center gap-1.5 self-start rounded-md border px-3 font-medium text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")
+        .attr("data-completion", "done")
+        .children(Icon(h, { icon: CircleCheck, class: "text-success" }), labels.done)
+      : Button(h, {
+        variant: "brand",
+        class: "self-start max-sm:w-full",
+        props: { disabled: blocked, focusableWhenDisabled: true },
+        ...(blocked ? {} : { onPress: Message.Completed() })
+      })
+        .attr("data-completion", props.completion)
+        .children(
+          Icon(h, { icon: props.completion === "quiz" ? ListChecks : CircleCheck }),
+          props.completion === "quiz" ? labels.takeQuiz : labels.markDone
+        )
+
     const lessonBody = h.div.class("mx-auto grid w-full max-w-[720px] min-w-0 gap-6 px-4 py-6 sm:px-6 sm:py-8").children(
       h[`h${props.headingLevel}`]
         .ref(Heading.at(id))
@@ -193,7 +227,7 @@ const Frame = Html.component({
         .class("m-0 text-2xl font-semibold tracking-tight break-words text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")
         .children(props.lessonTitle),
       h.div.class("min-w-0").children(h.slots.lesson),
-      h.slots.footer
+      h.div.class("grid gap-4 border-t pt-6").attr("data-lesson-footer", "").children(completionButton, h.slots.footer)
     )
 
     const lessonElement = props.role === "main" ? h.main : h.div.attr("role", "region")
@@ -364,40 +398,17 @@ export const CoursePlayer = <Msg>(
   const layout = options.layout ?? "auto"
   const role = options.role ?? "main"
   const { completion } = options
-  const blocked = options.canComplete === false
 
-  const completionButton = completion === "done"
-    ? h.p
-      .class("m-0 inline-flex h-8.5 items-center gap-1.5 self-start rounded-md border px-3 font-medium text-foreground")
-      .attr("data-completion", "done")
-      .children(Icon(h, { icon: CircleCheck, class: "text-success" }), labels.done)
-    : Button(h, {
-      variant: "brand",
-      class: "self-start max-sm:w-full",
-      props: { disabled: blocked, focusableWhenDisabled: true },
-      ...(completion === "quiz"
-        ? options.onTakeQuiz === undefined ? {} : { onPress: options.onTakeQuiz }
-        : options.onMarkDone === undefined ? {} : { onPress: options.onMarkDone })
-    })
-      .attr("data-completion", completion)
-      .children(
-        Icon(h, { icon: completion === "quiz" ? ListChecks : CircleCheck }),
-        completion === "quiz" ? labels.takeQuiz : labels.markDone
-      )
-
-  const footer = h.div.class("grid gap-4 border-t pt-6").attr("data-lesson-footer", "").children(
-    completionButton,
-    options.previous === undefined && options.next === undefined
-      ? ""
-      : h.div.class("flex gap-3").children(
-        options.previous === undefined
-          ? h.span.class("flex-1 basis-0")
-          : neighbour(h, { link: options.previous, label: labels.previous, direction: "previous" }),
-        options.next === undefined
-          ? h.span.class("flex-1 basis-0")
-          : neighbour(h, { link: options.next, label: labels.next, direction: "next" })
-      )
-  )
+  const footer = options.previous === undefined && options.next === undefined
+    ? ""
+    : h.div.class("flex gap-3").children(
+      options.previous === undefined
+        ? h.span.class("flex-1 basis-0")
+        : neighbour(h, { link: options.previous, label: labels.previous, direction: "previous" }),
+      options.next === undefined
+        ? h.span.class("flex-1 basis-0")
+        : neighbour(h, { link: options.next, label: labels.next, direction: "next" })
+    )
 
   const exitClass = buttonVariants({ variant: "ghost", class: "max-sm:size-8.5 max-sm:px-0" })
   const exitContent = [Icon(h, { icon: LogOut, class: "rtl:rotate-180" }), h.span.class("sr-only sm:not-sr-only").children(labels.exit)]
@@ -423,12 +434,17 @@ export const CoursePlayer = <Msg>(
       tutorId: options.tutor.id,
       tutorOpen: options.tutor.open,
       layout,
+      completion,
+      canComplete: options.canComplete !== false,
       role,
       headingLevel: options.headingLevel ?? 1,
       labels,
       ...(options.class === undefined ? {} : { class: options.class })
     },
-    onEmit: { ToggledTutor: () => options.onToggleTutor },
+    onEmit: {
+      ToggledTutor: () => options.onToggleTutor,
+      Completed: () => (completion === "quiz" ? options.onTakeQuiz : options.onMarkDone)
+    },
     slots: {
       outline: CourseOutline(h, { ...outline, id: outlineId ?? `${options.id}-course` }),
       lesson: options.lesson.content,
