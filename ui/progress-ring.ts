@@ -29,7 +29,9 @@ export const ProgressRing = <Msg>(
   }
 ) => {
   const max = options.max ?? 100
-  const share = max <= 0 ? 0 : Math.min(1, Math.max(0, options.value / max))
+  // A value that isn't a number counts as none; the value is kept between 0 and `max`, as a progress bar's must be.
+  const value = Number.isFinite(options.value) ? Math.min(Math.max(0, max), Math.max(0, options.value)) : 0
+  const share = max <= 0 ? 0 : value / max
   const percent = new Intl.NumberFormat(options.locale, { style: "percent", maximumFractionDigits: 0 }).format(share)
   const size = sizes[options.size ?? "md"]
   const stroke = size >= 48 ? 5 : 4
@@ -43,7 +45,7 @@ export const ProgressRing = <Msg>(
       "aria-label": options.label,
       "aria-valuemin": "0",
       "aria-valuemax": String(max),
-      "aria-valuenow": String(options.value),
+      "aria-valuenow": String(value),
       "aria-valuetext": options.valueText ?? percent
     })
     .children(
