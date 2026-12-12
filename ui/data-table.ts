@@ -1,4 +1,4 @@
-import { Effect, Schema, Stream } from "effect"
+import { Effect, Queue, Schema, Stream } from "effect"
 import { Command, Component, Mount, UiSchema, type View } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
 import { AlertDialog, Checkbox, Menu, Select } from "effect/ui/kit"
@@ -327,7 +327,8 @@ const Bar = Html.component({
     confirming: Schema.NullOr(Schema.String),
     signature: Schema.String,
     waiting: Schema.Boolean,
-    announced: Schema.NullOr(Schema.Number)
+    announced: Schema.NullOr(Schema.Number),
+    said: Schema.Number
   }),
   message: BarMessage,
   events: BarEvents
@@ -339,7 +340,8 @@ const Bar = Html.component({
     confirming: null,
     signature: signatureOf($.props.query),
     waiting: false,
-    announced: null
+    announced: null,
+    said: 0
   }),
   onPropsChange: () => BarMessage.Changed(),
   update: {
@@ -389,7 +391,7 @@ const Bar = Html.component({
       const waiting = $.model.waiting || signature !== $.model.signature
       const draft = $.model.typing ? $.model.draft : $.props.query.search
       return waiting && !$.props.loading
-        ? { ...$.model, draft, signature, waiting: false, announced: $.props.total }
+        ? { ...$.model, draft, signature, waiting: false, announced: $.props.total, said: $.model.said + 1 }
         : { ...$.model, draft, signature, waiting }
     }
   },
@@ -490,7 +492,8 @@ const Bar = Html.component({
       .class("flex flex-wrap items-center gap-2 rounded-md bg-brand-wash px-3 py-1.5 text-[13px]")
       .attr("data-data-table-selection", "")
       .children(
-        h.span.class("font-medium").children(labels.selected(count(props.count))),
+        // A status, so a change in the count is said, such as when unticking a row ends "every row".
+        h.span.class("font-medium").attrs({ role: "status", "data-data-table-selected": "" }).children(labels.selected(count(props.count))),
         props.offerAll ? Button(h, { variant: "link", size: "sm", onPress: BarMessage.SelectedAll() }).children(labels.selectAll(count(props.total))) : "",
         Button(h, { variant: "ghost", size: "sm", onPress: BarMessage.ClearedSelection() }).children(labels.clearSelection),
         h.div.class("ms-auto flex flex-wrap gap-2").children(
@@ -527,9 +530,10 @@ const Bar = Html.component({
         )
       ),
       selection,
-      // Said once, after the page a search or filter asked for has loaded.
+      // Said once, after the page a search or filter asked for has loaded. The text is
+      // drawn anew each time, keyed by how often it was said, so the same count is said again.
       h.p.class("sr-only").attrs({ role: "status", "data-data-table-results": "" }).children(
-        model.announced === null ? "" : labels.results(count(model.announced))
+        model.announced === null ? "" : h.span.key(`said-${model.said}`).children(labels.results(count(model.announced)))
       )
     )
   }
@@ -605,7 +609,7 @@ const Footer = Html.component({
               PaginationPrevious(h, { iconOnly: true, size: "sm", disabled: page <= 1, labels: pageLabels })
                 .on("click", FooterMessage.Went({ page: Math.max(1, page - 1) }))
             ),
-            ...paginationRange(page, pages).map((entry) =>
+            ...paginationRange({ page, total: pages }).map((entry) =>
               PaginationItem(h).children(
                 typeof entry === "number"
                   ? PaginationButton(h, { page: entry, active: entry === page, size: "sm", locale, labels: pageLabels })
@@ -627,6 +631,33 @@ const Footer = Html.component({
 // The rows' keyboard: one row is a Tab stop, ArrowUp and ArrowDown move
 // between rows, Home and End to the first and last, Space selects and
 // Enter opens. Headless, so the rows and their cells stay the app's.
+
+// What in a cell takes its own clicks and keys, such as a link or a button in it.
+const control = "a[href], button, input, select, textarea, label, summary, [contenteditable=''], [contenteditable='true'], [role='button'], [role='link'], [role='checkbox'], [role='switch'], [role='menuitem']"
+
+// Opens the row on a click in one of its cells, unless the click is on a
+// control in the cell: a link follows its address and a button does its own
+// work, and neither opens the row. The host's handlers can't tell where in a
+// cell a click landed, so this listens on the row itself.
+const OpenOnClick = Mount.makeStream("fibre/DataTableOpenOnClick", {}, (row: HTMLElement) =>
+  Stream.callback<void>((queue) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const click = (event: MouseEvent) => {
+          const target = event.target instanceof Element ? event.target : null
+          const cell = target?.closest("[data-opens-row]") ?? null
+          const inner = target?.closest(control) ?? null
+          if (cell !== null && row.contains(cell) && (inner === null || !cell.contains(inner))) Queue.offerUnsafe(queue, undefined)
+        }
+        row.addEventListener("click", click)
+        return click
+      }),
+      (click) => Effect.sync(() => row.removeEventListener("click", click))
+    )
+  ))
+
+/** The table's moving parts, for tests: the mount that opens a row on a click in a cell. */
+export const DataTableParts = { OpenOnClick }
 
 const RowRef = Html.ref("DataTableRow", "tr")
 
@@ -679,7 +710,14 @@ const Rows = Html.component({
        * selects, and it takes no focus from a press, so Space never reaches
        * both the box and its row.
        */
-      checkbox: p.part("button", (b) => b.attr("tabindex", "-1").on("mousedown", RowsMessage.Held(), { preventDefault: true }))
+      checkbox: p.part("button", (b) => b.attr("tabindex", "-1").on("mousedown", RowsMessage.Held(), { preventDefault: true })),
+      /**
+       * A cell: keys pressed inside it, such as Enter on a link or Space on
+       * a button, are its content's own. The host gives a key to the
+       * innermost element with a handler, so this one, which takes none,
+       * keeps it from the row.
+       */
+      cell: p.part("td", (b) => b.on("keydown", () => undefined))
     }
   }
 })
@@ -743,7 +781,7 @@ export const DataTable = <Msg, Row>(
     readonly onHidden?: ((ids: ReadonlyArray<string>) => Msg) | undefined
     /** Shows "Export CSV"; the message it sends. The app builds the file, usually on the server, for the whole query. */
     readonly onExport?: (() => Msg) | undefined
-    /** The message to send when a row is opened, by a click on a cell or Enter on the row. */
+    /** The message to send when a row is opened, by a click on a cell or Enter on the row. A click on a link or a button in a cell, and keys pressed on one, are its own and don't open the row. */
     readonly onRowOpen?: ((id: string) => Msg) | undefined
     /** Shown in place of the rows when none match. "No results" when left out. */
     readonly empty?: View.Input<Msg> | undefined
@@ -848,7 +886,9 @@ export const DataTable = <Msg, Row>(
             const rowId = ids[index] ?? ""
             const checked = isChecked(rowId)
             const name = options.rowLabel?.(row) ?? labels.row({ position: number.format(index + 1) })
-            return parts.row(TableRow(h, { selected: checked, class: "outline-offset-[-2px]" }), rowId).key(rowId).children(
+            const tr = parts.row(TableRow(h, { selected: checked, class: "outline-offset-[-2px]" }), rowId).key(rowId)
+            const open = options.onRowOpen
+            return (open === undefined ? tr : tr.onMount(OpenOnClick().pipe(Mount.map(() => open(rowId))))).children(
               selectable
                 ? TableCell(h, { class: checkboxCell(checked) }).children(
                   Checkbox(h, {
@@ -861,9 +901,11 @@ export const DataTable = <Msg, Row>(
                 )
                 : "",
               ...columns.map((column, columnIndex) => {
-                const cell = TableCell(h, { class: cn(aligned(column), pinned({ index: columnIndex, selected: checked }), options.onRowOpen !== undefined && "cursor-pointer") })
+                const cell = parts.cell(
+                  TableCell(h, { class: cn(aligned(column), pinned({ index: columnIndex, selected: checked }), options.onRowOpen !== undefined && "cursor-pointer") })
+                )
                   .key(column.id)
-                return (options.onRowOpen === undefined ? cell : cell.on("click", options.onRowOpen(rowId))).children(column.cell(row))
+                return (options.onRowOpen === undefined ? cell : cell.attr("data-opens-row", "")).children(column.cell(row))
               })
             )
           }))

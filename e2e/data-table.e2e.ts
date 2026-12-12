@@ -33,3 +33,34 @@ test("rows move with the arrow keys and Space selects", async ({ page }) => {
   await expect(rows.nth(1).getByRole("checkbox")).toHaveAttribute("aria-checked", "true")
   await expect(rows.nth(1)).toBeFocused()
 })
+
+// A link or a button in a cell keeps its own clicks and keys; the rest of the
+// row opens it. TestHost can't tell where in a cell a click lands.
+test("a link or a button in a cell is its own; a click elsewhere opens the row", async ({ page }) => {
+  await page.goto("components/data-table.html")
+  const table = page.locator("[data-data-table=\"example-open-a-row\"]")
+  const said = page.locator("[data-example-said]")
+
+  await table.getByRole("link", { name: "Ben Doyle" }).click()
+  await expect(page).toHaveURL(/#learner-l2$/)
+  await expect(said).toHaveText("")
+
+  await table.getByRole("button", { name: "Remind" }).nth(2).click()
+  await expect(said).toHaveText("Reminded Chloe Evans")
+
+  await table.getByRole("cell", { name: "Renal" }).click()
+  await expect(said).toHaveText("Opened Dev Fraser")
+
+  await table.getByRole("link", { name: "Ana Costa" }).focus()
+  await page.keyboard.press("Enter")
+  await expect(page).toHaveURL(/#learner-l1$/)
+  await expect(said).toHaveText("Opened Dev Fraser")
+
+  await table.getByRole("button", { name: "Remind" }).nth(1).focus()
+  await page.keyboard.press(" ")
+  await expect(said).toHaveText("Reminded Ben Doyle")
+
+  await table.locator("tbody tr").nth(2).focus()
+  await page.keyboard.press("Enter")
+  await expect(said).toHaveText("Opened Chloe Evans")
+})

@@ -9,7 +9,9 @@ import { Html } from "effect/ui/html"
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
 import { Locator, TestHost } from "effect/ui/testing"
 import { describe, expect, test } from "vitest"
-import { type Column, DataTable, dataTableLabels, TableQuery } from "../ui/data-table.ts"
+import { type Column, DataTable, dataTableLabels, DataTableParts, TableQuery } from "../ui/data-table.ts"
+
+const { OpenOnClick } = DataTableParts
 
 type Person = { readonly id: string; readonly name: string; readonly group: string }
 
@@ -276,7 +278,9 @@ describe("DataTable", () => {
         yield* p.expect(output).toHaveAttribute("data-opened", "p2")
         yield* p.press("End")
         yield* p.expect(row("p25")).toBeFocused()
-        yield* p.click(Locator.inside(row("p7"), Locator.text("P7")))
+        // A click in a cell comes from the row's own listener, which TestHost doesn't run.
+        yield* p.expectMount(row("p7"), OpenOnClick())
+        yield* p.mounted(row("p7"), OpenOnClick)
         yield* p.expect(output).toHaveAttribute("data-opened", "p7")
       })
     ))
@@ -308,6 +312,38 @@ describe("DataTable", () => {
       })
     ))
 
+  test("a search with the same count says it again", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        const field = HtmlLocator.role("searchbox", { name: "Search People" })
+        const said = Locator.inside(Locator.attr("data-data-table-results", ""), Locator.tag("span"))
+        yield* p.type(field, "Person 01")
+        yield* TestClock.adjust("300 millis")
+        yield* p.expect(said).toHaveText("10 results")
+        const first = p.root.get(said)
+        yield* p.type(field, "Person 02")
+        yield* TestClock.adjust("300 millis")
+        yield* p.expect(output).toHaveAttribute("data-query", queried({ search: "Person 02" }))
+        yield* p.expect(said).toHaveText("10 results")
+        // Drawn anew, so a screen reader hears it as new text.
+        expect(p.root.get(said)).not.toBe(first)
+      })
+    ))
+
+  test("unticking a row while every row is selected keeps this page's other rows, and says the new count", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.click(HtmlLocator.role("checkbox", { name: "Select every row on this page" }))
+        yield* p.click(button("Select all 240"))
+        const selectedCount = Locator.and(Locator.attr("role", "status"), Locator.attr("data-data-table-selected", ""))
+        yield* p.expect(selectedCount).toHaveText("240 selected")
+        yield* p.click(HtmlLocator.role("checkbox", { name: "Select Person 002" }))
+        yield* p.expect(output).toHaveAttribute("data-all", "false")
+        yield* p.expect(output).toHaveAttribute("data-selected", "24")
+        yield* p.expect(selectedCount).toHaveText("24 selected")
+      })
+    ))
+
   test("writes the range and the counts for the locale", () =>
     run({ locale: "pt-BR", total: 1240 })((p) =>
       Effect.gen(function*() {
@@ -322,4 +358,75 @@ describe("DataTable", () => {
     expect(dataTableLabels.results({ count: 1, formatted: "1" })).toBe("1 result")
     expect(dataTableLabels.confirmBulk({ action: "Remove", count: 3, formatted: "3" })).toBe("Remove 3 rows?")
   })
+})
+
+// A cell holding a link and a button: their clicks and keys are their own.
+const ControlsMsg = UiSchema.TaggedEnum({ Selected: { ids: Schema.Array(Schema.String) }, Opened: { id: Schema.String }, Pressed: {}, Queried: {} })
+
+const ControlsPage = Html.component({
+  name: "DataTableControlsPage",
+  model: Schema.Struct({ selected: Schema.Array(Schema.String), opened: Schema.String, pressed: Schema.Number }),
+  message: ControlsMsg
+}).make({
+  init: () => ({ selected: [], opened: "", pressed: 0 }),
+  update: {
+    Selected: ($, { ids }) => ({ ...$.model, selected: ids }),
+    Opened: ($, { id }) => ({ ...$.model, opened: id }),
+    Pressed: ($) => ({ ...$.model, pressed: $.model.pressed + 1 }),
+    Queried: ($) => $.model
+  },
+  view: (h, model) =>
+    h.main.children(
+      DataTable(h, {
+        id: "controls",
+        label: "Controls",
+        columns: [
+          { id: "name", header: "Name", cell: (person: Person) => h.a.attr("href", `/people/${person.id}`).children(person.name) },
+          { id: "act", header: "Act", cell: () => h.button.attr("type", "button").on("click", ControlsMsg.Pressed()).children("Nudge") }
+        ],
+        rows: people.slice(0, 3),
+        rowId: (person) => person.id,
+        rowLabel: (person) => person.name,
+        total: 3,
+        query: start,
+        loading: false,
+        onQuery: () => ControlsMsg.Queried(),
+        selected: model.selected,
+        onSelect: (ids) => ControlsMsg.Selected({ ids }),
+        onRowOpen: (id) => ControlsMsg.Opened({ id })
+      }),
+      h.output.attrs({ "data-selected": String(model.selected.length), "data-opened": model.opened, "data-pressed": String(model.pressed) })
+    )
+})
+
+describe("DataTable cells with controls", () => {
+  test("Enter on a link and Space on a button in a cell neither open nor select the row", () =>
+    Effect.runPromise(
+      HtmlPlay.make(ControlsPage, {}).pipe(
+        Effect.flatMap((p) =>
+          Effect.gen(function*() {
+            const link = HtmlLocator.role("link", { name: "Person 001" })
+            yield* p.focus(link)
+            // Neither key reaches the row: the cell takes them and sends nothing, so the link keeps its own Enter.
+            yield* p.press("Enter")
+            yield* p.expectIgnored()
+            yield* p.press(" ")
+            yield* p.expectIgnored()
+            yield* p.expect(output).toHaveAttribute("data-opened", "")
+            yield* p.expect(output).toHaveAttribute("data-selected", "0")
+            yield* p.focus(Locator.inside(row("p2"), HtmlLocator.role("button", { name: "Nudge" })))
+            yield* p.press(" ")
+            yield* p.expectIgnored()
+            yield* p.expect(output).toHaveAttribute("data-selected", "0")
+            // The row itself still answers its keys.
+            yield* p.focus(row("p1"))
+            yield* p.press("Enter")
+            yield* p.expect(output).toHaveAttribute("data-opened", "p1")
+          })
+        ),
+        Effect.scoped,
+        Effect.provide(TestHost.layer()),
+        Effect.provide(TestClock.layer())
+      ) as Effect.Effect<void>
+    ))
 })
