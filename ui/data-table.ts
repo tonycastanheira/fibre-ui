@@ -1,5 +1,5 @@
-import { Effect, Schema } from "effect"
-import { Command, UiSchema, type View } from "effect/ui"
+import { Effect, Schema, Stream } from "effect"
+import { Command, Component, Mount, UiSchema, type View } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
 import { AlertDialog, Checkbox, Menu, Select } from "effect/ui/kit"
 import { Download, ListFilter, Columns3 } from "lucide"
@@ -277,6 +277,31 @@ const BarEvents = UiSchema.TaggedEnum({
 const Debounce = Command.make("fibre/DataTableSearch", { args: { value: Schema.String }, mode: "switch" }, ({ value }) =>
   Effect.sleep("300 millis").pipe(Effect.as(BarMessage.Settled({ value }))))
 
+// "Clear filters", the selection's buttons and a confirmed action go away
+// once pressed, and focus would go with them to the page. It goes to the
+// search instead, which starts the bar.
+const KeepFocus = Mount.make("fibre/DataTableKeepFocus", {}, (bar: HTMLElement) =>
+  Stream.callback<never>(() =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const focusout = (event: FocusEvent) => {
+          const left = event.target
+          if (!(left instanceof HTMLElement) || event.relatedTarget !== null) return
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              const now = document.activeElement
+              if (left.isConnected || !bar.isConnected || (now !== null && now !== document.body)) return
+              bar.querySelector<HTMLElement>("input")?.focus()
+            })
+          )
+        }
+        bar.addEventListener("focusout", focusout)
+        return focusout
+      }),
+      (focusout) => Effect.sync(() => bar.removeEventListener("focusout", focusout))
+    )
+  ).pipe(Stream.runDrain, Effect.as(Component.noop)))
+
 const Bar = Html.component({
   name: "DataTableBar",
   props: Schema.Struct({
@@ -480,7 +505,7 @@ const Bar = Html.component({
         confirm
       )
 
-    return h.div.class("grid gap-2").children(
+    return h.div.class("grid gap-2").onMount(KeepFocus()).children(
       h.div.class("flex flex-wrap items-center gap-2").children(
         SearchInput(h, {
           key: `${props.id}-search`,
