@@ -28,12 +28,22 @@ export const changelogLabels: ChangelogLabels = {
   removed: "Removed"
 }
 
+type Change = { readonly kind: keyof typeof kinds; readonly text: string }
+
 const kinds = {
   added: "bg-success/10 text-foreground",
   changed: "bg-brand-wash text-foreground",
   fixed: "bg-warning/10 text-foreground",
   removed: "bg-destructive/10 text-foreground"
 } as const
+
+// A list of changes, not markup: an array whose every item is a plain `{ kind, text }`. Markup nodes carry a `_tag`.
+const isChangeList = (changes: unknown): changes is ReadonlyArray<Change> =>
+  Array.isArray(changes) && changes.length > 0 && changes.every((change: unknown) =>
+    typeof change === "object" && change !== null && !Array.isArray(change) && !("_tag" in change) &&
+    "kind" in change && typeof change.kind === "string" && Object.hasOwn(kinds, change.kind) &&
+    "text" in change && typeof change.text === "string"
+  )
 
 /**
  * Releases down a timeline: each an `article` headed by its version, with
@@ -58,10 +68,14 @@ export const Changelog = <Msg>(
   const heading = options.headingLevel === 3 ? h.h3 : h.h2
   const labels = { ...changelogLabels, ...options.labels }
   const locale = options.locale
-  const dateOf = (release: Release<Msg>) =>
-    release.dateLabel ?? (locale === undefined
+  const dateOf = (release: Release<Msg>) => {
+    if (release.dateLabel !== undefined) return release.dateLabel
+    const date = new Date(`${release.date}T00:00:00Z`)
+    // A date that isn't `YYYY-MM-DD` is shown as given, rather than thrown on by `Intl`.
+    return locale === undefined || Number.isNaN(date.getTime())
       ? release.date
-      : new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${release.date}T00:00:00Z`)))
+      : new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(date)
+  }
   const anchor = (version: string) => `v${version.replace(/^v/, "").replaceAll(".", "-")}`
   return h.div.class(cn("grid gap-10", options.class)).children(
     ...options.releases.map((release) =>
@@ -74,9 +88,9 @@ export const Changelog = <Msg>(
         ),
         h.div.class("grid content-start gap-3 border-s ps-6").children(
           release.title === undefined ? "" : h.p.class("m-0 text-base font-semibold").children(release.title),
-          Array.isArray(release.changes)
+          isChangeList(release.changes)
             ? h.ul.attr("role", "list").class("m-0 grid list-none gap-2 p-0").children(
-              ...(release.changes as ReadonlyArray<{ readonly kind: keyof typeof kinds; readonly text: string }>).map((change, index) =>
+              ...release.changes.map((change, index) =>
                 h.li.key(String(index)).class("flex items-start gap-2").children(
                   h.span.class(cn("mt-px shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium", kinds[change.kind])).children(labels[change.kind]),
                   h.span.children(change.text)
