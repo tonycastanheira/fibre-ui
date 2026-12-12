@@ -30,6 +30,7 @@ export default <Msg>(h: Html.H<Msg>) => {
       progress: 0,
       state: "not-started",
       due: new Date(now + 5 * day),
+      now: new Date(now),
       locale: "pt-BR",
       labels
     })),
@@ -41,6 +42,7 @@ export default <Msg>(h: Html.H<Msg>) => {
       progress: 0.4,
       state: "in-progress",
       due: new Date(now - 2 * day),
+      now: new Date(now),
       locale: "pt-BR",
       labels
     }))
