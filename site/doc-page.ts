@@ -151,10 +151,11 @@ const keyboardTable = <Msg>(h: Html.H<Msg>, doc: Doc) =>
         TableRow(h).children(TableHead(h).attr("scope", "col").children("Keys"), TableHead(h).attr("scope", "col").children("Does"))
       ),
       TableBody(h).children(
-        ...doc.keyboard.map((row) =>
-          TableRow(h).key(row.keys.join("+")).children(
+        // Keyed by place as well as keys: a page may list the same keys twice, for different parts.
+        ...doc.keyboard.map((row, index) =>
+          TableRow(h).key(`${index}-${row.keys.join("+")}`).children(
             TableCell(h, { class: "align-top whitespace-nowrap" }).children(
-              h.span.class("inline-flex flex-wrap gap-1").children(...row.keys.map((key) => Kbd(h).key(key).children(key)))
+              h.span.class("inline-flex flex-wrap gap-1").children(...row.keys.map((key, place) => Kbd(h).key(`${place}-${key}`).children(key)))
             ),
             TableCell(h, { class: "text-[14px] whitespace-normal text-pretty" }).children(...prose(h, row.action))
           )
