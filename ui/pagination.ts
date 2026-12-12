@@ -275,12 +275,19 @@ export const PaginationEllipsis = <Msg>(h: Html.H<Msg>, options: { readonly clas
  * last pages always show, with `siblings` pages either side of the current
  * one, so there are never more than `2 × siblings + 5` entries.
  */
-export const paginationRange = (page: number, total: number, siblings = 1): ReadonlyArray<number | "ellipsis-start" | "ellipsis-end"> => {
-  const count = Math.max(0, Math.floor(total))
-  const around = Math.max(0, Math.floor(siblings))
+export const paginationRange = (options: {
+  /** The current page, counting from 1. */
+  readonly page: number
+  /** How many pages there are. */
+  readonly total: number
+  /** How many pages to show either side of the current one. 1 by default. */
+  readonly siblings?: number | undefined
+}): ReadonlyArray<number | "ellipsis-start" | "ellipsis-end"> => {
+  const count = Math.max(0, Math.floor(options.total))
+  const around = Math.max(0, Math.floor(options.siblings ?? 1))
   const span = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index)
   if (count <= around * 2 + 5) return span(1, count)
-  const current = Math.min(count, Math.max(1, Math.floor(page)))
+  const current = Math.min(count, Math.max(1, Math.floor(options.page)))
   // The run around the current page, pushed in from the ends so the count of entries stays the same.
   const start = Math.max(Math.min(current - around, count - around * 2 - 2), 3)
   const end = Math.min(Math.max(current + around, around * 2 + 3), count - 2)

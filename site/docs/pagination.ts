@@ -31,7 +31,7 @@ Pagination(h).children(
     PaginationItem(h).children(
       PaginationPrevious(h, { disabled: model.page === 1 }).on("click", Msg.Went({ page: model.page - 1 })).children("Previous")
     ),
-    ...paginationRange(model.page, total).map((entry) =>
+    ...paginationRange({ page: model.page, total }).map((entry) =>
       PaginationItem(h).key(String(entry)).children(
         typeof entry === "number"
           ? PaginationButton(h, { active: entry === model.page, page: entry })
@@ -56,12 +56,12 @@ Pagination(h).children(
     "After a page change, move focus to the top of the results or announce the new page, or keyboard users are left at the bottom of new content."
   ],
   motion: "Each page's background and colour change over the theme's fast duration (150ms by default) on hover and when it becomes current. With `prefers-reduced-motion: reduce`, the change is instant.",
-  responsive: "The row wraps onto another line rather than run past a narrow container. Pages are at least 34px square, 28px at `size: \"sm\"`. With the default range, up to seven pages between text Previous and Next buttons, it is about 400px wide, more than many phones. On narrow screens, pass `iconOnly: true` to Previous and Next, or `paginationRange(page, total, 0)` to show fewer pages, so it stays on one line. On touch screens, prefer the default size.",
+  responsive: "The row wraps onto another line rather than run past a narrow container. Pages are at least 34px square, 28px at `size: \"sm\"`. With the default range, up to seven pages between text Previous and Next buttons, it is about 400px wide, more than many phones. On narrow screens, pass `iconOnly: true` to Previous and Next, or `paginationRange({ page, total, siblings: 0 })` to show fewer pages, so it stays on one line. On touch screens, prefer the default size.",
   aiNotes: [
     "Pass `labels` (a `Partial<PaginationLabels>`) to translate the landmark's name, the icon-only Previous and Next names and `page`, a function that names a page. Give `PaginationButton` or `PaginationLink` a `page` number and a `locale` to have it write and name the page itself.",
     "Use `PaginationButton` when the page lives in the model, and `PaginationLink` with `href` when each page has its own URL. Don't mix them in one pagination.",
     "Mark exactly one page `active`.",
-    "Use `paginationRange(page, total)` for the entries: it returns page numbers, 1-based, and `\"ellipsis-start\"` or `\"ellipsis-end\"` for the gaps. Key each item by its entry.",
+    "Use `paginationRange({ page, total })` for the entries: it returns page numbers, 1-based, and `\"ellipsis-start\"` or `\"ellipsis-end\"` for the gaps. Key each item by its entry.",
     "Give `PaginationPrevious` and `PaginationNext` their text as children, \"Previous\" and \"Next\", unless `iconOnly` is set.",
     "Pass `disabled` to `PaginationPrevious` and `PaginationNext` on the first and last page, never the `disabled` attribute, which drops focus. `Enter` and `Space` still click a disabled one, so clamp the page in `update`, so it stays between 1 and the last page.",
     "Use the same `size` and `variant` on every item."

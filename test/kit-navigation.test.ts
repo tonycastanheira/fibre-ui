@@ -243,7 +243,7 @@ const Page = Html.component({
           PaginationItem(h).children(
             PaginationPrevious(h, { iconOnly: true }).on("click", Msg.Page({ page: model.page - 1 }))
           ),
-          ...paginationRange(model.page, 12).map((entry) =>
+          ...paginationRange({ page: model.page, total: 12 }).map((entry) =>
             PaginationItem(h).key(String(entry)).children(
               typeof entry === "number"
                 ? PaginationButton(h, { active: entry === model.page })
@@ -477,11 +477,11 @@ describe("stepper", () => {
 
 describe("paginationRange", () => {
   test("keeps the first and last pages and at most 2 × siblings + 5 entries", () => {
-    expect(paginationRange(1, 5)).toEqual([1, 2, 3, 4, 5])
-    expect(paginationRange(1, 12)).toEqual([1, 2, 3, 4, 5, "ellipsis-end", 12])
-    expect(paginationRange(6, 12)).toEqual([1, "ellipsis-start", 5, 6, 7, "ellipsis-end", 12])
-    expect(paginationRange(12, 12)).toEqual([1, "ellipsis-start", 8, 9, 10, 11, 12])
-    expect(paginationRange(5, 20, 0)).toEqual([1, "ellipsis-start", 5, "ellipsis-end", 20])
-    expect(paginationRange(1, 0)).toEqual([])
+    expect(paginationRange({ page: 1, total: 5 })).toEqual([1, 2, 3, 4, 5])
+    expect(paginationRange({ page: 1, total: 12 })).toEqual([1, 2, 3, 4, 5, "ellipsis-end", 12])
+    expect(paginationRange({ page: 6, total: 12 })).toEqual([1, "ellipsis-start", 5, 6, 7, "ellipsis-end", 12])
+    expect(paginationRange({ page: 12, total: 12 })).toEqual([1, "ellipsis-start", 8, 9, 10, 11, 12])
+    expect(paginationRange({ page: 5, total: 20, siblings: 0 })).toEqual([1, "ellipsis-start", 5, "ellipsis-end", 20])
+    expect(paginationRange({ page: 1, total: 0 })).toEqual([])
   })
 })

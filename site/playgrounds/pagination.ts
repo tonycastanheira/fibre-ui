@@ -38,7 +38,7 @@ const Preview = Html.component({
             .on("click", Message.Went({ page: model.page - 1 }))
             .children(h.props.iconOnly ? null : "Previous")
         ),
-        ...paginationRange(model.page, total, h.props.siblings).map((entry) =>
+        ...paginationRange({ page: model.page, total, siblings: h.props.siblings }).map((entry) =>
           PaginationItem(h).children(
             typeof entry === "number"
               ? PaginationButton(h, { ...look, active: entry === model.page })
@@ -81,7 +81,7 @@ export default playground({
     const stepLook = options({ variant: values.text("variant"), size: values.text("size"), iconOnly: values.on("iconOnly") }, { variant: "ghost", size: "default" })
     const step = (edge: string) => `{ ${stepLook === "" ? "" : `${stepLook.slice(2, -2)}, `}disabled: model.page === ${edge} }`
     const lookInner = look === "" ? "" : `${look.slice(2, -2)}, `
-    const range = values.text("siblings") === "1" ? "paginationRange(model.page, total)" : `paginationRange(model.page, total, ${values.text("siblings")})`
+    const range = values.text("siblings") === "1" ? "paginationRange({ page: model.page, total })" : `paginationRange({ page: model.page, total, siblings: ${values.text("siblings")} })`
     const label = (text: string) => (values.on("iconOnly") ? "" : `\n        .children(${JSON.stringify(text)})`)
     return `Pagination(h).children(
   PaginationContent(h).children(
