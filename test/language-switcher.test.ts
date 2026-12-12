@@ -13,7 +13,7 @@ const languages = [{ tag: "en" }, { tag: "pt-BR" }, { tag: "es" }]
 
 const Msg = UiSchema.TaggedEnum({ Changed: { tag: Schema.String } })
 
-const pageFor = (variant: "select" | "menu") =>
+const pageFor = (variant: "select" | "menu", given: ReadonlyArray<{ readonly tag: string }> = languages) =>
   Html.component({
     name: "LanguageSwitcherPage",
     model: Schema.Struct({ value: Schema.String, log: Schema.Array(Schema.String) }),
@@ -23,7 +23,7 @@ const pageFor = (variant: "select" | "menu") =>
     update: { Changed: ($, { tag }) => ({ value: tag, log: [...$.model.log, tag] }) },
     view: (h, model) =>
       h.main.children(
-        LanguageSwitcher(h, { key: "language", value: model.value, languages, onChange: (tag) => Msg.Changed({ tag }), variant }),
+        LanguageSwitcher(h, { key: "language", value: model.value, languages: given, onChange: (tag) => Msg.Changed({ tag }), variant }),
         h.output.attr("data-log", model.log.join("|"))
       )
   })
@@ -117,4 +117,17 @@ describe("LanguageSwitcher as a menu", () => {
         yield* p.click(role("menuitemradio", { name: own("pt-BR") }))
         yield* p.expect(Locator.and(Locator.tag("main"), Locator.attr("lang", "pt-BR"))).toHaveCount(0)
       })))
+
+  test("a repeated or blank tag draws its language once, as a select and as a menu", () =>
+    Effect.runPromise(
+      Effect.gen(function*() {
+        const repeated = [{ tag: "en" }, { tag: "es" }, { tag: "en" }, { tag: " " }]
+        const select = yield* HtmlPlay.make(pageFor("select", repeated), {})
+        yield* select.click(role("combobox", { name: "Language" }))
+        yield* select.expect(role("option")).toHaveCount(2)
+        const menu = yield* HtmlPlay.make(pageFor("menu", repeated), {})
+        yield* menu.click(role("button", { name: `Language: ${own("en")}` }))
+        yield* menu.expect(role("menuitemradio")).toHaveCount(2)
+      }).pipe(Effect.scoped, Effect.provide(TestHost.layer())) as Effect.Effect<void>
+    ))
 })

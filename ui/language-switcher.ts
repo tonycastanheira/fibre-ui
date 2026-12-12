@@ -195,7 +195,11 @@ export const LanguageSwitcher = <Msg>(
   }
 ) => {
   const labels = { ...languageSwitcherLabels, ...options.labels }
-  const languages = options.languages.map(({ tag }) => ({ tag, name: languageName(tag) }))
+  // Each language once, and no blank tag: a repeated one would draw two items with the same key.
+  const languages = options.languages
+    .map(({ tag }) => tag.trim())
+    .filter((tag, index, tags) => tag !== "" && tags.indexOf(tag) === index)
+    .map((tag) => ({ tag, name: languageName(tag) }))
   const language = languages.find(({ tag }) => tag === options.value)?.name ?? languageName(options.value)
   return Switcher(h, {
     key: options.key,
