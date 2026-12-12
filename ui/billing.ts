@@ -1,3 +1,5 @@
+import { Effect, Stream } from "effect"
+import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Meter } from "effect/ui/kit"
 import { ArrowUpRight, CreditCard, Download } from "lucide"
@@ -9,6 +11,33 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Icon } from "#ui/icon"
 import { MeterIndicator, MeterLabel, type MeterLevel, MeterRoot, MeterTrack, MeterValue } from "#ui/meter"
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "#ui/table"
+
+// After an upgrade the app drops the banner, and its Upgrade button with it,
+// so focus would go to the page. It goes to the plan's own Upgrade button,
+// or else to the first button left.
+const KeepFocus = Mount.make("fibre/BillingKeepFocus", {}, (box: HTMLElement) =>
+  Stream.callback<never>(() =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const focusout = (event: FocusEvent) => {
+          const left = event.target
+          const root = box.parentElement
+          if (!(left instanceof HTMLElement) || event.relatedTarget !== null || root === null) return
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              const now = document.activeElement
+              if (left.isConnected || !root.isConnected || (now !== null && now !== document.body)) return
+              const next = root.querySelector<HTMLElement>("[data-billing-upgrade=plan]") ?? root.querySelector<HTMLElement>("button, a[href]")
+              next?.focus()
+            })
+          )
+        }
+        box.addEventListener("focusout", focusout)
+        return focusout
+      }),
+      (focusout) => Effect.sync(() => box.removeEventListener("focusout", focusout))
+    )
+  ).pipe(Stream.runDrain, Effect.as(Component.noop)))
 
 /** An amount of money and its ISO 4217 currency code, such as `{ amount: 4, currency: "BRL" }`. */
 export type BillingMoney = {
@@ -198,7 +227,7 @@ export const Billing = <Msg>(
   const upgradeButton = (variant: "brand" | "outline") =>
     options.onUpgrade === undefined
       ? ""
-      : Button(h, { variant, onPress: options.onUpgrade() }).children(
+      : Button(h, { variant, onPress: options.onUpgrade() }).attr("data-billing-upgrade", variant === "brand" ? "plan" : "banner").children(
         Icon(h, { icon: ArrowUpRight }),
         labels.upgrade
       )
@@ -277,6 +306,9 @@ export const Billing = <Msg>(
     )
   )
 
+  // Tighter cells on a phone, and a date and status that may wrap, so the
+  // four columns fit without scrolling.
+  const narrow = "max-sm:px-2"
   const invoicesCard = Card(h, { class: "pb-2" }).children(
     CardHeader(h).children(CardTitle(h, { headingLevel }).children(labels.invoices)),
     options.invoices.length === 0
@@ -285,24 +317,25 @@ export const Billing = <Msg>(
         Table(h).children(
           TableHeader(h).children(
             TableRow(h).children(
-              TableHead(h, { class: "ps-5" }).children(labels.date),
-              TableHead(h, { class: "text-end" }).children(labels.amount),
-              TableHead(h).children(labels.status),
-              TableHead(h, { class: "pe-5 text-end" }).children(labels.file)
+              TableHead(h, { class: cn(narrow, "ps-5 max-sm:ps-3") }).children(labels.date),
+              TableHead(h, { class: cn(narrow, "text-end") }).children(labels.amount),
+              TableHead(h, { class: narrow }).children(labels.status),
+              TableHead(h, { class: cn(narrow, "pe-5 text-end max-sm:pe-3") }).children(h.span.class("max-sm:sr-only").children(labels.file))
             )
           ),
           TableBody(h).children(
             ...options.invoices.map((invoice) =>
               TableRow(h).key(invoice.id).attr("data-invoice", invoice.id).children(
-                TableCell(h, { class: "ps-5" }).children(shortDate.format(invoice.date)),
-                TableCell(h, { class: "text-end" }).children(money(invoice)),
-                TableCell(h).children(
-                  Badge(h, { variant: statusVariant[invoice.status] }).attr("data-status", invoice.status).children(
-                    BadgeDot(h),
+                TableCell(h, { class: cn(narrow, "ps-5 max-sm:ps-3 max-sm:min-w-18 max-sm:whitespace-normal") }).children(shortDate.format(invoice.date)),
+                TableCell(h, { class: cn(narrow, "text-end") }).children(money(invoice)),
+                TableCell(h, { class: narrow }).children(
+                  Badge(h, { variant: statusVariant[invoice.status], class: "max-sm:h-auto max-sm:min-h-5 max-sm:py-0.5 max-sm:whitespace-normal" }).attr("data-status", invoice.status).children(
+                    // The dot is decoration; on a phone its room goes to the status's words.
+                    BadgeDot(h, { class: "max-sm:hidden" }),
                     labels.statuses[invoice.status]
                   )
                 ),
-                TableCell(h, { class: "pe-5 text-end" }).children(
+                TableCell(h, { class: cn(narrow, "pe-5 text-end max-sm:pe-3") }).children(
                   h.a
                     .class(
                       "inline-flex min-h-6 items-center gap-1 rounded-sm text-brand underline decoration-1 underline-offset-[0.2em] " +
@@ -313,7 +346,8 @@ export const Billing = <Msg>(
                       download: "",
                       "aria-label": labels.downloadInvoice({ date: shortDate.format(invoice.date) })
                     })
-                    .children(Icon(h, { icon: Download, class: "size-3.5" }), labels.download)
+                    // On a phone the word hides, so the four columns fit; the link keeps its name.
+                    .children(Icon(h, { icon: Download, class: "size-3.5" }), h.span.class("max-sm:sr-only").children(labels.download))
                 )
               )
             )
@@ -323,7 +357,9 @@ export const Billing = <Msg>(
   )
 
   return h.div.class(cn("grid w-full min-w-0 gap-4", options.class)).children(
-    banner,
+    // Always there, so the banner coming never moves the cards under it, and
+    // the banner going after an upgrade hands focus on.
+    h.div.class("contents").onMount(KeepFocus()).children(banner),
     h.div.class("grid gap-4 md:grid-cols-2").children(planCard, usageCard),
     invoicesCard
   )
