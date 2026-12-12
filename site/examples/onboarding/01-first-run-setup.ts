@@ -1,6 +1,6 @@
 import { ByteSize, Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Command, UiSchema } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { Field, FileDrop } from "effect/ui/kit"
 import { Button } from "#ui/button"
 import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
@@ -38,6 +38,10 @@ const refusals: Record<string, string> = {
   "file-too-large": "That file is over 20 MiB."
 }
 
+// The message that replaces the steps once they are done. Focus moves to it,
+// so it isn't lost with the button that was pressed.
+const Ready = Html.ref("ExampleOnboardingReady", "p")
+
 const Demo = Html.component({
   name: "ExampleOnboardingFirstRun",
   model: Schema.Struct({
@@ -61,13 +65,17 @@ const Demo = Html.component({
     Invited: ($, { value }) => ({ ...$.model, invites: value }),
     Went: ($, { index }) => ({ ...$.model, current: index }),
     // Skipping the last step finishes too.
-    Finished: ($) => ({ ...$.model, finished: true }),
+    Finished: ($) => $.set({ ...$.model, finished: true }).run(HtmlCommand.Focus.make({ ref: Ready.at("first-run") }).pipe(Command.asNoop)),
     Restarted: () => ({ current: 0, name: "", language: "en", documents: [], refused: "", invites: "", finished: false })
   },
   view: (h, model) =>
     model.finished
       ? h.div.class("grid w-full max-w-xl justify-items-start gap-3 rounded-lg border bg-card p-5 text-[13px]").children(
-        h.p.class("m-0 font-medium text-foreground").attr("role", "status").children(`${model.name.trim()} is ready.`),
+        h.p
+          .ref(Ready.at("first-run"))
+          .class("m-0 font-medium text-foreground outline-none")
+          .attrs({ role: "status", tabindex: "-1" })
+          .children(`${model.name.trim()} is ready.`),
         Button(h, { variant: "link", onPress: Message.Restarted() }).children("Start again")
       )
       : Onboarding(h, {
