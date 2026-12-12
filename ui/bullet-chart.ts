@@ -49,7 +49,10 @@ export const BulletChart = <Msg>(
 ) => {
   const numbers = new Intl.NumberFormat(options.locale)
   const format = options.format ?? ((value: number) => numbers.format(value))
-  const percent = (value: number) => (options.max <= 0 ? 0 : Math.min(100, Math.max(0, (value / options.max) * 100)))
+  const percent = (value: number) =>
+    options.max <= 0 || !Number.isFinite(value) ? 0 : Math.min(100, Math.max(0, (value / options.max) * 100))
+  // A meter's value has to lie within its range; the value text still says the number as given.
+  const now = Number.isFinite(options.value) ? Math.min(Math.max(0, options.max), Math.max(0, options.value)) : 0
   const at = (value: number) => `${percent(value)}%`
   const ranges = [...(options.ranges ?? []), options.max]
   const word = options.targetLabel
@@ -76,7 +79,7 @@ export const BulletChart = <Msg>(
         "aria-label": options.label,
         "aria-valuemin": "0",
         "aria-valuemax": String(options.max),
-        "aria-valuenow": String(options.value),
+        "aria-valuenow": String(now),
         "aria-valuetext": labels.valueText({ value: format(options.value), target })
       })
       .children(
