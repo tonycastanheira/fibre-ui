@@ -34,7 +34,7 @@ labels.saved({ when: relativeTime({ date: model.savedAt, locale }) })`,
   responsive: "It is inline text and wraps with the words around it. The short style (`style: \"short\"`) suits narrow columns and table cells.",
   aiNotes: [
     "Pass `date` as a `Date`. Pass `now` only in tests and server rendering; otherwise leave it out so it uses the current time.",
-    "The unit follows the distance: seconds under a minute, minutes under an hour, hours under a day, days under four weeks, weeks under a year, then years. Counts are cut towards zero, so 59 minutes 59 seconds is \"59 minutes\".",
+    "The unit follows the distance: seconds under a minute, minutes under an hour, hours under a day, days under four weeks, weeks under a year, then years. Counts are rounded to the nearest whole unit, so 2 days 20 hours is \"in 3 days\" and 2 days 6 hours is \"in 2 days\". A count that would round up to the next unit's size moves up instead: 59 minutes 40 seconds is \"in 1 hour\", never \"in 60 minutes\".",
     "Use `refresh: true` for times close to now that people watch, such as a save status. Give each refreshing one a different `key` when two in the same parent show the same date.",
     "Never join words to the result, such as `\"Saved \" + relativeTime(...)`. Put it in a label function, `({ when }) => \\`Saved ${when}\\``, so a translation can reorder it.",
     "Don't format the words yourself or add labels for them: pass `locale` and `Intl` does it."

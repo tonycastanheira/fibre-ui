@@ -7,7 +7,7 @@ export const meta = {
 }
 
 export default <Msg>(h: Html.H<Msg>) => {
-  // Every date counts from this one moment, so "em 2 horas" isn't cut to 1 by the time it draws.
+  // Every date counts from this one moment, so the words match the offsets below.
   const now = Date.now()
   return h.dl.class("grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm").attr("lang", "pt-BR").children(
     h.dt.class("text-muted-foreground").children("Salvo"),

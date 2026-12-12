@@ -31,7 +31,7 @@ export default playground({
     { kind: "toggle", name: "refresh", label: "Refresh", initial: true }
   ],
   render: (h, values) => {
-    // The date and the words count from the same moment, so "in 3 days" isn't cut to 2.
+    // The date and the words count from the same moment.
     const now = Date.now()
     return h.p.class("text-sm text-foreground").attr("lang", values.text("locale")).children(
       RelativeTime(h, {

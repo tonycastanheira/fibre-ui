@@ -10,7 +10,7 @@ export const meta = {
 const saved = ({ when }: { readonly when: string }) => `Draft saved ${when}`
 
 export default <Msg>(h: Html.H<Msg>) => {
-  // Every date counts from this one moment, so "in 2 weeks" isn't cut to 1 by the time it draws.
+  // Every date counts from this one moment, so the words match the offsets below.
   const now = Date.now()
   return h.ul.class("grid gap-2 text-sm text-foreground").children(
     h.li.children("Last edited ", RelativeTime(h, { key: "example-edited", date: new Date(now - 4 * 60_000), now: new Date(now), refresh: true })),

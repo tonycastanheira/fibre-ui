@@ -15,9 +15,10 @@ const day = 24 * hour
 const week = 7 * day
 const year = 365 * day
 
-// The smallest unit whose next step up is still further away than the
-// distance: seconds < 1 minute ≤ minutes < 1 hour ≤ hours < 1 day ≤ days
-// < 4 weeks ≤ weeks < 1 year ≤ years.
+// Each unit, its length in seconds, and the distance where the next unit up
+// takes over (less half a unit, as rounding brings it): seconds under
+// 1 minute, minutes under 1 hour, hours under 1 day, days under 4 weeks,
+// weeks under 1 year, then years.
 const steps: ReadonlyArray<{ readonly unit: RelativeTimeUnit; readonly seconds: number; readonly below: number }> = [
   { unit: "second", seconds: 1, below: minute },
   { unit: "minute", seconds: minute, below: hour },
@@ -27,24 +28,33 @@ const steps: ReadonlyArray<{ readonly unit: RelativeTimeUnit; readonly seconds: 
   { unit: "year", seconds: year, below: Infinity }
 ]
 
+// The distance in `seconds`-long units, rounded to the nearest whole one.
+// Halves round away from zero, so the past and the future read alike.
+const roundedCount = (options: { readonly distance: number; readonly seconds: number }) =>
+  Math.sign(options.distance) * Math.round(Math.abs(options.distance) / options.seconds)
+
 /**
- * The unit and the whole count of it between `now` and `date`: negative in
- * the past, positive in the future. The count is cut towards zero, so 59
- * minutes and 59 seconds is 59 minutes, never 60.
+ * The unit and the count of it between `now` and `date`: negative in the
+ * past, positive in the future. The count is rounded to the nearest whole
+ * unit, so 2 days 20 hours is 3 days and 2 days 6 hours is 2 days. The unit
+ * steps up once the count would round up to the next unit's size, so 59.6
+ * minutes is 1 hour, never 60 minutes.
  */
 export const relativeTimeParts = (
   options: { readonly date: Date; readonly now: Date }
 ): { readonly unit: RelativeTimeUnit; readonly value: number } => {
   const distance = (options.date.getTime() - options.now.getTime()) / 1000
-  const step = steps.find((each) => Math.abs(distance) < each.below) ?? steps[steps.length - 1]!
+  // A unit is kept while the distance is more than half a unit short of
+  // the next unit up; from there it would round up to the next unit's size.
+  const step = steps.find((each) => Math.abs(distance) < each.below - each.seconds / 2) ?? steps[steps.length - 1]!
   // `+ 0` turns `-0` into `0`.
-  return { unit: step.unit, value: Math.trunc(distance / step.seconds) + 0 }
+  return { unit: step.unit, value: roundedCount({ distance, seconds: step.seconds }) + 0 }
 }
 
 /**
  * How far `date` is from `now`, in words from `Intl.RelativeTimeFormat`:
- * "3 days ago", "in 2 hours", "há 3 dias", "em 2 horas". Under a second
- * either way it says "now". The unit follows the distance, as
+ * "3 days ago", "in 2 hours", "há 3 dias", "em 2 horas". Under half a
+ * second either way it says "now". The unit follows the distance, as
  * `relativeTimeParts` picks it.
  *
  * Use it wherever a sentence needs the words, such as a label function's
@@ -62,7 +72,7 @@ export const relativeTime = (options: {
 }): string => {
   const { unit, value } = relativeTimeParts({ date: options.date, now: options.now ?? new Date() })
   // "auto" only for zero, so it says "now" rather than "in 0 seconds"; for
-  // every other count "auto" would say "yesterday", which a cut count can't promise.
+  // every other count "auto" would say "yesterday", which a rounded count can't promise.
   return new Intl.RelativeTimeFormat(options.locale, {
     style: options.style ?? "long",
     numeric: value === 0 ? "auto" : "always"

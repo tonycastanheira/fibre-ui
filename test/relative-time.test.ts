@@ -17,13 +17,14 @@ const year = 365 * day
 const at = (offset: number) => new Date(now.getTime() + offset)
 
 describe("relativeTimeParts", () => {
-  // Each boundary: just under it stays in the smaller unit, at it moves up.
+  // Each boundary: just under half a unit short of the next unit stays in the
+  // smaller unit, rounded; from half a unit short, it rounds up to the next.
   const boundaries = [
-    { below: 59 * s, unit: "second", value: 59, at: minute, next: "minute", nextValue: 1 },
-    { below: hour - s, unit: "minute", value: 59, at: hour, next: "hour", nextValue: 1 },
-    { below: day - s, unit: "hour", value: 23, at: day, next: "day", nextValue: 1 },
-    { below: 4 * week - s, unit: "day", value: 27, at: 4 * week, next: "week", nextValue: 4 },
-    { below: year - s, unit: "week", value: 52, at: year, next: "year", nextValue: 1 }
+    { below: 59.4 * s, unit: "second", value: 59, at: 59.5 * s, next: "minute", nextValue: 1 },
+    { below: hour - 31 * s, unit: "minute", value: 59, at: hour - 30 * s, next: "hour", nextValue: 1 },
+    { below: day - 31 * minute, unit: "hour", value: 23, at: day - 30 * minute, next: "day", nextValue: 1 },
+    { below: 4 * week - 13 * hour, unit: "day", value: 27, at: 4 * week - 12 * hour, next: "week", nextValue: 4 },
+    { below: year - 4 * day, unit: "week", value: 52, at: year - 3.5 * day, next: "year", nextValue: 1 }
   ] as const
 
   test.each(boundaries)("$unit below the boundary, $next at it, in the future", (b) => {
@@ -34,6 +35,23 @@ describe("relativeTimeParts", () => {
   test.each(boundaries)("$unit below the boundary, $next at it, in the past", (b) => {
     expect(relativeTimeParts({ date: at(-b.below), now })).toEqual({ unit: b.unit, value: -b.value })
     expect(relativeTimeParts({ date: at(-b.at), now })).toEqual({ unit: b.next, value: -b.nextValue })
+  })
+
+  test("counts round to the nearest whole unit, the same either way", () => {
+    expect(relativeTimeParts({ date: at(2 * day + 20 * hour), now })).toEqual({ unit: "day", value: 3 })
+    expect(relativeTimeParts({ date: at(2 * day + 6 * hour), now })).toEqual({ unit: "day", value: 2 })
+    expect(relativeTimeParts({ date: at(-(2 * day + 20 * hour)), now })).toEqual({ unit: "day", value: -3 })
+    expect(relativeTimeParts({ date: at(-(2 * day + 6 * hour)), now })).toEqual({ unit: "day", value: -2 })
+    // Halves round away from zero in the past too.
+    expect(relativeTimeParts({ date: at(90 * s), now })).toEqual({ unit: "minute", value: 2 })
+    expect(relativeTimeParts({ date: at(-90 * s), now })).toEqual({ unit: "minute", value: -2 })
+    // A moment computed a few milliseconds before drawing still reads whole.
+    expect(relativeTimeParts({ date: at(6 * day - 5), now })).toEqual({ unit: "day", value: 6 })
+  })
+
+  test("a count that rounds up to the next unit's size moves up a unit", () => {
+    expect(relativeTimeParts({ date: at(59.6 * minute), now })).toEqual({ unit: "hour", value: 1 })
+    expect(relativeTimeParts({ date: at(23.7 * hour), now })).toEqual({ unit: "day", value: 1 })
   })
 
   test("the same moment is zero seconds, never minus zero", () => {
@@ -49,6 +67,12 @@ describe("relativeTime", () => {
     expect(relativeTime({ date: at(-2 * year), now, locale: "en" })).toBe("2 years ago")
     expect(relativeTime({ date: at(5 * week), now, locale: "en" })).toBe("in 5 weeks")
     expect(relativeTime({ date: now, now, locale: "en" })).toBe("now")
+  })
+
+  test("rounds to the nearest unit and steps up rather than say 60 minutes", () => {
+    expect(relativeTime({ date: at(2 * day + 20 * hour), now, locale: "en" })).toBe("in 3 days")
+    expect(relativeTime({ date: at(2 * day + 6 * hour), now, locale: "en" })).toBe("in 2 days")
+    expect(relativeTime({ date: at(59.6 * minute), now, locale: "en" })).toBe("in 1 hour")
   })
 
   test("says it in Portuguese with pt-BR", () => {
