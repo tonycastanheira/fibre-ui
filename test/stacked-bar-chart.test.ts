@@ -43,6 +43,17 @@ const Page = Html.component({ name: "StackedPage", model: Schema.Struct({}), mes
         locale: "en-GB",
         categories: [{ id: "a", label: "A ward" }, { id: "b", label: "B ward" }],
         series: [{ id: "x", label: "Early", values: [1, 2] }, { id: "y", label: "Late", values: [3, 6] }]
+      }),
+      StackedBarChart(h, {
+        label: "Long names",
+        orientation: "vertical",
+        locale: "en-GB",
+        categories: [
+          { id: "a", label: "Induction" },
+          { id: "b", label: "Safeguarding adults and children" },
+          { id: "c", label: "Moving and handling" }
+        ],
+        series: [{ id: "x", label: "Booked", values: [1, 2, 3] }]
       })
     )
 })
@@ -131,7 +142,7 @@ describe("StackedBarChart", () => {
         yield* p.expect(Locator.inside(group, Locator.attr("tabindex", "0"))).toHaveCount(1)
         yield* p.expect(Locator.inside(group, Locator.attr("tabindex", "-1"))).toHaveCount(5)
         yield* p.expect(Locator.and(segment("Onboarding: Not started, 8 people, 12%"), Locator.attr("tabindex", "0"))).toHaveCount(1)
-        yield* p.expect(Locator.attr("data-segments")).toHaveCount(4)
+        yield* p.expect(Locator.attr("data-segments")).toHaveCount(5)
       })
     ))
 
@@ -204,10 +215,30 @@ describe("StackedBarChart", () => {
       })
     ))
 
+  test("a column's long name wraps onto two lines within its bar's band, cut short with …", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        const names = Locator.inside(drawing("Long names"), Locator.tag("tspan"))
+        yield* p.expect(names).toHaveCount(5)
+        yield* p.expect(Locator.and(Locator.tag("tspan"), Locator.text("Induction"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.tag("tspan"), Locator.text("Safeguarding"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.tag("tspan"), Locator.text("adults and child…"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.tag("tspan"), Locator.text("Moving and"))).toHaveCount(1)
+        yield* p.expect(Locator.and(Locator.tag("tspan"), Locator.text("handling"))).toHaveCount(1)
+      })
+    ))
+
+  test("fills its container, so a box that shrinks to fit doesn't squeeze it to nothing", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.and(chart("stacked-bar"), Locator.attr("class", /(^|\s)w-full(\s|$)/))).toHaveCount(2)
+      })
+    ))
+
   test("writes numbers for the locale, and leaves empty parts out of the drawing but not the table", () =>
     play((p) =>
       Effect.gen(function*() {
-        yield* p.expect(chart("stacked-column")).toHaveCount(2)
+        yield* p.expect(chart("stacked-column")).toHaveCount(3)
         yield* p.expect(segment("Integração: Concluído, 1.234, 100%")).toHaveCount(1)
         yield* p.expect(Locator.inside(Locator.attr("aria-label", "Conclusão, parts"), Locator.attr("role", "img"))).toHaveCount(1)
         yield* p.expect(Locator.and(Locator.tag("td"), Locator.text("0 (0%)"))).toHaveCount(1)

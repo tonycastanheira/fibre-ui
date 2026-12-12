@@ -47,6 +47,23 @@ export const stackedBarChartLabels: StackedBarChartLabels = {
 /** A box in the drawing, in viewBox units. */
 type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 
+// A column's name in lines that fit its band, at most two, each cut short
+// with "…" when it is still too long. The full name is in each part's
+// tooltip and in the table. The room is measured for the largest text the
+// chart draws: 20 units, about 11 units a character.
+const wrapName = (options: { readonly text: string; readonly room: number }): ReadonlyArray<string> => {
+  const fits = Math.max(4, Math.floor(options.room / 11))
+  const words = options.text.split(/\s+/).filter((word) => word !== "")
+  const lines = words.reduce<ReadonlyArray<string>>((done, word) => {
+    const last = done.at(-1)
+    return last !== undefined && `${last} ${word}`.length <= fits ? [...done.slice(0, -1), `${last} ${word}`] : [...done, word]
+  }, [])
+  const cut = (line: string) => (line.length > fits ? `${line.slice(0, fits - 1).trimEnd()}…` : line)
+  const [first = "", ...rest] = lines
+  const second = rest.join(" ")
+  return second === "" ? [cut(first)] : [cut(first), cut(second)]
+}
+
 // One part laid over the drawing: where it is, in percent of the drawing, and its tooltip's text.
 const Part = Schema.Struct({
   bar: Schema.Number,
@@ -270,11 +287,13 @@ export const StackedBarChart = <Msg>(
       return { height, box, axis, names }
     })()
     : (() => {
-      const height = 240
-      const pad = { top: 12, right: 12, bottom: 28, left: 48 }
-      const plotHeight = height - pad.top - pad.bottom
-      const y = (value: number) => pad.top + plotHeight - (value / top) * plotHeight
+      const pad = { top: 12, right: 12, left: 48 }
       const band = (width - pad.left - pad.right) / Math.max(1, options.categories.length)
+      // A name wider than its bar's band wraps, so neighbours never overlap.
+      const lines = options.categories.map((category) => wrapName({ text: category.label, room: band }))
+      const plotHeight = 200
+      const height = pad.top + plotHeight + 28 + (Math.max(1, ...lines.map((each) => each.length)) - 1) * 24
+      const y = (value: number) => pad.top + plotHeight - (value / top) * plotHeight
       const center = (index: number) => pad.left + band * index + band / 2
       const barWidth = Math.min(64, band * 0.6)
       const box = (index: number, start: number, end: number): Box => ({
@@ -284,9 +303,9 @@ export const StackedBarChart = <Msg>(
         height: Math.max(0, y(start) - y(end))
       })
       const axis = gridLines(h, { top, left: pad.left, right: width - pad.right, y, format: tickText })
-      const names = options.categories.map((category, index) =>
-        h.svgText.attrs({ x: String(center(index)), y: String(height - 8), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
-          .children(category.label)
+      const names = lines.map((name, index) =>
+        h.svgText.attrs({ x: String(center(index)), y: String(pad.top + plotHeight + 20), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
+          .children(...name.map((line, at) => h.tspan.attrs({ x: String(center(index)), dy: at === 0 ? "0" : "1.2em" }).children(line)))
       )
       return { height, box, axis, names }
     })()
@@ -358,6 +377,8 @@ export const StackedBarChart = <Msg>(
     },
     labels,
     // The drawing is placed in the same cell as the parts laid over it: row 3, under the caption and the legend.
-    class: cn(series.length > 0 && "[&>svg]:col-start-1 [&>svg]:row-start-3", options.class)
+    // It fills its container: the figure is a size container, so in a box
+    // that shrinks to fit, such as a flex row, it would have no width at all.
+    class: cn("w-full", series.length > 0 && "[&>svg]:col-start-1 [&>svg]:row-start-3", options.class)
   })
 }
