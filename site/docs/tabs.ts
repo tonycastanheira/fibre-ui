@@ -40,7 +40,7 @@ Tabs(h, {
     { keys: ["ArrowLeft"], action: "In a horizontal list, moves focus to the previous tab, wrapping to the last." },
     { keys: ["ArrowDown", "ArrowUp"], action: "In a vertical list, move focus to the next or previous tab, wrapping round." },
     { keys: ["Home", "End"], action: "Move focus to the first or the last tab." },
-    { keys: ["Enter", "Space"], action: "Activate the focused tab. On a `TabsLink`, they also follow its `href`, unless `follow: false`." }
+    { keys: ["Enter", "Space"], action: "Activate the focused tab. On a `TabsLink`, they also follow its `href`, unless `follow: false`, which draws the link without its `href`." }
   ],
   accessibility: [
     "The list is a `tablist` and each tab a `tab` with `aria-selected`, so a screen reader says \"Activity, tab, 2 of 2\" and whether it's selected.",

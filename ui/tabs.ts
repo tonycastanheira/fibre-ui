@@ -71,7 +71,8 @@ export const TabsTab = <Msg>(
 
 /**
  * A tab that is a link, for tabs with their own address. A click, `Enter`
- * or `Space` follow `href`, unless `follow` is `false`.
+ * or `Space` follow `href`, unless `follow` is `false`: then it is drawn
+ * without its `href`, and they only activate the tab.
  */
 export const TabsLink = <Msg>(
   h: Html.H<Msg>,
@@ -82,16 +83,17 @@ export const TabsLink = <Msg>(
     readonly value: string
     /** Where the link goes. */
     readonly href: string
-    /** `false` keeps the address: the tab only activates. `true` by default. */
+    /** `false` keeps the address: the link has no `href`, and the tab only activates. `true` by default. */
     readonly follow?: boolean | undefined
   }
-) => {
-  const link = h.a.attr("href", options.href).class(cn(tabClass, options.class))
-  return tabs.tab({
-    element: options.follow === false ? link.on("click", () => undefined, { preventDefault: "always" }) : link,
+) =>
+  // The kit sets the tab's own click handler, so a handler here would be
+  // replaced. Without `href` there is nothing to follow, and the kit clicks
+  // a link with none on `Enter` and `Space` itself.
+  tabs.tab({
+    element: h.a.attr("href", options.follow === false ? undefined : options.href).class(cn(tabClass, options.class)),
     value: options.value
   })
-}
 
 /**
  * The underline's brand line, which slides and stretches to the active tab.
