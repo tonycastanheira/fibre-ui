@@ -1,6 +1,6 @@
 import { Effect, Queue, Schema, Stream } from "effect"
-import { Mount, type View } from "effect/ui"
-import type { Html } from "effect/ui/html"
+import { Command, Mount, UiSchema, type View } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { Button as KitButton, Swipe } from "effect/ui/kit"
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide"
 import { cn } from "#lib/cn"
@@ -53,6 +53,9 @@ export type FlashcardLabels = {
   readonly reorder: Partial<SortableListLabels>
 }
 
+// Ends the text with a full stop, unless it already ends a sentence.
+const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`)
+
 /** The English defaults. */
 export const flashcardLabels: FlashcardLabels = {
   previous: "Previous",
@@ -61,7 +64,7 @@ export const flashcardLabels: FlashcardLabels = {
   front: "Term",
   back: "Meaning",
   flip: ({ flipped, text }) =>
-    flipped ? `Meaning: ${text}. Press to show the term` : `Term: ${text}. Press to show the meaning`,
+    flipped ? `Meaning: ${sentence(text)} Press to show the term` : `Term: ${sentence(text)} Press to show the meaning`,
   shown: ({ side, text }) => `${side}: ${text}`,
   empty: "This deck has no cards yet",
   cards: "Cards",
@@ -261,18 +264,129 @@ const moved = (options: { readonly cards: ReadonlyArray<FlashcardData>; readonly
   return [...rest.slice(0, options.to), card, ...rest.slice(options.to)]
 }
 
+const TermField = Html.ref("FlashcardEditorTerm", "input")
+const AddButton = Html.ref("FlashcardEditorAdd", "button")
+
+// Labels and the id maker hold functions, which a Schema can't describe:
+// these check only their shape.
+const Labels = Schema.declare((input: unknown): input is FlashcardLabels => typeof input === "object" && input !== null)
+const NewId = Schema.declare((input: unknown): input is () => string => typeof input === "function")
+const Card = Schema.Struct({ id: Schema.String, front: Schema.String, back: Schema.String })
+
+const EditorMessage = UiSchema.TaggedEnum({
+  EditedFront: { id: Schema.String, value: Schema.String },
+  EditedBack: { id: Schema.String, value: Schema.String },
+  Removed: { id: Schema.String },
+  Added: {},
+  Reordered: { from: Schema.Number, to: Schema.Number }
+})
+
+const EditorEvents = UiSchema.TaggedEnum({ Changed: { cards: Schema.Array(Card) } })
+
+const focusOn = (ref: Parameters<typeof HtmlCommand.Focus.make>[0]["ref"]) => HtmlCommand.Focus.make({ ref }).pipe(Command.asNoop)
+
+// A component only so it can move focus: into a new card's term, and after a
+// removal to the card that takes its place, so focus isn't lost with the
+// removed button. The cards stay the app's.
+const Editor = Html.component({
+  name: "FlashcardDeckEditor",
+  props: Schema.Struct({
+    id: Schema.String,
+    cards: Schema.Array(Card),
+    labels: Labels,
+    newId: NewId,
+    class: Schema.optionalKey(Schema.String)
+  }),
+  model: Schema.Struct({}),
+  message: EditorMessage,
+  events: EditorEvents
+}).make({
+  init: () => ({}),
+  update: {
+    EditedFront: ($, { id, value }) =>
+      $.emit(EditorEvents.Changed({ cards: $.props.cards.map((card) => (card.id === id ? { ...card, front: value } : card)) })),
+    EditedBack: ($, { id, value }) =>
+      $.emit(EditorEvents.Changed({ cards: $.props.cards.map((card) => (card.id === id ? { ...card, back: value } : card)) })),
+    // Focus goes to the term of the card that takes its place, or the one
+    // before it, or to Add when none is left.
+    Removed: ($, { id }) => {
+      const at = $.props.cards.findIndex((card) => card.id === id)
+      const cards = $.props.cards.filter((card) => card.id !== id)
+      const next = cards[Math.min(at, cards.length - 1)]
+      return $.emit(EditorEvents.Changed({ cards }))
+        .run(focusOn(next === undefined ? AddButton.at($.props.id) : TermField.at(`${$.props.id}:${next.id}`)))
+    },
+    // The id is made only on a press, not every time the editor is drawn.
+    Added: ($) => {
+      const id = $.props.newId()
+      return $.emit(EditorEvents.Changed({ cards: [...$.props.cards, { id, front: "", back: "" }] }))
+        .run(focusOn(TermField.at(`${$.props.id}:${id}`)))
+    },
+    Reordered: ($, { from, to }) => $.emit(EditorEvents.Changed({ cards: moved({ cards: $.props.cards, from, to }) }))
+  },
+  view: (h) => {
+    const { cards, id, labels } = h.props
+    const fields = (cardId: string): View.Content<typeof EditorMessage.Type> => {
+      const position = cards.findIndex((card) => card.id === cardId) + 1
+      const card = cards[position - 1]
+      if (card === undefined) return h.span
+      const fieldId = (part: string) => `${id}-${card.id}-${part}`
+      return h.div.class("flex items-start gap-2").children(
+        h.div.class("grid min-w-0 flex-1 gap-2 sm:grid-cols-2").children(
+          h.div.class("grid gap-1").children(
+            h.label.class("text-xs font-medium text-muted-foreground").attr("for", fieldId("front")).children(labels.front),
+            Input(h, {
+              size: "sm",
+              element: h.input.ref(TermField.at(`${id}:${card.id}`)),
+              props: { value: card.front },
+              onUpdate: ({ value }) => EditorMessage.EditedFront({ id: card.id, value })
+            }).attr("id", fieldId("front"))
+          ),
+          h.div.class("grid gap-1").children(
+            h.label.class("text-xs font-medium text-muted-foreground").attr("for", fieldId("back")).children(labels.back),
+            Textarea(h, { size: "sm", autoResize: true, class: "max-h-40" })
+              .attr("id", fieldId("back"))
+              .value(card.back)
+              .on("input", ({ value }) => EditorMessage.EditedBack({ id: card.id, value }))
+          )
+        ),
+        Button(h, { variant: "ghost", size: "icon-sm", class: "mt-5", onPress: EditorMessage.Removed({ id: card.id }) })
+          .attrs({ "aria-label": labels.remove({ position }), "data-remove": card.id })
+          .children(Icon(h, { icon: Trash2 }))
+      )
+    }
+    return h.div.class(cn("grid w-full gap-3", h.props.class)).attr("id", id).children(
+      cards.length === 0
+        ? h.p.class("m-0 rounded-md border border-dashed p-4 text-center text-[13px] text-muted-foreground").children(labels.noCards)
+        : SortableList(h, {
+          key: id,
+          label: labels.cards,
+          rows: cards.map((card, each) => ({ id: card.id, label: labels.card({ position: each + 1, front: card.front }) })),
+          row: fields,
+          onReorder: ({ from, to }) => EditorMessage.Reordered({ from, to }),
+          labels: labels.reorder
+        }),
+      Button(h, { variant: "outline", size: "sm", class: "justify-self-start", element: h.button.ref(AddButton.at(id)), onPress: EditorMessage.Added() })
+        .attr("data-add", "")
+        .children(Icon(h, { icon: Plus }), labels.add)
+    )
+  }
+})
+
 /**
  * The admin's view of a deck: a list of cards, each with a field for its
  * term and one for its meaning, a remove button, and a handle to put it in
  * order by dragging or with the arrow keys (`sortable-list`). An Add button
- * puts an empty card at the end.
+ * puts an empty card at the end and moves focus into its term. After a
+ * removal, focus moves to the term of the card that takes its place, or to
+ * Add when none is left.
  *
  * Every change sends `onChange` with the whole new list of cards.
  */
 export const FlashcardDeckEditor = <Msg>(
   h: Html.H<Msg>,
   options: {
-    /** Unique on the page: the ids of the fields start with it, and the list keeps a move in progress under it. */
+    /** Unique on the page: the ids of the fields start with it, and the editor keeps its own state under it. */
     readonly id: string
     /** The cards in their order now. */
     readonly cards: ReadonlyArray<FlashcardData>
@@ -284,56 +398,15 @@ export const FlashcardDeckEditor = <Msg>(
     readonly labels?: Partial<FlashcardLabels> | undefined
     readonly class?: string | undefined
   }
-) => {
-  const labels = { ...flashcardLabels, ...options.labels }
-  const { cards } = options
-  const edited = (id: string, change: Partial<Omit<FlashcardData, "id">>) =>
-    options.onChange(cards.map((card) => (card.id === id ? { ...card, ...change } : card)))
-  const fields = (id: string): View.Content<Msg> => {
-    const position = cards.findIndex((card) => card.id === id) + 1
-    const card = cards[position - 1]
-    if (card === undefined) return h.span
-    const fieldId = (part: string) => `${options.id}-${card.id}-${part}`
-    return h.div.class("flex items-start gap-2").children(
-      h.div.class("grid min-w-0 flex-1 gap-2 sm:grid-cols-2").children(
-        h.div.class("grid gap-1").children(
-          h.label.class("text-xs font-medium text-muted-foreground").attr("for", fieldId("front")).children(labels.front),
-          Input(h, { size: "sm", props: { value: card.front }, onUpdate: ({ value }) => edited(card.id, { front: value }) })
-            .attr("id", fieldId("front"))
-        ),
-        h.div.class("grid gap-1").children(
-          h.label.class("text-xs font-medium text-muted-foreground").attr("for", fieldId("back")).children(labels.back),
-          Textarea(h, { size: "sm", autoResize: true, class: "max-h-40" })
-            .attr("id", fieldId("back"))
-            .value(card.back)
-            .on("input", ({ value }) => edited(card.id, { back: value }))
-        )
-      ),
-      Button(h, {
-        variant: "ghost",
-        size: "icon-sm",
-        class: "mt-5",
-        onPress: options.onChange(cards.filter((each) => each.id !== card.id))
-      })
-        .attrs({ "aria-label": labels.remove({ position }), "data-remove": card.id })
-        .children(Icon(h, { icon: Trash2 }))
-    )
-  }
-  return h.div.class(cn("grid w-full gap-3", options.class)).attr("id", options.id).children(
-    cards.length === 0
-      ? h.p.class("m-0 rounded-md border border-dashed p-4 text-center text-[13px] text-muted-foreground").children(labels.noCards)
-      : SortableList(h, {
-        key: options.id,
-        label: labels.cards,
-        rows: cards.map((card, each) => ({ id: card.id, label: labels.card({ position: each + 1, front: card.front }) })),
-        row: fields,
-        onReorder: ({ from, to }) => options.onChange(moved({ cards, from, to })),
-        labels: labels.reorder
-      }),
-    // The id is made only on a press, not every time the editor is drawn.
-    Button(h, { variant: "outline", size: "sm", class: "justify-self-start" })
-      .attr("data-add", "")
-      .on("click", () => options.onChange([...cards, { id: options.onNewCardId(), front: "", back: "" }]))
-      .children(Icon(h, { icon: Plus }), labels.add)
-  )
-}
+) =>
+  Editor(h, {
+    key: options.id,
+    props: {
+      id: options.id,
+      cards: options.cards,
+      labels: { ...flashcardLabels, ...options.labels },
+      newId: options.onNewCardId,
+      ...(options.class === undefined ? {} : { class: options.class })
+    },
+    onEmit: { Changed: ({ cards }) => options.onChange(cards) }
+  })

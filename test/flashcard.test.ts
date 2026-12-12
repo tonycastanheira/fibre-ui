@@ -6,8 +6,8 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
 import { Locator, TestHost } from "effect/ui/testing"
-import { describe, test } from "vitest"
-import { type FlashcardData, FlashcardDeck, FlashcardDeckEditor, FlashcardParts } from "../ui/flashcard.ts"
+import { describe, expect, test } from "vitest"
+import { type FlashcardData, FlashcardDeck, FlashcardDeckEditor, flashcardLabels, FlashcardParts } from "../ui/flashcard.ts"
 
 const { TrackCard } = FlashcardParts
 
@@ -157,6 +157,13 @@ describe("FlashcardDeck", () => {
     ))
 })
 
+describe("flashcardLabels", () => {
+  test("the card's name ends the side's text with one full stop", () => {
+    expect(flashcardLabels.flip({ text: "Too little oxygen.", flipped: true })).toBe("Meaning: Too little oxygen. Press to show the term")
+    expect(flashcardLabels.flip({ text: "Hypoxia", flipped: false })).toBe("Term: Hypoxia. Press to show the meaning")
+  })
+})
+
 describe("FlashcardDeckEditor", () => {
   const field = (name: string, card: string) => Locator.inside(Locator.attr("data-row", card), HtmlLocator.role("textbox", { name }))
 
@@ -189,6 +196,22 @@ describe("FlashcardDeckEditor", () => {
         yield* p.expect(button("Move Card 4")).toHaveCount(1)
         yield* p.click(button("Remove card 2"))
         yield* p.expect(cardsAre(/^a=[^,]*,c=[^,]*,new-1=\/$/)).toHaveCount(1)
+      })
+    ))
+
+  test("moves focus into a new card's term, and after a removal to the card in its place, then to Add", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        made = 0
+        yield* p.click(button("Add card"))
+        yield* p.expect(field("Term", "new-1")).toBeFocused()
+        yield* p.click(button("Remove card 1"))
+        yield* p.expect(field("Term", "b")).toBeFocused()
+        yield* p.click(button("Remove card 3"))
+        yield* p.expect(field("Term", "c")).toBeFocused()
+        yield* p.click(button("Remove card 2"))
+        yield* p.click(button("Remove card 1"))
+        yield* p.expect(button("Add card")).toBeFocused()
       })
     ))
 

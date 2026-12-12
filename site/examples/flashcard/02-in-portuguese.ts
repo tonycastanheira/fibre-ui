@@ -15,7 +15,7 @@ const labels: Partial<FlashcardLabels> = {
   front: "Termo",
   back: "Significado",
   flip: ({ flipped, text }) =>
-    flipped ? `Significado: ${text}. Pressione para ver o termo` : `Termo: ${text}. Pressione para ver o significado`,
+    flipped ? `Significado (pressione para ver o termo): ${text}` : `Termo (pressione para ver o significado): ${text}`,
   shown: ({ side, text }) => `${side}: ${text}`,
   empty: "Este baralho ainda não tem cartões"
 }
