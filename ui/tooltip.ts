@@ -17,16 +17,18 @@ const variants: Record<TooltipVariant, string> = {
 }
 
 // See `PopoverArrow`: the arrow escapes the popup's box through the
-// positioner, and lines up with the popup's edge facing the trigger.
+// positioner, and lines up with the popup's edge facing the trigger. Right to
+// left, `arrowClass` already turns the logical sides' arrow round, so nothing
+// here swaps its borders.
 const arrowPlacement: Record<Positioning.Side, string> = {
   top: "top-auto bottom-auto self-end -mb-[calc(var(--popup-py,0px)_+_5px)]",
   bottom: "top-auto bottom-auto self-start -mt-[calc(var(--popup-py,0px)_+_5px)]",
   left: "left-auto right-auto [justify-self:right] -mr-[calc(var(--popup-px,0px)_+_5px)]",
   right: "left-auto right-auto [justify-self:left] -ml-[calc(var(--popup-px,0px)_+_5px)]",
   "inline-start":
-    "left-auto right-auto justify-self-end -me-[calc(var(--popup-px,0px)_+_5px)] rtl:border-t-0 rtl:border-r-0 rtl:border-b rtl:border-l",
+    "left-auto right-auto justify-self-end -me-[calc(var(--popup-px,0px)_+_5px)]",
   "inline-end":
-    "left-auto right-auto justify-self-start -ms-[calc(var(--popup-px,0px)_+_5px)] rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r"
+    "left-auto right-auto justify-self-start -ms-[calc(var(--popup-px,0px)_+_5px)]"
 }
 
 /**
