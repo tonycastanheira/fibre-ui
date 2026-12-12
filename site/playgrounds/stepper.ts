@@ -36,7 +36,7 @@ export default playground({
       .attr("aria-label", "Referral")
       .children(
         ...steps.map((step, index) =>
-          StepperItem(h, { status: values.on("error") && index === current ? "error" : stepperStatus(index, current) }).children(
+          StepperItem(h, { status: values.on("error") && index === current ? "error" : stepperStatus(index, current), current: index === current }).children(
             StepperHeader(h).children(
               StepperIndicator(h, { step: index + 1 }),
               StepperText(h).children(
@@ -59,7 +59,7 @@ export default playground({
       : `StepperText(h).children(StepperTitle(h).children(step.title))`
     return `Stepper(h${root === "" ? "" : `, ${root}`}).attr("aria-label", "Referral").children(
   ...steps.map((step, index) =>
-    StepperItem(h, { status: ${status} }).children(
+    StepperItem(h, { status: ${status}${values.on("error") ? ", current: index === model.step" : ""} }).children(
       StepperHeader(h).children(
         StepperIndicator(h, { step: index + 1 }),
         ${text}

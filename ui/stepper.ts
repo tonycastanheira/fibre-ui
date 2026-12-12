@@ -33,7 +33,8 @@ export const Stepper = <Msg>(
 /**
  * One step. Its `status` sets the look of everything inside it, and the
  * current step's item has `aria-current="step"`, so a screen reader reading
- * the list hears which one it is.
+ * the list hears which one it is. A step that failed while current keeps
+ * that with `current: true`.
  */
 export const StepperItem = <Msg>(
   h: Html.H<Msg>,
@@ -41,10 +42,12 @@ export const StepperItem = <Msg>(
     readonly class?: string | undefined
     /** Where the step stands, from `stepperStatus`, or `"error"` for a step that failed. */
     readonly status: StepperStatus
+    /** Marks this as the current step, with `aria-current="step"`. Set by a `"current"` status; pass it for a current step whose status is `"error"`. */
+    readonly current?: boolean | undefined
   }
 ) =>
   h.li
-    .attrs({ "data-status": options.status, "aria-current": options.status === "current" ? "step" : undefined })
+    .attrs({ "data-status": options.status, "aria-current": (options.current ?? options.status === "current") ? "step" : undefined })
     .class(cn(
       "group/step flex min-w-0 flex-1 items-center gap-2 last:flex-none " +
         // Horizontal and under 448px wide, steps whose text is hidden (see `StepperText`) give their room to the rest.
