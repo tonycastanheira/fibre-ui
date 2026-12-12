@@ -102,7 +102,7 @@ test("plays an MP4 in Portuguese with Portuguese captions", async ({ page }) => 
 test("says in the player when the video can't be played", async ({ page }) => {
   await page.goto("components/video-player.html")
   const controls = page.getByRole("group", { name: "Controls" })
-  await controls.getByRole("radio", { name: "A broken link" }).click()
+  await controls.getByLabel("Source").selectOption("A broken link")
   const preview = page.locator("#playground-video-player")
   await expect(preview.getByRole("alert")).toHaveText("The video couldn't be played.", { timeout: 15_000 })
   await expect(preview.locator("[data-playground-status]")).toHaveText(/^Failed: /)
@@ -119,4 +119,45 @@ test("in a narrow column the transcript goes under the video, whatever the scree
   // The playground's preview is under 640px wide, so the video keeps its full width.
   expect(frame?.width).toBeGreaterThan(300)
   expect(field?.y).toBeGreaterThan((frame?.y ?? 0) + (frame?.height ?? 0))
+})
+
+test("the letter keys work from the sliders and the menu buttons, which keep their own keys", async ({ page }) => {
+  const lesson = await open(page)
+  const player = lesson.getByRole("group", { name: "Hand hygiene" })
+  const seek = player.getByRole("slider", { name: "Seek" })
+  await expect(seek).toBeEnabled({ timeout: 10_000 })
+  await seek.focus()
+  await page.keyboard.press("l")
+  await expect.poll(() => shownTime(player)).toBeGreaterThanOrEqual(7.9)
+  // The slider's own keys still move it.
+  await page.keyboard.press("Home")
+  await expect.poll(() => shownTime(player)).toBe(0)
+  await page.keyboard.press("m")
+  await expect(player.getByRole("button", { name: "Unmute" })).toBeVisible()
+  await expect(seek).toBeFocused()
+
+  const volume = player.getByRole("slider", { name: "Volume" })
+  await volume.focus()
+  await page.keyboard.press("m")
+  await expect(player.getByRole("button", { name: "Mute", exact: true })).toBeVisible()
+  await page.keyboard.press("ArrowLeft")
+  await expect(volume).toHaveAttribute("aria-valuetext", "95%")
+
+  const captions = player.getByRole("button", { name: "Captions" })
+  await captions.focus()
+  await page.keyboard.press("c")
+  await expect(captions).toHaveAttribute("data-captions", "on")
+  await page.keyboard.press("c")
+  await expect(captions).toHaveAttribute("data-captions", "off")
+  // The menu button's own keys still open its menu.
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("menuitemradio", { name: "Off" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("menuitemradio", { name: "Off" })).toBeHidden()
+
+  await player.getByRole("button", { name: /^Playback speed/ }).focus()
+  await page.keyboard.press("k")
+  await expect(player.getByRole("button", { name: "Pause" })).toBeVisible()
+  await page.keyboard.press("k")
+  await expect(player.getByRole("button", { name: "Play", exact: true })).toBeVisible()
 })

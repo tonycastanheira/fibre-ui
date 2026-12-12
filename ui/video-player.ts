@@ -130,7 +130,8 @@ const Message = UiSchema.TaggedEnum({
   SeekedTo: { time: Schema.Number },
   SetVolume: { volume: Schema.Number },
   ToggledMute: {},
-  PickedCaptions: { language: Schema.String },
+  // The menu item's value: a track's place in `captions`, or "" for off.
+  PickedCaptions: { value: Schema.String },
   PickedSpeed: { value: Schema.String },
   ToggledTranscript: {},
   ToggledFullscreen: {},
@@ -155,12 +156,13 @@ const loadHls = (): Promise<typeof import("hls.js")> =>
 
 const isHls = (src: string) => /\.m3u8(?:[?#]|$)/i.test(src)
 
-// The tracks the person can see: the chosen one is `hidden`, so the browser
-// loads it and reports its cues without drawing them; the player draws them.
-const showCaptions = (video: HTMLVideoElement, language: string) =>
-  Array.from(video.textTracks).forEach((track) => {
-    const mode = track.language === language && language !== "" ? "hidden" : "disabled"
-    if (track.mode !== mode) track.mode = mode
+// The tracks the person can see: the chosen one, by its place among the
+// `<track>`s (two can share a language), is `hidden`, so the browser loads it
+// and reports its cues without drawing them; the player draws them. -1 is none.
+const showCaptions = (video: HTMLVideoElement, chosen: number) =>
+  Array.from(video.querySelectorAll("track")).forEach((element, index) => {
+    const mode = index === chosen ? "hidden" : "disabled"
+    if (element.track.mode !== mode) element.track.mode = mode
   })
 
 // The cue on screen now, with WebVTT's tags taken out; it's drawn as text.
@@ -185,7 +187,8 @@ const PlaybackArgs = {
   volume: Schema.Number,
   muted: Schema.Boolean,
   rate: Schema.Number,
-  captions: Schema.String,
+  // The caption track shown, by its place in `captions`; -1 for none.
+  captions: Schema.Number,
   fullscreen: Schema.Boolean
 }
 
@@ -326,9 +329,11 @@ const Model = Schema.Struct({
   volume: Schema.Number,
   muted: Schema.Boolean,
   rate: Schema.Number,
-  captions: Schema.String,
+  // The caption track shown, by its place in `captions`, not its language,
+  // which two tracks can share; -1 for none.
+  captions: Schema.Number,
   // The track C turns back on.
-  lastCaptions: Schema.String,
+  lastCaptions: Schema.Number,
   cue: Schema.String,
   showTranscript: Schema.Boolean,
   query: Schema.String,
@@ -413,8 +418,8 @@ const fresh = (props: { readonly captions?: ReadonlyArray<typeof Caption.Type> |
   volume: 1,
   muted: false,
   rate: 1,
-  captions: "",
-  lastCaptions: props.captions?.[0]?.language ?? "",
+  captions: -1,
+  lastCaptions: 0,
   cue: "",
   showTranscript: (props.transcript?.length ?? 0) > 0,
   query: "",
@@ -463,6 +468,9 @@ const inWords = (seconds: number, locale: string | undefined) => {
 
 const ghost = buttonVariants({ variant: "ghost", size: "icon-sm" })
 
+// The player's letter keys, which work from any of its controls.
+const letters = ["k", "j", "l", "m", "c", "f"]
+
 // The player's keys, from the frame or one of its buttons. On a button,
 // Space is left to press the button.
 const keyMessage = (options: { readonly key: string; readonly ctrl: boolean; readonly meta: boolean; readonly alt: boolean; readonly space: boolean }) => {
@@ -471,6 +479,34 @@ const keyMessage = (options: { readonly key: string; readonly ctrl: boolean; rea
   const keys = ["k", "ArrowLeft", "ArrowRight", "j", "l", "ArrowUp", "ArrowDown", "m", "c", "f", ...(options.space ? [" "] : [])]
   return keys.includes(key) ? Message.Pressed({ key }) : undefined
 }
+
+// The player's letter keys from its sliders and menu buttons. Their keydown
+// handlers are the kit's, and an event goes only to the innermost element
+// with a handler, so the frame's never sees a key pressed on them. This
+// listens on the frame itself, and takes the letters alone: the sliders keep
+// their arrows, Home, End and Page keys, and the menu buttons theirs.
+const KitKeys = Mount.makeStream(
+  "fibre/VideoKitKeys",
+  {},
+  (frame: HTMLElement) =>
+    Stream.callback<Message>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const onKey = (event: KeyboardEvent) => {
+            const target = event.target
+            if (!(target instanceof Element) || !target.matches("input[type=range], [data-menu-trigger]") || event.isComposing) return
+            const message = keyMessage({ key: event.key, ctrl: event.ctrlKey, meta: event.metaKey, alt: event.altKey, space: false })
+            if (message === undefined || !letters.includes(message.key)) return
+            event.preventDefault()
+            Queue.offerUnsafe(queue, message)
+          }
+          frame.addEventListener("keydown", onKey)
+          return onKey
+        }),
+        (onKey) => Effect.sync(() => frame.removeEventListener("keydown", onKey))
+      ).pipe(Effect.asVoid)
+    )
+)
 
 /**
  * A video player with Fibre's own controls: play and pause, a seek slider
@@ -559,13 +595,10 @@ export const VideoPlayer = Html.component({
     SeekedTo: ($, { time }) => ({ ...seek($.model, time), said: "" }),
     SetVolume: ($, { volume }) => ({ ...$.model, volume: clamp(volume, 0, 1), muted: volume <= 0, said: "" }),
     ToggledMute: ($) => ({ ...$.model, muted: !$.model.muted, volume: $.model.muted && $.model.volume === 0 ? 0.5 : $.model.volume, said: "" }),
-    PickedCaptions: ($, { language }) => ({
-      ...$.model,
-      captions: language,
-      lastCaptions: language === "" ? $.model.lastCaptions : language,
-      cue: language === "" ? "" : $.model.cue,
-      menu: null
-    }),
+    PickedCaptions: ($, { value }) => {
+      const track = value === "" ? -1 : Number(value)
+      return { ...$.model, captions: track, lastCaptions: track === -1 ? $.model.lastCaptions : track, cue: track === -1 ? "" : $.model.cue, menu: null }
+    },
     PickedSpeed: ($, { value }) => ({ ...$.model, rate: Number(value) || 1, menu: null }),
     ToggledTranscript: ($) => ({ ...$.model, showTranscript: !$.model.showTranscript }),
     ToggledFullscreen: ($) => ({ ...$.model, fullscreen: !$.model.fullscreen }),
@@ -608,10 +641,11 @@ export const VideoPlayer = Html.component({
           return said({ ...model, muted: !model.muted }, model.muted ? labels.unmuted : labels.muted)
         case "c": {
           if (tracks.length === 0) return model
-          const language = model.captions === "" ? (tracks.find((track) => track.language === model.lastCaptions) ?? tracks[0]!).language : ""
-          const name = tracks.find((track) => track.language === language)?.label ?? labels.captionsOff
+          // The last track picked, or the first if the tracks have changed since.
+          const track = tracks[model.captions] !== undefined ? -1 : model.lastCaptions < tracks.length ? model.lastCaptions : 0
+          const name = tracks[track]?.label ?? labels.captionsOff
           return said(
-            { ...model, captions: language, lastCaptions: language === "" ? model.lastCaptions : language, cue: language === "" ? "" : model.cue },
+            { ...model, captions: track, lastCaptions: track === -1 ? model.lastCaptions : track, cue: track === -1 ? "" : model.cue },
             labels.captionsAre({ name })
           )
         }
@@ -627,6 +661,8 @@ export const VideoPlayer = Html.component({
     const labels: VideoPlayerLabels = { ...videoPlayerLabels, ...props.labels }
     const locale = props.locale
     const tracks = props.captions ?? []
+    // The track shown, if `captions` still has it.
+    const shown = tracks[model.captions]
     const lines = props.transcript ?? []
     const failed = model.status === "failed"
     const number = new Intl.NumberFormat(locale)
@@ -718,14 +754,14 @@ export const VideoPlayer = Html.component({
         side: "top",
         align: "end",
         items: [
-          { value: "", label: labels.captionsOff, checked: model.captions === "" },
-          ...tracks.map((track) => ({ value: track.language, label: track.label, checked: model.captions === track.language }))
+          { value: "", label: labels.captionsOff, checked: shown === undefined },
+          ...tracks.map((track, index) => ({ value: String(index), label: track.label, checked: model.captions === index }))
         ]
       },
       onEmit: {
         RequestedOpen: () => Message.OpenedMenu({ menu: "captions" }),
         RequestedClose: () => Message.OpenedMenu({ menu: null }),
-        Picked: ({ value }) => Message.PickedCaptions({ language: value }),
+        Picked: ({ value }) => Message.PickedCaptions({ value }),
         Highlighted: () => undefined,
         RequestedQuery: () => undefined,
         Settled: () => undefined
@@ -733,14 +769,14 @@ export const VideoPlayer = Html.component({
       view: (menu) =>
         h.span.class("contents").children(
           MenuTrigger(h, menu, { variant: "ghost", size: "icon-sm" })
-            .attrs({ "aria-label": labels.captions, "aria-keyshortcuts": "C", "data-captions": model.captions === "" ? "off" : "on" })
-            .children(Icon(h, { icon: model.captions === "" ? CaptionsOff : Captions })),
+            .attrs({ "aria-label": labels.captions, "aria-keyshortcuts": "C", "data-captions": shown === undefined ? "off" : "on" })
+            .children(Icon(h, { icon: shown === undefined ? CaptionsOff : Captions })),
           MenuPositioner(h, menu).children(
             MenuPopup(h, menu).children(
               MenuRadioGroup(h, menu, { label: labels.captions }).children(
                 MenuRadioItem(h, menu, { value: "", closeOnClick: true }).children(labels.captionsOff),
-                ...tracks.map((track) =>
-                  MenuRadioItem(h, menu, { value: track.language, closeOnClick: true }).attr("lang", track.language).children(track.label)
+                ...tracks.map((track, index) =>
+                  MenuRadioItem(h, menu, { value: String(index), closeOnClick: true }).attr("lang", track.language).children(track.label)
                 )
               )
             )
@@ -800,6 +836,7 @@ export const VideoPlayer = Html.component({
         "data-fullscreen:rounded-none data-fullscreen:border-0"
       ))
       .on("keydown", onKey(true), { preventDefault: true })
+      .onMount(KitKeys())
       .children(
         h.p.class("sr-only").attrs({ role: "status" }).children(model.said),
         h.div.class("relative bg-black group-data-fullscreen/video:min-h-0 group-data-fullscreen/video:flex-1").children(
@@ -815,19 +852,20 @@ export const VideoPlayer = Html.component({
               volume: model.volume,
               muted: model.muted,
               rate: model.rate,
-              captions: model.captions,
+              captions: shown === undefined ? -1 : model.captions,
               fullscreen: model.fullscreen
             }))
             .children(
-              ...tracks.map((track) =>
-                h.track.key(track.language).attrs({ kind: "subtitles", src: track.src, srclang: track.language, label: track.label })
+              // Keyed by place: two tracks can share a language, or even a file.
+              ...tracks.map((track, index) =>
+                h.track.key(String(index)).attrs({ kind: "subtitles", src: track.src, srclang: track.language, label: track.label })
               )
             ),
-          model.captions === "" || model.cue === ""
+          shown === undefined || model.cue === ""
             ? ""
             : h.div
               .class("pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-4")
-              .attr("lang", model.captions)
+              .attr("lang", shown.language)
               .children(
                 h.p.class(
                   "m-0 max-w-[90%] rounded-sm bg-black/80 px-2 py-0.5 text-center text-sm leading-snug whitespace-pre-line text-white @min-[40rem]/frame:text-base " +
@@ -969,4 +1007,4 @@ export const VideoPlayer = Html.component({
  * `TestHost`, so a test answers them as the video element would:
  * `p.mounted(VideoPlayerParts.Playback, VideoPlayerParts.Message.Loaded({ duration: 8 }))`.
  */
-export const VideoPlayerParts = { Message, Playback, FollowLine }
+export const VideoPlayerParts = { Message, Playback, FollowLine, KitKeys }

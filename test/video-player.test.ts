@@ -61,7 +61,7 @@ const args = {
   volume: 1,
   muted: false,
   rate: 1,
-  captions: "",
+  captions: -1,
   fullscreen: false
 }
 
@@ -245,7 +245,7 @@ describe("VideoPlayer", () => {
         yield* p.click(button("Captions"))
         yield* p.expect(HtmlLocator.role("menuitemradio", { name: "Off" })).toHaveAttribute("aria-checked", "true")
         yield* p.click(HtmlLocator.role("menuitemradio", { name: "Português" }))
-        yield* p.expectMount(Playback({ ...args, captions: "pt-BR" }))
+        yield* p.expectMount(Playback({ ...args, captions: 1 }))
         yield* p.mounted(Playback, Message.Cue({ text: "Higienize as mãos antes de tocar no paciente." }))
         yield* p.expect(Locator.inside(Locator.attr("lang", "pt-BR"), Locator.tag("p"))).toHaveText("Higienize as mãos antes de tocar no paciente.")
         yield* p.click(button("Captions"))
@@ -258,6 +258,32 @@ describe("VideoPlayer", () => {
         yield* p.expectMount(Playback({ ...args, rate: 1.5 }))
         yield* p.expect(button("Playback speed 1.5×")).toHaveCount(1)
       })
+    ))
+
+  test("two caption tracks in one language are told apart by their place", () =>
+    run(
+      (p) =>
+        Effect.gen(function*() {
+          yield* loaded(p)
+          yield* p.expect(Locator.tag("track")).toHaveCount(2)
+          yield* p.click(button("Captions"))
+          yield* p.click(HtmlLocator.role("menuitemradio", { name: "English, described" }))
+          yield* p.expectMount(Playback({ ...args, captions: 1 }))
+          yield* p.click(button("Captions"))
+          yield* p.expect(HtmlLocator.role("menuitemradio", { name: "English, described" })).toHaveAttribute("aria-checked", "true")
+          yield* p.expect(HtmlLocator.role("menuitemradio", { name: "Off" })).toHaveAttribute("aria-checked", "false")
+          yield* p.click(HtmlLocator.role("menuitemradio", { name: "Off" }))
+          // C turns back on the track last picked, not the first in its language.
+          yield* p.keydown(player, "c")
+          yield* p.expect(said).toHaveText("Captions: English, described")
+          yield* p.expectMount(Playback({ ...args, captions: 1 }))
+        }),
+      {
+        captions: [
+          { src: "/hand-hygiene.en.vtt", language: "en", label: "English" },
+          { src: "/hand-hygiene.en-sdh.vtt", language: "en", label: "English, described" }
+        ]
+      }
     ))
 
   test("a video that can't be played says so in the player and emits Failed", () =>

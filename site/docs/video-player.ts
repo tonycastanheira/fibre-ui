@@ -43,12 +43,12 @@ VideoPlayer(h, {
     { keys: ["J", "L"], action: "Goes back or forward 10 seconds." },
     { keys: ["ArrowUp", "ArrowDown"], action: "Turns the volume up or down a tenth." },
     { keys: ["M"], action: "Turns the sound off or on." },
-    { keys: ["C"], action: "Turns captions on, in the language last picked, or off." },
+    { keys: ["C"], action: "Turns captions on, in the track last picked, or off." },
     { keys: ["F"], action: "Goes full screen, or back." },
     { keys: ["Escape"], action: "Leaves full screen. In the transcript's search field, clears it." }
   ],
   accessibility: [
-    "The player is a group named by `title`, so give each player on a page its own title. It takes focus, and the keys above work while focus is on it or on one of its buttons. On a slider or in a menu, the arrows move that slider or menu instead.",
+    "The player is a group named by `title`, so give each player on a page its own title. It takes focus, and the keys above work while focus is on it or on one of its controls. On a slider or a menu button the letter keys work too, but the other keys are that control's own: the arrows, `Home`, `End`, `PageUp` and `PageDown` move a slider, and `Enter`, `Space` and the arrows open a menu. In an open menu, every key is the menu's.",
     "Every control is a named button with a tooltip that says its name and its key. Play and pause, mute and full screen change their names with what they'll do. The transcript button says whether the transcript is shown.",
     "The seek slider says the time in words, such as \"1 minute 24 seconds of 6 minutes 10 seconds\", in the `locale`'s language. On it, the arrows move a second and `PageUp` and `PageDown` ten.",
     "What a key did is said politely, such as \"Paused\", \"Volume 60%\" or \"Captions: English\", since focus stays where it was.",
@@ -58,7 +58,7 @@ VideoPlayer(h, {
     "A video that can't be played says so in the player, as an alert."
   ],
   motion: "The buttons fade their hover colour with the theme's `--duration-fast`. The spinner shown while the video buffers stops turning when reduced motion is asked for. Following the transcript moves its list straight to the current line, with no smooth scrolling.",
-  responsive: "From 640px wide the transcript sits beside the video; below that it sits under it, at most 288px tall. The controls wrap onto another line when there isn't room, and the volume slider hides under 640px: the mute button and the arrow keys still work. Every control is at least 28px.",
+  responsive: "From 640px wide the transcript sits beside the video; below that it sits under it, at most 288px tall. The controls wrap onto another line when there isn't room, and the volume slider hides when the player is under 448px wide: the mute button and the arrow keys still work. Every control is at least 28px.",
   aiNotes: [
     "Call it with a `key` and `props`: `src` and `title` are required. `src` is an `.m3u8` HLS stream or an `.mp4` file, same origin or with CORS.",
     "HLS needs no setup: where the browser plays HLS itself (Safari, and some Chromium builds), it does; elsewhere the player loads hls.js's light build, `hls.js/light`, only then. The registry adds `hls.js` to the project.",
