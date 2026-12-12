@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html"
-import { type ChartLabels, type ChartPoint, type ChartSeries, chartColors, ChartFigure, gridLines, niceMax } from "#ui/chart"
+import { axisGutter, axisLabel, axisTicks, type ChartLabels, type ChartPoint, type ChartSeries, chartColors, ChartFigure, gridLines, niceMax } from "#ui/chart"
 
 /** Every piece of text the area chart shows. Pass your own to translate it. */
 export type AreaChartLabels = {
@@ -54,14 +54,18 @@ export const AreaChart = <Msg>(
   const series = options.series.slice(0, chartColors.length)
   const width = 640
   const height = options.height ?? 240
-  const pad = { top: 12, right: 12, bottom: 28, left: 48 }
+  // The axis labels sit in the figure's gutters, outside the viewBox; the
+  // first and last point keep a little room for their labels' halves.
+  const pad = { top: 12, right: 12, bottom: 0, left: 12 }
   const plotHeight = height - pad.top - pad.bottom
-  const valueOf = (point: ChartPoint, key: string) => Math.max(0, point.values[key] ?? 0)
+  // The value as given, for the table, and clamped at zero, for the drawing: an area can't fall below its baseline.
+  const valueOf = (point: ChartPoint, key: string) => point.values[key] ?? 0
+  const drawnOf = (point: ChartPoint, key: string) => Math.max(0, valueOf(point, key))
   // Each series' baseline and top at each point: stacked on the ones before it, or from zero.
   const layers = series.map((each, at) =>
     options.data.map((point) => {
-      const base = options.stacked === true ? series.slice(0, at).reduce((sum, below) => sum + valueOf(point, below.key), 0) : 0
-      return { base, top: base + valueOf(point, each.key) }
+      const base = options.stacked === true ? series.slice(0, at).reduce((sum, below) => sum + drawnOf(point, below.key), 0) : 0
+      return { base, top: base + drawnOf(point, each.key) }
     })
   )
   const top = niceMax(Math.max(0, ...layers.flatMap((layer) => layer.map((point) => point.top))))
@@ -85,8 +89,7 @@ export const AreaChart = <Msg>(
     ]
   })
   const xLabels = options.data.map((point, index) =>
-    h.svgText.attrs({ x: String(x(index)), y: String(height - 8), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
-      .children(point.label)
+    axisLabel(h, { axis: "x", x: x(index), y: height - pad.bottom }).children(point.label)
   )
   return ChartFigure(h, {
     title: options.title,
@@ -97,8 +100,8 @@ export const AreaChart = <Msg>(
       swatch: h.line.attrs({ x1: "0", x2: "12", y1: "6", y2: "6", stroke: chartColors[at]!, "stroke-width": "3", "stroke-dasharray": dashes[at]! })
     })),
     viewBox: `0 0 ${width} ${height}`,
-    growText: true,
-    drawing: [...gridLines(h, { top, left: pad.left, right: width - pad.right, y, format }), ...areas, ...xLabels],
+    drawing: [...gridLines(h, { top, left: 0, right: width - pad.right, y, format }), ...areas, ...xLabels],
+    gutters: { left: axisGutter(axisTicks(top).map(format)), bottom: 20 },
     table: {
       columns: ["", ...series.map((each) => each.label), ...(options.stacked === true ? [labels.total] : [])],
       rows: options.data.map((point) => ({

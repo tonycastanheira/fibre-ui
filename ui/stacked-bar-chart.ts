@@ -3,7 +3,7 @@ import { Command, UiSchema } from "effect/ui"
 import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html"
 import { ListNavigation } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { axisTicks, chartColors, ChartFigure, type ChartLabels, chartLabels, gridLines, niceMax } from "#ui/chart"
+import { axisGutter, axisLabel, axisTicks, chartColors, ChartFigure, type ChartLabels, chartLabels, chartNudge, gridLines, niceMax } from "#ui/chart"
 
 /** One bar: its id and the name shown beside it. */
 export type StackedBarCategory = { readonly id: string; readonly label: string }
@@ -49,10 +49,11 @@ type Box = { readonly x: number; readonly y: number; readonly width: number; rea
 
 // A column's name in lines that fit its band, at most two, each cut short
 // with "…" when it is still too long. The full name is in each part's
-// tooltip and in the table. The room is measured for the largest text the
-// chart draws: 20 units, about 11 units a character.
+// tooltip and in the table. The text is 12 screen pixels at any width, so
+// the room is measured for a narrow drawing, where 12 units of the band are
+// about a character.
 const wrapName = (options: { readonly text: string; readonly room: number }): ReadonlyArray<string> => {
-  const fits = Math.max(4, Math.floor(options.room / 11))
+  const fits = Math.max(4, Math.floor(options.room / 12))
   const words = options.text.split(/\s+/).filter((word) => word !== "")
   const lines = words.reduce<ReadonlyArray<string>>((done, word) => {
     const last = done.at(-1)
@@ -131,7 +132,9 @@ const Parts = Html.component({
     id: Schema.String,
     name: Schema.String,
     orientation: Schema.Literals(["horizontal", "vertical"]),
-    parts: Schema.Array(Part)
+    parts: Schema.Array(Part),
+    // The drawing's gutters, in screen pixels, so the parts lie over its plot.
+    gutters: Schema.Struct({ left: Schema.Number, bottom: Schema.Number })
   }),
   model: Schema.Struct({ active: Schema.Number, hovered: Schema.NullOr(Schema.Number), dismissed: Schema.Array(Schema.Number) }),
   message: Message
@@ -151,15 +154,17 @@ const Parts = Html.component({
     HtmlSubscription.onDocument("keydown", ({ key }) => (key === "Escape" && model.hovered !== null ? Message.Dismissed({ index: model.hovered }) : undefined))
   ],
   view: (h, model) => {
-    const { id, orientation, parts } = h.props
+    const { gutters, id, orientation, parts } = h.props
     const active = Math.min(model.active, Math.max(0, parts.length - 1))
     return h.div
       .class("pointer-events-none relative col-start-1 row-start-3")
       .attrs({ role: "group", "aria-label": h.props.name, "data-segments": "" })
+      .style({ marginLeft: `${gutters.left}px`, marginBottom: `${gutters.bottom}px` })
       .children(
         ...parts.map((part, index) =>
           h.div
-            .key(`${part.category}-${part.series}`)
+            // By place: ids joined with "-" can clash, such as "a-b" + "c" and "a" + "b-c".
+            .key(String(index))
             .ref(PartRef.at(`${id}-${index}`))
             .class(
               "group pointer-events-auto absolute rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card"
@@ -262,37 +267,45 @@ export const StackedBarChart = <Msg>(
   const width = 640
   const layout = horizontal
     ? (() => {
-      const pad = { top: 4, right: 24, bottom: 28, left: 16 }
+      // The tick labels sit in the bottom gutter, outside the viewBox.
+      const pad = { top: 4, right: 24, bottom: 4, left: 16 }
+      const barTop = 32
       // Each row: the name on a line of its own, then the bar under it, so long names have the full width.
-      const row = 56
+      // The name is 12 screen pixels tall at any width, so the bar starts low enough in its row to leave
+      // room for it on a phone, where a unit is under half a pixel.
+      const row = 64
       const height = pad.top + row * Math.max(1, options.categories.length) + pad.bottom
       const plot = width - pad.left - pad.right
       const x = (value: number) => pad.left + (value / top) * plot
       const box = (index: number, start: number, end: number): Box => ({
         x: x(start),
-        y: pad.top + row * index + 24,
+        y: pad.top + row * index + barTop,
         width: Math.max(0, x(end) - x(start)),
         height: 22
       })
       const axis = axisTicks(top).map((tick) =>
         h.g.children(
           h.line.attrs({ x1: String(x(tick)), x2: String(x(tick)), y1: String(pad.top), y2: String(height - pad.bottom), stroke: "var(--border)", "stroke-width": "1" }),
-          h.svgText.attrs({ x: String(x(tick)), y: String(height - 8), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
-            .children(tickText(tick))
+          axisLabel(h, { axis: "x", x: x(tick), y: height - pad.bottom }).children(tickText(tick))
         )
       )
       const names = options.categories.map((category, index) =>
-        h.svgText.attrs({ x: String(pad.left), y: String(pad.top + row * index + 18), fill: "var(--foreground)", "font-size": "11" }).children(category.label)
+        // Sitting on the bar, 3 screen pixels above it.
+        h.svgText
+          .attrs({ x: String(pad.left), y: String(pad.top + row * index + barTop), "dominant-baseline": "text-after-edge", fill: "var(--foreground)" })
+          .style({ translate: chartNudge({ y: -3 }) })
+          .children(category.label)
       )
-      return { height, box, axis, names }
+      return { height, box, axis, names, gutters: { left: 0, bottom: 20 } }
     })()
     : (() => {
-      const pad = { top: 12, right: 12, left: 48 }
+      // The value labels and the names sit in the gutters, outside the viewBox.
+      const pad = { top: 12, right: 12, left: 0 }
       const band = (width - pad.left - pad.right) / Math.max(1, options.categories.length)
       // A name wider than its bar's band wraps, so neighbours never overlap.
       const lines = options.categories.map((category) => wrapName({ text: category.label, room: band }))
       const plotHeight = 200
-      const height = pad.top + plotHeight + 28 + (Math.max(1, ...lines.map((each) => each.length)) - 1) * 24
+      const height = pad.top + plotHeight
       const y = (value: number) => pad.top + plotHeight - (value / top) * plotHeight
       const center = (index: number) => pad.left + band * index + band / 2
       const barWidth = Math.min(64, band * 0.6)
@@ -304,10 +317,12 @@ export const StackedBarChart = <Msg>(
       })
       const axis = gridLines(h, { top, left: pad.left, right: width - pad.right, y, format: tickText })
       const names = lines.map((name, index) =>
-        h.svgText.attrs({ x: String(center(index)), y: String(pad.top + plotHeight + 20), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
+        axisLabel(h, { axis: "x", x: center(index), y: pad.top + plotHeight })
           .children(...name.map((line, at) => h.tspan.attrs({ x: String(center(index)), dy: at === 0 ? "0" : "1.2em" }).children(line)))
       )
-      return { height, box, axis, names }
+      // A line for each name's line, 12px text with 1.2em between lines, under a 5px gap.
+      const nameLines = Math.max(1, ...lines.map((each) => each.length))
+      return { height, box, axis, names, gutters: { left: axisGutter(axisTicks(top).map(tickText)), bottom: Math.ceil(5 + 12 + (nameLines - 1) * 14.4 + 3) } }
     })()
   const drawn = segments.filter((segment) => segment.value > 0).map((segment) => ({ ...segment, box: layout.box(segment.index, segment.start, segment.end) }))
   const rects = drawn.map((segment) =>
@@ -329,6 +344,7 @@ export const StackedBarChart = <Msg>(
       id: options.label,
       name: labels.parts({ title: options.label }),
       orientation: horizontal ? "horizontal" : "vertical",
+      gutters: layout.gutters,
       parts: drawn.map((segment): typeof Part.Type => {
         const middle = (segment.box.x + segment.box.width / 2) / width
         return {
@@ -360,7 +376,7 @@ export const StackedBarChart = <Msg>(
     legend: series.map((each, at) => ({ label: each.label, swatch: h.rect.attrs({ width: "12", height: "12", rx: "2", fill: chartColors[at]! }) })),
     viewBox: `0 0 ${width} ${layout.height}`,
     drawing: [...layout.axis, ...rects, ...layout.names],
-    growText: true,
+    gutters: layout.gutters,
     below: series.length === 0 ? undefined : overlay,
     table: {
       columns: ["", ...series.map((each) => each.label), labels.total],

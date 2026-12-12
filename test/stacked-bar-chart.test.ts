@@ -248,3 +248,34 @@ describe("StackedBarChart", () => {
       })
     ))
 })
+
+// Ids joined with "-" clash: "a-b" + "c" and "a" + "b-c" are both "a-b-c".
+const Clashing = Html.component({ name: "StackedClashPage", model: Schema.Struct({}), message: UiSchema.TaggedEnum({}) }).make({
+  init: () => ({}),
+  update: {},
+  view: (h) =>
+    h.main.children(
+      StackedBarChart(h, {
+        label: "Clash",
+        locale: "en-GB",
+        categories: [{ id: "a-b", label: "First ward" }, { id: "a", label: "Second ward" }],
+        series: [{ id: "c", label: "Early", values: [1, 0] }, { id: "b-c", label: "Late", values: [0, 2] }]
+      })
+    )
+})
+
+describe("StackedBarChart with ids that join alike", () => {
+  test("draws every part", () =>
+    Effect.runPromise(
+      HtmlPlay.make(Clashing, {}).pipe(
+        Effect.flatMap((p) =>
+          Effect.gen(function*() {
+            yield* p.expect(segment("First ward: Early, 1, 100%")).toHaveCount(1)
+            yield* p.expect(segment("Second ward: Late, 2, 100%")).toHaveCount(1)
+          })
+        ),
+        Effect.scoped,
+        Effect.provide(TestHost.layer())
+      ) as Effect.Effect<void>
+    ))
+})

@@ -35,7 +35,7 @@ RadarChart(h, {
     "Write `summary` as the point of the chart, in words. It's the only part of the drawing a screen reader hears."
   ],
   motion: "Nothing moves.",
-  responsive: "The drawing is centred, at most 448px wide, and shrinks with its card. Axis names shrink with it, so on a phone keep them to a word each. The only thing to touch is \"Show data\".",
+  responsive: "The drawing is centred, at most 448px wide, and shrinks with its card. Axis names stay 12px at any width, so on a phone keep them to a word each. The only thing to touch is \"Show data\".",
   aiNotes: [
     "Translate the words that open the table with `dataLabel`; the rest is yours. Pass `locale` (a BCP 47 tag such as \"pt-BR\") to write the table's numbers for that language, unless you pass `format`.",
     "`title`, `summary`, `axes`, `series` and `max` are required.",

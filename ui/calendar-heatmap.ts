@@ -69,7 +69,7 @@ export const CalendarHeatmap = <Msg>(
     /** The words that open the table. `labels.showData` ("Show data") by default. */
     readonly dataLabel?: string | undefined
     /** Your own wording for every piece of text, such as a translation. `lessLabel`, `moreLabel` and `dataLabel` win over it. */
-    readonly labels?: (Partial<CalendarHeatmapLabels> & Partial<Pick<ChartLabels, "dataRegion">>) | undefined
+    readonly labels?: (Partial<CalendarHeatmapLabels> & Partial<Pick<ChartLabels, "dataRegion" | "drawingRegion">>) | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -129,11 +129,16 @@ export const CalendarHeatmap = <Msg>(
     },
     []
   )
+  const width = left + weeks * (cell + gap)
   return ChartFigure(h, {
     title: options.title,
     summary: options.summary,
     kind: "calendar-heatmap",
-    viewBox: `0 0 ${left + weeks * (cell + gap)} ${top + 7 * (cell + gap)}`,
+    viewBox: `0 0 ${width} ${top + 7 * (cell + gap)}`,
+    // Never drawn smaller than its own size, a pixel to a unit, so the
+    // squares stay 11px and the labels fit beside them; on a narrow screen
+    // a long run of days scrolls sideways.
+    minWidth: width,
     drawing: [...months, ...weekdays, ...squares],
     // The key to the shades, from none to the busiest day. Hidden from screen readers, which get the table.
     below: h.div.class("flex items-center gap-1 text-xs text-muted-foreground").attr("aria-hidden", "true").children(
@@ -157,7 +162,10 @@ export const CalendarHeatmap = <Msg>(
       }))
     },
     dataLabel: options.dataLabel ?? labels.showData,
-    labels: options.labels?.dataRegion === undefined ? {} : { dataRegion: options.labels.dataRegion },
+    labels: {
+      ...(options.labels?.dataRegion === undefined ? {} : { dataRegion: options.labels.dataRegion }),
+      ...(options.labels?.drawingRegion === undefined ? {} : { drawingRegion: options.labels.drawingRegion })
+    },
     class: options.class
   })
 }

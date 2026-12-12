@@ -37,7 +37,7 @@ ScatterChart(h, {
     "Points don't respond to hover or focus. Anything a reader needs about a point is in the table."
   ],
   motion: "Nothing moves.",
-  responsive: "The drawing scales to the width of its card and keeps its proportions, so on a phone points draw at roughly half size and close points cover each other; the axis labels are drawn 1.8 times larger there, so they stay about 9px. The table lists every point. The only thing to touch is \"Show data\".",
+  responsive: "The drawing scales to the width of its card and keeps its proportions, so on a phone points draw at roughly half size and close points cover each other; the tick labels stay 12px at any width, and the axes' names are text above and below the drawing. The table lists every point. The only thing to touch is \"Show data\".",
   aiNotes: [
     "For another language pass `labels: { showData, group }` and `locale`, such as \"pt-BR\", which writes the axis and table numbers. `scatterChartLabels` holds the English. A `format` of your own wins over `locale`.",
     "`title`, `summary`, `points`, `xLabel` and `yLabel` are required. Put the unit in the axis labels.",

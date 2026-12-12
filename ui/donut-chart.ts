@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
-import { chartColors, ChartFigure, type ChartLabels, chartLabels } from "#ui/chart"
+import { chartColors, ChartFigure, type ChartLabels, chartLabels, chartText } from "#ui/chart"
 
 /** One part of the whole: its name and its amount. */
 export interface Slice {
@@ -104,7 +104,8 @@ export const DonutChart = <Msg>(
       ...arcs,
       ...(inner > 0
         ? [
-          h.svgText.attrs({ x: String(size / 2), y: String(size / 2 + 2), "text-anchor": "middle", fill: "var(--foreground)", "font-size": "22", "font-weight": "600" })
+          h.svgText.attrs({ x: String(size / 2), y: String(size / 2 + 2), "text-anchor": "middle", fill: "var(--foreground)", "font-weight": "600" })
+            .style({ fontSize: chartText(24) })
             .children(format(total)),
           h.svgText.attrs({ x: String(size / 2), y: String(size / 2 + 20), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
             .children(options.totalLabel ?? labels.total)

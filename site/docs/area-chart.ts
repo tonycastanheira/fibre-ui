@@ -9,7 +9,7 @@ export default {
     { text: "Comparing exact values between categories, or a trend where only the points matter.", instead: "chart" },
     { text: "A small trend inline, next to a number.", instead: "sparkline" },
     { text: "Parts of a whole at one moment.", instead: "donut-chart" },
-    { text: "Values that can go below zero: they're drawn, and listed in the table, as zero." }
+    { text: "Values that can go below zero: they're drawn as zero, though the table lists them as they are." }
   ],
   usage: `
 import { AreaChart } from "#ui/area-chart"
@@ -40,7 +40,7 @@ AreaChart(h, {
     "Write `summary` as the point of the chart, in words. It's the only part of the drawing a screen reader hears."
   ],
   motion: "Nothing moves.",
-  responsive: "The drawing scales to the width of its card and keeps its 640-by-`height` proportions, so on a phone the drawing is about half size; there its axis labels are drawn 1.8 times larger, so they stay about 9px. Keep point labels short, such as month names, and keep to a dozen points or so. The legend wraps. The only thing to touch is \"Show data\".",
+  responsive: "The drawing scales to the width of its card and keeps its 640-by-`height` proportions, so on a phone the drawing is about half size; its axis labels stay 12px at any width, in gutters beside the plot. Keep point labels short, such as month names, and keep to a dozen points or so. The legend wraps. The only thing to touch is \"Show data\".",
   aiNotes: [
     "Pass `labels` to translate \"Show data\" and \"Total\", starting from `areaChartLabels`, and `locale` (such as `\"pt-BR\"`) to write the numbers for that language. A `format` of your own replaces the number formatting.",
     "`title`, `summary`, `series` and `data` are required.",

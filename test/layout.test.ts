@@ -319,5 +319,7 @@ describe("Chart", () => {
 
   test("niceMax rounds the axis up to 1, 2 or 5 of a power of ten", () => {
     expect([0, 7, 12, 45, 200, 201].map(niceMax)).toEqual([1, 10, 20, 50, 200, 500])
+    // Data that isn't a number gives the default scale, not NaN coordinates.
+    expect([Number.NaN, Number.POSITIVE_INFINITY].map(niceMax)).toEqual([1, 1])
   })
 })

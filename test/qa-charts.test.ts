@@ -1,7 +1,7 @@
 // Regression tests for the chart batch's QA fixes: the data table's scroll box and
 // corner header, round axis labels, phone-sized text, the bullet chart's ranges and
-// target, and the calendar heatmap's key and dates. Layout-only parts (the text growing
-// under 448px, right-to-left filling) were checked in a browser.
+// target, and the calendar heatmap's key and dates. Layout-only parts (the text's size
+// on screen, right-to-left filling) were checked in a browser.
 import { Effect, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html, HtmlServer } from "effect/ui/html"
@@ -69,15 +69,30 @@ describe("chart frame", () => {
       })
     ))
 
-  test("bar, line and scatter text grows in a narrow figure", () =>
+  test("every chart's text keeps its size on screen, whatever the drawing's width", () =>
     play((p) =>
       Effect.gen(function*() {
-        yield* p.expect(Locator.and(Locator.tag("figure"), Locator.className("@container"))).toHaveCount(2)
-        yield* p.expect(Locator.and(Locator.tag("svg"), Locator.className("@max-[28rem]:[&_text]:text-[20px]"))).toHaveCount(2)
-        // The calendar's grid keeps its size: its squares and labels scale together.
-        yield* p.expect(Locator.and(Locator.tag("figure"), Locator.attr("data-chart", "calendar-heatmap"), Locator.className("@container"))).toHaveCount(0)
+        // Each drawing is its own size container, and its text is sized in screen pixels through `--chart-px`.
+        const counterScaled = Locator.and(
+          Locator.tag("svg"),
+          Locator.className("[container-type:inline-size]"),
+          Locator.className("[&_text]:[font-size:calc(var(--chart-px)*12)]")
+        )
+        yield* p.expect(counterScaled).toHaveCount(3)
+        // The old step that grew the text under 448px is gone.
+        yield* p.expect(Locator.and(Locator.tag("figure"), Locator.className("@container"))).toHaveCount(0)
+        // A year of days doesn't shrink below its own size: it scrolls sideways in a named, focusable region.
+        yield* p.expect(Locator.and(Locator.attr("role", "region"), Locator.attr("aria-label", "Commits, chart"), Locator.attr("tabindex", "0"))).toHaveCount(1)
+        // The bar and scatter charts always fit, so they have no such region.
+        yield* p.expect(Locator.and(Locator.attr("role", "region"), Locator.attr("aria-label", "Downloads, chart"))).toHaveCount(0)
       })
     ))
+
+  test("the drawing keeps its shape and knows its viewBox width", async () => {
+    const { html } = await Effect.runPromise(HtmlServer.renderToHtml(Page, {}))
+    expect(html).toContain("aspect-ratio:640 / 240")
+    expect(html).toContain("--chart-px:calc(tan(atan2(640px, 100cqw)) * 1px)")
+  })
 })
 
 describe("axis labels", () => {

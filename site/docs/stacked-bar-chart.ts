@@ -45,7 +45,7 @@ StackedBarChart(h, {
     "The tooltip shows on hover and focus and stays while either lasts. It can cover the bar's name above it, so Escape hides it without moving focus (WCAG 1.4.13)."
   ],
   motion: "The tooltip fades in over the theme's fast duration. With reduced motion it shows at once.",
-  responsive: "The drawing scales with its card, and its text grows on a narrow one so it stays readable. Horizontal bars put each name on its own line above the bar, so long names have the full width. A tap on a part shows its tooltip, and a tap elsewhere hides it.",
+  responsive: "The drawing scales with its card, and its text stays 12px at any width. Horizontal bars put each name on its own line above the bar, so long names have the full width. A tap on a part shows its tooltip, and a tap elsewhere hides it.",
   aiNotes: [
     "`label`, `categories` and `series` are required. Each series has one value per category, in the categories' order.",
     "Give every chart on a page its own `label`: it names the drawing and the table's box.",

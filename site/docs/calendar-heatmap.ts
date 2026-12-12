@@ -23,7 +23,7 @@ CalendarHeatmap(h, {
   days: model.commits
 })`,
   keyboard: [
-    { keys: ["Tab"], action: "Moves focus to \"Show data\". The grid itself is not a Tab stop. With the table open, the next Tab stop is the box the table scrolls in, a `region` named \"<title>, data\", where the arrow keys scroll a long or wide table." },
+    { keys: ["Tab"], action: "Moves focus to the box the grid scrolls in, a `region` named \"<title>, chart\", where the arrow keys scroll it sideways when the card is narrower than the grid, then to \"Show data\". With the table open, the next Tab stop is the box the table scrolls in, a `region` named \"<title>, data\", where the arrow keys scroll a long or wide table." },
     { keys: ["Enter"], action: "Opens or closes the table under \"Show data\". `Space` does the same." }
   ],
   accessibility: [
@@ -34,7 +34,7 @@ CalendarHeatmap(h, {
     "Write `summary` as what the grid shows, in words. It's the only part of the drawing a screen reader hears."
   ],
   motion: "Nothing moves.",
-  responsive: "The grid scales to the width of its card. A year is about 53 columns, so on a phone each square is under 5px and the labels are tiny. On a narrow screen, show fewer months with `from` and `to`, or rely on the table. The only thing to touch is \"Show data\".",
+  responsive: "The grid fills its card but never shrinks below its own size, 11px squares with 12px labels: in a narrower card it scrolls sideways in a box that takes focus, so the arrow keys scroll it too. A year is about 53 columns, so on a phone show fewer months with `from` and `to`, or rely on the table. The only thing to touch is \"Show data\".",
   aiNotes: [
     "Pass `labels` to translate \"Less\", \"More\", \"Show data\" and the table's headings, starting from `calendarHeatmapLabels`, and `locale` for the month and weekday names and the numbers.",
     "`title`, `summary` and `days` are required.",

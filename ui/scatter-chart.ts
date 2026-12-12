@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html"
-import { type ChartLabels, axisTicks, chartColors, ChartFigure, marker, niceMax } from "#ui/chart"
+import { axisGutter, axisLabel, type ChartLabels, axisTicks, chartColors, ChartFigure, marker, niceMax } from "#ui/chart"
 
 /** One dot: its name, where it sits, and which group it belongs to (the first group by default). */
 export interface ScatterPoint {
@@ -57,7 +57,9 @@ export const ScatterChart = <Msg>(
   const groups = [...new Set(options.points.map((point) => point.group ?? ""))].slice(0, chartColors.length)
   const width = 640
   const height = options.height ?? 276
-  const pad = { top: 28, right: 16, bottom: 40, left: 56 }
+  // The tick labels sit in the figure's gutters, outside the viewBox, and the
+  // axes' names over and under the drawing; the margins keep the edge dots whole.
+  const pad = { top: 12, right: 16, bottom: 12, left: 12 }
   const right = niceMax(Math.max(0, ...options.points.map((point) => point.x)))
   const top = niceMax(Math.max(0, ...options.points.map((point) => point.y)))
   const x = (value: number) => pad.left + (Math.max(0, value) / right) * (width - pad.left - pad.right)
@@ -66,18 +68,12 @@ export const ScatterChart = <Msg>(
     ...axisTicks(top).map((tick) =>
       h.g.children(
         h.line.attrs({ x1: String(pad.left), x2: String(width - pad.right), y1: String(y(tick)), y2: String(y(tick)), stroke: "var(--border)" }),
-        h.svgText.attrs({ x: String(pad.left - 8), y: String(y(tick) + 4), "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": "11" })
-          .children(format(tick))
+        axisLabel(h, { axis: "y", x: pad.left, y: y(tick) }).children(format(tick))
       )
     ),
     ...axisTicks(right).map((tick) =>
-      h.svgText.attrs({ x: String(x(tick)), y: String(height - pad.bottom + 16), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
-        .children(format(tick))
-    ),
-    h.svgText.attrs({ x: String((pad.left + width - pad.right) / 2), y: String(height - 4), "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": "11" })
-      .children(options.xLabel),
-    // From the drawing's left edge, so a long name runs right over the plot's top margin, not out of the figure.
-    h.svgText.attrs({ x: "0", y: "12", "text-anchor": "start", fill: "var(--muted-foreground)", "font-size": "11" }).children(options.yLabel)
+      axisLabel(h, { axis: "x", x: x(tick), y: height - pad.bottom }).children(format(tick))
+    )
   ]
   const dots = options.points.map((point) => {
     const at = Math.max(0, groups.indexOf(point.group ?? ""))
@@ -93,8 +89,12 @@ export const ScatterChart = <Msg>(
       group === "" ? [] : [{ label: group, swatch: marker(h, { at, x: 6, y: 6.5, color: chartColors[at]! }) }]
     ),
     viewBox: `0 0 ${width} ${height}`,
-    growText: true,
     drawing: [...axes, ...dots],
+    gutters: { left: axisGutter(axisTicks(top).map(format)), bottom: 20 },
+    // The axes' names, outside the drawing so they never crowd its tick labels. Hidden from
+    // screen readers, which hear them as the table's column headers.
+    above: h.div.class("text-xs text-muted-foreground").attr("aria-hidden", "true").children(options.yLabel),
+    below: h.div.class("text-center text-xs text-muted-foreground").attr("aria-hidden", "true").children(options.xLabel),
     table: {
       columns: ["", ...(groups.some((group) => group !== "") ? [labels.group] : []), options.xLabel, options.yLabel],
       rows: options.points.map((point) => ({
