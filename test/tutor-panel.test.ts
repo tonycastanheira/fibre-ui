@@ -176,12 +176,12 @@ describe("TutorPanel", () => {
         yield* p.click(stream)
         yield* p.expect(announcer).toHaveText("Working.")
         yield* p.click(stream)
-        yield* p.expect(announcer).toHaveText("Rub for 20 to 30 seconds . Cover every surface.")
+        yield* p.expect(announcer).toHaveText("Rub for 20 to 30 seconds. Cover every surface.")
         yield* p.click(stream)
         yield* p.expect(button("Send")).toHaveCount(1)
         // Typing changes nothing that is said.
         yield* p.type(field, "Thanks")
-        yield* p.expect(announcer).toHaveText("Rub for 20 to 30 seconds . Cover every surface.")
+        yield* p.expect(announcer).toHaveText("Rub for 20 to 30 seconds. Cover every surface.")
         // The cited source is listed under the finished answer.
         yield* p.expect(Locator.text("Used 1 source")).toHaveCount(1)
       })

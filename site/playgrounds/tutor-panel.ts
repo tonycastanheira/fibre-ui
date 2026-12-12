@@ -56,7 +56,7 @@ const Preview = Html.component({
   message: Message
 }).make({
   // A drawer starts closed, so it doesn't cover the page as it loads.
-  init: ($) => ({ open: $.props.layout === "side", width: 320, draft: "" }),
+  init: ($) => ({ open: $.props.layout === "side", width: 280, draft: "" }),
   update: {
     Opened: ($) => ({ ...$.model, open: true }),
     Closed: ($) => $.set({ ...$.model, open: false }).run(tutorPanelReturnFocus("tutor-playground")),
@@ -66,7 +66,7 @@ const Preview = Html.component({
   },
   view: (h, model) =>
     h.div.class("flex h-[30rem] w-full overflow-hidden rounded-lg border bg-card").children(
-      h.div.class("grid min-w-0 flex-1 content-start gap-3 p-6 text-[14px]").children(
+      h.div.class("grid min-w-0 flex-1 content-start gap-3 p-4 text-[14px] break-words").children(
         h.p.class("m-0 text-muted-foreground").children("The lesson goes here."),
         model.open
           ? ""
@@ -107,8 +107,10 @@ export default playground({
     { kind: "toggle", name: "suggestions", label: "Suggestions", initial: true }
   ],
   render: (h, values) =>
+    // A new layout starts afresh, so a drawer chosen while the panel is open
+    // doesn't cover the page.
     Preview(h, {
-      key: "tutor-panel-playground-preview",
+      key: `tutor-panel-playground-preview-${values.text("layout")}`,
       props: {
         layout: layouts.find((each) => each === values.text("layout")) ?? "side",
         state: states.find((each) => each === values.text("state")) ?? "empty",

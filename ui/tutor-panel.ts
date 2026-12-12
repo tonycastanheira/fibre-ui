@@ -143,6 +143,7 @@ const Message = UiSchema.TaggedEnum({
   Picked: { text: Schema.String },
   OpenedSource: { source: Source },
   Closed: {},
+  Settled: { open: Schema.Boolean },
   Scrolled: { atEnd: Schema.Boolean },
   Jumped: {},
   Pressed: { x: Schema.Number },
@@ -180,16 +181,20 @@ const citedIn = (options: { readonly text: string; readonly sources: Readonly<Re
     .filter((part, index) => index % 2 === 1 && options.sources[part] !== undefined)
     .filter((id, index, ids) => ids.indexOf(id) === index)
 
-// The run as a screen reader should hear it: citation markers dropped, so a
-// finished answer isn't read out with its `[id]`s.
+// The run as a screen reader should hear it: citation markers dropped, with
+// the space before them, so a finished answer isn't read out with its `[id]`s.
 const spokenRun = (options: { readonly run: Run.Run; readonly sources: Readonly<Record<string, Source>> }): Run.Run => ({
   ...options.run,
   items: options.run.items.map((item) =>
     item._tag === "Message"
-      ? { ...item, text: item.text.replace(new RegExp(citationPattern.source, "g"), (marker, id: string) => (options.sources[id] === undefined ? marker : "")) }
+      ? { ...item, text: item.text.replace(new RegExp(`\\s*${citationPattern.source}`, "g"), (marker, id: string) => (options.sources[id] === undefined ? marker : "")) }
       : item
   )
 })
+
+// Whether the panel sits beside the content, rather than in a drawer.
+const sideOf = (options: { readonly props: { readonly layout: "auto" | "side" | "drawer" }; readonly model: { readonly wide: boolean } }) =>
+  options.props.layout === "side" || (options.props.layout === "auto" && options.model.wide)
 
 const Component = Html.component({
   name: "TutorPanel",
@@ -246,8 +251,11 @@ const Component = Html.component({
         ...(announced === undefined ? {} : { announced })
       }
       // Opening focuses the field. Closing is the app's: see `tutorPanelReturnFocus`.
+      // The drawer moves focus to its first button as it opens, so it takes
+      // the field again once the drawer has settled (see `Settled`).
       return opened ? $.set(model).run(focusOn(tutorPanelComposerRef($.props.id))) : model
     },
+    Settled: ($, { open }) => (open ? $.set($.model).run(focusOn(tutorPanelComposerRef($.props.id))) : $.model),
     Typed: ($, { value }) => $.emit(Events.Input({ value })),
     Sent: ($) => $.emit(Events.Sent()),
     Stopped: ($) => $.emit(Events.Stopped()),
@@ -285,7 +293,7 @@ const Component = Html.component({
   view: (h, model) => {
     const props = h.props
     const { id, labels, run, sources } = props
-    const side = props.layout === "side" || (props.layout === "auto" && model.wide)
+    const side = sideOf({ props, model })
     const messages = messagesOf(run)
     const working = run.status === "working"
     const titleId = `${id}-title`
@@ -393,7 +401,8 @@ const Component = Html.component({
 
     const panel = side && props.open
       ? h.div
-        .class("relative flex h-full min-h-0 border-s bg-background")
+        // Never wider than its container, so a narrow one doesn't clip it.
+        .class("relative flex h-full min-h-0 max-w-full border-s bg-background")
         .style({ width: `${width}px` })
         .children(
           // The bar on the start edge: drag it, or focus it and use the arrow keys.
@@ -444,7 +453,7 @@ const Component = Html.component({
         onEmit: {
           RequestedOpen: () => undefined,
           RequestedClose: () => Message.Closed(),
-          Settled: () => undefined,
+          Settled: ({ open }) => Message.Settled({ open }),
           Snapped: () => undefined
         },
         view: (parts) =>
@@ -463,7 +472,7 @@ const Component = Html.component({
       })
 
     return h.div
-      .class(cn(side && props.open ? "flex h-full min-h-0 shrink-0" : "contents", props.class))
+      .class(cn(side && props.open ? "flex h-full min-h-0 max-w-full shrink-0" : "contents", props.class))
       .attrs({ "data-tutor-panel": id, "data-layout": side ? "side" : "drawer", "data-open": String(props.open) })
       .children(panel, drawer, ChatAnnouncer(h, { text: model.announced }))
   }
