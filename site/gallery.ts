@@ -84,7 +84,7 @@ import { ToolCall } from "#ui/tool-call"
 import { TreeView } from "#ui/tree-view"
 import { FileList, fileListFocusAfterRemove, type FileListItem } from "#ui/file-list"
 import { type FlashcardData, FlashcardDeck } from "#ui/flashcard"
-import { QuizQuestion, QuizQuestionData, QuizQuestionEditor } from "#ui/quiz-question"
+import { QuizQuestion, QuizQuestionData, QuizQuestionEditor, quizQuestionRefs } from "#ui/quiz-question"
 import { BlockEditor, BlockEditorAddMenu, type EditorBlock } from "#ui/block-editor"
 import { Input } from "#ui/input"
 import { Quiz, QuizResult } from "#ui/quiz"
@@ -297,6 +297,9 @@ const Upload = Schema.Struct({
   detail: Schema.optionalKey(Schema.String),
   error: Schema.optionalKey(Schema.String)
 })
+
+// With no file left, focus goes to the note that says so, not to the page.
+const UploadsNote = Html.ref("DemoUploadsNote", "p")
 
 const uploads: ReadonlyArray<FileListItem & typeof Upload.Type> = [
   { id: "handbook", name: "Onboarding handbook.pdf", kind: "pdf", size: 2_400_000, state: "uploading", progress: 0.4 },
@@ -854,7 +857,8 @@ const Page = Html.component({
     UploadRemoved: ($, { id }) => {
       const next = fileListFocusAfterRemove({ key: "demo-uploads", items: $.model.uploads, id })
       const model = { ...$.model, uploads: $.model.uploads.filter((item) => item.id !== id) }
-      return next === undefined ? model : $.set(model).run(HtmlCommand.Focus.make({ ref: next }).pipe(Command.asNoop))
+      const ref = next ?? (model.uploads.length === 0 ? UploadsNote.at("demo-uploads") : undefined)
+      return ref === undefined ? model : $.set(model).run(HtmlCommand.Focus.make({ ref }).pipe(Command.asNoop))
     },
     // A retried file waits its turn again.
     UploadRetried: ($, { id }) => ({
@@ -869,7 +873,10 @@ const Page = Html.component({
     CardWent: ($, { index }) => ({ ...$.model, deck: { current: index, flipped: false } }),
     PracticeSelected: ($, { selected }) => ({ ...$.model, practice: { ...$.model.practice, selected } }),
     PracticeChecked: ($) => ({ ...$.model, practice: { ...$.model.practice, checked: true } }),
-    PracticeRetried: ($) => ({ ...$.model, practice: { selected: [], checked: false } }),
+    // Try again goes away, so focus moves to the question to answer it again.
+    PracticeRetried: ($) =>
+      $.set({ ...$.model, practice: { selected: [], checked: false } })
+        .run(HtmlCommand.Focus.make({ ref: quizQuestionRefs("demo-quiz-question").legend }).pipe(Command.asNoop)),
     QuizAnswered: ($, { question, selected }) => ({ ...$.model, quiz: { ...$.model.quiz, answers: { ...$.model.quiz.answers, [question]: selected } } }),
     QuizWent: ($, { index }) => ({ ...$.model, quiz: { ...$.model.quiz, current: index } }),
     QuizSubmitted: ($) => ({ ...$.model, quiz: { ...$.model.quiz, result: scoreQuiz($.model.quiz.answers) } }),
@@ -1348,7 +1355,7 @@ const Page = Html.component({
                     onRetry: (id) => Msg.UploadRetried({ id })
                   }),
                   model.uploads.length === 0
-                    ? h.p.class("m-0 text-[13px] text-muted-foreground").children("Every file was removed.")
+                    ? h.p.ref(UploadsNote.at("demo-uploads")).attr("tabindex", "-1").class("m-0 text-[13px] text-muted-foreground focus:outline-none").children("Every file was removed.")
                     : ""
                 )
               ]
@@ -1623,7 +1630,7 @@ const Page = Html.component({
                 FlashcardDeck(h, {
                   id: "demo-flashcards",
                   label: "Ward vocabulary",
-                  class: "max-w-sm",
+                  class: "mx-auto max-w-sm",
                   cards: flashcards,
                   current: model.deck.current,
                   flipped: model.deck.flipped,
