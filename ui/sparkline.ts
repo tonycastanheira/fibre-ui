@@ -53,7 +53,8 @@ export const Sparkline = <Msg>(
   const height = options.height ?? 28
   const values = options.values
   const low = Math.min(0, ...values)
-  const high = Math.max(...values, low + 1)
+  // Both ends include 0, so bars of all-negative or all-positive values start from the edge they hang from.
+  const high = Math.max(0, ...values, low + 1)
   const y = (value: number) => height - 2 - ((value - low) / (high - low)) * (height - 4)
   const step = values.length > 1 ? width / (values.length - 1) : 0
   const first = values[0]
