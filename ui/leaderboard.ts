@@ -48,13 +48,15 @@ export const Leaderboard = <Msg>(
   const format = options.format ?? ((value: number) => numbers.format(value))
   const labels = { ...leaderboardLabels, ...options.labels }
   const sorted = [...options.entries].sort((a, b) => b.value - a.value).slice(0, options.limit ?? options.entries.length)
-  const top = Math.max(1, sorted[0]?.value ?? 1)
+  const top = sorted[0]?.value ?? 0
+  // Each bar's length as a share of the top value; none when the top isn't above zero.
+  const share = (value: number) => top > 0 ? Math.min(1, Math.max(0, value / top)) : 0
   const rankOf = (value: number) => sorted.findIndex((entry) => entry.value === value) + 1
   const initials = (name: string) => name.split(/\s+/).map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase()
   return h.ol.attr("role", "list").class(cn("m-0 grid list-none gap-1 p-0 text-[13px]", options.class)).attr("aria-label", options.label).children(
     ...sorted.map((entry) =>
       h.li.key(entry.id).class("relative grid grid-cols-[1.5rem_auto_1fr_auto] items-center gap-3 rounded-md px-2 py-2").children(
-        h.span.class("absolute inset-y-0 start-0 rounded-md bg-brand-wash").style({ width: `${(entry.value / top) * 100}%` }).attr("aria-hidden", "true"),
+        h.span.class("absolute inset-y-0 start-0 rounded-md bg-brand-wash").style({ width: `${share(entry.value) * 100}%` }).attr("aria-hidden", "true"),
         h.span.class("relative text-center font-semibold text-muted-foreground tabular-nums").children(
           h.span.class("sr-only").children(labels.rank({ rank: numbers.format(rankOf(entry.value)) })),
           h.span.attr("aria-hidden", "true").children(numbers.format(rankOf(entry.value)))
