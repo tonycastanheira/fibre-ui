@@ -149,10 +149,12 @@ export const CourseCard = <Msg>(
   const duration = options.minutes === undefined
     ? undefined
     : new Intl.NumberFormat(locale, { style: "unit", unit: "minute", unitDisplay: "short" }).format(options.minutes)
-  const share = Math.min(1, Math.max(0, options.progress))
+  // Progress that isn't a number counts as none.
+  const share = Number.isFinite(options.progress) ? Math.min(1, Math.max(0, options.progress)) : 0
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(share)
 
-  const due = options.due === undefined || state === "done" ? undefined : options.due
+  // An unreadable date, such as one parsed from bad API data, counts as none.
+  const due = options.due === undefined || state === "done" || Number.isNaN(options.due.getTime()) ? undefined : options.due
   const parts = due === undefined ? undefined : relativeTimeParts({ date: due, now: options.now ?? new Date() })
   const overdue = parts !== undefined && parts.value < 0
   const dueLine = due === undefined || parts === undefined

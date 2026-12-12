@@ -7,7 +7,8 @@ import { describe, expect, test } from "vitest"
 import { CourseCard, courseInitials } from "../ui/course-card.ts"
 
 const now = new Date("2026-06-15T12:00:00Z")
-const day = 86_400_000
+const hour = 3_600_000
+const day = 24 * hour
 
 const Page = Html.component({
   name: "CourseCardPage",
@@ -25,7 +26,8 @@ const Page = Html.component({
           lessons: 1,
           progress: 0,
           state: "not-started",
-          due: new Date(now.getTime() + 3 * day),
+          // 2 days 20 hours ahead: rounded to the nearest day, "in 3 days".
+          due: new Date(now.getTime() + 2 * day + 20 * hour),
           now,
           locale: "en"
         })),
@@ -37,7 +39,8 @@ const Page = Html.component({
           minutes: 45,
           progress: 0.4,
           state: "in-progress",
-          due: new Date(now.getTime() - 2 * day),
+          // 2 days 6 hours late: rounded to the nearest day, "2 days overdue".
+          due: new Date(now.getTime() - 2 * day - 6 * hour),
           now,
           locale: "en"
         })),
@@ -138,10 +141,34 @@ describe("CourseCard", () => {
         expect(attrsOf(late).class).toContain("text-destructive")
         expect(all(late).some((node) => node._tag === "Element" && node.tag === "svg")).toBe(true)
         const time = all(late).find((node) => node._tag === "Element" && node.tag === "time")!
-        expect(attrsOf(time).datetime).toBe(new Date(now.getTime() - 2 * day).toISOString())
+        expect(attrsOf(time).datetime).toBe(new Date(now.getTime() - 2 * day - 6 * hour).toISOString())
         // A due date still ahead is muted, not destructive.
         expect(attrsOf(byId(root, "course-card--courses-sepsis-due")!).class).not.toContain("text-destructive")
       })
+    ))
+
+  test("an unreadable due date or progress is left out instead of breaking the card", () =>
+    Effect.runPromise(
+      Effect.gen(function*() {
+        const Odd = Html.component({ name: "OddCourse", model: Schema.Struct({}), message: Schema.Never }).make({
+          init: () => ({}),
+          update: ($) => $.model,
+          view: (h) =>
+            CourseCard(h, {
+              title: "Odd data",
+              href: "/courses/odd",
+              state: "in-progress",
+              lessons: 3,
+              progress: Number.NaN,
+              due: new Date("not a date")
+            })
+        })
+        const p = yield* HtmlPlay.make(Odd, {})
+        const root = p.root.container as unknown as Node
+        expect(byId(root, "course-card--courses-odd-due")).toBeUndefined()
+        expect(all(root).some((node) => node._tag === "Element" && node.tag === "time")).toBe(false)
+        expect(all(root).some((node) => textOf(node).includes("NaN"))).toBe(false)
+      }).pipe(Effect.scoped, Effect.provide(TestHost.layer()), Effect.provide(TestClock.layer())) as Effect.Effect<void>
     ))
 
   test("without a cover, the initials show on a theme colour, hidden from screen readers", () =>

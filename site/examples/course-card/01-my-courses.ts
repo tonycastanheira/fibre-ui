@@ -27,7 +27,7 @@ export default <Msg>(h: Html.H<Msg>) => {
           progress: course.progress,
           state: course.state,
           due: new Date(course.due),
-          // The same moment the due dates count from, so "in 3 days" isn't cut to 2 by the time it draws.
+          // The same moment the due dates count from, so the words match the offsets above.
           now: new Date(now)
         })
       )

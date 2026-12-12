@@ -36,7 +36,7 @@ export default playground({
   render: (h, values) => {
     const state = stateOf(values.text("state"))
     const offset = dueOffset(values.text("due"))
-    // The due date and the card count from the same moment, so "in 3 days" isn't cut to 2.
+    // The due date and the card count from the same moment.
     const now = Date.now()
     return h.div.class("w-full max-w-xs").attr("lang", values.text("locale")).children(
       CourseCard(h, {
