@@ -78,8 +78,9 @@ export const PricingTable = <Msg>(
         ),
         h.div.class("grid").children(plan.action),
         h.ul.attr("role", "list").class("m-0 grid list-none gap-2 border-t p-0 pt-4").children(
-          ...plan.features.map((feature) =>
-            h.li.key(feature).class("flex gap-2").children(
+          // Keyed by place, so two features with the same words still both show.
+          ...plan.features.map((feature, index) =>
+            h.li.key(String(index)).class("flex gap-2").children(
               Icon(h, { icon: Check, class: "mt-0.5 size-3.5 shrink-0 text-brand" }),
               feature
             )
