@@ -74,8 +74,8 @@ export const Plan = <Msg>(
     readonly labels?: Partial<PlanLabels> | undefined
     /** A BCP 47 tag, such as "pt-BR", for writing the count's numbers. The browser's when left out. */
     readonly locale?: string | undefined
-    /** Writes the count in the summary, and wins over `labels.progress`. Kept so existing callers still compile. */
-    readonly progress?: ((done: number, total: number) => string) | undefined
+    /** Writes the count in the summary from the raw numbers, and wins over `labels.progress`. */
+    readonly progress?: ((options: { readonly done: number; readonly total: number }) => string) | undefined
     readonly class?: string | undefined
   }
 ) => {
@@ -83,7 +83,8 @@ export const Plan = <Msg>(
   const total = options.tasks.length
   const done = options.tasks.filter((task) => task.state === "done").length
   const number = new Intl.NumberFormat(options.locale)
-  const progress = options.progress ?? ((d: number, t: number) => labels.progress({ done: number.format(d), total: number.format(t) }))
+  const progress = options.progress ??
+    ((counts: { readonly done: number; readonly total: number }) => labels.progress({ done: number.format(counts.done), total: number.format(counts.total) }))
   return h.details
     .class(cn("group/plan rounded-lg border bg-card text-[13px]", options.class))
     .attrs({ "data-plan": "", ...(options.open === false ? {} : { open: "" }) })
@@ -96,7 +97,7 @@ export const Plan = <Msg>(
             class: "size-3.5 text-muted-foreground transition-transform motion-reduce:transition-none rtl:-scale-x-100 group-open/plan:rotate-90 rtl:group-open/plan:-rotate-90"
           }),
           h.span.class("font-medium").children(options.title),
-          h.span.class("ms-auto text-muted-foreground tabular-nums").children(progress(done, total))
+          h.span.class("ms-auto text-muted-foreground tabular-nums").children(progress({ done, total }))
         ),
       h.ol.attr("role", "list").class("m-0 grid list-none gap-0.5 border-t p-0 px-3 py-2").children(
         ...options.tasks.map((task) =>

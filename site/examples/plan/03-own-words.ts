@@ -7,7 +7,7 @@ export default <Msg>(h: Html.H<Msg>) =>
   h.div.attr("lang", "pt").class("w-full max-w-md").children(
     Plan(h, {
       title: "Plano",
-      progress: (done, total) => `${done} de ${total} feitas`,
+      progress: ({ done, total }) => `${done} de ${total} feitas`,
       labels: { pending: "Por fazer", working: "Em curso", done: "Feita", failed: "Falhou", skipped: "Ignorada" },
       tasks: [
         { id: "a", label: "Ler o pedido", state: "done" },
