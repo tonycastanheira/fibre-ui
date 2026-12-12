@@ -133,11 +133,12 @@ const CitationPreview = Html.component({
       })
       : h.a.attrs({ role: "button", tabindex: "0" })
           .on("keydown", ({ key }) => (key === "Enter" || key === " " ? CitationMessage.Opened() : undefined), { preventDefault: true })
+    const opensTab = !opens && allowed && external(source.url)
+    const name = labels.citation({ number, title: source.title })
     const marker = (opens ? base.on("click", CitationMessage.Opened(), { preventDefault: true }) : base)
       .class(markerClass)
-      .attrs({ "aria-label": labels.citation({ number, title: source.title }), "aria-describedby": descriptionId })
+      .attrs({ "aria-label": opensTab ? `${name} (${labels.newTab})` : name, "aria-describedby": descriptionId })
       .children(number)
-    const opensTab = !opens && allowed && external(source.url)
     const openButton = opens
       ? h.button.attrs({ type: "button" }).on("click", CitationMessage.Opened())
       : h.a.attrs({
@@ -186,8 +187,11 @@ const CitationPreview = Html.component({
  * When the source has a `passage`, resting the pointer on the marker or
  * focusing it with the keyboard opens a card with the source's title, its
  * page, the passage as a quotation and "Open source". Escape closes it. The
- * marker is then a small component of its own: give it a `key` when the same
- * source is cited twice in one view.
+ * marker is then a small component of its own, keyed by the source's `id`
+ * and `index`: give it a `key` when one view cites the same source with the
+ * same number more than once, such as in two answers.
+ *
+ * A citation that opens an external link in a new tab says so in its name.
  */
 export const Citation = <Msg>(
   h: Html.H<Msg>,
@@ -206,7 +210,10 @@ export const Citation = <Msg>(
     readonly labels?: Partial<SourcesLabels> | undefined
     /** Formats the numbers, as a BCP 47 tag such as "pt-BR". The browser's language when left out. */
     readonly locale?: string | undefined
-    /** Tells citations with a passage apart, when one view cites the same source more than once. `citation-<index>` by default. */
+    /**
+     * Tells citations with a passage apart. `citation-<source id>-<index>` by default, so it is needed only
+     * when one view cites the same source with the same number more than once.
+     */
     readonly key?: string | undefined
   }
 ) => {
@@ -214,7 +221,7 @@ export const Citation = <Msg>(
   const { onOpen, source } = options
   if (source.passage !== undefined && (Markdown.isAllowedUrl(source.url) || onOpen !== undefined)) {
     return CitationPreview(h, {
-      key: options.key ?? `citation-${options.index}`,
+      key: options.key ?? `citation-${source.id}-${options.index}`,
       props: {
         index: options.index,
         source,
@@ -226,8 +233,10 @@ export const Citation = <Msg>(
     })
   }
   const number = formatNumber({ value: options.index, locale: options.locale })
-  const name = labels.citation({ number, title: source.title })
   const allowed = Markdown.isAllowedUrl(source.url)
+  const cited = labels.citation({ number, title: source.title })
+  // `sourceLink` opens an external URL in a new tab when there is no `onOpen`; the name says so.
+  const name = onOpen === undefined && allowed && external(source.url) ? `${cited} (${labels.newTab})` : cited
   const link = onOpen === undefined
     ? sourceLink(h, source)
     : allowed

@@ -137,7 +137,7 @@ describe("Markdown", () => {
   test("turns [n] into citations of the sources that exist, and links only to safe URLs", () =>
     play((p) =>
       Effect.gen(function*() {
-        yield* p.expect(HtmlLocator.role("link", { name: "Source 1: VirtualList" })).toHaveAttribute("href", "https://example.com/virtual-list")
+        yield* p.expect(HtmlLocator.role("link", { name: "Source 1: VirtualList (opens in a new tab)" })).toHaveAttribute("href", "https://example.com/virtual-list")
         // An unsafe URL is cited as text, not a link.
         yield* p.expect(HtmlLocator.role("link", { name: "Source 2: The log role" })).toHaveCount(0)
         // Its name is visually hidden text, as a plain span's aria-label isn't read.

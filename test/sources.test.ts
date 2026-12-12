@@ -75,7 +75,9 @@ describe("Citation", () => {
   test("a source with a passage is described by it, and previews it on focus", () =>
     run((p) =>
       Effect.gen(function*() {
-        const marker = citation("Source 2: Ward handbook")
+        // Its link opens in a new tab, and its name says so.
+        const marker = citation("Source 2: Ward handbook (opens in a new tab)")
+        yield* p.expect(marker).toHaveAttribute("target", "_blank")
         yield* p.expect(marker).toHaveAttribute("aria-describedby", "citation-passage-handbook")
         yield* p.expect(Locator.attr("id", "citation-passage-handbook")).toHaveText("Night shifts run from 19:30 to 08:00.")
         yield* p.expect(card).toHaveCount(0)
@@ -117,6 +119,43 @@ describe("Citation", () => {
       Effect.gen(function*() {
         yield* p.expect(Locator.and(Locator.className("sr-only"), Locator.text("Source 3: A bad link"))).toHaveCount(1)
         yield* p.expect(HtmlLocator.role("button", { name: "Source 3: A bad link" })).toHaveCount(0)
+      })
+    ))
+})
+
+describe("Citation keys and names", () => {
+  const external: Source = { id: "guide", title: "Visiting guide", url: "https://example.com/visiting" }
+  const other: Source = { ...quoted, id: "policy", title: "Leave policy", passage: "Leave is booked a month ahead." }
+  // Two answers in one parent, each numbering its own citations from 1.
+  const Answers = Html.component({ name: "CitationAnswers", model: Schema.Struct({}), message: Msg }).make({
+    init: () => ({}),
+    update: { Opened: ($) => $.model },
+    view: (h) =>
+      h.div.children(
+        h.p.children("Nights", Citation(h, { index: 1, source: quoted })),
+        h.p.children("Leave", Citation(h, { index: 1, source: other })),
+        h.p.children("Visiting", Citation(h, { index: 2, source: external }))
+      )
+  })
+  const mountAnswers = HtmlPlay.make(Answers, {})
+  const answers = (steps: (p: Effect.Success<typeof mountAnswers>) => Effect.Effect<void, unknown>) =>
+    Effect.runPromise(
+      mountAnswers.pipe(Effect.flatMap(steps), Effect.scoped, Effect.provide(TestHost.layer()), Effect.provide(TestClock.layer())) as Effect.Effect<void>
+    )
+
+  test("two citations with the same number, of different sources, in one view both draw", () =>
+    answers((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(citation("Source 1: Ward handbook (opens in a new tab)")).toHaveCount(1)
+        yield* p.expect(citation("Source 1: Leave policy (opens in a new tab)")).toHaveCount(1)
+      })
+    ))
+
+  test("a plain external citation says it opens in a new tab", () =>
+    answers((p) =>
+      Effect.gen(function*() {
+        const marker = citation("Source 2: Visiting guide (opens in a new tab)")
+        yield* p.expect(marker).toHaveAttribute("target", "_blank")
       })
     ))
 })
