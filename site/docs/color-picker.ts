@@ -44,8 +44,9 @@ ColorPicker(h, {
   aiNotes: [
     "Translate its one fixed piece of text, \"Custom colour\", with `customLabel`. The swatches' names are yours.",
     "`label`, `value`, `swatches` and `onPick` are all required. Keep `value` in the model and update it from `onPick`.",
-    "Use six-digit hex values such as `#7c3aed`. The native colour input only takes that form, and a value that matches no swatch leaves them all unpicked.",
-    "`onPick` always gets lowercase hex, and the swatches are compared in lowercase.",
+    "Use hex values such as `#7c3aed`. Three-digit hex such as `#fff` is written out as `#ffffff`, the only form the native colour input takes; any other value, such as `red`, leaves the custom input at black. A value that matches no swatch leaves them all unpicked.",
+    "`onPick` always gets lowercase six-digit hex, and the swatches are compared that way, so `#FFF` and `#ffffff` are the same swatch.",
+    "A colour listed twice is offered once, under its first name.",
     "The custom input sends `onPick` when the browser's picker commits a colour, not on every move inside it.",
     "Pass a `key` when a view has more than one colour picker."
   ],
