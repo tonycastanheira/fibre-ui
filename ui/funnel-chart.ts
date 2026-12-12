@@ -32,7 +32,7 @@ export const FunnelChart = <Msg>(
     readonly title: string
     /** One sentence on what the funnel shows, such as where most drop off. Shown under the title. */
     readonly summary?: string | undefined
-    /** The steps, in order. Each bar's width is its share of the first step. */
+    /** The steps, in order. Each bar's width is its share of the first step, between 1% and 100% of the track. Labels need not be unique. */
     readonly steps: ReadonlyArray<FunnelStep>
     /** Writes each step's number. A number in the `locale` by default. */
     readonly format?: ((value: number) => string) | undefined
@@ -59,9 +59,12 @@ export const FunnelChart = <Msg>(
     h.ol.attr("role", "list").class("m-0 grid list-none gap-2 p-0").children(
       ...options.steps.map((step, index) => {
         const previous = options.steps[index - 1]?.value
-        const share = first === 0 ? 0 : step.value / first
+        // Between 0 and 1 whatever the data: a step larger than the first fills the track, and a
+        // negative, infinite or missing number draws the shortest bar rather than an invalid width.
+        const share = first > 0 && Number.isFinite(step.value / first) ? Math.min(1, Math.max(0, step.value / first)) : 0
         const conversion = previous === undefined || previous === 0 ? undefined : percents.format(step.value / previous)
-        return h.li.key(step.label).class("grid gap-1").children(
+        // Keyed by place, not by label: two steps may share a name.
+        return h.li.key(String(index)).class("grid gap-1").children(
           h.div.class("flex flex-wrap items-baseline justify-between gap-x-3").children(
             h.span.class("font-medium").children(step.label),
             h.span.class("tabular-nums").children(
