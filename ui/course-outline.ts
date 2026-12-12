@@ -55,6 +55,8 @@ export type CourseOutlineLabels = {
   readonly sectionProgress: (options: { readonly done: number; readonly count: number }) => string
   /** The name of each kind's icon. */
   readonly kinds: { readonly [Kind in LessonKind]: string }
+  /** A section's heading as a screen reader says it, from its title and its `done` text: "Clean hands, 2 of 3 lessons done". */
+  readonly section: (options: { readonly title: string; readonly progress: string }) => string
 }
 
 /** The English defaults. */
@@ -66,7 +68,8 @@ export const courseOutlineLabels: CourseOutlineLabels = {
   locked: "Locked",
   minutes: ({ formatted }) => formatted,
   sectionProgress: ({ count, done }) => `${done}/${count}`,
-  kinds: { lesson: "Lesson", video: "Video", quiz: "Quiz" }
+  kinds: { lesson: "Lesson", video: "Video", quiz: "Quiz" },
+  section: ({ progress, title }) => `${title}, ${progress}`
 }
 
 const kindIcons: { readonly [Kind in LessonKind]: IconNode } = {
@@ -93,8 +96,29 @@ const stateText = (options: { readonly labels: CourseOutlineLabels; readonly sta
 
 const doneIn = (lessons: ReadonlyArray<OutlineLesson>) => lessons.filter((lesson) => lesson.state === "done").length
 
+// The closest box around `element` that scrolls up and down, below the page itself.
+const scrollerOf = (element: HTMLElement | null): HTMLElement | undefined => {
+  if (element === null || element === document.body || element === document.documentElement) return undefined
+  const { overflowY } = getComputedStyle(element)
+  return /auto|scroll|overlay/.test(overflowY) && element.scrollHeight > element.clientHeight ? element : scrollerOf(element.parentElement)
+}
+
+// Moves the scroller the least that shows the whole lesson, or its top when it is taller.
+// Only that box moves: `scrollIntoView` would scroll every box around it, the page too.
+const reveal = (lesson: HTMLElement) => {
+  const scroller = scrollerOf(lesson.parentElement)
+  if (scroller === undefined) return
+  const box = scroller.getBoundingClientRect()
+  const row = lesson.getBoundingClientRect()
+  const top = box.top + scroller.clientTop
+  const bottom = top + scroller.clientHeight
+  const by = row.top < top ? row.top - top : row.bottom > bottom ? Math.min(row.bottom - bottom, row.top - top) : 0
+  if (by !== 0) scroller.scrollTop += by
+}
+
 // Scrolls the current lesson into view: once the outline is drawn, and again
-// whenever `current` changes. `nearest` leaves it alone when it already shows.
+// whenever `current` changes. It leaves it alone when it already shows, and
+// moves only the box the outline scrolls in, never the page.
 const ScrollToCurrent = Mount.makeStream(
   "fibre/CourseOutlineScrollToCurrent",
   { args: { current: Schema.String } },
@@ -102,7 +126,8 @@ const ScrollToCurrent = Mount.makeStream(
     changes.pipe(
       Stream.tap(() =>
         Effect.sync(() => {
-          node.querySelector<HTMLElement>("[aria-current=\"page\"]")?.scrollIntoView({ block: "nearest" })
+          const lesson = node.querySelector<HTMLElement>("[aria-current=\"page\"]")
+          if (lesson !== null) reveal(lesson)
         })
       ),
       Stream.drain
@@ -202,8 +227,9 @@ const LockedLesson = Html.component({
  *
  * Lessons are links with `href`, or buttons with `onSelect`. A `locked` lesson
  * is neither: it shows a lock, and its `lockedReason` in a tooltip. The
- * current lesson is tinted, marked with a bar, has `aria-current="page"` and
- * is scrolled into view. It keeps no state: the app owns `open` and `current`.
+ * current lesson is tinted, marked with a bar, has `aria-current="page"` and is
+ * scrolled into view inside the box the outline scrolls in (never the page).
+ * It keeps no state: the app owns `open` and `current`.
  * It fits any width, so it works in a column or in a drawer on phones.
  */
 export const CourseOutline = <Msg>(
@@ -327,7 +353,10 @@ export const CourseOutline = <Msg>(
                       // parts, the name would get a space before the comma, since the button
                       // lays them out as a row.
                       AccordionTrigger(h, item, { class: "gap-3" })
-                        .attr("aria-label", `${section.title}, ${labels.done({ done: sectionDone, count: section.lessons.length })}`)
+                        .attr(
+                          "aria-label",
+                          labels.section({ title: section.title, progress: labels.done({ done: sectionDone, count: section.lessons.length }) })
+                        )
                         .children(
                           h.span.class("min-w-0 flex-1 break-words").children(section.title),
                           h.span

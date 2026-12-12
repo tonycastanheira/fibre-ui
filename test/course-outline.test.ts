@@ -202,3 +202,33 @@ describe("CourseOutline", () => {
     )
   })
 })
+
+// A translation words a section's whole name, in its own order.
+const Translated = Html.component({ name: "CourseOutlineTranslated", model: Schema.Struct({}), message: Msg }).make({
+  init: () => ({}),
+  update: { Toggled: ($) => $.model, Selected: ($) => $.model },
+  view: (h) =>
+    CourseOutline(h, {
+      id: "translated",
+      title: "Triagem",
+      sections,
+      open: [],
+      onToggle: (id) => Msg.Toggled({ id }),
+      labels: {
+        done: ({ count, done }) => `${done}/${count} concluídas`,
+        section: ({ progress, title }) => `${progress} — ${title}`
+      }
+    })
+})
+
+describe("CourseOutline labels", () => {
+  test("a section's name comes whole from labels.section, given its title and done text", () =>
+    Effect.runPromise(
+      HtmlPlay.make(Translated, {}).pipe(
+        Effect.flatMap((p) => p.expect(HtmlLocator.role("button", { name: "1/3 concluídas — Triage basics" })).toHaveCount(1)),
+        Effect.scoped,
+        Effect.provide(TestHost.layer()),
+        Effect.provide(TestClock.layer())
+      ) as Effect.Effect<void>
+    ))
+})

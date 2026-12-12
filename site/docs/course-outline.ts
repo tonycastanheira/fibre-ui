@@ -43,7 +43,7 @@ CourseOutline(h, {
     "Each section's title is an `h3` around a button that says whether it is expanded. The button's name ends with how many of its lessons are done, such as \"1 of 3 lessons done\"; the short \"1/3\" beside it is hidden from screen readers.",
     "The bar at the top is a `progressbar` named by \"4 of 11 lessons done\", with the percentage as its value.",
     "Each lesson's state shows as an icon and is said in words, such as \"In progress\", so it never rests on colour or shape alone. Each kind's icon is an image with a name, such as \"Video\".",
-    "The current lesson has `aria-current=\"page\"`, a tint and a bar at its start, and is scrolled into view when the outline is drawn and when `current` changes.",
+    "The current lesson has `aria-current=\"page\"`, a tint and a bar at its start, and is scrolled into view when the outline is drawn and when `current` changes. Only the box the outline scrolls in moves, never the page, so the page doesn't jump on load; an outline that doesn't scroll on its own is left where it is.",
     "A locked lesson is never a link. With a `lockedReason` it is a button marked `aria-disabled` that does nothing, so keyboard users can reach it: the reason shows in a tooltip on hover and focus, and is the button's description for screen readers. Without one it can't take focus.",
     "Lessons are links with `href`, or buttons with `onSelect`, and are at least 44px tall."
   ],
