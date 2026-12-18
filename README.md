@@ -4,6 +4,7 @@
 [![Tailwind CSS 4](https://img.shields.io/badge/tailwind%20css-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Status: early](https://img.shields.io/badge/status-early%20%C2%B7%200.x-f59e0b)](ROADMAP.md)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-22c55e)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tonycast)
 
 The design system for [Effect UI](https://effect.website) apps. A theme as a
 Schema, its tokens as CSS variables, and more than 160 components you add to
