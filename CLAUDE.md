@@ -46,7 +46,8 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
   `dist-site/` with the registry's JSON at `r/`, and `.github/workflows/site.yml` puts it on GitHub Pages
   for a release tag or when run by hand; `release.yml` publishes the tag's version to npm and makes its
   GitHub release. CodeQL was removed while the repository was private, and comes back from history (before 1332ae1).
-  `index.html` is the home page (a live chat against a mock agent, the theme's colours, install steps);
+  `index.html` is the home page (`home.ts`: live components from across the groups, the rich text editor, PDF viewer and icons,
+  every group with six of its components from `groups.ts`, a live chat against a mock agent, the theme's colours, install steps);
   `components.html` the gallery. The docs are Markdown in `site/content/<slug>.md`, listed in order in
   `site/guides-nav.ts` and drawn by `site/guide.ts`; `guide-pages.ts` writes their HTML into `site/guides/`
   (generated, not committed), and Effect UI's Markdown plugin fails the build on syntax it doesn't read.

@@ -4,9 +4,7 @@
 // folder is generated, so it isn't committed.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-
-/** Registry items that are helpers for other components, not components to show. */
-const helpers = new Set(["utils", "positioning", "direction-provider"])
+import { helpers } from "./groups.ts"
 
 /** Every component with a page, from the registry. */
 export const pageNames = (folder: string): ReadonlyArray<{ readonly name: string; readonly title: string }> => {

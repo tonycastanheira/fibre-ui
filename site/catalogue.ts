@@ -10,22 +10,10 @@ import { CopyButton } from "#ui/copy-button"
 import { cn } from "#lib/cn"
 import { headings, loadApi, loadDoc, loadExamples, loadPlayground, OnThisPage, reference, tryIt } from "./doc-page.ts"
 import { kitEntries } from "./kit/index.ts"
+import { type GroupId, groups } from "./groups.ts"
 import { Eyebrow, page, root } from "./shell.ts"
 
-/** The groups, in the order the overview and the sidebar list them. */
-export const groups = [
-  { id: "editing", title: "Forms and editing", about: "Fields, choices and pickers, and changing things in place." },
-  { id: "data", title: "Data display", about: "Numbers, records and people, readable at a glance and checkable in a table." },
-  { id: "charts", title: "Charts", about: "Figures with a title and a summary in words, shapes as well as colours, and their numbers as a table." },
-  { id: "navigation", title: "Navigation", about: "Moving around an app: by keyboard, by search, and down the side." },
-  { id: "overlays", title: "Overlays and menus", about: "Dialogs, popovers, menus and tooltips: focus goes in, Escape comes out." },
-  { id: "layout", title: "Layout and feedback", about: "The frame of an app, and telling people what happened." },
-  { id: "blocks", title: "Page blocks", about: "Whole sections of a landing page: the hero, proof, prices, questions and the close." },
-  { id: "app", title: "App blocks", about: "The screens every app has: signing in, settings, the team." },
-  { id: "agent", title: "Agent apps", about: "Blocks that draw an agent's run: messages, tool calls, approvals and plans." }
-] as const
-
-export type GroupId = (typeof groups)[number]["id"]
+export { type GroupId, groups } from "./groups.ts"
 
 /**
  * One component's page. Every one installs as `@fibre/<name>`. `source`
