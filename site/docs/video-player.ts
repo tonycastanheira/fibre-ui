@@ -61,7 +61,7 @@ VideoPlayer(h, {
   responsive: "From 640px wide the transcript sits beside the video; below that it sits under it, at most 288px tall. The controls wrap onto another line when there isn't room, and the volume slider hides when the player is under 448px wide: the mute button and the arrow keys still work. Every control is at least 28px.",
   aiNotes: [
     "Call it with a `key` and `props`: `src` and `title` are required. `src` is an `.m3u8` HLS stream or an `.mp4` file, same origin or with CORS.",
-    "HLS needs no setup: where the browser plays HLS itself (Safari, and some Chromium builds), it does; elsewhere the player loads hls.js's light build, `hls.js/light`, only then. The registry adds `hls.js` to the project.",
+    "HLS needs no setup: the player loads hls.js's light build, `hls.js/light`, only for an HLS stream, and plays it through Media Source Extensions. A browser without them, such as Safari before iOS 17, plays HLS itself instead. hls.js comes first even where the browser has HLS of its own, which in Chromium can fail after a few quick seeks. The registry adds `hls.js` to the project.",
     "The light build has no subtitles carried in the playlist. Pass captions as WebVTT files in `captions`, each with its `language` and the `label` the menu shows.",
     "`transcript` is the lines with `start` and `end` in seconds. Without it, there's no transcript button or panel.",
     "Events: `Progress` ({ watched, duration }), every `reportEvery` seconds of new viewing (10 by default) and whenever it pauses; `Ended`; `Failed` ({ reason }). `watched` counts seconds actually played, at least once, as a share of the video: skipping ahead or watching a part twice doesn't add to it. Store the highest `watched` you have heard.",

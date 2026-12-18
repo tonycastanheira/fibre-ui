@@ -54,6 +54,25 @@ test("plays the stream through hls.js where the browser can't play HLS itself", 
   expect(await player.locator("video").evaluate((video: HTMLVideoElement) => video.src.startsWith("blob:"))).toBe(true)
 })
 
+test("uses hls.js even where the browser plays HLS itself", async ({ page }) => {
+  // This Chromium answers "maybe" for HLS, and its own player can fail after quick seeks.
+  const lesson = await open(page)
+  const video = lesson.getByRole("group", { name: "Hand hygiene" }).locator("video")
+  expect(await video.evaluate((element: HTMLVideoElement) => element.canPlayType("application/vnd.apple.mpegurl"))).not.toBe("")
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.src.startsWith("blob:"))).toBe(true)
+})
+
+test("plays HLS itself in a browser without Media Source Extensions", async ({ page }) => {
+  // As in Safari before iOS 17.
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, "MediaSource")
+    Reflect.deleteProperty(window, "ManagedMediaSource")
+  })
+  const lesson = await open(page)
+  const video = lesson.getByRole("group", { name: "Hand hygiene" }).locator("video")
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.src)).toMatch(/index\.m3u8$/)
+})
+
 test("the keys work from the player, and captions show over the video", async ({ page }) => {
   const lesson = await open(page)
   const player = lesson.getByRole("group", { name: "Hand hygiene" })

@@ -145,8 +145,8 @@ const Message = UiSchema.TaggedEnum({
 type Message = typeof Message.Type
 
 // hls.js's light build: no alternate audio, in-playlist subtitles or DRM,
-// which the player doesn't use. It's loaded only for an HLS stream the
-// browser can't play itself, so it stays out of the page's first bundle.
+// which the player doesn't use. It's loaded only for an HLS stream, so it
+// stays out of the page's first bundle.
 // The light build ships no types of its own; its API is the full build's.
 // `@ts-ignore` rather than `@ts-expect-error`: a project whose settings don't
 // report the missing types would fail on an unused expectation.
@@ -155,6 +155,10 @@ const loadHls = (): Promise<typeof import("hls.js")> =>
   import("hls.js/light")
 
 const isHls = (src: string) => /\.m3u8(?:[?#]|$)/i.test(src)
+
+// Media Source Extensions, which hls.js plays through: `ManagedMediaSource`
+// is Safari's, on the iPhone too since iOS 17.
+const hasMediaSource = () => "MediaSource" in window || "ManagedMediaSource" in window
 
 // The tracks the person can see: the chosen one, by its place among the
 // `<track>`s (two can share a language), is `hidden`, so the browser loads it
@@ -192,9 +196,11 @@ const PlaybackArgs = {
   fullscreen: Schema.Boolean
 }
 
-// The playback mount, on the `<video>`. It feeds the source in: an MP4 or an
-// HLS stream the browser plays itself goes straight in `src`; any other HLS
-// stream goes through hls.js, loaded only then. It puts the player's state on
+// The playback mount, on the `<video>`. It feeds the source in: an MP4 goes
+// straight in `src`, and an HLS stream goes through hls.js, loaded only then.
+// hls.js comes first even where the browser plays HLS itself: Chromium's own
+// HLS can fail to parse the stream after a few quick seeks. The browser's own
+// is the fallback, where there are no Media Source Extensions for hls.js. It puts the player's state on
 // the element, and reports the element's events back as messages.
 const Playback = Mount.makeStream(
   "fibre/VideoPlayback",
@@ -206,13 +212,15 @@ const Playback = Mount.makeStream(
       Stream.switchMap((src) =>
         Stream.callback<Message>((queue) =>
           Effect.gen(function*() {
-            if (!isHls(src) || video.canPlayType("application/vnd.apple.mpegurl") !== "") {
+            const playsHls = video.canPlayType("application/vnd.apple.mpegurl") !== ""
+            if (!isHls(src) || (playsHls && !hasMediaSource())) {
               video.src = src
               return
             }
             const { default: Hls } = yield* Effect.promise(loadHls)
             if (!Hls.isSupported()) {
-              Queue.offerUnsafe(queue, Message.Broke({ reason: "This browser can't play HLS streams" }))
+              if (playsHls) video.src = src
+              else Queue.offerUnsafe(queue, Message.Broke({ reason: "This browser can't play HLS streams" }))
               return
             }
             const hls = new Hls()
@@ -569,7 +577,10 @@ export const VideoPlayer = Html.component({
     Buffering: ($, { waiting }) => ({ ...$.model, waiting }),
     SeekStarted: ($) => ({ ...$.model, from: null }),
     Finished: ($) => {
-      const from = $.model.from
+      // The browser pauses just before it ends, which clears `from`. Playing
+      // still reached the end if the last time reported closes a played span:
+      // nothing has moved since.
+      const from = $.model.from ?? ($.model.played.some((span) => span.to === $.model.time) ? $.model.time : null)
       const tail = from !== null && $.model.duration - from > 0 && $.model.duration - from <= longestStep
       const ended: Model = {
         ...$.model,

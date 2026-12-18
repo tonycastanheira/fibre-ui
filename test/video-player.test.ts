@@ -200,6 +200,36 @@ describe("VideoPlayer", () => {
         yield* p.expect(button("Play")).toHaveCount(1)
       }), { reportEvery: 3 }))
 
+  test("playing to the end counts the last stretch, though the browser pauses before it ends", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* loaded(p, 8)
+        yield* p.click(button("Play"))
+        yield* p.mounted(Playback, Message.Played())
+        // The last timeupdate can come a little before the end, as with hls.js.
+        yield* ticks(p, 0, 7.75)
+        yield* p.mounted(Playback, Message.Paused())
+        yield* p.mounted(Playback, Message.Finished())
+        expect(p.root.emitted.at(-1)).toEqual(VideoPlayerEvents.Ended())
+        expect(p.root.emitted.at(-2)).toEqual(VideoPlayerEvents.Progress({ watched: 1, duration: 8 }))
+      })
+    ))
+
+  test("a pause, then a seek to the end, isn't playing to the end", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* loaded(p, 8)
+        yield* p.click(button("Play"))
+        yield* p.mounted(Playback, Message.Played())
+        yield* ticks(p, 0, 6)
+        yield* p.mounted(Playback, Message.Paused())
+        yield* p.mounted(Playback, Message.SeekStarted())
+        yield* p.mounted(Playback, Message.Ticked({ time: 8 }))
+        yield* p.mounted(Playback, Message.Finished())
+        expect(p.root.emitted.map((event) => event._tag)).not.toContain("Ended")
+      })
+    ))
+
   test("a seek to the end isn't playing to the end: no Ended", () =>
     run((p) =>
       Effect.gen(function*() {
