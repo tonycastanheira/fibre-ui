@@ -6,6 +6,7 @@ import type { View } from "effect/ui"
 import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Theme } from "fibre-ui"
+import { version } from "../package.json"
 import { cn } from "#lib/cn"
 import { Icon } from "./icons.ts"
 
@@ -237,7 +238,7 @@ export const page = <Msg>(
         "flex h-9 items-center justify-center gap-2 px-4 font-mono text-[11px] tracking-[0.14em] text-muted-foreground " +
           "uppercase no-underline hover:text-foreground"
       ).children(
-        h.span.children("// Early days", h.span.class("hidden sm:inline").children(" · not on npm yet"), " · see the roadmap"),
+        h.span.children("// Early days", h.span.class("hidden sm:inline").children(` · v${version}`), " · see the roadmap"),
         Icon(h, { name: "arrowRight", class: "size-3.5" })
       )
     ),

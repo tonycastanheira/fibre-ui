@@ -18,7 +18,7 @@ Fibre UI is for apps written with Effect UI: a dashboard, a settings page, a lan
 
 If you know shadcn/ui, the ideas carry over. The colour roles use shadcn's CSS variable names, components are added with the same CLI, and the code you add is yours to change.
 
-> **Early days.** Fibre UI is at 0.x and isn't on npm yet. Effect UI is itself marked experimental, so APIs will change with it. Fibre UI is a community project and isn't affiliated with Effectful Technologies.
+> **Early days.** Fibre UI is at 0.x. Effect UI is itself marked experimental, so APIs will change with it. Fibre UI is a community project and isn't affiliated with Effectful Technologies.
 
 ## A way through the docs
 

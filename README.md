@@ -19,7 +19,7 @@ time, [a coffee](https://buymeacoffee.com/tonycast) keeps it going. ☕
 **[Design](https://tonycastanheira.github.io/fibre-ui/design.html)** ·
 **[Icons](https://tonycastanheira.github.io/fibre-ui/icons.html)**
 
-> **Status: early.** Fibre UI is at 0.x and nothing is on npm yet. Effect UI
+> **Status: early.** Fibre UI is at 0.x. Effect UI
 > is itself marked experimental, so these APIs will change with it. This is a
 > community project and is not affiliated with Effectful Technologies.
 

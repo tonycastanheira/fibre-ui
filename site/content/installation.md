@@ -6,8 +6,6 @@ description: Add Fibre UI's theme, its Tailwind tokens and its component registr
 
 Fibre UI comes in two parts. The `fibre-ui` package holds the themes, `Run` and the Tailwind stylesheet. The components are not in the package: the shadcn CLI copies each one into your project as source, from Fibre UI's registry.
 
-> **Note.** Fibre UI is early, and nothing is published yet. The `fibre-ui` package isn't on npm and no release is tagged, so the addresses on this page are where releases will be served. To see the steps work today, run `bun run install-check` in a checkout: it packs the checkout as npm would, serves the registry from `public/r/` on a local port, adds every component to a new project and type checks it.
-
 ## What you need
 
 - **Effect**, as a peer dependency: `effect` `~4.2.1`. Effect UI is part of it, as `effect/ui`, `effect/ui/html` and `effect/ui/kit`. Effect UI's APIs are still marked unstable, so Fibre UI follows one minor of `effect` at a time.

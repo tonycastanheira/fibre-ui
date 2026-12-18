@@ -128,8 +128,8 @@ The first six checked in a browser on the dev page, with the keyboard, against a
 ## 6. First release
 
 - [x] Release workflow, changelog and versioning policy
-- [x] Contributing guide, code of conduct, security policy, issue and pull request templates, Dependabot (CodeQL and the npm release workflow were removed while the repository was private)
+- [x] Contributing guide, code of conduct, security policy, issue and pull request templates, Dependabot (CodeQL was removed while the repository was private)
 - [x] Lint, accessibility scans and browser tests in CI, and an install check in a new project
 - [x] The registry served from the site, published per release tag
-- [ ] 0.1.0 on npm (by hand the first time, then trusted publishing)
+- [x] 0.1.0 on npm (by hand the first time, then trusted publishing)
 - [ ] A post in Effect's Discord
