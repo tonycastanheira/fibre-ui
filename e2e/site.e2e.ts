@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
 import { readdirSync } from "node:fs"
+import { Theme } from "fibre-ui"
 
 // Every component's page, as the build wrote them.
 const componentPages = readdirSync("site/components").filter((file) => file.endsWith(".html")).sort()
@@ -180,7 +181,8 @@ test("the playground redraws the component and its code as the controls change",
 test("the design page measures every theme's contrast", async ({ page }) => {
   await open(page, { path: "design.html", theme: "fibre", dark: false })
   const table = page.getByRole("table", { name: /Contrast of each pair/ })
-  await expect(table.getByRole("row")).toHaveCount(36)
+  // A header row, then one row for each pair the themes are checked on.
+  await expect(table.getByRole("row")).toHaveCount(1 + Theme.checks.length)
   await expect(table.getByText("Fails")).toHaveCount(0)
 })
 
