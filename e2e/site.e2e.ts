@@ -73,13 +73,13 @@ for (const { name, path } of pages) {
 for (const file of componentPages) {
   test(`components/${file} passes axe`, async ({ page }) => {
     await open(page, { path: `components/${file}`, theme: "fibre", dark: false })
-    await expect(page.locator("#demo")).toBeVisible()
+    // The page draws its demo first, then its docs: scan once they are there.
+    await expect(page.locator("article[aria-busy=false]")).toBeVisible()
     expect(await scan(page), "fibre, light").toEqual([])
     await page.evaluate(() => localStorage.setItem("fibre-site", JSON.stringify({ theme: "effect", dark: true })))
     await page.reload()
     await expect(page.locator("html")).toHaveClass(/dark/)
-    // The page mounts once its doc, API and examples have loaded.
-    await expect(page.locator("#demo")).toBeVisible()
+    await expect(page.locator("article[aria-busy=false]")).toBeVisible()
     expect(await scan(page), "effect, dark").toEqual([])
   })
 }

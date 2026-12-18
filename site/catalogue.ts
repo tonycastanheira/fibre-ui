@@ -3,7 +3,8 @@
 // Each page is its own HTML file (`components/<name>.html`, written by
 // `site/pages.ts` when Vite starts), so a page is a real URL, and the browser's
 // back button, links and search engines all work as usual.
-import type { View } from "effect/ui"
+import { Effect } from "effect"
+import { Component, Mount, type View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { CopyButton } from "#ui/copy-button"
 import { cn } from "#lib/cn"
@@ -44,10 +45,55 @@ export interface Entry<Msg> {
 /** The component this page shows, from `<body data-component="…">`; none on the overview. */
 export const current = document.body.dataset["component"]
 
-// This page's doc, API, examples and playground, loaded before the page mounts.
-const [doc, api, examples, Playground] = current === undefined
-  ? [undefined, [], [], undefined]
-  : await Promise.all([loadDoc(current), loadApi({ root, name: current }), loadExamples(current), loadPlayground(current)])
+/** A component page's doc, API, examples and playground. */
+export interface PageDocs {
+  readonly doc: Awaited<ReturnType<typeof loadDoc>>
+  readonly api: Awaited<ReturnType<typeof loadApi>>
+  readonly examples: Awaited<ReturnType<typeof loadExamples>>
+  readonly Playground: Awaited<ReturnType<typeof loadPlayground>>
+}
+
+let loaded: PageDocs | undefined
+
+/**
+ * This page's doc, API, examples and playground. They are fetched once the
+ * page's scripts run, a round trip of its own, so the page draws without them
+ * and adds them when they arrive: waiting left the page blank for a moment,
+ * which made moving between components feel like a reload. Starts loading
+ * when this module does; resolves at once on the overview.
+ */
+export const docsLoaded: Promise<void> = current === undefined
+  ? Promise.resolve()
+  : Promise.all([loadDoc(current), loadApi({ root, name: current }), loadExamples(current), loadPlayground(current)])
+    .then(([doc, api, examples, Playground]) => {
+      loaded = { doc, api, examples, Playground }
+    })
+    // Without them the page still shows its demo and install command.
+    .catch((error: unknown) => console.error("This page's docs didn't load", error))
+
+/** This page's docs, once `docsLoaded` has resolved. */
+export const pageDocs = (): PageDocs | undefined => loaded
+
+const navKey = "fibre-components-nav"
+
+/**
+ * Keeps the sidebar's place between component pages. Each page is a new
+ * document, so the list of every component would start at the top and the
+ * link just clicked would jump away. The sidebar's scroll is kept for the
+ * tab, and put back when the current page's link is in view with it;
+ * otherwise, as when arriving from elsewhere, the current link is centred.
+ */
+const KeepPlace = Mount.make("components/KeepPlace", {}, (nav: HTMLElement) =>
+  Effect.sync(() => {
+    const link = nav.querySelector<HTMLElement>("[aria-current=page]")
+    const saved = Number(sessionStorage.getItem(navKey) ?? Number.NaN)
+    const top = link === null ? 0 : link.offsetTop - nav.offsetTop
+    const fits = (scroll: number) => link !== null && top >= scroll && top + link.offsetHeight <= scroll + nav.clientHeight
+    nav.scrollTop = Number.isFinite(saved) && fits(saved) ? saved : Math.max(0, top - (nav.clientHeight - (link?.offsetHeight ?? 0)) / 2)
+    nav.addEventListener("scroll", () => sessionStorage.setItem(navKey, String(nav.scrollTop)), { passive: true })
+    sessionStorage.setItem(navKey, String(nav.scrollTop))
+    return Component.noop
+  }))
 
 const install = (entry: { readonly name: string }) => `bunx shadcn@latest add @fibre/${entry.name}`
 
@@ -64,7 +110,8 @@ const merge = <Msg>(fibre: ReadonlyArray<{ readonly id: GroupId; readonly entrie
 /** Draws the page the HTML asked for: the overview, or one component's page. */
 export const render = <Msg>(
   h: Html.H<Msg>,
-  fibre: ReadonlyArray<{ readonly id: GroupId; readonly entries: ReadonlyArray<Entry<Msg>> }>
+  fibre: ReadonlyArray<{ readonly id: GroupId; readonly entries: ReadonlyArray<Entry<Msg>> }>,
+  docs: PageDocs | undefined
 ) => {
   const catalogue = merge(fibre, kitEntries(h))
   const all = catalogue.flatMap((group) => group.entries)
@@ -72,7 +119,7 @@ export const render = <Msg>(
   return page(h, {
     page: "components",
     content: entry !== undefined
-      ? detail(h, { catalogue, all, entry })
+      ? detail(h, { catalogue, all, entry, docs })
       : current === undefined
       ? overview(h, { catalogue, count: all.length })
       : [
@@ -158,9 +205,14 @@ const sidebar = <Msg>(h: Html.H<Msg>, options: { readonly catalogue: ReturnType<
 
 const detail = <Msg>(
   h: Html.H<Msg>,
-  options: { readonly catalogue: ReturnType<typeof merge<Msg>>; readonly all: ReadonlyArray<Entry<Msg>>; readonly entry: Entry<Msg> }
+  options: {
+    readonly catalogue: ReturnType<typeof merge<Msg>>
+    readonly all: ReadonlyArray<Entry<Msg>>
+    readonly entry: Entry<Msg>
+    readonly docs: PageDocs | undefined
+  }
 ): ReadonlyArray<View.Content<Msg>> => {
-  const { entry } = options
+  const { docs, entry } = options
   const group = groups.find((each) => each.id === entry.group)!
   const at = options.all.indexOf(entry)
   const previous = options.all[at - 1]
@@ -175,9 +227,11 @@ const detail = <Msg>(
       ),
       // Plain boxes: the nav inside each is the landmark.
       h.div.class("hidden border-r lg:block").children(
-        h.nav.attr("aria-label", "Component pages").class("sticky top-16 grid max-h-[calc(100dvh-4rem)] gap-5 overflow-y-auto px-3 py-8").children(...nav)
+        h.nav.attr("aria-label", "Component pages").class("sticky top-16 grid max-h-[calc(100dvh-4rem)] gap-5 overflow-y-auto px-3 py-8")
+          .onMount(KeepPlace({})).children(...nav)
       ),
-      h.article.class("min-w-0 px-5 py-10 sm:px-10").children(
+      // Busy until the docs below the demo arrive, for screen readers and tests.
+      h.article.class("min-w-0 px-5 py-10 sm:px-10").attr("aria-busy", docs === undefined ? "true" : "false").children(
         h.nav.attr("aria-label", "Breadcrumb").class("text-[13px] text-muted-foreground").children(
           h.ol.class("m-0 flex list-none flex-wrap items-center gap-1.5 p-0").children(
             h.li.children(h.a.attr("href", `${root}components.html`).class("text-muted-foreground no-underline hover:text-foreground").children("Components")),
@@ -201,8 +255,14 @@ const detail = <Msg>(
           h.h2.class("sr-only").attr("id", "preview").children("Preview"),
           h.div.attr("id", "demo").class("grid content-start gap-4 rounded-xl border bg-background p-5 sm:p-8").children(...entry.children)
         ),
-        ...tryIt(h, { name: entry.name, playground: Playground === undefined ? undefined : Playground(h, { key: `playground-${entry.name}` }), examples }),
-        ...reference(h, { doc, api, name: entry.name, pageOf }),
+        ...(docs === undefined ? [] : [
+          ...tryIt(h, {
+            name: entry.name,
+            playground: docs.Playground === undefined ? undefined : docs.Playground(h, { key: `playground-${entry.name}` }),
+            examples: docs.examples
+          }),
+          ...reference(h, { doc: docs.doc, api: docs.api, name: entry.name, pageOf })
+        ]),
         h.nav.attr("aria-label", "Next and previous").class("mt-12 flex flex-wrap justify-between gap-3 border-t pt-6 text-sm").children(
           previous === undefined
             ? h.span
@@ -218,7 +278,11 @@ const detail = <Msg>(
             )
         )
       ),
-      h.div.class("hidden py-10 pr-5 xl:block").children(OnThisPage(h, headings({ doc, api, playground: Playground !== undefined, examples })))
+      h.div.class("hidden py-10 pr-5 xl:block").children(
+        ...(docs === undefined
+          ? []
+          : [OnThisPage(h, headings({ doc: docs.doc, api: docs.api, playground: docs.Playground !== undefined, examples: docs.examples }))])
+      )
     )
   ]
 }

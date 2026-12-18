@@ -116,7 +116,7 @@ import lessonPoster from "./assets/hand-hygiene-poster.webp?url&no-inline"
 import lessonEnglish from "./assets/hand-hygiene.en.vtt?url&no-inline"
 import lessonPortuguese from "./assets/hand-hygiene.pt-BR.vtt?url&no-inline"
 import { componentCount } from "./count.ts"
-import { type Entry as CatalogueEntry, type GroupId, render } from "./catalogue.ts"
+import { docsLoaded, type Entry as CatalogueEntry, type GroupId, pageDocs, render } from "./catalogue.ts"
 
 // A person or group the multi-select demo can pick.
 const PersonOption = Schema.Struct({
@@ -130,6 +130,7 @@ const PersonOption = Schema.Struct({
 const ReviewState = Schema.Literals(["draft", "in-review", "published", "published-with-changes"])
 
 const Msg = UiSchema.TaggedEnum({
+  DocsLoaded: {},
   OutlineToggled: { id: Schema.String },
   OutlineSelected: { id: Schema.String },
   TutorToggled: {},
@@ -435,6 +436,8 @@ const InviteSend = Command.make("gallery/InviteSend", {}, () => Effect.sleep("1 
 const CourseAnswer = Command.make("gallery/CourseAnswer", { args: { turn: Schema.Number } }, ({ turn }) =>
   Effect.sleep("600 millis").pipe(Effect.as(Msg.CourseAnswered({ turn }))))
 
+// A component page's docs arrive after it is drawn: see `docsLoaded`.
+const LoadDocs = Command.make("gallery/LoadDocs", {}, () => Effect.promise(() => docsLoaded).pipe(Effect.as(Msg.DocsLoaded())))
 const DraftStamp = Command.make("gallery/DraftStamp", {}, () => Clock.currentTimeMillis.pipe(Effect.map((at) => Msg.DraftSaved({ at }))))
 
 const reviewActions = (state: ReviewBarState): ReadonlyArray<ReviewBarAction> =>
@@ -609,6 +612,7 @@ const Row = Schema.Struct({ id: Schema.String, label: Schema.String })
 const Page = Html.component({
   name: "Components",
   model: Schema.Struct({
+    docs: Schema.Boolean,
     rows: Schema.Array(Row),
     tags: Schema.Array(Schema.String),
     draft: Schema.String,
@@ -702,7 +706,8 @@ const Page = Html.component({
   }),
   message: Msg
 }).make({
-  init: () => ({
+  init: ($) => $.set({
+    docs: false,
     rows: ["Theme builder", "Command palette", "Docs site", "First release", "Charts"].map((label, index) => ({ id: `r${index}`, label })),
     tags: ["effect", "design-system"],
     draft: "",
@@ -761,8 +766,9 @@ const Page = Html.component({
     assign: { open: false, selected: [], query: "", due: null, reminders: true, submitting: false, done: "" },
     invite: { query: "", sends: 0, submitting: false, count: 0 },
     course: courseStart
-  }),
+  }).run(LoadDocs.make({})),
   update: {
+    DocsLoaded: ($) => ({ ...$.model, docs: true }),
     OutlineToggled: ($, { id }) => {
       const { open } = $.model.outline
       return { ...$.model, outline: { ...$.model.outline, open: open.includes(id) ? open.filter((each) => each !== id) : [...open, id] } }
@@ -3032,7 +3038,7 @@ const Page = Html.component({
             })
           )
     ]
-    return render(h, fibre)
+    return render(h, fibre, model.docs ? pageDocs() : undefined)
   }
 })
 
