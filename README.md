@@ -1,5 +1,7 @@
 # Fibre UI
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tonycast)
+
 The design system for [Effect UI](https://effect.website) apps.
 
 Fibre UI is where a design system for Effect UI starts: a theme as a Schema,
@@ -278,6 +280,15 @@ the component again.
 Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 Report a security problem privately, as [SECURITY.md](SECURITY.md) says, not in
 an issue.
+
+## Support
+
+Fibre UI is built in spare evenings, one component at a time. If it saved you
+an afternoon, or you'd just like to see it reach 1.0 sooner, you can
+[☕ buy me a coffee](https://buymeacoffee.com/tonycast). Every cup turns into
+more code, and is hugely appreciated.
+
+<a href="https://buymeacoffee.com/tonycast"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=tonycast&button_colour=FFDD00&font_colour=000000&font_family=Inter&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="44"></a>
 
 ## Licence
 
