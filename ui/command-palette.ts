@@ -11,6 +11,8 @@ export type Command = {
   readonly value: string
   readonly label: string
   readonly group?: string | undefined
+  /** A second line under the label, such as where a search result is. Read out with the label. */
+  readonly description?: string | undefined
   /** Its keys, shown at the end of the row, such as `["⌘", "N"]`. */
   readonly keys?: ReadonlyArray<string> | undefined
   readonly disabled?: boolean | undefined
@@ -38,6 +40,12 @@ export const CommandPalette = <Msg>(
     readonly query: string
     /** Every command, in order. Commands with the same `group` are shown together under its name. */
     readonly commands: ReadonlyArray<Command>
+    /**
+     * How the search text matches the labels: `"contains"` by default, or
+     * `"startsWith"`, `"endsWith"`. `"none"` shows every command as given,
+     * for results the app finds itself, such as from a search index.
+     */
+    readonly filter?: "contains" | "startsWith" | "endsWith" | "none" | undefined
     /** Sent when the palette asks to open or close, such as on Escape or a press outside. */
     readonly onOpenChange: (open: boolean) => Msg
     /** Sent as the search text changes, and with `""` once the palette has closed. */
@@ -90,7 +98,15 @@ export const CommandPalette = <Msg>(
             dialog.title(h.h2.class("sr-only")).children(title),
             Autocomplete(h, {
               key: `${options.key}-search`,
-              props: { open: false, inline: true, value: options.query, items, mode: "list", autoHighlight: "always" },
+              props: {
+                open: false,
+                inline: true,
+                value: options.query,
+                items,
+                mode: "list",
+                filter: options.filter ?? "contains",
+                autoHighlight: "always"
+              },
               onEmit: {
                 RequestedOpen: () => undefined,
                 RequestedClose: () => undefined,
@@ -104,7 +120,9 @@ export const CommandPalette = <Msg>(
               },
               view: (search) => {
                 const row = (item: { readonly value: string; readonly label: string }) => {
-                  const keys = options.commands.find((command) => command.value === item.value)?.keys
+                  const command = options.commands.find((candidate) => candidate.value === item.value)
+                  const keys = command?.keys
+                  const description = command?.description
                   return search.item({
                     element: h.div.class(
                       "flex min-h-8 cursor-default items-center justify-between gap-3 rounded-md px-2 py-1.5 select-none " +
@@ -112,7 +130,12 @@ export const CommandPalette = <Msg>(
                     ),
                     value: item.value
                   }).children(
-                    h.span.children(item.label),
+                    description === undefined
+                      ? h.span.children(item.label)
+                      : h.span.class("grid min-w-0 gap-0.5").children(
+                        h.span.class("truncate").children(item.label),
+                        h.span.class("line-clamp-2 text-xs text-muted-foreground").children(description)
+                      ),
                     keys === undefined ? "" : KbdGroup(h, { keys, size: "sm" }).attr("aria-hidden", "true")
                   )
                 }

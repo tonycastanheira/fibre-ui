@@ -88,6 +88,7 @@
     "hls.js": "1.7.5",
     "lucide-static": "1.90.0",
     "oxlint": "1.97.0",
+    "pagefind": "1.6.0",
     "pdfjs-dist": "6.5.438",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",

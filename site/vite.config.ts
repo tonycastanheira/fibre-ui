@@ -6,6 +6,7 @@ import { alias } from "../vitest.config.ts"
 import { readApi } from "./api-docs.ts"
 import { writeGuidePages } from "./guide-pages.ts"
 import { islandDefinitions } from "./islands.ts"
+import { buildSearchIndex, closeSearchIndex, type SearchFile } from "./search-index.ts"
 import { writePages } from "./pages.ts"
 
 // A page per component, written before Vite reads the inputs.
@@ -34,6 +35,42 @@ const api = (): Plugin => ({
   }
 })
 
+// The docs' search index, `pagefind/`: made on the first request while
+// developing, and again after a docs page changes, and written out by the build.
+const search = (): Plugin => {
+  let files: Promise<ReadonlyArray<SearchFile>> | undefined
+  // A failed build isn't kept, so the next request tries again.
+  const index = () =>
+    (files ??= buildSearchIndex(import.meta.dirname).catch((error: unknown) => {
+      files = undefined
+      throw error
+    }))
+  const types: Record<string, string> = { js: "text/javascript", json: "application/json", css: "text/css" }
+  return {
+    name: "fibre-search",
+    configureServer: (server) => {
+      server.watcher.on("change", (file) => {
+        if (/[/\\](content[/\\][^/\\]+\.md|ROADMAP\.md)$/.test(file)) files = undefined
+      })
+      server.httpServer?.on("close", () => void closeSearchIndex())
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.match(/^\/pagefind\/([^?#]+)/)?.[1]
+        if (path === undefined) return next()
+        index().then((all) => {
+          const file = all.find((candidate) => candidate.path === path)
+          response.statusCode = file === undefined ? 404 : 200
+          response.setHeader("content-type", types[path.slice(path.lastIndexOf(".") + 1)] ?? "application/octet-stream")
+          response.end(file?.content ?? "")
+        }, next)
+      })
+    },
+    async generateBundle() {
+      for (const file of await index()) this.emitFile({ type: "asset", fileName: `pagefind/${file.path}`, source: file.content })
+    },
+    closeBundle: () => closeSearchIndex().then(() => undefined)
+  }
+}
+
 // The showcase site: `bun run dev` serves it on port 5200, and
 // `bun run site:build` writes it to `dist-site/` for GitHub Pages.
 export default defineConfig({
@@ -43,6 +80,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     api(),
+    search(),
     // Each docs page is a Markdown file, compiled to a document when the site
     // is built. A page outside what Effect UI's Markdown reads fails the build.
     markdown({

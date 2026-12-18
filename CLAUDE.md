@@ -49,6 +49,9 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
   `components.html` the gallery. The docs are Markdown in `site/content/<slug>.md`, listed in order in
   `site/guides-nav.ts` and drawn by `site/guide.ts`; `guide-pages.ts` writes their HTML into `site/guides/`
   (generated, not committed), and Effect UI's Markdown plugin fails the build on syntax it doesn't read.
+  Search: `site/search-index.ts` indexes the docs' Markdown with Pagefind (the pages draw in the browser,
+  so their built HTML has no text), served at `pagefind/` by `vite.config.ts` in dev and the build;
+  `site/docs-search.ts` turns results into `CommandPalette` rows.
   A new file under `site/` needs a dev server restart before Tailwind
   sees its classes. A component page reads: the live preview, a playground (`site/playgrounds/<name>.ts`,
   built with `site/playground.ts`), examples (`site/examples/<name>/NN-slug.ts`, each shown with its own

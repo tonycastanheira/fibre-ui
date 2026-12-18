@@ -10,6 +10,8 @@ release of Fibre UI, because Effect UI's APIs are still marked unstable.
 
 ## Unreleased
 
+- **`command-palette`: `filter` and `description`.** `filter: "none"` shows the commands as given, for results the app finds itself, such as from a search index; a command's `description` is a second line under its label, read out with it. Both are optional, so nothing you built changes.
+- **The docs can be searched.** A Search the docs button in the sidebar, or ⌘K, Ctrl+K or /, opens the command palette over a Pagefind index of the docs, made from their Markdown when the site is built. A link to a docs section now opens at that section.
 - **Changes from reviewing every component.** Where an option or label changed shape, the new one is shown here.
   - `attachments`: `labels.remove` and `labels.uploading` take `{ name }` instead of a bare string.
   - `sortable-list`: `labels.handle` takes `{ label }` instead of a bare string (also `block-editor`'s `labels.reorder.handle` and `quiz-question`'s `labels.sortable.handle`).

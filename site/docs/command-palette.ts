@@ -4,7 +4,8 @@ export default {
   whenToUse: [
     "An app with many commands, so people who know what they want can type it instead of finding it in menus.",
     "A shortcut such as ⌘K that opens one place to search the app's actions and pages.",
-    "Showing each command's own shortcut next to it, so people learn them."
+    "Showing each command's own shortcut next to it, so people learn them.",
+    "Searching a site's pages from a search index: pass the results as commands with `filter: \"none\"`, and say where each one is with `description`."
   ],
   whenNotToUse: [
     { text: "Picking one value for a form field from a long list.", instead: "combobox" },
@@ -56,6 +57,8 @@ CommandPalette(h, {
     "`key`, `open`, `query`, `commands`, `onOpenChange`, `onQuery` and `onRun` are all required. It keeps no state: store `open` and `query` and update them from the messages.",
     "Picking a command doesn't close the palette: set `open` to false in the update for `onRun`'s message.",
     "Each command's `label` must be unique; picking is matched by label, then `onRun` sends its `value`.",
+    "By default the search text filters the labels. For results the app finds itself, such as from a search index or a server, set `filter: \"none\"` and pass only the matches: they are shown as given, in order.",
+    "`description` is a second line under the label, read out with it. Keep the label short and put where the command goes, or an excerpt, there.",
     "It doesn't listen for ⌘K. Open it from a document `keydown` subscription or the kit's `HtmlKeyboard`.",
     "`keys` are shown only, not bound. Bind the shortcuts yourself.",
     "Don't put a command's only explanation in its keys or its group: the label is what's read out."

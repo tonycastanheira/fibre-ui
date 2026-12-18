@@ -101,6 +101,42 @@ test("the docs sidebar links to every docs page", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Docs", exact: true }).getByRole("link")).toHaveCount(guidePages.length)
 })
 
+test("the docs search finds a section, opens it at that section, and passes axe while open", async ({ page }) => {
+  await open(page, { path: "guides/index.html", theme: "fibre", dark: false })
+  await page.keyboard.press("ControlOrMeta+k")
+  const search = page.getByRole("dialog", { name: "Search the docs" }).getByRole("combobox")
+  await expect(search).toBeFocused()
+  await search.fill("approval")
+  const results = page.getByRole("dialog").getByRole("option")
+  await expect(results.first()).toBeVisible()
+  // Each result is a section with a line of what it says.
+  await expect(page.getByRole("dialog").getByRole("group", { name: "Agent runs" })).toBeVisible()
+  for (const dark of [false, true]) {
+    if (dark) await page.evaluate(() => document.documentElement.classList.add("dark"))
+    expect(await scan(page), dark ? "dark" : "light").toEqual([])
+  }
+  await page.keyboard.press("Enter")
+  await expect(page).toHaveURL(/guides\/agent-runs\.html#[a-z0-9-]+$/)
+  const id = new URL(page.url()).hash.slice(1)
+  await expect(page.locator(`[id="${id}"]`)).toBeInViewport()
+})
+
+test("the docs search says when nothing matches, and / opens it", async ({ page }) => {
+  await open(page, { path: "guides/themes.html", theme: "effect", dark: true })
+  await page.keyboard.press("/")
+  const search = page.getByRole("dialog", { name: "Search the docs" }).getByRole("combobox")
+  await expect(search).toBeFocused()
+  await search.fill("zzqxv")
+  await expect(page.getByRole("dialog")).toContainText("Nothing in the docs matches “zzqxv”.")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toBeHidden()
+})
+
+test("a link to a docs section opens at that section", async ({ page }) => {
+  await open(page, { path: "guides/tailwind.html#dark-mode", theme: "fibre", dark: false })
+  await expect(page.locator("#dark-mode")).toBeInViewport()
+})
+
 test("the overview links to every component's page", async ({ page }) => {
   await open(page, { path: "components.html", theme: "fibre", dark: false })
   await expect(page.locator('a[href*="components/"]')).toHaveCount(componentPages.length)

@@ -1,13 +1,17 @@
 // A page of the docs: the sidebar, the page's Markdown and its outline. Each
 // HTML file in `guides/` names its page in `data-page` and loads this.
 import { Effect, Layer, Option, Schema } from "effect"
-import { Mount, UiSchema } from "effect/ui"
-import { BrowserHost, Html, HtmlMount, Markdown } from "effect/ui/html"
+import { Command, Component, Mount, UiSchema } from "effect/ui"
+import { BrowserHost, Html, HtmlMount, HtmlSubscription, Markdown } from "effect/ui/html"
 import { CodeBlock } from "#ui/code-block"
+import { CommandPalette } from "#ui/command-palette"
+import { KbdGroup } from "#ui/kbd"
 import { TableOfContents } from "#ui/table-of-contents"
 import { cn } from "#lib/cn"
 import roadmap from "../ROADMAP.md"
 import { componentCount } from "./count.ts"
+import { outlineOf, plain } from "./doc-outline.ts"
+import { SearchResult, searchDocs } from "./docs-search.ts"
 import { guideHref, groups, order } from "./guides-nav.ts"
 import { Icon } from "./icons.ts"
 import { islandDefinitions } from "./islands.ts"
@@ -27,11 +31,6 @@ interface Page {
   readonly description: string | undefined
   readonly document: Markdown.Document
 }
-
-const plain = (content: ReadonlyArray<Markdown.Inline>): string =>
-  content.map((inline) =>
-    inline._tag === "Text" || inline._tag === "InlineCode" ? inline.value : "content" in inline ? plain(inline.content) : ""
-  ).join("")
 
 const pageOf = (options: { readonly slug: string; readonly encoded: Markdown.DocumentEncoded; readonly description?: string | undefined }): Page => {
   const document = Markdown.decodeDocument(options.encoded)
@@ -58,27 +57,65 @@ const slug = document.body.dataset["page"] ?? "index"
 const page = pages.get(slug) ?? pages.get("index")!
 const titleOf = (name: string): string => pages.get(name)?.title ?? name
 
-const idOf = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-
-// The page's second and third level headings, for the outline. A heading
-// that repeats another's text gets a number after its id.
-const outline = page.document.blocks.reduce<ReadonlyArray<{ readonly id: string; readonly label: string; readonly level: 2 | 3 }>>(
-  (found, block) => {
-    if (block._tag !== "Heading" || (block.level !== 2 && block.level !== 3)) return found
-    const label = plain(block.content)
-    const base = idOf(label)
-    const taken = found.filter((heading) => heading.id === base || heading.id.startsWith(base + "-")).length
-    return [...found, { id: taken === 0 ? base : `${base}-${taken + 1}`, label, level: block.level }]
-  },
-  []
-)
+// The page's second and third level headings, for the outline.
+const outline = outlineOf(page.document.blocks)
 
 const position = order.indexOf(page.slug)
 const previous = position > 0 ? order[position - 1] : undefined
 const next = position >= 0 ? order[position + 1] : undefined
 
-const Message = UiSchema.TaggedEnum({ HeadingOnScreen: { id: Schema.String, onScreen: Schema.Boolean } })
+const Message = UiSchema.TaggedEnum({
+  HeadingOnScreen: { id: Schema.String, onScreen: Schema.Boolean },
+  SearchOpened: { open: Schema.Boolean },
+  SearchQueried: { query: Schema.String },
+  SearchFound: { query: Schema.String, results: Schema.Array(SearchResult) },
+  SearchFailed: { query: Schema.String },
+  SearchRan: { value: Schema.String }
+})
 type Message = typeof Message.Type
+
+// Searches the docs' index a moment after the typing stops. A newer search
+// drops the one still running, so results never arrive out of order.
+const Search = Command.make("docs/Search", { args: { query: Schema.String }, mode: "switch" }, ({ query }) =>
+  Effect.sleep("120 millis").pipe(
+    Effect.andThen(Effect.tryPromise(() => searchDocs({ root, query }))),
+    Effect.map((results) => Message.SearchFound({ query, results })),
+    Effect.orElseSucceed(() => Message.SearchFailed({ query }))
+  ))
+
+// Opens a result's page, at its section.
+const Open = Command.make("docs/Open", { args: { href: Schema.String } }, ({ href }) => Effect.sync(() => location.assign(href)))
+
+// The browser looks for a link's `#section` when the page loads, before the
+// page is drawn, so finds nothing. Once the article is drawn, this scrolls to
+// it: at once, not smoothly, as arriving on a page isn't a move within it.
+const ScrollToHash = Mount.make("docs/ScrollToHash", {}, (article: HTMLElement) =>
+  Effect.sync(() => {
+    const id = decodeURIComponent(location.hash.slice(1))
+    const target = id === "" ? null : article.ownerDocument.getElementById(id)
+    if (target !== null && article.contains(target)) requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }))
+    return Component.noop
+  }))
+
+const SearchStatus = Schema.Literals(["idle", "searching", "found", "failed"])
+
+// ⌘K on a Mac, Ctrl+K elsewhere, and / anywhere but a text field.
+const mac = /Mac|iPhone|iPad/.test(navigator.userAgent)
+const shortcuts = HtmlSubscription.shortcuts([
+  { key: "k", mod: true, whileTyping: true, message: Message.SearchOpened({ open: true }) },
+  { key: "/", message: Message.SearchOpened({ open: true }) }
+])
+
+// The button that opens the search, drawn like a search field.
+const SearchButton = (h: Html.H<Message>, options: { readonly class?: string } = {}) =>
+  h.button.attrs({ type: "button", "aria-keyshortcuts": "Control+K Meta+K /" }).class(cn(
+    "flex h-9 w-full items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground",
+    options.class
+  )).on("click", Message.SearchOpened({ open: true })).children(
+    Icon(h, { name: "search", class: "size-4 shrink-0" }),
+    h.span.class("flex-1 text-left").children("Search the docs"),
+    KbdGroup(h, { keys: [mac ? "⌘" : "Ctrl", "K"], size: "sm" }).attr("aria-hidden", "true")
+  )
 
 const linkClass = "font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
 
@@ -173,12 +210,27 @@ const Docs = Html.component({
   model: Schema.Struct({
     // The headings on screen, and the one the outline marks.
     onScreen: Schema.Array(Schema.String),
-    active: Schema.NullOr(Schema.String)
+    active: Schema.NullOr(Schema.String),
+    // The search: whether it shows, its text, and what the index found for it.
+    search: Schema.Struct({ open: Schema.Boolean, query: Schema.String, results: Schema.Array(SearchResult), status: SearchStatus })
   }),
   message: Message
 }).make({
-  init: () => ({ onScreen: [], active: outline[0]?.id ?? null }),
+  init: () => ({ onScreen: [], active: outline[0]?.id ?? null, search: { open: false, query: "", results: [], status: "idle" as const } }),
+  subscriptions: () => [shortcuts],
   update: {
+    SearchOpened: ($, { open }) => ({ ...$.model, search: { ...$.model.search, open } }),
+    SearchQueried: ($, { query }) =>
+      query.trim() === ""
+        ? { ...$.model, search: { ...$.model.search, query, results: [], status: "idle" as const } }
+        // The last results stay until the new ones come, so the list doesn't flash empty.
+        : $.set({ ...$.model, search: { ...$.model.search, query, status: "searching" } }).run(Search.make({ query })),
+    SearchFound: ($, { query, results }) =>
+      query !== $.model.search.query ? $.model : { ...$.model, search: { ...$.model.search, results, status: "found" as const } },
+    SearchFailed: ($, { query }) =>
+      query !== $.model.search.query ? $.model : { ...$.model, search: { ...$.model.search, results: [], status: "failed" as const } },
+    SearchRan: ($, { value }) =>
+      $.set({ ...$.model, search: { ...$.model.search, open: false } }).run(Open.make({ href: `${root}${value}` }).pipe(Command.asNoop)),
     HeadingOnScreen: ($, { id, onScreen }) => {
       const visible = onScreen ? [...$.model.onScreen.filter((other) => other !== id), id] : $.model.onScreen.filter((other) => other !== id)
       // The first heading on screen, in the page's order. With none, the last one marked stays.
@@ -285,8 +337,9 @@ const Docs = Html.component({
         h.div.key("docs").class("lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_216px]").children(
           h.aside.attr("aria-label", "Docs sidebar").class(
             "sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto border-e px-3 py-8 lg:block"
-          ).children(Sidebar(h, { label: "Docs" })),
+          ).children(SearchButton(h, { class: "mb-6" }), Sidebar(h, { label: "Docs" })),
           h.div.class("min-w-0 px-5 py-10 sm:px-12 sm:py-14").children(
+            SearchButton(h, { class: "mb-3 lg:hidden" }),
             // On a narrow screen the sidebar folds above the page.
             h.details.class("group mb-8 rounded-lg border lg:hidden").children(
               h.summary.class(
@@ -298,7 +351,7 @@ const Docs = Html.component({
               ),
               h.div.class("border-t px-1 py-4").children(Sidebar(h, { label: "Docs, folded" }))
             ),
-            h.article.class("mx-auto max-w-[720px]").children(
+            h.article.class("mx-auto max-w-[720px]").onMount(ScrollToHash()).children(
               Eyebrow(h).children(groups.find((group) => group.pages.includes(page.slug))?.title ?? "Docs"),
               h.h1.class("m-0 mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-[44px] sm:leading-[1.1]").children(page.title),
               page.description === undefined
@@ -324,7 +377,28 @@ const Docs = Html.component({
           h.div.class("hidden border-s px-5 py-14 xl:block").children(
             outline.length === 0 ? undefined : TableOfContents(h, { items: outline, active: model.active ?? undefined, class: "sticky top-24" })
           )
-        )
+        ),
+        CommandPalette(h, {
+          key: "docs-search",
+          title: "Search the docs",
+          placeholder: "Search the docs",
+          open: model.search.open,
+          query: model.search.query,
+          commands: model.search.results,
+          // The index has already matched them.
+          filter: "none",
+          emptyLabel: model.search.query.trim() === ""
+            ? "Type a word to search the docs."
+            : model.search.status === "failed"
+            ? "Search isn't available right now."
+            : model.search.status === "searching"
+            ? "Searching…"
+            : `Nothing in the docs matches “${model.search.query.trim()}”.`,
+          resultsLabel: (count) => (count === 1 ? "1 section found" : `${count} sections found`),
+          onOpenChange: (open) => Message.SearchOpened({ open }),
+          onQuery: (query) => Message.SearchQueried({ query }),
+          onRun: (value) => Message.SearchRan({ value })
+        })
       ]
     })
   }

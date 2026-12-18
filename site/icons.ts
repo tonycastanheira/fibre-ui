@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Moon,
   Palette,
+  Search,
   Sparkles,
   Sun,
   Volume2
@@ -32,7 +33,8 @@ const icons = {
   code: Code,
   keyboard: Keyboard,
   layers: Layers,
-  chat: MessageSquare
+  chat: MessageSquare,
+  search: Search
 } as const
 
 export type IconName = keyof typeof icons
