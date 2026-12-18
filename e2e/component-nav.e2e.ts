@@ -14,7 +14,9 @@ test("the sidebar keeps its place when another component is opened", async ({ pa
     await link.click()
     await expect(page).toHaveURL(new RegExp(`/${name}\\.html$`))
     await expect(sidebar.locator("[aria-current=page]")).toHaveAttribute("href", `${name}.html`)
-    expect(await sidebar.locator(`a[href="${name}.html"]`).evaluate((a) => a.getBoundingClientRect().top)).toBeCloseTo(before, 0)
+    // Within a pixel or two, as scroll positions can be fractional: it moved thousands before.
+    const after = await sidebar.locator(`a[href="${name}.html"]`).evaluate((a) => a.getBoundingClientRect().top)
+    expect(Math.abs(after - before)).toBeLessThanOrEqual(2)
   }
 })
 
