@@ -27,6 +27,8 @@
   "files": [
     "dist",
     "styles",
+    "ui",
+    "lib",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -36,6 +38,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./ui/*": "./ui/*.ts",
+    "./lib/*": "./lib/*.ts",
     "./tailwind.css": "./styles/tailwind.css",
     "./package.json": "./package.json"
   },
@@ -54,6 +58,10 @@
     "test:browser": "playwright test",
     "install-check": "bun scripts/install-check.mjs",
     "site:preview": "vite preview site --port 5201 --strictPort"
+  },
+  "dependencies": {
+    "lucide": "1.90.0",
+    "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
     "effect": "~4.2.1",
@@ -78,11 +86,9 @@
     "@vitest/coverage-v8": "5.1.2",
     "effect": "4.2.1",
     "hls.js": "1.7.5",
-    "lucide": "1.90.0",
     "lucide-static": "1.90.0",
     "oxlint": "1.97.0",
     "pdfjs-dist": "6.5.438",
-    "tailwind-merge": "^3.7.3",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "typescript5": "npm:typescript@5.9.3",

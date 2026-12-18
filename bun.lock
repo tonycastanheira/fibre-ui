@@ -4,6 +4,10 @@
   "workspaces": {
     "": {
       "name": "fibre-ui",
+      "dependencies": {
+        "lucide": "1.90.0",
+        "tailwind-merge": "^3.7.3",
+      },
       "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@fontsource-variable/inter": "^5.3.1",
@@ -18,11 +22,9 @@
         "@vitest/coverage-v8": "5.1.2",
         "effect": "4.2.1",
         "hls.js": "1.7.5",
-        "lucide": "1.90.0",
         "lucide-static": "1.90.0",
         "oxlint": "1.97.0",
         "pdfjs-dist": "6.5.438",
-        "tailwind-merge": "^3.7.3",
         "tailwindcss": "4.3.5",
         "typescript": "7.0.2",
         "typescript5": "npm:typescript@5.9.3",
