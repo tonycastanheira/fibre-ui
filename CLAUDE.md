@@ -54,6 +54,9 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
   Search: `site/search-index.ts` indexes the docs' Markdown with Pagefind (the pages draw in the browser,
   so their built HTML has no text), served at `pagefind/` by `vite.config.ts` in dev and the build;
   `site/docs-search.ts` turns results into `CommandPalette` rows.
+  For AI assistants and crawlers, which don't run the pages' scripts, `site/llms.ts` writes `llms.txt`,
+  `llms-full.txt`, `sitemap.xml` and a Markdown copy of each docs page and component (`<page>.md`), and puts
+  each page's words in a `<noscript>`.
   A new file under `site/` needs a dev server restart before Tailwind
   sees its classes. A component page reads: the live preview, a playground (`site/playgrounds/<name>.ts`,
   built with `site/playground.ts`), examples (`site/examples/<name>/NN-slug.ts`, each shown with its own

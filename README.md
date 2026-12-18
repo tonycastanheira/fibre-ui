@@ -17,7 +17,14 @@ time, [a coffee](https://buymeacoffee.com/tonycast) keeps it going. ☕
 **[Docs](https://tonycastanheira.github.io/fibre-ui/guides/index.html)** ·
 **[Components](https://tonycastanheira.github.io/fibre-ui/components.html)** ·
 **[Design](https://tonycastanheira.github.io/fibre-ui/design.html)** ·
-**[Icons](https://tonycastanheira.github.io/fibre-ui/icons.html)**
+**[Icons](https://tonycastanheira.github.io/fibre-ui/icons.html)** ·
+**[llms.txt](https://tonycastanheira.github.io/fibre-ui/llms.txt)**
+
+Using an AI assistant? Point it at
+[`llms.txt`](https://tonycastanheira.github.io/fibre-ui/llms.txt), or
+[`llms-full.txt`](https://tonycastanheira.github.io/fibre-ui/llms-full.txt) for
+every docs page and component in one file. Every docs page and component also
+has a Markdown copy beside it: add `.md` in place of `.html`.
 
 > **Status: early.** Fibre UI is at 0.x. Effect UI
 > is itself marked experimental, so these APIs will change with it. This is a

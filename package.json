@@ -12,16 +12,23 @@
   "homepage": "https://tonycastanheira.github.io/fibre-ui/",
   "bugs": "https://github.com/tonycastanheira/fibre-ui/issues",
   "keywords": [
+    "accessibility",
+    "ag-ui",
     "agent-ui",
+    "ai-chat",
+    "chat-ui",
     "components",
     "design-system",
     "design-tokens",
     "effect",
+    "effect-ts",
     "effect-ui",
     "shadcn",
+    "shadcn-registry",
     "tailwindcss",
     "theme",
-    "ui"
+    "ui",
+    "wcag"
   ],
   "sideEffects": false,
   "files": [

@@ -7,6 +7,7 @@ import { alias } from "../vitest.config.ts"
 import { readApi } from "./api-docs.ts"
 import { writeGuidePages } from "./guide-pages.ts"
 import { islandDefinitions } from "./islands.ts"
+import { llms } from "./llms.ts"
 import { buildSearchIndex, closeSearchIndex, type SearchFile } from "./search-index.ts"
 import { writePages } from "./pages.ts"
 
@@ -72,6 +73,9 @@ const search = (): Plugin => {
   }
 }
 
+// Every page the build writes.
+const input = ["site/index.html", "site/components.html", "site/design.html", "site/icons.html", "site/agent.html", ...pages, ...guides]
+
 // Fibre's own source: the components, `cn`, and the package's modules.
 const fibreSource = new RegExp(`^${join(import.meta.dirname, "..").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\\\/](ui|lib|src)[\\\\/]`)
 
@@ -85,6 +89,8 @@ export default defineConfig({
     tailwindcss(),
     api(),
     search(),
+    // llms.txt, each page as Markdown, the sitemap, and each page's words for readers without scripts.
+    llms(import.meta.dirname, input),
     // Each docs page is a Markdown file, compiled to a document when the site
     // is built. A page outside what Effect UI's Markdown reads fails the build.
     markdown({
@@ -100,7 +106,7 @@ export default defineConfig({
     outDir: "../dist-site",
     emptyOutDir: true,
     rollupOptions: {
-      input: ["site/index.html", "site/components.html", "site/design.html", "site/icons.html", "site/agent.html", ...pages, ...guides],
+      input,
       // Left to itself, the bundler gives each component its own file, as the
       // examples share them, so a page asked for 250 files: a second or more
       // on a real connection even when they were cached. Effect, and Fibre's
