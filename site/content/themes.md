@@ -62,7 +62,7 @@ A component asks for a role, such as `muted-foreground`, and the theme decides w
 
 ### Text and lines
 
-`foreground`, `mutedForeground`, `accentForeground`, `secondaryForeground`, `border`, `input` (a field's outline), `ring` (the focus outline).
+`foreground`, `cardForeground` (text on a card), `popoverForeground` (text on a popover, a menu or a dialog), `mutedForeground`, `accentForeground`, `secondaryForeground`, `border`, `input` (a field's outline), `ring` (the focus outline).
 
 ### Action and brand
 

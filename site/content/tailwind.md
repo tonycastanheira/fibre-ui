@@ -39,7 +39,7 @@ Every role is a colour, under its kebab-case name. Use it with any colour utilit
 | Group | Names |
 | --- | --- |
 | Surfaces | `background`, `card`, `popover`, `muted`, `accent`, `secondary` |
-| Text and lines | `foreground`, `muted-foreground`, `accent-foreground`, `secondary-foreground`, `border`, `input`, `ring` |
+| Text and lines | `foreground`, `card-foreground`, `popover-foreground`, `muted-foreground`, `accent-foreground`, `secondary-foreground`, `border`, `input`, `ring` |
 | Action and brand | `primary`, `primary-foreground`, `brand`, `brand-foreground`, `brand-soft`, `brand-soft-foreground`, `brand-wash`, `destructive`, `destructive-foreground` |
 | Status | `success`, `warning` |
 | Agent states | `agent-working`, `agent-waiting`, `agent-done`, `agent-failed`, each with a `-wash`, such as `agent-done-wash` |

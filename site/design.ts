@@ -40,7 +40,7 @@ const principles = [
 
 const roleGroups: ReadonlyArray<{ readonly title: string; readonly roles: ReadonlyArray<keyof Theme.Roles> }> = [
   { title: "Surfaces", roles: ["background", "card", "popover", "muted", "accent", "secondary"] },
-  { title: "Text and lines", roles: ["foreground", "mutedForeground", "border", "input", "ring"] },
+  { title: "Text and lines", roles: ["foreground", "cardForeground", "popoverForeground", "mutedForeground", "border", "input", "ring"] },
   { title: "Action and brand", roles: ["primary", "brand", "brandSoft", "brandWash", "destructive"] },
   { title: "Status", roles: ["success", "warning", "agentWorking", "agentWaiting", "agentDone", "agentFailed"] },
   { title: "Charts", roles: ["chart1", "chart2", "chart3", "chart4", "chart5"] }
