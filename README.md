@@ -157,8 +157,9 @@ See them all in the [gallery](https://tonycastanheira.github.io/fibre-ui/compone
 
 The roles use shadcn's CSS variable names (`--background`, `--primary`,
 `--muted-foreground`, `--radius`, …), so most components written for a
-shadcn-style theme take a Fibre UI theme as it is. A few of shadcn's variables,
-such as `--card-foreground` and `--popover-foreground`, have no role here yet.
+shadcn-style theme take a Fibre UI theme as it is, `--card-foreground` and
+`--popover-foreground` included. shadcn's `--sidebar-…` variables have no role
+here: a sidebar is drawn with `--card`.
 `Theme.effect` is plain black on white, for a project that wants a neutral
 start. [Coming from shadcn](https://tonycastanheira.github.io/fibre-ui/guides/coming-from-shadcn.html)
 lists every role.

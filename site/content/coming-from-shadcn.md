@@ -15,13 +15,15 @@ These are the shadcn variables a Fibre theme sets:
 | Surfaces | Text and lines | Actions | Charts and shape |
 | --- | --- | --- | --- |
 | `--background` | `--foreground` | `--primary` | `--chart-1` to `--chart-5` |
-| `--card` | `--muted-foreground` | `--primary-foreground` | `--radius` |
-| `--popover` | `--accent-foreground` | `--secondary` | |
-| `--muted` | `--border` | `--secondary-foreground` | |
-| `--accent` | `--input` | `--destructive` | |
-| | `--ring` | `--destructive-foreground` | |
+| `--card` | `--card-foreground` | `--primary-foreground` | `--radius` |
+| `--popover` | `--popover-foreground` | `--secondary` | |
+| `--muted` | `--muted-foreground` | `--secondary-foreground` | |
+| `--accent` | `--accent-foreground` | `--destructive` | |
+| | `--border` | `--destructive-foreground` | |
+| | `--input` | | |
+| | `--ring` | | |
 
-`--destructive-foreground` is from shadcn's earlier themes. Fibre has no `--card-foreground`, `--popover-foreground` or `--sidebar-…` variables: text on a card or a popover is `--foreground`. A class that names one, such as `text-card-foreground`, makes no CSS, so the text keeps the colour it inherits.
+`--destructive-foreground` is from shadcn's earlier themes. `--card-foreground` and `--popover-foreground` are the text on a card and on a popover, so `text-card-foreground` and `text-popover-foreground` work as in shadcn; the starter themes set them to the same colour as `--foreground`. Fibre has no `--sidebar-…` variables: a sidebar is drawn with `--card` and `--card-foreground`. A class that names one, such as `bg-sidebar`, makes no CSS, so the element keeps the colour it inherits.
 
 In a theme, the roles are written in camel case, such as `mutedForeground` and `chart1`, and `Theme.toCss` writes them as `--muted-foreground` and `--chart-1`.
 

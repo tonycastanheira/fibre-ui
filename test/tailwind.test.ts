@@ -38,10 +38,12 @@ describe("fibre-ui/tailwind.css", () => {
   it("gives classes that read the theme's variables", async () => {
     const css = await build({
       css: stylesheet,
-      classes: ["bg-brand", "text-muted-foreground", "border-border", "rounded-md", "shadow-float"]
+      classes: ["bg-brand", "text-muted-foreground", "text-popover-foreground", "text-card-foreground", "border-border", "rounded-md", "shadow-float"]
     })
     expect(css).toMatch(/\.bg-brand \{\s*background-color: var\(--brand\)/)
     expect(css).toMatch(/\.text-muted-foreground \{\s*color: var\(--muted-foreground\)/)
+    expect(css).toMatch(/\.text-popover-foreground \{\s*color: var\(--popover-foreground\)/)
+    expect(css).toMatch(/\.text-card-foreground \{\s*color: var\(--card-foreground\)/)
     expect(css).toMatch(/\.rounded-md \{\s*border-radius: var\(--radius\)/)
     expect(css).toContain("var(--shadow-float)")
   })

@@ -20,6 +20,12 @@ describe("Theme", () => {
       .toEqual(["light mutedForeground on background", "light mutedForeground on muted"])
   })
 
+  it("checks the text on a card and on a popover against its own surface", () => {
+    const faint = Theme.make({ name: "faint", from: Theme.fibre, dark: { cardForeground: "#2a3333", popoverForeground: "#2a3333" } })
+    expect(Theme.audit(faint).filter((check) => !check.passes).map((check) => `${check.mode} ${check.foreground} on ${check.background}`))
+      .toEqual(["dark cardForeground on card", "dark popoverForeground on popover"])
+  })
+
   it("makes a theme from another, changing only what is given", () => {
     const acme = Theme.make({
       name: "acme",
@@ -80,11 +86,11 @@ describe("Theme", () => {
     const [light = "", dark = ""] = css.split("\n\n")
 
     it("writes every role, in kebab case, in both blocks", () => {
-      for (const role of ["--background:", "--muted-foreground:", "--brand-soft-foreground:", "--shadow-color:", "--agent-waiting-wash:", "--chart-1:", "--chart-5:"]) {
+      for (const role of ["--background:", "--muted-foreground:", "--card-foreground:", "--popover-foreground:", "--brand-soft-foreground:", "--shadow-color:", "--agent-waiting-wash:", "--chart-1:", "--chart-5:"]) {
         expect(light).toContain(role)
         expect(dark).toContain(role)
       }
-      expect(Object.keys(Theme.fibre.light).length).toBe(38)
+      expect(Object.keys(Theme.fibre.light).length).toBe(40)
     })
 
     it("selects the theme with data-theme, and dark mode with the dark class", () => {
