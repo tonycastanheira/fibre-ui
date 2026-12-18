@@ -26,7 +26,8 @@ const open = async (page: Page, options: { readonly path: string; readonly theme
     dark: options.dark
   })
   await page.goto(options.path)
-  await expect(page.locator("#main")).toBeVisible()
+  // The icons page draws 2,181 icons first, which takes a CI machine more than the usual 5 seconds.
+  await expect(page.locator("#main")).toBeVisible({ timeout: 15_000 })
 }
 
 const scan = async (page: Page) => {
@@ -148,6 +149,7 @@ test("the design page measures every theme's contrast", async ({ page }) => {
 })
 
 test("the icons page searches, moves by arrow key and shows the icon in focus", async ({ page }) => {
+  test.slow()
   await open(page, { path: "icons.html", theme: "fibre", dark: false })
   const board = page.getByRole("listbox", { name: "Icons" })
   const options = board.getByRole("option")
