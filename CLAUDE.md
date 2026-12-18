@@ -43,8 +43,9 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
 - `public/r/` — the registry the shadcn CLI reads, written by `bun run registry:build`
 - `scripts/` — `registry.mjs` and `registry-items.mjs` build the registry; `install-check.mjs` installs it into a new project
 - `site/` — the showcase site: `bun run dev` serves it on port 5200, `bun run site:build` writes
-  `dist-site/` with the registry's JSON at `r/`. The repository is private for now, so nothing deploys it:
-  the Pages, npm release and CodeQL workflows were removed, and come back from history when it goes public.
+  `dist-site/` with the registry's JSON at `r/`, and `.github/workflows/site.yml` puts it on GitHub Pages
+  for a release tag or when run by hand. The npm release and CodeQL workflows were removed while the
+  repository was private, and come back from history (before 1332ae1).
   `index.html` is the home page (a live chat against a mock agent, the theme's colours, install steps);
   `components.html` the gallery. The docs are Markdown in `site/content/<slug>.md`, listed in order in
   `site/guides-nav.ts` and drawn by `site/guide.ts`; `guide-pages.ts` writes their HTML into `site/guides/`

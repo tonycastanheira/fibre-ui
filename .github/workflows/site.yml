@@ -1,0 +1,46 @@
+name: Site
+
+# Builds the showcase site and puts it on GitHub Pages, with the registry's
+# JSON beside it at r/<name>.json. It runs for a release tag, not for every
+# push to main, so the registry people install from is always a released one.
+# Running it by hand from the Actions tab publishes the branch it runs on,
+# registry included, so run it on a tag. Until the first release there is
+# none: run it by hand on main.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits for the one running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run site:build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
