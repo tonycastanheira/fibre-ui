@@ -8,5 +8,5 @@ export const meta = { title: "Fitted to the page", about: "Opens with a whole pa
 export default <Msg>(h: Html.H<Msg>) =>
   PdfViewer(h, {
     key: "pdf-fit",
-    props: { src: handbook, workerSrc, zoom: "page-fit", label: "Ward handbook", class: "h-96 w-full" }
+    props: { src: handbook, workerSrc, zoom: "page-fit", label: "Ward handbook, fitted to the page", class: "h-96 w-full" }
   })

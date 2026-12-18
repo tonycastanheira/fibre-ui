@@ -977,14 +977,18 @@ export const Pdf = Html.component({
       }),
       /** The box the pages scroll in: a region named by `name`, which takes focus so the keyboard can scroll it. */
       viewport: p.part("div", (b) => b.ref(Viewport).attrs({ role: "region", "aria-label": name, tabindex: "0" }).onMount(WatchBox())),
-      /** One page, given its number: a region named after it, sized to the zoom and rotation. */
+      /**
+       * One page, given its number: a group named after it, sized to the zoom
+       * and rotation. A group, not a region: regions are landmarks, and a long
+       * PDF, or two viewers of the same one, would fill the landmark list.
+       */
       page: p.part("div", (b, number: number) => {
         const info = model.pages[number - 1]
         if (info === undefined) throw new Error(`Pdf: no page ${number}`)
         const size = turned(model, info)
         return b
           .ref(PageBox.at(String(number)))
-          .attrs({ role: "region", "aria-label": pageName(number), "data-page": String(number) })
+          .attrs({ role: "group", "aria-label": pageName(number), "data-page": String(number) })
           .style({
             width: `${size.width * scale * cssPerPoint}px`,
             height: `${size.height * scale * cssPerPoint}px`,

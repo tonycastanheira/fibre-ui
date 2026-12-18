@@ -65,7 +65,7 @@ Pdf(h, {
   ],
   accessibility: [
     "The viewer is a group named by `label`, or the PDF's own title. The pages are a scrolling region with the same name, which takes focus so the keyboard can scroll it.",
-    "Each page is a region named \"Page 3 of 12\". Where the PDF labels its pages differently from their numbers, both are said, such as \"Page iv (4 of 12)\". The page box shows the label, and takes a label or a number.",
+    "Each page is a group named \"Page 3 of 12\", not a landmark, so a long PDF doesn't fill the landmark list. Where the PDF labels its pages differently from their numbers, both are said, such as \"Page iv (4 of 12)\". The page box shows the label, and takes a label or a number.",
     "The text of each page is laid over its picture, transparent, as pdf.js draws it: it can be selected, copied and read by a screen reader in the order the PDF stores it. A scanned PDF with no text layer reads as nothing; it needs OCR first.",
     "Links in the PDF are real links, placed over the words. A link to a website opens in a new tab and is named by its address; a link to another page goes there and is named after that page.",
     "The current page is announced politely as it changes, such as \"Page 2 of 4\", and find says \"3 of 17\" or \"No matches\" without moving focus.",

@@ -102,8 +102,8 @@ describe("PdfViewer", () => {
       Effect.gen(function*() {
         yield* open(p)
         yield* p.expect(HtmlLocator.role("group", { name: "Ward handbook" })).toExist()
-        yield* p.expect(HtmlLocator.role("region", { name: "Page i (1 of 3)" })).toExist()
-        yield* p.expect(HtmlLocator.role("region", { name: "Page 1 (2 of 3)" })).toExist()
+        yield* p.expect(HtmlLocator.role("group", { name: "Page i (1 of 3)" })).toExist()
+        yield* p.expect(HtmlLocator.role("group", { name: "Page 1 (2 of 3)" })).toExist()
         yield* p.expect(pageBox).toHaveValue("i")
         yield* p.expect(Locator.and(Locator.tag("span"), Locator.text("of 3"))).toHaveCount(1)
         yield* p.expect(status).toHaveText("Page i (1 of 3)")
@@ -311,7 +311,7 @@ describe("PdfViewer", () => {
       Effect.gen(function*() {
         yield* open(p)
         yield* p.expect(HtmlLocator.role("button", { name: "Página seguinte" })).toExist()
-        yield* p.expect(HtmlLocator.role("region", { name: "Página i (1 de 3)" })).toExist()
+        yield* p.expect(HtmlLocator.role("group", { name: "Página i (1 de 3)" })).toExist()
       }), {
       labels: {
         nextPage: "Página seguinte",

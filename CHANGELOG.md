@@ -10,6 +10,8 @@ release of Fibre UI, because Effect UI's APIs are still marked unstable.
 
 ## Unreleased
 
+- **PDF viewer.** Each page is now a `group` named after it instead of a `region`. Regions are landmarks, so a long PDF, or two viewers of the same one, filled the landmark list with repeated names. Code that finds a page by `role="region"` should look for `group`.
+
 ## 0.1.0
 
 The first release, for `effect` 4.2: themes as Schemas, an agent's run as a value, and 164 components in a shadcn registry.

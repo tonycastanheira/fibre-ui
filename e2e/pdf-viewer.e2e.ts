@@ -18,7 +18,7 @@ test("draws the pages, with their text selectable and the current page said", as
   page.on("pageerror", (error) => errors.push(error.message))
   const demo = await open(page)
   await expect(demo.getByRole("group", { name: "Ward handbook" })).toBeVisible()
-  await expect(demo.getByRole("region", { name: "Page i (1 of 4)" })).toBeVisible()
+  await expect(demo.getByRole("group", { name: "Page i (1 of 4)" })).toBeVisible()
   await expect(demo.locator('[data-page="1"] span', { hasText: "A guide for staff on the ward." })).toHaveCount(1)
   // Only the pages near the screen are drawn.
   expect(await demo.locator("canvas").count()).toBeLessThan(4)
