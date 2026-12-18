@@ -1,13 +1,13 @@
 name: Site
 
 # Builds the showcase site and puts it on GitHub Pages, with the registry's
-# JSON beside it at r/<name>.json. It runs for a release tag, not for every
-# push to main, so the registry people install from is always a released one.
-# Running it by hand from the Actions tab publishes the branch it runs on,
-# registry included, so run it on a tag. Until the first release there is
-# none: run it by hand on main.
+# JSON beside it at r/<name>.json. It runs for every push to main and for a
+# release tag, and can be run by hand from the Actions tab on any branch.
+# The registry follows main, so a component merged there can be installed
+# before it is in a release.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
