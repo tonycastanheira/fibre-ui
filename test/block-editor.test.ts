@@ -37,7 +37,7 @@ const apply = (blocks: ReadonlyArray<EditorBlock>, operation: BlockOperation): R
   return moving === undefined ? blocks : [...rest.slice(0, operation.to), moving, ...rest.slice(operation.to)]
 }
 
-const pageFor = (start: { readonly blocks: ReadonlyArray<EditorBlock>; readonly readOnly?: boolean }) =>
+const pageFor = (start: Start) =>
   Html.component({
     name: "BlockEditorPage",
     model: Schema.Struct({ blocks: Schema.Array(Block), log: Schema.Array(Schema.String) }),
@@ -75,13 +75,18 @@ const pageFor = (start: { readonly blocks: ReadonlyArray<EditorBlock>; readonly 
           ],
           onAction: (block, action) => Msg.Acted({ block, action }),
           onUndo: () => Msg.Undid(),
-          readOnly: start.readOnly === true
+          readOnly: start.readOnly === true,
+          ...(start.look === undefined ? {} : { look: start.look })
         }),
         h.output.attr("data-log", model.log.join("|")).attr("data-order", model.blocks.map((block) => block.id).join(","))
       )
   })
 
-type Start = { readonly blocks: ReadonlyArray<EditorBlock>; readonly readOnly?: boolean }
+type Start = {
+  readonly blocks: ReadonlyArray<EditorBlock>
+  readonly readOnly?: boolean
+  readonly look?: "boxed" | "document"
+}
 const mountOf = (start: Start) => HtmlPlay.make(pageFor(start), {})
 
 const play = (start: Start, steps: (p: Effect.Success<ReturnType<typeof mountOf>>) => Effect.Effect<void, unknown>) =>
@@ -238,6 +243,30 @@ describe("BlockEditor", () => {
         yield* p.expect(role("button", { name: "Add a block after Text: Welcome" })).toHaveAttribute("aria-expanded", "true")
         yield* p.click(role("menuitem", { name: "Quiz question" }))
         yield* p.expect(output).toHaveAttribute("data-log", operation({ op: "insert", type: "quiz", index: 1 }))
+      })))
+})
+
+describe("BlockEditor's document look", () => {
+  test("no boxes and no + between blocks: each block's margin holds its + and its handle", () =>
+    play({ blocks: lesson, look: "document" }, (p) =>
+      Effect.gen(function*() {
+        yield* p.expect(Locator.attr("data-block-add-menu", "between")).toHaveCount(0)
+        yield* p.expect(Locator.attr("data-block-gutter", "")).toHaveCount(3)
+        yield* p.expect(inBlock("Text: Welcome", Locator.inside(Locator.attr("data-block-gutter", ""), role("button", { name: "Move Text: Welcome" })))).toHaveCount(1)
+        // The last block has one too.
+        yield* p.click(inBlock("Quiz: Masks", role("button", { name: "Add a block after Quiz: Masks" })))
+        yield* p.click(role("menuitem", { name: "Image" }))
+        yield* p.expect(output).toHaveAttribute("data-log", operation({ op: "insert", type: "image", index: 3 }))
+        yield* p.expect(Locator.attr("data-block", "a")).toHaveAttribute("class", /^(?!.*\bborder\b).*$/)
+      })))
+
+  test("\"/\" in the last block opens its margin menu, not the one after the list", () =>
+    play({ blocks: [lesson[0]!], look: "document" }, (p) =>
+      Effect.gen(function*() {
+        yield* p.click(role("button", { name: "Slash in a" }))
+        yield* p.expect(role("menu")).toHaveCount(1)
+        yield* p.expect(role("button", { name: "Add a block after Text: Welcome" })).toHaveAttribute("aria-expanded", "true")
+        yield* p.expect(role("button", { name: "Add block" })).toHaveAttribute("aria-expanded", "false")
       })))
 })
 

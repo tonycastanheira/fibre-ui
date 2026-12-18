@@ -54,7 +54,7 @@ BlockEditor(h, {
     { keys: ["Space", "Enter"], action: "On a handle, picks the block up; again, drops it." },
     { keys: ["ArrowUp", "ArrowDown"], action: "With a block picked up, moves where it will land." },
     { keys: ["Escape"], action: "With a block picked up, puts it back. In a menu, closes it." },
-    { keys: ["Alt+ArrowUp", "Alt+ArrowDown"], action: "With focus anywhere in a block, its toolbar and \"More\" included, or on the + button after it, moves the block up or down one place. In an open menu, the arrow keys stay the menu's." },
+    { keys: ["Alt+ArrowUp", "Alt+ArrowDown"], action: "With focus anywhere in a block, its toolbar, \"More\" and its editable text included, or on the + button after it, moves the block up or down one place. In an open menu, the arrow keys stay the menu's." },
     { keys: ["/"], action: "At the start of an empty paragraph in a text block with `slashMenu`, opens the add menu after that block." },
     { keys: ["F6"], action: "Moves into the \"Block deleted\" toast, to reach Undo, and back." }
   ],
@@ -78,7 +78,8 @@ BlockEditor(h, {
     "Set `generating: true` while the AI works on a block, and clear it when the result arrives. Change the rich text editor's `revision` to show the new text.",
     "Keep the last deleted block and its index for `onUndo`. Without `onUndo` the toast has no Undo.",
     "Give each block a short `label` that says its type and first words, such as \"Text: Welcome to…\". It names the block, its handle and its toolbar.",
-    "Use `readOnly` to show a lesson that can't be changed: no handles, toolbars or + buttons."
+    "Use `readOnly` to show a lesson that can't be changed: no handles, toolbars or + buttons.",
+    "Use `look: \"document\"` when the blocks should read as one page, as in a document editor: no boxes, and each block's + and handle in the margin to its left. Leave about 64px of padding on that side for them."
   ],
   related: ["rich-text-editor", "sortable-list", "quiz-question", "flashcard", "toast", "menu"]
 } satisfies Doc

@@ -139,7 +139,7 @@ const AddMenu = Html.component({
     editor: Schema.String,
     after: Schema.String,
     label: Schema.String,
-    look: Schema.Literals(["between", "end", "first"]),
+    look: Schema.Literals(["between", "gutter", "end", "first"]),
     types: Schema.Array(TypeEntry)
   }),
   model: Schema.Struct({ open: Schema.Boolean, asked: Schema.Boolean }),
@@ -189,7 +189,11 @@ const AddMenu = Html.component({
       },
       view: (menu) =>
         h.div.class(look === "between" ? "absolute inset-x-0 -bottom-3.5 z-10 mx-auto w-fit" : "contents").attr("data-block-add-menu", look).children(
-          look === "between"
+          look === "gutter"
+            ? MenuTrigger(h, menu, { variant: "ghost", size: "icon-sm", class: "size-7 text-muted-foreground hover:text-foreground" })
+              .attrs({ "aria-label": h.props.label, "data-block-add": h.props.after })
+              .children(Icon(h, { icon: Plus, class: "size-4" }))
+            : look === "between"
             ? MenuTrigger(h, menu, {
               variant: "outline",
               size: "icon-sm",
@@ -367,11 +371,12 @@ const KeepPlace = Mount.makeStream(
           const block = target?.closest<HTMLElement>("[data-block]") ?? null
           if (target === null || block === null || !node.contains(block)) return
           // Effect UI hands a key only to the innermost element that listens
-          // for keys, so the toolbar's buttons, "More" and the + button, which
-          // answer arrow keys of their own, keep Alt+Arrow from the block. It
-          // is handed to the block instead, which moves itself; an open menu
-          // keeps its keys.
-          const control = target.closest("[role=toolbar], [data-block-add-menu]") !== null && target.closest("[role=menu]") === null
+          // for keys, so the toolbar's buttons, "More", the + button and a
+          // block's editable text, which answer keys of their own, keep
+          // Alt+Arrow from the block. It is handed to the block instead,
+          // which moves itself; an open menu keeps its keys.
+          const control = target.closest("[role=toolbar], [data-block-add-menu], [contenteditable=true]") !== null &&
+            target.closest("[role=menu]") === null
           if (control && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
             const view = page.defaultView
             if (view === null) return
@@ -453,6 +458,21 @@ const rowClass =
   "data-[drop-position=before]:before:block data-[drop-position=before]:before:-top-2 " +
   "data-[drop-position=after]:before:block data-[drop-position=after]:before:-bottom-2"
 
+// The document look: no box, the margin holding the "+" and the handle, and
+// the landing line as in the boxed look.
+const documentRowClass =
+  "group/block relative flex items-start gap-2 rounded-md outline-none " +
+  "data-[dragging]:z-10 data-[dragging]:bg-background data-[dragging]:shadow-lg data-[dragging]:[translate:var(--sortable-drag-x)_var(--sortable-drag-y)] " +
+  "data-[moving]:bg-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
+  "before:pointer-events-none before:absolute before:inset-x-1 before:hidden before:h-0.5 before:rounded-full before:bg-ring " +
+  "data-[drop-position=before]:before:block data-[drop-position=before]:before:-top-1 " +
+  "data-[drop-position=after]:before:block data-[drop-position=after]:before:-bottom-1"
+
+const gutterClass =
+  "absolute end-full top-0.5 me-1 flex items-center opacity-0 transition-opacity duration-(--duration-fast) motion-reduce:transition-none " +
+  "group-hover/block:opacity-100 group-focus-within/block:opacity-100 has-[[data-popup-open]]:opacity-100 has-[[aria-pressed=true]]:opacity-100 " +
+  "[@media(hover:none)]:opacity-100"
+
 const handleClass =
   "grid size-7 shrink-0 cursor-grab place-items-center rounded-sm text-muted-foreground hover:bg-accent " +
   "hover:text-foreground aria-pressed:bg-accent aria-pressed:text-foreground data-[disabled]:cursor-not-allowed"
@@ -491,6 +511,13 @@ export const BlockEditor = <Msg>(
     readonly onUndo?: (() => Msg) | undefined
     /** Shows the blocks only: no handles, toolbars or "+" buttons. */
     readonly readOnly?: boolean | undefined
+    /**
+     * `"boxed"` (the default) draws each block in its own bordered card, with
+     * a "+" between blocks. `"document"` draws the blocks as one page: no
+     * borders, and the "+" and the drag handle in the margin to the left of
+     * the block, shown on hover and focus. Leave room on the left for them.
+     */
+    readonly look?: "boxed" | "document" | undefined
     /** Your own wording, such as a translation. See `BlockEditorLabels`. */
     readonly labels?: Partial<BlockEditorLabels> | undefined
     readonly class?: string | undefined
@@ -500,6 +527,7 @@ export const BlockEditor = <Msg>(
   const reorder = { ...sortableListLabels, ...options.labels?.reorder }
   const { blocks, key } = options
   const readOnly = options.readOnly === true
+  const documentLook = options.look === "document"
   const types = Object.entries(options.types).map(([value, type]) => ({ value, name: type.name, icon: type.icon }))
   const notice = `${key}-deleted`
 
@@ -520,7 +548,7 @@ export const BlockEditor = <Msg>(
     )
   }
 
-  const addMenu = (options_: { readonly after: string; readonly index: number; readonly label: string; readonly look: "between" | "end" | "first" }) =>
+  const addMenu = (options_: { readonly after: string; readonly index: number; readonly label: string; readonly look: "between" | "gutter" | "end" | "first" }) =>
     AddMenu(h, {
       // The button after the last block keeps its key as blocks come and go, so it keeps focus.
       key: options_.look === "end" ? `${key}-add-end` : `${key}-add-${options_.look}-${options_.after}`,
@@ -583,11 +611,11 @@ export const BlockEditor = <Msg>(
 
   if (readOnly) {
     return withNotices(() => [
-      h.ul.class("m-0 grid list-none gap-3 p-0").attrs({ role: "list", "aria-label": options.label }).children(
+      h.ul.class(cn("m-0 grid list-none p-0", documentLook ? "gap-1" : "gap-3")).attrs({ role: "list", "aria-label": options.label }).children(
         ...blocks.map((block) =>
           h.li
             .key(block.id)
-            .class("rounded-md border bg-card p-2")
+            .class(documentLook ? "" : "rounded-md border bg-card p-2")
             .attrs({ "aria-label": block.label, "aria-busy": block.generating === true ? "true" : undefined, "data-block": block.id })
             .children(content(block))
         )
@@ -621,16 +649,21 @@ export const BlockEditor = <Msg>(
         })()
         return h.div.class("grid gap-3").children(
           sortable.list(h.ul)
-            .class("m-0 grid list-none gap-3 p-0")
+            .class(cn("m-0 grid list-none p-0", documentLook ? "gap-1" : "gap-3"))
             .attrs({ role: "list", "aria-label": options.label })
             .children(
               ...blocks.map((block, index) => {
                 const generating = block.generating === true
+                const handle = (block: EditorBlock) =>
+                  sortable.handle({ element: h.button, id: block.id })
+                    .class(handleClass)
+                    .attr("aria-label", reorder.handle({ label: block.label }))
+                    .children(Icon(h, { icon: GripVertical, class: "size-4" }))
                 const actions = (options.onAction === undefined ? [] : options.actions ?? []).filter((action) =>
                   action.for === undefined || action.for.includes(block.type)
                 )
                 return sortable.item({ element: h.li, id: block.id })
-                  .class(rowClass)
+                  .class(documentLook ? documentRowClass : rowClass)
                   .attrs({
                     "aria-label": block.label,
                     "aria-busy": generating ? "true" : undefined,
@@ -648,10 +681,12 @@ export const BlockEditor = <Msg>(
                     { preventDefault: true }
                   )
                   .children(
-                    sortable.handle({ element: h.button, id: block.id })
-                      .class(handleClass)
-                      .attr("aria-label", reorder.handle({ label: block.label }))
-                      .children(Icon(h, { icon: GripVertical, class: "size-4" })),
+                    documentLook
+                      ? h.div.class(gutterClass).attr("data-block-gutter", "").children(
+                        addMenu({ after: block.id, index: index + 1, label: labels.addAfter({ label: block.label }), look: "gutter" }),
+                        handle(block)
+                      )
+                      : handle(block),
                     content(block),
                     h.div
                       .class(
@@ -686,7 +721,7 @@ export const BlockEditor = <Msg>(
                           }
                         })
                       ),
-                    index === count - 1
+                    documentLook || index === count - 1
                       ? ""
                       : addMenu({ after: block.id, index: index + 1, label: labels.addAfter({ label: block.label }), look: "between" })
                   )
@@ -696,6 +731,6 @@ export const BlockEditor = <Msg>(
         )
       }
     }),
-    addMenu({ after: blocks[count - 1]?.id ?? "", index: count, label: labels.add, look: "end" })
+    addMenu({ after: documentLook ? "" : blocks[count - 1]?.id ?? "", index: count, label: labels.add, look: "end" })
   ])
 }
