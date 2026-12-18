@@ -116,8 +116,9 @@ const Message = UiSchema.TaggedEnum({
   // From the video element, through the playback mount.
   Loaded: { duration: Schema.Number },
   Ticked: { time: Schema.Number },
-  Played: {},
-  Paused: {},
+  // `echo`: the element only did what it was last told. See `asked` below.
+  Played: { echo: Schema.optionalKey(Schema.Boolean) },
+  Paused: { echo: Schema.optionalKey(Schema.Boolean) },
   Buffering: { waiting: Schema.Boolean },
   SeekStarted: {},
   Finished: {},
@@ -240,19 +241,27 @@ const Playback = Mount.makeStream(
           Queue.offerUnsafe(queue, message)
         }
         const frame = frameOf(video)
+        // What the element was last told, by the changes below. An event that
+        // only reports that is an echo, and it can come after the person has
+        // asked for something newer that hasn't reached the element yet, such
+        // as a second press of k. An echo mustn't undo that.
+        let asked: { readonly playing: boolean; readonly volume: number; readonly muted: boolean } | undefined
         const listeners: ReadonlyArray<readonly [EventTarget, string, () => void]> = [
           [video, "loadedmetadata", () => send(Message.Loaded({ duration: Number.isFinite(video.duration) ? video.duration : 0 }))],
           [video, "durationchange", () => send(Message.Loaded({ duration: Number.isFinite(video.duration) ? video.duration : 0 }))],
           [video, "timeupdate", () => send(Message.Ticked({ time: video.currentTime }))],
-          [video, "play", () => send(Message.Played())],
-          [video, "pause", () => send(Message.Paused())],
+          [video, "play", () => send(Message.Played({ echo: asked?.playing === true }))],
+          [video, "pause", () => send(Message.Paused({ echo: asked?.playing === false }))],
           [video, "waiting", () => send(Message.Buffering({ waiting: true }))],
           [video, "playing", () => send(Message.Buffering({ waiting: false }))],
           [video, "canplay", () => send(Message.Buffering({ waiting: false }))],
           [video, "seeking", () => send(Message.SeekStarted())],
           [video, "ended", () => send(Message.Finished())],
           [video, "error", () => send(Message.Broke({ reason: video.error?.message || `Media error ${video.error?.code ?? ""}`.trim() }))],
-          [video, "volumechange", () => send(Message.VolumeChanged({ volume: video.volume, muted: video.muted }))],
+          [video, "volumechange", () => {
+            if (asked?.volume === video.volume && asked.muted === video.muted) return
+            send(Message.VolumeChanged({ volume: video.volume, muted: video.muted }))
+          }],
           [video.textTracks, "change", () => send(Message.Cue({ text: cueText(video) }))],
           [document, "fullscreenchange", () => send(Message.FullscreenChanged({ on: document.fullscreenElement === frame }))]
         ]
@@ -292,7 +301,9 @@ const Playback = Mount.makeStream(
             showCaptions(video, next.captions)
             if (next.playing && video.paused) {
               // Refused, such as by a browser's autoplay rules: the player shows it paused.
-              video.play().catch(() => send(Message.Paused()))
+              video.play().catch(() => {
+                if (video.paused) send(Message.Paused({ echo: asked?.playing === false }))
+              })
             }
             if (!next.playing && !video.paused) video.pause()
             const full = document.fullscreenElement === frame
@@ -301,6 +312,7 @@ const Playback = Mount.makeStream(
               else send(Message.FullscreenChanged({ on: false }))
             }
             if (!next.fullscreen && full) document.exitFullscreen().catch(() => undefined)
+            asked = { playing: next.playing, volume: next.volume, muted: next.muted }
           })
         ).pipe(Effect.forkScoped)
       })
@@ -572,8 +584,10 @@ export const VideoPlayer = Html.component({
       }
       return report((model) => $.set(model), next, { every: $.props.reportEvery ?? 10, now: false })
     },
-    Played: ($) => ({ ...$.model, playing: true, from: $.model.from ?? $.model.time }),
-    Paused: ($) => report((model) => $.set(model), { ...$.model, playing: false, waiting: false, from: null }, { every: 0, now: true }),
+    // An echo of a request the person has since changed is left out: the
+    // newer one is still on its way to the element.
+    Played: ($, { echo }) => (echo && !$.model.playing ? $.model : { ...$.model, playing: true, from: $.model.from ?? $.model.time }),
+    Paused: ($, { echo }) => echo && $.model.playing ? $.model : report((model) => $.set(model), { ...$.model, playing: false, waiting: false, from: null }, { every: 0, now: true }),
     Buffering: ($, { waiting }) => ({ ...$.model, waiting }),
     SeekStarted: ($) => ({ ...$.model, from: null }),
     Finished: ($) => {

@@ -91,13 +91,34 @@ describe("VideoPlayer", () => {
         yield* p.expect(clockShows("0:00 / 6:10")).toHaveCount(1)
         yield* p.click(button("Play"))
         yield* p.expectMount(Playback({ ...args, playing: true }))
-        yield* p.mounted(Playback, Message.Played())
+        yield* p.mounted(Playback, Message.Played({}))
         yield* p.expect(button("Pause")).toHaveCount(1)
         yield* p.mounted(Playback, Message.Ticked({ time: 84.2 }))
         yield* p.expect(clockShows("1:24 / 6:10")).toHaveCount(1)
         yield* p.expect(seekBar).toHaveAttribute("aria-valuetext", "1 minute 24 seconds of 6 minutes 10 seconds")
         yield* p.click(button("Pause"))
         yield* p.expectMount(Playback({ ...args, playing: false }))
+      })
+    ))
+
+  test("an echo of what the element was told never undoes a newer request", () =>
+    run((p) =>
+      Effect.gen(function*() {
+        yield* loaded(p, 60)
+        // k, then k again before the element has said it plays: its late
+        // play event is only the first k's echo, and the player stays paused.
+        yield* p.keydown(player, "k")
+        yield* p.keydown(player, "k")
+        yield* p.mounted(Playback, Message.Played({ echo: true }))
+        yield* p.expect(button("Play")).toHaveCount(1)
+        yield* p.expectMount(Playback(args))
+        // The same for a pause that comes after the person asked to play.
+        yield* p.keydown(player, "k")
+        yield* p.mounted(Playback, Message.Paused({ echo: true }))
+        yield* p.expect(button("Pause")).toHaveCount(1)
+        // A pause the element wasn't asked for, such as a refused play, still shows.
+        yield* p.mounted(Playback, Message.Paused({ echo: false }))
+        yield* p.expect(button("Play")).toHaveCount(1)
       })
     ))
 
@@ -164,7 +185,7 @@ describe("VideoPlayer", () => {
       Effect.gen(function*() {
         yield* loaded(p, 100)
         yield* p.click(button("Play"))
-        yield* p.mounted(Playback, Message.Played())
+        yield* p.mounted(Playback, Message.Played({}))
         yield* ticks(p, 0, 4)
         // Skip ahead with the key, then with the slider: the jumps aren't watching.
         yield* p.keydown(player, "l")
@@ -174,13 +195,13 @@ describe("VideoPlayer", () => {
         yield* p.type(seekBar, "90")
         yield* p.mounted(Playback, Message.Ticked({ time: 90 }))
         yield* ticks(p, 90, 92)
-        yield* p.mounted(Playback, Message.Paused())
+        yield* p.mounted(Playback, Message.Paused({}))
         expect(p.root.emitted).toEqual([VideoPlayerEvents.Progress({ watched: 0.08, duration: 100 })])
         // Watching the same seconds again adds nothing either.
         yield* p.type(seekBar, "0")
-        yield* p.mounted(Playback, Message.Played())
+        yield* p.mounted(Playback, Message.Played({}))
         yield* ticks(p, 0, 4)
-        yield* p.mounted(Playback, Message.Paused())
+        yield* p.mounted(Playback, Message.Paused({}))
         expect(p.root.emitted).toHaveLength(1)
       })
     ))
@@ -190,7 +211,7 @@ describe("VideoPlayer", () => {
       Effect.gen(function*() {
         yield* loaded(p, 8)
         yield* p.click(button("Play"))
-        yield* p.mounted(Playback, Message.Played())
+        yield* p.mounted(Playback, Message.Played({}))
         yield* ticks(p, 0, 3.5)
         expect(p.root.emitted).toEqual([VideoPlayerEvents.Progress({ watched: 0.375, duration: 8 })])
         yield* ticks(p, 3.5, 7.75)
@@ -205,10 +226,10 @@ describe("VideoPlayer", () => {
       Effect.gen(function*() {
         yield* loaded(p, 8)
         yield* p.click(button("Play"))
-        yield* p.mounted(Playback, Message.Played())
+        yield* p.mounted(Playback, Message.Played({}))
         // The last timeupdate can come a little before the end, as with hls.js.
         yield* ticks(p, 0, 7.75)
-        yield* p.mounted(Playback, Message.Paused())
+        yield* p.mounted(Playback, Message.Paused({}))
         yield* p.mounted(Playback, Message.Finished())
         expect(p.root.emitted.at(-1)).toEqual(VideoPlayerEvents.Ended())
         expect(p.root.emitted.at(-2)).toEqual(VideoPlayerEvents.Progress({ watched: 1, duration: 8 }))
@@ -220,9 +241,9 @@ describe("VideoPlayer", () => {
       Effect.gen(function*() {
         yield* loaded(p, 8)
         yield* p.click(button("Play"))
-        yield* p.mounted(Playback, Message.Played())
+        yield* p.mounted(Playback, Message.Played({}))
         yield* ticks(p, 0, 6)
-        yield* p.mounted(Playback, Message.Paused())
+        yield* p.mounted(Playback, Message.Paused({}))
         yield* p.mounted(Playback, Message.SeekStarted())
         yield* p.mounted(Playback, Message.Ticked({ time: 8 }))
         yield* p.mounted(Playback, Message.Finished())
