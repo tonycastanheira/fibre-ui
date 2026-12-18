@@ -1,11 +1,17 @@
 import tailwindcss from "@tailwindcss/vite"
+import { Schema } from "effect"
+import { markdown } from "effect/ui/html/MarkdownVite"
 import { defineConfig, type Plugin } from "vite"
 import { alias } from "../vitest.config.ts"
 import { readApi } from "./api-docs.ts"
+import { writeGuidePages } from "./guide-pages.ts"
+import { islandDefinitions } from "./islands.ts"
 import { writePages } from "./pages.ts"
 
 // A page per component, written before Vite reads the inputs.
 const pages = writePages(import.meta.dirname)
+// And a page per docs page.
+const guides = writeGuidePages(import.meta.dirname)
 
 // Each component's API, read from its source, as `api/<name>.json`: served on
 // request while developing, so it follows edits, and written out by the build.
@@ -34,7 +40,16 @@ export default defineConfig({
   // Relative, so the built site works from a project page's folder.
   base: "./",
   resolve: { alias },
-  plugins: [tailwindcss(), api()],
+  plugins: [
+    tailwindcss(),
+    api(),
+    // Each docs page is a Markdown file, compiled to a document when the site
+    // is built. A page outside what Effect UI's Markdown reads fails the build.
+    markdown({
+      islands: islandDefinitions,
+      frontmatter: [{ files: "content/**", schema: Schema.Struct({ description: Schema.String }) }]
+    })
+  ],
   // The registry's JSON, served at `r/<name>.json` beside the pages.
   publicDir: "../public",
   build: {
@@ -42,6 +57,6 @@ export default defineConfig({
     target: "es2022",
     outDir: "../dist-site",
     emptyOutDir: true,
-    rollupOptions: { input: ["site/index.html", "site/components.html", "site/design.html", "site/icons.html", "site/agent.html", ...pages] }
+    rollupOptions: { input: ["site/index.html", "site/components.html", "site/design.html", "site/icons.html", "site/agent.html", ...pages, ...guides] }
   }
 })

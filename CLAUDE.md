@@ -46,7 +46,10 @@ Adding a component: write `ui/<name>.ts`, add its title and description to
   `dist-site/` with the registry's JSON at `r/`. The repository is private for now, so nothing deploys it:
   the Pages, npm release and CodeQL workflows were removed, and come back from history when it goes public.
   `index.html` is the home page (a live chat against a mock agent, the theme's colours, install steps);
-  `components.html` the gallery. A new file under `site/` needs a dev server restart before Tailwind
+  `components.html` the gallery. The docs are Markdown in `site/content/<slug>.md`, listed in order in
+  `site/guides-nav.ts` and drawn by `site/guide.ts`; `guide-pages.ts` writes their HTML into `site/guides/`
+  (generated, not committed), and Effect UI's Markdown plugin fails the build on syntax it doesn't read.
+  A new file under `site/` needs a dev server restart before Tailwind
   sees its classes. A component page reads: the live preview, a playground (`site/playgrounds/<name>.ts`,
   built with `site/playground.ts`), examples (`site/examples/<name>/NN-slug.ts`, each shown with its own
   source), the API table (read from the source by `site/api-docs.ts`), then the guidelines from

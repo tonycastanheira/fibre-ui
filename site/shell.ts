@@ -68,10 +68,11 @@ export const Logo = <Msg>(h: Html.H<Msg>) =>
     )
   )
 
-type PageName = "home" | "components" | "icons" | "design" | "agent"
+type PageName = "home" | "docs" | "components" | "icons" | "design" | "agent"
 
 const links: ReadonlyArray<{ readonly page: PageName; readonly label: string; readonly href: string }> = [
   { page: "home", label: "Home", href: `${root}index.html` },
+  { page: "docs", label: "Docs", href: `${root}guides/index.html` },
   { page: "components", label: "Components", href: `${root}components.html` },
   { page: "icons", label: "Icons", href: `${root}icons.html` },
   { page: "design", label: "Design", href: `${root}design.html` }
@@ -82,7 +83,7 @@ const iconButton = "inline-flex size-9 items-center justify-center rounded-md te
 
 const Header = Html.component({
   name: "SiteHeader",
-  props: Schema.Struct({ page: Schema.Literals(["home", "components", "icons", "design", "agent"]) }),
+  props: Schema.Struct({ page: Schema.Literals(["home", "docs", "components", "icons", "design", "agent"]) }),
   model: Schema.Struct({ theme: ThemeName, dark: Schema.Boolean }),
   message: Message
 }).make({
@@ -156,6 +157,8 @@ const footerColumns: ReadonlyArray<{
   {
     title: "Start",
     links: [
+      { label: "Docs", href: `${root}guides/index.html` },
+      { label: "Installation", href: `${root}guides/installation.html` },
       { label: "Try an agent", href: `${root}index.html#try` },
       { label: "Design", href: `${root}design.html` },
       { label: "Icons", href: `${root}icons.html` },

@@ -17,7 +17,8 @@
     "noImplicitOverride": true,
     "skipLibCheck": true,
     "types": [
-      "vite/client"
+      "vite/client",
+      "effect/ui/html/MarkdownContent"
     ],
     "paths": {
       "fibre-ui": [

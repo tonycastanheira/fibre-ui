@@ -4,13 +4,16 @@ import { readdirSync } from "node:fs"
 
 // Every component's page, as the build wrote them.
 const componentPages = readdirSync("site/components").filter((file) => file.endsWith(".html")).sort()
+// And every docs page.
+const guidePages = readdirSync("site/guides").filter((file) => file.endsWith(".html")).sort()
 
 const pages = [
   { name: "home", path: "index.html" },
   { name: "components", path: "components.html" },
   { name: "design", path: "design.html" },
   { name: "icons", path: "icons.html" },
-  { name: "agent", path: "agent.html" }
+  { name: "agent", path: "agent.html" },
+  { name: "docs", path: "guides/index.html" }
 ] as const
 
 // Each page and theme as a visitor would have them saved, before the page runs.
@@ -78,6 +81,24 @@ for (const file of componentPages) {
     expect(await scan(page), "effect, dark").toEqual([])
   })
 }
+
+for (const file of guidePages) {
+  test(`guides/${file} passes axe`, async ({ page }) => {
+    await open(page, { path: `guides/${file}`, theme: "fibre", dark: false })
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+    expect(await scan(page), "fibre, light").toEqual([])
+    await page.evaluate(() => localStorage.setItem("fibre-site", JSON.stringify({ theme: "effect", dark: true })))
+    await page.reload()
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+    expect(await scan(page), "effect, dark").toEqual([])
+  })
+}
+
+test("the docs sidebar links to every docs page", async ({ page }) => {
+  await open(page, { path: "guides/index.html", theme: "fibre", dark: false })
+  await expect(page.getByRole("navigation", { name: "Docs", exact: true }).getByRole("link")).toHaveCount(guidePages.length)
+})
 
 test("the overview links to every component's page", async ({ page }) => {
   await open(page, { path: "components.html", theme: "fibre", dark: false })
